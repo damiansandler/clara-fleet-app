@@ -4,6 +4,8 @@ An app to control every fuel purchase in a fleet, from the driver's request to t
 
 The fleet manager sets the rules of each fleet. Drivers know whether they can fuel before they pay, and can ask for an exception. Purchases arrive already compared with their receipt and invoice, or with one question to answer. What is settled goes out as accounting entries.
 
+**[Open the app →](https://clara-fleet-app.up.railway.app)** No password needed.
+
 > **This is a prototype for an interview case. It is not an official Clara product.** It uses the made-up data from the case. The rules and calculations are real. The card network is simulated.
 
 ![Dashboard: what needs attention first, spending second](docs/images/dashboard.png)
@@ -12,7 +14,7 @@ The app is in Spanish, English and Portuguese. It opens in Spanish and remembers
 
 ## Try it in five minutes
 
-The names below are the ones in Spanish. The language is changed at the top right.
+[Open the app](https://clara-fleet-app.up.railway.app). The names below are the ones in Spanish. The language is changed at the top right.
 
 1. **Sign in as Driver** (tap a name under "Entrar como Conductor"). Under "Qué probar aquí", choose "Una estación bloqueada" and send the request. The app rejects it and says why. Tap "Pedir autorización" and choose a reason.
 2. **Switch to Admin** with "Rol", in the strip at the top. The request comes first on the Dashboard. Authorize it, or don't, with a reason.
@@ -61,7 +63,7 @@ The first version is commit [defc003](https://github.com/damiansandler/clara-fle
 
 | What | Where |
 |---|---|
-| Prototype | [Run it on your computer](#run-it-on-your-computer), below |
+| Prototype | [clara-fleet-app.up.railway.app](https://clara-fleet-app.up.railway.app), or [run it on your computer](#run-it-on-your-computer) |
 | Prompts, including the ones that failed (in Spanish) | [prompts/](prompts/README.md) |
 | Rules: approve, alert or reject | [src/rules/](src/rules/) |
 | Papers and vehicle labels, answers to purchases in doubt, accounting entries | [src/closing/](src/closing/) |
