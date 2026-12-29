@@ -1,0 +1,34 @@
+# Checks and limits
+
+## How the numbers were checked
+
+- The 322 fill-ups of the case give the results worked out in the [product requirements](04_PRD_MVP_Clara_Fleet.md): 269 approved, 35 with an alert and 18 rejected.
+- Answering every fill-up in doubt leaves 311 ready, 9 waiting for a document and 2 cancelled. The entries of each one add up to zero and match what was charged.
+- A second folder, with other fleets, dates, rules and time offset, gives results worked out by hand. No fleet, date or fill-up of the case is written into the code.
+- With six times the data (546 vehicles and 36,954 events), it reads and calculates everything in about half a second on the machine where it was built.
+
+The tests run on every push, in [ci.yml](../.github/workflows/ci.yml).
+
+## Known limits
+
+- Changes stay in one browser. A phone and a computer don't share requests.
+- The vehicle and driver of a fill-up are the ones the driver declares.
+- An alert is a sign to look closer, not proof of fraud. Fuel efficiency is an estimate: the files don't say whether the tank was filled each time.
+- New requests carry the date and time the data ends, not today's, so they are decided with the rules in force at that point.
+- The clock of the demo doesn't move, so an authorization says it ends with the day but you can't see it expire.
+- The invoice key has 44 digits. A spreadsheet that opens the entries by double click can round it. Import that column as text.
+- The app only knows the rules in the case files. If a folder brings another one, it says so and doesn't apply it.
+
+## Languages
+
+- The app opens in Spanish and remembers the language you choose. A link can choose it too: add `?lang=en`, `?lang=es` or `?lang=pt-BR`.
+- The translations were written by Claude and haven't been read by a native speaker.
+- The date fields and the names in the files (stations, fleets, vehicles) don't follow the language chosen. The browser writes the first ones and the files bring the others.
+
+## Publishing it
+
+`npm run build`, then `npm start` on any server with Node. [railway.json](../railway.json) already has this for Railway. The app is open to anyone with the link, unless you set a password in `DEMO_PASSWORD`. Search engines are asked not to list it.
+
+## Versions
+
+The first version is commit [defc003](https://github.com/damiansandler/clara-fleet-app/commit/defc003ce0fcd742063c0d9348b298b584a3eb69). The second one is the current code. The plan for the next ones is in section 10 of the [product requirements](04_PRD_MVP_Clara_Fleet.md).
