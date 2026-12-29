@@ -12,7 +12,7 @@ The case asks for the path of a fill-up through the card, from authorization to 
 
 > y no seria mejor un artifact interactivo que se mueva?
 
-**What it was built from:** the data of the case and public sources on how cards work. The page marks as assumed what the data doesn't include: settlement and the company's repayment.
+**What it was built from:** a research note on how card payments work, the data of the case and public sources. The page marks as assumed what the data doesn't include: settlement and the company's repayment.
 
 **Result:** the [card flow](https://clara-fleet.up.railway.app/case/card-diagram/). It follows real fill-ups from the data, approved, declined or cancelled. It has a step before authorization, because 7 of the 18 rejections need the driver's request.
 

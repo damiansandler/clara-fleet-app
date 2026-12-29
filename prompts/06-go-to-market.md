@@ -2,8 +2,8 @@
 
 The prompts for the market research are in [05-deep-research.md](05-deep-research.md). These are the ones to build the [presentation](https://clara-fleet.up.railway.app/case/go-to-market/).
 
-### Build the presentation from both researches
-Asks for the structure and a first draft with the first research, and to finish it with the second.
+### Start the presentation with the first research
+Asks for the structure and a first draft. The brief says which questions the presentation has to answer, and what the first research still leaves open.
 
 **Prompt:** (excerpt)
 > […] anda pensando el formato, estructura de la ppt, y comenzalo con lo que tengas […]
@@ -11,11 +11,34 @@ Asks for the structure and a first draft with the first research, and to finish 
 > […]
 >
 > Uno de los entregables es una propuesta de Go-to-Market de máximo 10 slides que debe responder seis preguntas: […]
+>
+> Los principales gaps son:
+>
+> - Market sizing cuantificado por país y segmento.
+> - Gasto promedio de combustible por vehículo.
+> - Volumen transaccional potencial (TPV).
+> - Pricing y willingness to pay.
+> - Unit economics.
+> - Rentabilidad del negocio para Clara.
+> - ROI cuantificado para el cliente.
+> - Estrategia de adquisición comercial.
+> - Costos y tiempos de implementación.
+> - Roadmap de lanzamiento de 90 días.
+> - Definición y justificación de la métrica principal de éxito.
 
-**Prompt:**
+**Result:** a first draft of ten slides, with the gaps marked instead of filled with guesses.
+
+### Update it with the second research, and make it one story
+Shares the second research to complete the draft. Then asks for a review of the content, the structure and the questions it has to answer.
+
+**Prompts:**
 > te paso […] la 2da investigacion para la ppt de go to market asi la terminas?
 
-**Result:** a first draft of ten slides, with the gaps marked, and then the full [presentation](https://clara-fleet.up.railway.app/case/go-to-market/). The next prompts set how to use the research, and corrected the story.
+> revisa nuevamente la ppt que hiciste, revisa el contenido, la estructura, que responda las preguntas planeadas, pero que tenga un hilo conductor ejecutivo, como el de un go to market profesional ok?
+
+**What changed:** the second research filled the gaps on price, costs and the first 90 days. After the review, the slides were put in a new order, to tell one story and still answer the six questions.
+
+**Result:** the [presentation](https://clara-fleet.up.railway.app/case/go-to-market/).
 
 ### The research informs my strategy, it doesn't decide it
 Another part of the brief for the presentation. It sets what the research is for.
@@ -59,11 +82,9 @@ From the same brief. It sets how to treat each piece of evidence, and what to do
 **What changed:** the pricing slide was redone with a fixed fee per vehicle, and its assumptions are marked.
 
 ### The brief comes first, the template is only a guide
-Asks for a story an executive can follow, limits what to take from a generic ten-slide structure, and turns down two titles.
+Limits what to take from a generic ten-slide structure, and turns down two titles.
 
 **Prompts:**
-> revisa nuevamente la ppt que hiciste, revisa el contenido, la estructura, que responda las preguntas planeadas, pero que tenga un hilo conductor ejecutivo, como el de un go to market profesional ok?
-
 > aca tengo una estructura, pero solo como guia, toma lo que sirva, la prioridad es responder lo que la consigna dice, esto es solo una guia, ok? […]
 
 > […] que los titulos sean mas ejecutivos: "Que cobramos, cuanto queda..", "A quien le vendemos primero y a quien despues" no son titulos ejecutivos de una presentacion de Go to Market
