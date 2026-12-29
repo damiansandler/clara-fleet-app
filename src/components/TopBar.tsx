@@ -42,7 +42,7 @@ export function TopBar({ user, beside }: { user?: User; beside?: boolean }) {
         beside && 'lg:col-start-2',
       )}
     >
-      <div className={cn('flex h-full shrink-0 items-center lg:w-60 lg:bg-sidebar lg:px-6', beside && 'lg:hidden')}>
+      <div className={cn('flex h-full shrink-0 items-center lg:w-13 lg:justify-center lg:bg-sidebar', beside && 'lg:hidden')}>
         <Logo />
       </div>
       <CompanyName className={beside ? 'lg:pl-6' : 'lg:pl-3'} />
