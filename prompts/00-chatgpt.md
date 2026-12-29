@@ -21,9 +21,8 @@ Cuando presentes una cifra, indicá su fuente, período y denominador cuando cor
 Cerrá con tu juicio provisional sobre qué oportunidad o pregunta investigaría primero y qué evidencia te haría cambiar de opinión. El entregable de esta etapa es el discovery basado en los datos. La investigación externa, la definición del MVP, la construcción y las slides quedan para las etapas siguientes.
 ````
 
-**Why it mattered:** the report had to say which decision each question could change, what would contradict it, and what evidence would change its mind.
-
-**Result:** it found that the current system had approved every fill-up, three of them at stations the fleet had blocked. That led to the [dashboard to explore the files](01-discovery.md).
+**Why it mattered:** the report had to say what would contradict each finding, and what evidence would change its mind.
+**Result:** it found that the current system had approved every fill-up, three of them at stations the fleet had blocked.
 
 ### Who does each opportunity help, Clara or the fleet?
 Asks to split each opportunity between Clara and the company that owns the fleet, and to keep the findings as they were.
@@ -37,4 +36,4 @@ Asks to split each opportunity between Clara and the company that owns the fleet
 >
 > Mantene el contenido del informe que hiciste, o sea los hallazgos e insights, conclusiones, etc. Solamente re-enfoca esto un poco
 
-**Decision:** the app focuses on the opportunities for the fleet. The internal tools for Clara stayed out.
+**Decision:** the app focuses on the opportunities for the fleet, and the internal tools for Clara stayed out.

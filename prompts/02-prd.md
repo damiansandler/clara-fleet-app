@@ -8,9 +8,8 @@ Asks for a recommendation from four sources: the data analysis, my conclusions, 
 
 > […]
 
-**What happened:** it was built answer by answer. Claude raised the open questions, and I settled them one at a time: who the main user is, which roles there are, what gets rejected and what only gets a warning.
-
-**Result:** the [PRD](https://clara-fleet.up.railway.app/case/prd/), with a summary of the case at the start and the findings in an appendix. The next prompts are the ones that corrected it.
+**What happened:** Claude raised the open questions and I settled them one at a time, such as who the main user is and what gets rejected.
+**Result:** the [PRD](https://clara-fleet.up.railway.app/case/prd/), with a summary of the case at the start and the findings in an appendix.
 
 ### Two roles, or three?
 Proposes Admin and Driver, and asks whether Finance needs its own role.
@@ -18,7 +17,7 @@ Proposes Admin and Driver, and asks whether Finance needs its own role.
 **Prompt:**
 > me parece que debemos tener 2 Roles de usuarios: Admin que es el Gerente de la Flota y Conductor. Lo que me queda duda es si no deberiamos tener un Rol: Finanzas tmb?
 
-**Decision:** two roles. What Finance needs became a section for the Admin, called "Closing".
+**Decision:** two roles, and what Finance needs became a section for the Admin, called "Closing".
 
 ### Does the PRD cover everything the case asks for?
 The PRD had been presented as complete. Asks to check it against the brief. The mockup waited until this was solved.
@@ -52,9 +51,8 @@ Asks for a first version and a plan to build on it. Then questions where the pro
 
 > podriamos sumar todas las reglas en v2? o no tiene sentido?
 
-**Why it mattered:** the first version had to be small and still complete: load the data, ask for a fill-up and understand the decision.
-**What happened:** the features came from Clara's public demos, not from the brief. They stayed because each one helped with a point the brief does ask for.
-**What changed:** editing the rules moved up from V4 to V2, next to authorizing an exception. To make room, the accountant role and the export of fill-ups moved to V3.
+**What happened:** the features came from Clara's public demos, and stayed because each one helped with a point the brief does ask for.
+**What changed:** editing the rules moved up from V4 to V2, and the accountant role and the export of fill-ups moved to V3 to make room.
 
 ### Is this PRD for a person or for an AI agent?
 Says what is wrong with the PRD, compares two versions with one, and proposes a structure.
