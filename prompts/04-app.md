@@ -5,7 +5,7 @@ The app was built from the [PRD](https://clara-fleet.up.railway.app/case/prd/) a
 ### What testing found in the first version
 The tests were written with the results expected by the PRD and, for the second set of data, with results worked out by hand.
 
-| What failed | Why | What we changed |
+| What failed | Why | What changed |
 |---|---|---|
 | Two fill-ups with a repeated invoice showed as "Waiting" | They have no invoice of their own, and that was checked first | The repeated invoice is checked before the missing document |
 | A driver saw stations from two cities | The app listed those of the whole fleet | First the cities where that card was already used, then the rest of the fleet's |
@@ -15,7 +15,7 @@ The third one wasn't found by a test, but by going through the screens.
 
 ### What testing found in the second version
 
-| What happened | What we changed |
+| What happened | What changed |
 |---|---|
 | Confirming a repeated invoice on a fill-up with a different amount left a difference nobody asked about | The app asks a second question about that difference |
 | "Ask again" deleted every answer of the fill-up | It deletes only that answer and what depended on it |
@@ -30,7 +30,7 @@ Asks for English, Spanish and Portuguese.
 
 **Result:** V2 is in three languages, and V1 stayed in Spanish to compare.
 
-| What we found while testing | What we changed |
+| What testing found | What changed |
 |---|---|
 | "Clear what I did" didn't show on the start screen after only resolving fill-ups or changing rules | It shows after any change |
 | A number typed in Spanish changes value when read in English: 123.456 becomes 123,456 | When the language changes, the app rewrites the number so it keeps its value |

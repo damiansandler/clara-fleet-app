@@ -79,8 +79,8 @@ nuestra propia estrategia de Go-to-Market.
 ````
 
 **Result:** worked in part.
-**What happened:** when we checked the sources for the presentation, some facts were wrong. For example, two competitors already offered features the report said they lacked.
-**What we changed:** we corrected them, and left out what we couldn't verify.
+**What happened:** when the sources were checked for the presentation, some facts were wrong. For example, two competitors already offered features the report said they lacked.
+**What changed:** they were corrected, and what couldn't be verified was left out.
 
 [Read the research](https://clara-fleet.up.railway.app/case/research/market-and-competitors.pdf) (PDF, in Spanish).
 

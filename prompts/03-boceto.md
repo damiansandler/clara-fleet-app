@@ -25,8 +25,8 @@ Asks what one of the statuses means, and whether a filter is missing.
 > no falta entonces un filtro de "Aprobadas"?
 
 **Result:** failed twice.
-**What happened:** the list mixed the state of each fill-up with what this app would have decided. First we changed the names. Then we added another row of filters, which made it worse.
-**What we changed:** one row of filters and one state per fill-up. The comparison with the current system left the app, because it helps whoever evaluates the product, not the manager.
+**What happened:** the list mixed the state of each fill-up with what this app would have decided. First the names changed. Then came another row of filters, which made it worse.
+**What changed:** one row of filters and one state per fill-up. The comparison with the current system left the app, because it helps whoever evaluates the product, not the manager.
 
 ### Rejected, not blocked
 Asks whether "blocked" should be "rejected".
@@ -57,7 +57,7 @@ Asks what it means that a payment was authorized for a retired vehicle, and what
 
 **Result:** failed.
 **What happened:** the data was right, but the screen showed "Payment authorized" with a green tick next to the problem.
-**What we changed:** it now says what happened: it was paid anyway, and the vehicle had been retired since March 10.
+**What changed:** it now says what happened: it was paid anyway, and the vehicle had been retired since March 10.
 
 ### Charge, receipt and invoice
 Asks how a receipt differs from an invoice, and for a tooltip that explains each one in Brazil.

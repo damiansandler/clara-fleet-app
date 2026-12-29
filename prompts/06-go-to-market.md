@@ -15,8 +15,8 @@ Asks for a structure and a first draft in Clara's style, and says the research s
 > Quiero construir una base de conocimiento suficientemente profunda para tomar mis propias decisiones como Product Lead, cuestionar las hipótesis, identificar oportunidades, evaluar trade-offs y desarrollar una propuesta de Go-to-Market […]
 
 **Result:** worked as a first draft, with ten slides and the gaps marked in yellow.
-**What happened:** when we checked the sources, one argument fell apart. A single invoice didn't set Clara apart in Mexico, because a competitor already offers it.
-**What we changed:** the argument became financing the fill-up and closing all the spending in one place.
+**What happened:** when the sources were checked, one argument fell apart. A single invoice didn't set Clara apart in Mexico, because a competitor already offers it.
+**What changed:** the argument became financing the fill-up and closing all the spending in one place.
 
 ### Finish it with the second research
 Shares the second research, to finish the presentation with it.
@@ -26,7 +26,7 @@ Shares the second research, to finish the presentation with it.
 
 **Result:** failed on one number of the first draft.
 **What happened:** the first draft said that, in Mexico, payment revenue was enough to finance 64 days. It relied on revenue that doesn't exist there: the central bank publishes a 0% credit interchange for gas stations.
-**What we changed:** the pricing slide was redone with a fixed fee per vehicle. Assumptions are marked.
+**What changed:** the pricing slide was redone with a fixed fee per vehicle. Assumptions are marked.
 
 ### Make it tell a story
 Asks for a review of content and structure, with the thread of a professional go-to-market. Then shares a generic ten-slide structure, only as a guide.
@@ -37,4 +37,4 @@ Asks for a review of content and structure, with the thread of a professional go
 > aca tengo una estructura, pero solo como guia, toma lo que sirva, la prioridad es responder lo que la consigna dice, esto es solo una guia, ok?
 
 **Result:** worked. The story can be followed by reading only the titles.
-**What happened:** from the guide we took the one-sentence bet, the risks and the conditions to move forward. We left out the budget, because Clara's internal costs aren't public.
+**What happened:** the one-sentence bet, the risks and the conditions to move forward came from the guide. The budget was left out, because Clara's internal costs aren't public.
