@@ -1,0 +1,182 @@
+import { type ReactNode, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useApp } from '@/app-state'
+import { Actions, Alert, Button, Dialog } from '@/components/ui'
+import { buildModel, type Model } from '@/data/model'
+import { FILE_NAMES, readFiles, type ReadProblem, type ReadResult } from '@/data/read-files'
+import { readChosen } from '@/data/sample'
+import { dateRange, list, number } from '@/lib/format'
+
+type Good = Extract<ReadResult, { ok: true }>
+type Step =
+  | { name: 'choose' }
+  | { name: 'reading' }
+  | { name: 'bad'; problems: ReadProblem[] | null }
+  | { name: 'confirm'; result: Good; model: Model }
+  | { name: 'done'; result: Good; model: Model }
+
+export function UploadDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { t } = useTranslation()
+  const { replaceData } = useApp()
+  const [step, setStep] = useState<Step>({ name: 'choose' })
+  const folder = useRef<HTMLInputElement>(null)
+  const loose = useRef<HTMLInputElement>(null)
+
+  const close = () => {
+    onClose()
+    setStep({ name: 'choose' })
+  }
+  const read = async (input: HTMLInputElement) => {
+    const files = [...(input.files ?? [])]
+    input.value = '' // so choosing the same folder again works
+    if (!files.length) return
+    setStep({ name: 'reading' })
+    try {
+      const result = readFiles(await readChosen(files))
+      // The new data is worked out before touching the current one. If something fails, nothing changed.
+      if (result.ok) setStep({ name: 'confirm', result, model: buildModel(result.dataset) })
+      else setStep({ name: 'bad', problems: result.problems })
+    } catch {
+      setStep({ name: 'bad', problems: null })
+    }
+  }
+
+  const titles: Record<Step['name'], string> = {
+    choose: 'upload.title',
+    reading: 'upload.title',
+    bad: 'upload.badTitle',
+    confirm: 'upload.replaceTitle',
+    done: 'upload.okTitle',
+  }
+  const picker = (
+    <>
+      <input
+        ref={folder}
+        type="file"
+        multiple
+        hidden
+        data-testid="folder"
+        {...{ webkitdirectory: '' }}
+        onChange={(e) => read(e.currentTarget)}
+      />
+      <input ref={loose} type="file" multiple hidden data-testid="files" onChange={(e) => read(e.currentTarget)} />
+    </>
+  )
+
+  return (
+    <Dialog open={open} onClose={close} title={t(titles[step.name])}>
+      {picker}
+      {step.name === 'choose' && (
+        <>
+          <p>{t('upload.intro')}</p>
+          <div className="rounded-lg bg-muted px-4 py-3">
+            <p className="text-[13px] font-semibold">{t('upload.files')}</p>
+            <p className="text-[13px] text-muted-foreground">{FILE_NAMES.join(', ')}</p>
+          </div>
+          <p className="text-subtle-foreground">{t('upload.private')}</p>
+          <Actions>
+            <Button variant="secondary" onClick={close}>
+              {t('app.cancel')}
+            </Button>
+            <Button variant="secondary" onClick={() => loose.current?.click()}>
+              {t('upload.loose')}
+            </Button>
+            <Button onClick={() => folder.current?.click()}>{t('upload.folder')}</Button>
+          </Actions>
+        </>
+      )}
+
+      {step.name === 'reading' && <p role="status">{t('upload.reading')}</p>}
+
+      {step.name === 'bad' && (
+        <>
+          <Alert tone="destructive">
+            <ul className="grid gap-1">
+              {(step.problems ?? []).map((p) => (
+                <li key={JSON.stringify(p)}>{t(`upload.${p.kind}`, { ...p })}</li>
+              ))}
+              {!step.problems && <li>{t('upload.unreadable')}</li>}
+            </ul>
+          </Alert>
+          <p>{t('upload.keep')}</p>
+          <Actions>
+            <Button variant="secondary" onClick={close}>
+              {t('upload.stay')}
+            </Button>
+            <Button onClick={() => setStep({ name: 'choose' })}>{t('upload.again')}</Button>
+          </Actions>
+        </>
+      )}
+
+      {step.name === 'confirm' && (
+        <>
+          <p>{t('upload.found')}</p>
+          <Found {...step} />
+          <Alert tone="warning">
+            <p>{t('upload.deletes')}</p>
+          </Alert>
+          <Actions>
+            <Button variant="secondary" onClick={close}>
+              {t('app.cancel')}
+            </Button>
+            <Button
+              onClick={async () => {
+                await replaceData(step.result.dataset)
+                setStep({ ...step, name: 'done' })
+              }}
+            >
+              {t('upload.replace')}
+            </Button>
+          </Actions>
+        </>
+      )}
+
+      {step.name === 'done' && (
+        <>
+          <Found {...step} />
+          <Actions>
+            <Button onClick={close}>{t('app.done')}</Button>
+          </Actions>
+        </>
+      )}
+    </Dialog>
+  )
+}
+
+function Found({ result, model }: { result: Good; model: Model }) {
+  const { t } = useTranslation()
+  const { fleets, vehicles } = result.dataset
+  const used = new Set([...vehicles.map((v) => v.fleetId), ...model.purchases.map((p) => p.op.fleetId)])
+  const empty = fleets.filter((f) => !used.has(f.id))
+  const row = (label: string, value: ReactNode) => (
+    <div className="flex justify-between gap-4">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="text-right font-medium">{value}</dd>
+    </div>
+  )
+  const notes = [
+    ...result.skipped.map((s) => t('upload.skipped', { count: s.count, n: number(s.count), file: s.file })),
+    ...result.missingOptional.map((file) => t('upload.optional', { file })),
+    ...(result.unknownRules.length ? [t('upload.unknownRules', { rules: result.unknownRules.join(', ') })] : []),
+    ...(empty.length
+      ? [t('upload.emptyFleets', { count: empty.length, n: number(empty.length), list: list(empty.map((f) => f.name)) })]
+      : []),
+  ]
+  return (
+    <>
+      <dl className="grid gap-2 tabular-nums">
+        {row(t('upload.fleets'), number(fleets.length))}
+        {row(t('upload.vehicles'), number(vehicles.length))}
+        {row(t('upload.purchases'), number(model.purchases.length))}
+        {row(t('upload.dates'), dateRange(model.period.from, model.period.to))}
+      </dl>
+      {notes.length > 0 && (
+        <ul className="grid gap-1 text-[13px] text-subtle-foreground">
+          {notes.map((n) => (
+            <li key={n}>{n}</li>
+          ))}
+        </ul>
+      )}
+    </>
+  )
+}
