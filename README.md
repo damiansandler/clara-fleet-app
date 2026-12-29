@@ -55,7 +55,7 @@ All of them, with the options we turned down: [Product decisions (in Spanish)](d
 
 The plan for the next versions is in section 10 of the [product requirements](docs/04_PRD_MVP_Clara_Fleet.md).
 
-The first version is tagged `v1` and the second one `v2`.
+The first version is commit [defc003](https://github.com/damiansandler/clara-fleet-app/commit/defc003ce0fcd742063c0d9348b298b584a3eb69). The second one is the current code.
 
 ## Where everything is
 
