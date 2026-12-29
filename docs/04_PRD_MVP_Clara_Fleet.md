@@ -2,7 +2,7 @@
 
 **[Leer con mejor formato →](https://clara-fleet.up.railway.app/case/prd/)**
 
-**Autor: Damian Sandler · Versión 44 · 29 de diciembre de 2026**
+**Autor: Damian Sandler · Versión 45 · 29 de diciembre de 2026**
 
 Una app para controlar cada carga de combustible de una flota, desde el pedido del conductor hasta el asiento contable.
 
@@ -154,8 +154,8 @@ La métrica de control cuida que la principal no mejore a costa de dejar conduct
 
 Qué otra opción había en cada caso y por qué no se eligió. Lo que quedó afuera del producto está en la [sección 2](#2-la-solución).
 
-- **Todo está decidido, salvo lo que dice "propuesto".** Eso es lo recomendado y falta confirmarlo.
-- **La versión se aclara** solo cuando la función todavía no está en la app.
+- **Todas están decididas,** y casi todas ya están en la app.
+- **Las que todavía no están en la app llevan su versión,** V3 o V4.
 - **No todas las opciones se compararon en su momento.** Algunas son la alternativa más obvia y se agregaron al escribir esto, para que se entienda qué se eligió.
 
 ### Qué se descartó en las decisiones clave
@@ -167,7 +167,7 @@ El motivo de cada una está en la [sección 3](#3-las-decisiones-clave).
 | Controlar antes de pagar | Revisar después del pago | El sistema actual aprobó las 322 cargas. Con estas reglas se habrían frenado 18. |
 | Rechazar solo por algo que la empresa ya cargó | Rechazar ante cualquier duda, o solo avisar | De las 18, 7 van contra reglas marcadas "bloquear" y 11, contra otros datos que la empresa ya tenía |
 | Una persona puede destrabar un rechazo | Permitirlo siempre o nunca | Son tres motivos, y alcanzan a 9 de los 18 rechazos |
-| La excepción vale para un solo pedido y vence ese día (propuesto) | Subir el límite o apagar la regla | |
+| La excepción vale para un solo pedido y vence ese día | Subir el límite o apagar la regla | |
 | Dos etiquetas por carga | Una sola | En OP010250 los tres importes coinciden, pero el vehículo estaba retirado |
 | Nada dudoso pasa a la contabilidad | Exportar todo y corregir después | 286 de 322 cargas quedan listas sin que nadie las toque |
 | Un cambio de regla no toca lo ya decidido | Recalcular las decisiones anteriores | |
@@ -183,10 +183,10 @@ El motivo de cada una está en la [sección 3](#3-las-decisiones-clave).
 | Una sola app para todos los roles | Una app por rol | Todos trabajan sobre los mismos datos |
 | El rol se cambia desde la franja de demo | Cambiarlo desde el usuario, en la barra de arriba | Cambiar de rol es parte de la demo, no de la app |
 | Hay cuatro usuarios para elegir: el Admin y tres conductores | Los 85 conductores, con un buscador | Elección para la demo |
-| Los tres conductores son los primeros por orden alfabético con una asignación vigente (propuesto) | Dejar fijos los nombres del ejemplo | Esos nombres pueden no estar en otros datos |
-| Tres ejemplos para probar usan otros conductores (propuesto) | Usar solo los cuatro usuarios del botón "Rol" | En los datos, el límite bajo, el vehículo retirado y la tarjeta bloqueada les pasan a otras personas |
+| Los tres conductores son los primeros por orden alfabético con una asignación vigente | Dejar fijos los nombres del ejemplo | Esos nombres pueden no estar en otros datos |
+| Tres ejemplos para probar usan otros conductores | Usar solo los cuatro usuarios del botón "Rol" | En los datos, el límite bajo, el vehículo retirado y la tarjeta bloqueada les pasan a otras personas |
 | Portugués, español e inglés | Un solo idioma | Clara trabaja en México y Brasil, y el caso está en inglés |
-| El español usa "tú" y dice "placa" ("placa", propuesto) | "Vos" y "patente", como hasta la V2 | Uno de los dos mercados es México |
+| El español usa "tú" y dice "placa" | "Vos" y "patente", como hasta la V2 | Uno de los dos mercados es México |
 
 *Fuente de los roles: [página de Clara Fleet](https://www.clara.com/fleet), consultada el 28 de diciembre de 2026.*
 
@@ -195,7 +195,7 @@ El motivo de cada una está en la [sección 3](#3-las-decisiones-clave).
 | Decisión | Qué otra opción había | Por qué |
 |---|---|---|
 | Distancia, horas entre cargas, rendimiento, odómetro, combustible y asignación solo avisan | Rechazar también esos casos | Son señales para mirar, no pruebas. Hay 35 cargas con aviso. |
-| El importe alto solo avisa (propuesto) | Frenar la carga hasta que alguien apruebe | La empresa lo marcó "revisar", no "bloquear" |
+| El importe alto solo avisa | Frenar la carga hasta que alguien apruebe | La empresa lo marcó "revisar", no "bloquear" |
 | Sin pedido, la carga se aprueba si la tarjeta, el importe y la estación están bien | Rechazar todo lo que no tenga pedido | Pasa en 14 cargas: 10 nunca tuvieron pedido y 4 llegaron tarde por falta de señal |
 | Un pedido que llega tarde se une a la carga que ya existe (V4) | Tratarlo como un pedido nuevo | Evita un segundo pago |
 | Cada flota tiene sus reglas, y un cambio se puede aplicar a otras | Una sola regla para todas | Los archivos ya traen reglas por flota. El importe alto es R$ 2.900 en camiones y R$ 560 en livianos. |
@@ -211,10 +211,10 @@ El motivo de cada una está en la [sección 3](#3-las-decisiones-clave).
 | El período se elige con desde y hasta | Botones de 7, 30 y 90 días, como en Mobility | Los datos traen solo dos semanas, y las fechas salen de los archivos |
 | Tres métricas: gasto en cargas, precio por litro y vehículos con cargas | Gasto promedio por carga y comparación con el período anterior | El promedio mezcla camiones y autos, y no hay un período anterior en los datos |
 | "Gasto en cargas" en lugar de "Gasto en combustible" | Restar las compras de tienda | Incluye R$ 102,91 de tienda, así que el otro nombre no sería exacto |
-| "Mayor gasto" se muestra por flota (propuesto) | Mostrarlo por vehículo | Por vehículo las barras salen casi iguales |
+| "Mayor gasto" se muestra por flota | Mostrarlo por vehículo | Por vehículo las barras salen casi iguales |
 | "Por qué hay que revisar" está en Cargas | Ponerlo en el Dashboard | Sirve para filtrar la lista. Al Dashboard le alcanza con decir cuántas hay. |
 | Una ayuda explica cobro, recibo y factura, con su nombre en Brasil | Cambiar los nombres | Son tres comprobantes que se confunden fácil |
-| El estilo es el azul de la demo en español de Clara Fleet (aplicado, a confirmar) | El verde de la demo de Mobility | [Esa demo](https://www.clara.com/es-mx/fleet/demo/mobility/vehicles) dice "Así se verá la sección de flotas de Clara". No hay fechas que confirmen cuál es más nueva. |
+| El estilo es el azul de la demo en español de Clara Fleet | El verde de la demo de Mobility | [Esa demo](https://www.clara.com/es-mx/fleet/demo/mobility/vehicles) dice "Así se verá la sección de flotas de Clara". No hay fechas que confirmen cuál es más nueva. |
 | Los gráficos van en el verde de Mobility | El mismo azul del resto de la app | Elección de diseño |
 | La portada tiene fondo azul, el título "Explora Clara Fleet" y tres tarjetas | La pantalla de ingreso simple que había antes | Elección de diseño, a partir de la portada de la demo de Clara |
 | La portada aclara que es un prototipo y no un producto oficial | No aclararlo | La pantalla usa el logo de Clara |
@@ -227,9 +227,9 @@ El motivo de cada una está en la [sección 3](#3-las-decisiones-clave).
 |---|---|---|
 | Las etiquetas las pone la app | Que alguien las cargue a mano | Menos trabajo para el Admin |
 | Resolver es contestar una pregunta y dar un motivo | Un formulario para corregir datos | Es más rápido y queda registrado quién decidió y por qué |
-| La deuda es siempre lo que se cobró. Una diferencia va a una cuenta aparte. (propuesto) | Ajustar la deuda al importe de la factura | Lo cobrado se debe igual, y las líneas del asiento siempre suman cero |
+| La deuda es siempre lo que se cobró. Una diferencia va a una cuenta aparte. | Ajustar la deuda al importe de la factura | Lo cobrado se debe igual, y las líneas del asiento siempre suman cero |
 | Los litros del tanque propio van aparte y sin importe (V3) | Estimar un precio | Los datos no traen el precio |
-| La app avisa si falta combustible en un tanque, pero no dice que fue un robo (propuesto) | Marcarlo como pérdida | Hay una sola medición por tanque. En Joinville faltan 386,1 litros, con una tolerancia de 60. |
+| La app avisa si falta combustible en un tanque, pero no dice que fue un robo | Marcarlo como pérdida | Hay una sola medición por tanque. En Joinville faltan 386,1 litros, con una tolerancia de 60. |
 
 ### Tecnología
 
