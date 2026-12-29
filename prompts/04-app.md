@@ -21,17 +21,6 @@ Says where the app will be hosted, and asks whether a database is needed or goes
 
 **What I decided:** no database. The data stays in the browser. The cost is that two people can't see the same data on two devices, and a real product would need a server.
 
-### An agent framework, or none?
-Compares three frameworks and my own. Then asks for the pros and cons of using none.
-
-**Prompts:**
-> preciamos usar algun agentic software development frameowork como: https://github.com/addyosmani/agent-skills, https://github.com/obra/superpowers, https://github.com/mattpocock/skills o el mio propio: https://github.com/damiansandler/agentic-software-factory? o seria demasiado? […]
-
-> y no usar nada? y usarte solo a ti? que pro y cons tiene para esto?
-
-**What happened:** the first recommendation was my own framework. The second question changed it, because the PRD already defined what to build.
-**What I decided:** only Claude, with a short `CLAUDE.md`. The first rule in it is that the PRD is in charge.
-
 ### Where are the product decisions written down?
 Asks for the repo to explain the decisions, and not only hold the code.
 
