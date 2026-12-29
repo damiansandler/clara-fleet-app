@@ -2,7 +2,7 @@
 
 **[Leer con mejor formato →](https://clara-fleet.up.railway.app/case/prd/)**
 
-**Autor: Damian Sandler · Versión 46 · 29 de diciembre de 2026**
+**Autor: Damian Sandler · Versión 47 · 29 de diciembre de 2026**
 
 Una app para controlar cada carga de combustible de una flota, desde el pedido del conductor hasta el asiento contable.
 
@@ -10,7 +10,13 @@ Una app para controlar cada carga de combustible de una flota, desde el pedido d
 
 **Estado:** la V1 y la V2 están construidas y publicadas. [Abrir la app](https://clara-fleet-app.up.railway.app).
 
-**Cómo leerlo:** las siete secciones que siguen cuentan el producto. El [apéndice A](#apéndice-a-decisiones-de-producto) reúne las decisiones, con lo que se descartó. Los demás tienen el detalle para quien construye: [pantallas](#apéndice-b-pantallas), [reglas](#apéndice-c-reglas-de-decisión), [cierre](#apéndice-d-cierre-costos-y-tanques), [parte técnica](#apéndice-e-parte-técnica), [criterios de aceptación](#apéndice-f-criterios-de-aceptación), [hallazgos](#apéndice-g-hallazgos-en-los-datos) y [glosario](#apéndice-h-fuentes-y-glosario).
+**Cómo leerlo:** después de un resumen de lo que pide el caso, siete secciones cuentan el producto. El [apéndice A](#apéndice-a-decisiones-de-producto) reúne las decisiones, con lo que se descartó. Los demás tienen el detalle para quien construye: [pantallas](#apéndice-b-pantallas), [reglas](#apéndice-c-reglas-de-decisión), [cierre](#apéndice-d-cierre-costos-y-tanques), [parte técnica](#apéndice-e-parte-técnica), [criterios de aceptación](#apéndice-f-criterios-de-aceptación), [hallazgos](#apéndice-g-hallazgos-en-los-datos) y [glosario](#apéndice-h-fuentes-y-glosario).
+
+## Qué pide el caso
+
+Clara trabaja con empresas que tienen flotas en México y Brasil. El caso pide un prototipo que funcione: una app para manejar las cargas de combustible que una empresa con 500 vehículos prefiera antes que la que usa hoy. Tiene que cubrir la carga completa, desde decidir si se aprueba hasta pasar el gasto a la contabilidad, y también el costo de cada vehículo y los tanques propios.
+
+El caso trae datos inventados de una empresa de Brasil. La app tiene que funcionar con ellos y con los de otras flotas que lleguen en los mismos archivos. Lo demás se puede simular, si se aclara. La sección 2 muestra [los nueve puntos y dónde está resuelto cada uno](#qué-pidió-el-caso-y-dónde-está-resuelto).
 
 ## 1. El problema y para quién es
 
