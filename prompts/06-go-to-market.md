@@ -4,11 +4,12 @@
 **Output:** ten [slides](https://clara-fleet.up.railway.app/case/go-to-market/) on customers, price and the first 90 days.
 
 ### Start the presentation with the first research
-Asks for the structure and a first draft, based on [Deep Research 1](05-deep-research.md#deep-research-1-why-would-a-customer-switch-and-why-not): the market, the customers and the competitors.
+Asks for the structure and a first draft, based on [Deep Research 1](05-deep-research.md#deep-research-1-why-would-a-customer-switch-and-why-not): the market, the customers and the competitors. My request came first, followed by a brief prepared with ChatGPT.
 
 **Prompt:** (excerpt)
 > […] andá pensando el formato, estructura de la PPT, y comenzalo con lo que tengas […]
->
+
+**From the presentation brief:** (excerpt)
 > Uno de los entregables es una propuesta de Go-to-Market de máximo 10 slides que debe responder seis preguntas: […]
 >
 > Investigación 1 — Clara Fleet: Market & Go-to-Market Discovery
@@ -29,9 +30,9 @@ Asks for the structure and a first draft, based on [Deep Research 1](05-deep-res
 **Result:** a first draft of ten slides, with the figures still missing marked instead of guessed.
 
 ### The research informs my strategy, it doesn't decide it
-Two more parts of the brief for the presentation. They set what the research is for, and how to treat each piece of evidence.
+Two more parts of the brief for the presentation. They set what the research is for, and how to treat each piece of evidence. Prepared with ChatGPT.
 
-**Prompt:** (excerpt)
+**From the presentation brief:** (excerpt)
 > No quiero que las investigaciones definan automáticamente mi estrategia ni que generen todavía la presentación final.
 >
 > Quiero construir una base de conocimiento suficientemente profunda para tomar mis propias decisiones como Product Lead, cuestionar las hipótesis, identificar oportunidades, evaluar trade-offs y desarrollar una propuesta de Go-to-Market que sea:
@@ -48,7 +49,7 @@ Two more parts of the brief for the presentation. They set what the research is 
 >
 > La investigación es el input para la toma de decisiones, no un sustituto del criterio estratégico y de negocio […]
 
-**Prompt:** (excerpt)
+**From the presentation brief:** (excerpt)
 > Es fundamental distinguir entre:
 >
 > - Hechos verificables.

@@ -4,7 +4,7 @@
 **Output:** a report with findings, open questions and opportunities, split between Clara and the fleet. It went into [my conclusions](https://clara-fleet.up.railway.app/case/discovery/), together with the [data dashboard](01-discovery.md).
 
 ### Which questions could change a decision?
-Sets the limits of the first analysis: only the case files, a reason for each question, and a source for each number.
+Sets the limits of the first analysis: only the case files, a reason for each question, and a source for each number. Prepared with ChatGPT.
 
 **Prompt:**
 
