@@ -1,6 +1,6 @@
 # Guía de diseño y mapa del portal de Clara
 
-Fecha: 28 de diciembre de 2026. Es un documento aparte del PRD, que es el que manda.
+Es un documento aparte del PRD, que es el que manda.
 
 ## 1. Lo principal
 
@@ -415,7 +415,7 @@ Dirección base: https://www.clara.com/en-br/demo/. Muchas páginas son **captur
 
 ## 5. Funciones que podrían servir
 
-Es una propuesta del 28 de diciembre, anterior al PRD actual. El esfuerzo es una estimación.
+Es una propuesta anterior al PRD actual. El esfuerzo es una estimación.
 
 | # | Función vista en Clara | Dónde iría en nuestro prototipo | Esfuerzo | Propuesta |
 |---|---|---|---|---|
@@ -433,7 +433,7 @@ Es una propuesta del 28 de diciembre, anterior al PRD actual. El esfuerzo es una
 
 ## 6. Límites de este recorrido
 
-- Es una foto del 28 de diciembre de 2026. Las páginas pueden cambiar.
+- Es una foto de diciembre de 2026. Las páginas pueden cambiar.
 - Vi demos con datos de ejemplo, no una cuenta real.
 - No creé, aprobé, envié ni descargué nada. Solo cambié de rol y de tema, y abrí una pregunta sugerida del chat. Los cambios de rol y de tema los dejé como estaban.
 - No copié nombres de personas ni de empresas que aparecían en las pantallas.

@@ -2,7 +2,7 @@
 
 **[Leer con mejor formato →](https://clara-fleet.up.railway.app/case/prd/)**
 
-**Autor: Damian Sandler · Versión 47 · 29 de diciembre de 2026**
+**Autor: Damian Sandler**
 
 Una app para controlar cada carga de combustible de una flota, desde el pedido del conductor hasta el asiento contable.
 
@@ -210,7 +210,7 @@ El motivo de cada una está en la [sección 3](#3-las-decisiones-clave).
 | Portugués, español e inglés | Un solo idioma | Clara trabaja en México y Brasil, y el caso está en inglés |
 | El español usa "tú" y dice "placa" | "Vos" y "patente", como hasta la V2 | Uno de los dos mercados es México |
 
-*Fuente de los roles: [página de Clara Fleet](https://www.clara.com/fleet), consultada el 28 de diciembre de 2026.*
+*Fuente de los roles: [página de Clara Fleet](https://www.clara.com/fleet), consultada en diciembre de 2026.*
 
 ### Rechazos, avisos y excepciones
 
@@ -274,9 +274,9 @@ El motivo de cada una está en la [sección 3](#3-las-decisiones-clave).
 | Una carga que no pasaba decía "Bloqueada" | Dice "Rechazada". "Bloqueada" queda para tarjetas y estaciones. | Una misma palabra nombraba dos cosas distintas |
 | Las reglas se editaban en la V4 | Se editan en la V2 | Ver una regla, cambiarla y autorizar una excepción son parte de lo mismo |
 | El rol Contador y exportar las cargas entraban en la V2 | Pasan a la V3 | Hacer lugar a la edición de reglas. Son útiles, pero no cambian la historia principal. |
-| Los tres idiomas llegaban en la V5 | Están desde la V2 | Se adelantaron el 29 de diciembre |
+| Los tres idiomas llegaban en la V5 | Están desde la V2 | Se adelantaron |
 | "Reglas" estaba dentro de Flota | Es una sección propia del menú | Se encuentra más fácil |
-| Los gráficos iban solo si sobraba tiempo | Entraron en la V1 | Suman a la parte visual |
+| Los gráficos eran opcionales | Entraron en la V1 | Suman a la parte visual |
 | La pantalla principal se llamaba "Resumen" y tenía más tarjetas | Se llama "Dashboard" y tiene dos | Sacar lo que no ayuda a decidir qué hacer |
 | El conductor tenía que llamar al Admin para destrabar una carga | La pide desde la app | No depender de un llamado. El teléfono queda como respaldo. |
 | "Subir datos" estaba en la vista del Admin | Está en la portada | Subir archivos es parte de la demo, no una tarea del gerente |

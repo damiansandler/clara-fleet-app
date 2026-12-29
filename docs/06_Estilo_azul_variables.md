@@ -1,6 +1,6 @@
 # Estilo azul de Clara: variables y contraste
 
-29 de diciembre de 2026. Es el estilo que usa la app. Reemplaza los colores y las formas de la [guía de diseño](05_Guia_de_diseno_Clara.md), que describe el verde anterior.
+Es el estilo que usa la app. Reemplaza los colores y las formas de la [guía de diseño](05_Guia_de_diseno_Clara.md), que describe el verde anterior.
 
 Origen: https://www.clara.com/es-mx/fleet/demo/mobility/vehicles. Los valores están leídos del CSS, salvo los marcados como ajuste nuestro.
 
