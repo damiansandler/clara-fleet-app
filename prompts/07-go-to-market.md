@@ -2,13 +2,11 @@
 
 The prompts for the market research are in [06-deep-research.md](06-deep-research.md). These are the ones for Claude, to build the [presentation](https://clara-fleet.up.railway.app/case/go-to-market/).
 
-### Start with what we had
+### A first draft
 Asks for a structure and a first draft in Clara's style, and says the research should inform my decisions, not make them. The original goes on with an outline of both researches.
 
 **Prompt:** (excerpt)
-> no esta todo el discovery terminado pero hay bastante
->
-> anda pensando el formato, estructura de la ppt, y comenzalo con lo que tengas, usando el branding de clara por supuesto
+> […] anda pensando el formato, estructura de la ppt, y comenzalo con lo que tengas, usando el branding de clara por supuesto
 >
 > […]
 >
@@ -21,16 +19,14 @@ Asks for a structure and a first draft in Clara's style, and says the research s
 **What we changed:** the argument became financing the fill-up and closing all the spending in one place.
 
 ### Finish it with the second research
-Asks to finish the presentation with the second research, answer everything, and leave a list of decisions for me to review.
+Shares the second research, to finish the presentation with it.
 
-**Prompts:**
-> te paso mientras tanto la 2da investigacion para la ppt de go to market asi la terminas?
-
-> responde vos todo, y luego dejame las decisiones que deberia revisar
+**Prompt:**
+> te paso […] la 2da investigacion para la ppt de go to market asi la terminas?
 
 **Result:** failed on one number of the first draft.
 **What happened:** Claude had calculated that, in Mexico, payment revenue was enough to finance 64 days. It relied on revenue that doesn't exist there: the central bank publishes a 0% credit interchange for gas stations.
-**What we changed:** the pricing slide was redone with a fixed fee per vehicle. Assumptions are marked, and Claude left a list of decisions to review, in order of importance.
+**What we changed:** the pricing slide was redone with a fixed fee per vehicle. Assumptions are marked.
 
 ### Make it tell a story
 Asks for a review of content and structure, with the thread of a professional go-to-market. Then shares a generic ten-slide structure, only as a guide.
@@ -41,15 +37,15 @@ Asks for a review of content and structure, with the thread of a professional go
 > aca tengo una estructura, pero solo como guia, toma lo que sirva, la prioridad es responder lo que la consigna dice, esto es solo una guia, ok?
 
 **Result:** worked. The story can be followed by reading only the titles.
-**What happened:** from the guide we took the one-sentence bet, the risks and the conditions to move forward. We left out the budget, because we would have had to make it up.
+**What happened:** from the guide we took the one-sentence bet, the risks and the conditions to move forward. We left out the budget, because Clara's internal costs aren't public.
 
 ### A cover with too much text
-Asks for a clean cover, more natural writing, the Brazil slides in Spanish and more executive titles.
+Asks for a clean cover, the Brazil slides in Spanish and more executive titles.
 
 **Prompt:**
 > la presentacion de Clara, necesito que la caratula no tenga tanta info, las presentaciones no usan la caratula para poner un monton de texto
 >
-> necesito que uses /humanize-writing:humanize-writing para ver si tenes que humanizar algun texto
+> […]
 >
 > necesito que las slides de de Brasil sean en español
 >
@@ -66,7 +62,5 @@ Asks how much work it would be to show the slides online and still download the 
 > Cual es el esfuerzo de que la PPT de Go to market, sea una pagina como el flujo de la tarjeta, que se vea bien que son 10 slides, como si uno viera que es un PDF, pero que sea online, y que tenga un boton de exportar a PDF y al exportarse se vea tal cual es el PDF que tenemos ahora?
 >
 > […]
->
-> No hagas nada, solo deciem el esfuerzo, y tene en cuenta que tengo que iterar mas esa PPT.
 
 **Result:** worked. The page and the PDF come from the same source, so one change updates both.

@@ -36,7 +36,7 @@ Asks for Spanish and English, no password, no "Prototype" bar at the top and an 
 >
 > installa el skill de https://github.com/emilkowalski/skills para hacer una animacion similar a la que tiene clara
 
-> […] podes hacer la landing tmb en portugues mientrs tanto?
+> […] podes hacer la landing tmb en portugues […]?
 
 **Result:** worked. The site is in three languages, and "See demo" opens the app in the one the person was reading. The prototype notice moved to the footer.
 

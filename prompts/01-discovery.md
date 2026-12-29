@@ -43,7 +43,7 @@ Asks what each term means and who pays or earns each amount.
 Asks whether a finding was mixing Clara's revenue with the fleet's costs.
 
 **Prompt:**
-> no me refiero a eso, me refiero a este insight. Esta bien presentado? Esta bien calculado? no estamos mezclando ganancias de Clara con costos de la flota?
+> […] me refiero a este insight. Esta bien presentado? Esta bien calculado? no estamos mezclando ganancias de Clara con costos de la flota?
 
 **Result:** failed at first.
 **What happened:** the finding subtracted costs from a revenue and concluded that someone was losing money. The math was right, but no file says who earns that revenue or who pays those costs. Claude defended the finding at first, and only admitted the problem after comparing it with another agent's analysis.
