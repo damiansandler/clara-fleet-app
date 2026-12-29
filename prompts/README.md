@@ -1,6 +1,6 @@
 # Prompts
 
-The main prompts behind this case, by stage, in their original Spanish. Each stage opens with what it started from and what it handed on. "[…]" marks a cut.
+The main prompts behind this case, by stage, in Spanish. Mine are in the Spanish I speak, with "vos"; the refined versions use "tú", like the app. Each stage opens with what it started from and what it handed on. "[…]" marks a cut.
 
 - The **prompts** are the ones I used, including the ones that failed.
 - A **brief** marked "Prepared with Claude" was used too. It was put together with Claude, and the note above each one says from what.
@@ -27,5 +27,5 @@ The main prompts behind this case, by stage, in their original Spanish. Each sta
 | [Defining the product](02-prd.md#does-the-prd-cover-everything-the-case-asks-for) | The first PRD fully covered three of the nine points in the brief | Ask for a line-by-line comparison with the brief, not whether it's complete |
 | [Defining the product](02-prd.md#is-a-fill-up-ready-if-we-dont-know-which-vehicle-it-was) | Six fill-ups counted as ready when their vehicle was in doubt | Get a second opinion, and recalculate any number it questions |
 | [Clickable mockup](03-boceto.md#do-these-statuses-say-what-really-happened) | A second row of filters made the list harder to read | Ask what each status is for before asking for another filter |
-| [Deep Research for go-to-market](05-deep-research.md#deep-research-1-why-would-a-customer-switch-and-why-not) | The report said two competitors lacked features they already offered | Ask for sources, and open the ones behind each key claim |
+| [Deep Research for go-to-market](05-deep-research.md#deep-research-1-why-would-a-customer-switch-and-why-not) | The report said two competitors lacked features they already offered | Asking for sources wasn't enough: open the ones behind each key claim |
 | [Go-to-market presentation](06-go-to-market.md#the-research-informs-my-strategy-it-doesnt-decide-it) | A calculation used payment revenue that doesn't exist in Mexico | Check each input at its source before building on the result |

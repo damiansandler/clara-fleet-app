@@ -37,7 +37,7 @@ A review of the card flow, run once it was already published. It sets the source
 ### Do all the deliverables say the same?
 The same data feeds the PRD, the app, the presentation and the card flow, and one count had been made in two ways.
 
-**Proposed, not used:** written afterwards with Claude. It is the check I would add before sharing the case.
+**Proposed, not used:** written afterwards with Claude. It is a check I would build into the process from the start.
 
 > Compara las cifras del PRD, la app, la presentación y el flujo de la tarjeta.
 >
