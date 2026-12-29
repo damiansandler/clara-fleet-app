@@ -36,7 +36,7 @@ What you do stays in your browser. Nobody else sees it.
 I decided the product. Claude proposed options and wrote the code and its tests. It took five steps, and each one links to its [prompts](prompts/README.md), including the ones that failed (in Spanish).
 
 1. **[Discovery](prompts/01-discovery.md).** A [data explorer](https://claude.ai/artifact/MPTYr3kC13ef9SgnCNgJQh) to understand the files, the product and the business, and to find opportunities for the fleet manager, the driver, finance and Clara's internal team. It is a working tool that keeps facts apart from hypotheses. It opens in Spanish and can be switched to English.
-2. **[Requirements](prompts/02-prd.md).** The [product requirements](docs/04_PRD_MVP_Clara_Fleet.md), checked against the brief point by point.
+2. **[PRD](prompts/02-prd.md).** The [product requirements document](docs/04_PRD_MVP_Clara_Fleet.md), checked against the brief point by point.
 3. **[Clickable mockup](prompts/03-boceto.md).** Five screens without calculations, to settle the design before writing code.
 4. **[First version](prompts/04-v1.md).** Request a fill-up, decide it and see the spending.
 5. **[Second version](prompts/05-v2.md).** Exceptions, answers to fill-ups in doubt, closing, rules and three languages.
@@ -79,7 +79,7 @@ All of them, with the options we turned down: [Product decisions](docs/07_Decisi
 | **Upload data** | Any folder with the same files. It says if something is missing | Real |
 | **Sign in** | Choose the manager or a driver | Simulated, without a password |
 
-**Not in this version:** cost per vehicle and driver, the fuel tanks section, an accountant role, exporting the list of fill-ups, voice and message requests, and offline use. The [proposed plan](docs/04_PRD_MVP_Clara_Fleet.md#10-plan-por-versiones) is in section 10 of the product requirements.
+**Not in this version:** cost per vehicle and driver, the fuel tanks section, an accountant role, exporting the list of fill-ups, voice and message requests, and offline use. The [proposed plan](docs/04_PRD_MVP_Clara_Fleet.md#10-plan-por-versiones) is in section 10 of the PRD.
 
 ## Where everything is
 
@@ -88,7 +88,7 @@ All of them, with the options we turned down: [Product decisions](docs/07_Decisi
 | Prototype | [Open the app](https://clara-fleet-app.up.railway.app/?lang=en), or [run it on your computer](#run-it-on-your-computer) |
 | Website that presents it | [clara-fleet.up.railway.app](https://clara-fleet.up.railway.app) |
 | Prompts, including the ones that failed | [prompts/](prompts/README.md) (in Spanish) |
-| Product requirements, with the plan for the next versions | [docs/04](docs/04_PRD_MVP_Clara_Fleet.md) (in Spanish) |
+| PRD with release plan | [docs/04](docs/04_PRD_MVP_Clara_Fleet.md) (in Spanish) |
 | Product decisions | [docs/07](docs/07_Decisiones_de_producto.md) (in Spanish) |
 | Design guide and current colors | [docs/05](docs/05_Guia_de_diseno_Clara.md) and [docs/06](docs/06_Estilo_azul_variables.md) (in Spanish) |
 

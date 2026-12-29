@@ -2,7 +2,7 @@
 
 ## How the numbers were checked
 
-- The 322 fill-ups of the case give the results worked out in the [product requirements](04_PRD_MVP_Clara_Fleet.md): 269 approved, 35 with an alert and 18 rejected.
+- The 322 fill-ups of the case give the results worked out in the [PRD](04_PRD_MVP_Clara_Fleet.md): 269 approved, 35 with an alert and 18 rejected.
 - Answering every fill-up in doubt leaves 311 ready, 9 waiting for a document and 2 cancelled. The entries of each one add up to zero and match what was charged.
 - A second folder, with other fleets, dates, rules and time offset, gives results worked out by hand. No fleet, date or fill-up of the case is written into the code.
 - With six times the data (546 vehicles and 36,954 events), it reads and calculates everything in about half a second on the machine where it was built.
@@ -31,4 +31,4 @@ The tests run on every push, in [ci.yml](../.github/workflows/ci.yml).
 
 ## Versions
 
-The first version is commit [defc003](https://github.com/damiansandler/clara-fleet-app/commit/defc003ce0fcd742063c0d9348b298b584a3eb69). The second one is the current code. The plan for the next ones is in section 10 of the [product requirements](04_PRD_MVP_Clara_Fleet.md).
+The first version is commit [defc003](https://github.com/damiansandler/clara-fleet-app/commit/defc003ce0fcd742063c0d9348b298b584a3eb69). The second one is the current code. The plan for the next ones is in section 10 of the [PRD](04_PRD_MVP_Clara_Fleet.md).
