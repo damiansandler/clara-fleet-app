@@ -1,4 +1,4 @@
-# 7. Card flow
+# 8. Card flow
 
 The prompts for Claude to build the [card flow](https://clara-fleet.up.railway.app/case/card-diagram/).
 
