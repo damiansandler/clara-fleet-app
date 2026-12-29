@@ -48,7 +48,7 @@ export function SpendingOverTime({ data, period }: { data: Spending; period: Per
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={data.byDay} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} accessibilityLayer={false}>
             <CartesianGrid vertical={false} stroke="var(--border)" />
-            <XAxis dataKey="day" tickFormatter={day} tick={axis} tickLine={false} axisLine={{ stroke: 'var(--border-strong)' }} minTickGap={16} />
+            <XAxis dataKey="day" tickFormatter={day} tick={axis} tickLine={false} axisLine={{ stroke: 'var(--border-strong)' }} interval="equidistantPreserveStart" minTickGap={8} />
             <YAxis tickFormatter={short} tick={axis} tickLine={false} axisLine={false} width={58} />
             <Tooltip
               cursor={accumulated ? { stroke: 'var(--foreground)' } : { fill: 'var(--accent)' }}
