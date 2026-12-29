@@ -20,7 +20,6 @@
   },
   "demo": {
     "role": "Rol",
-    "choose": "Elegir",
     "adminAbout": "Ve todas las flotas"
   },
   "bar": {
@@ -32,7 +31,6 @@
     "language": "Idioma",
     "later": "más adelante",
     "help": "Ayuda",
-    "demoUser": "Usuario demo",
     "user": "Usuario:",
     "admin": "Admin"
   },
@@ -81,25 +79,23 @@
   "category": { "fuel": "combustible", "shop": "tienda" },
   "channel": { "app": "desde la app", "message": "por mensaje", "voice": "por voz" },
   "entry": {
+    "title": "Explora <0>Clara</0> Fleet",
     "tagline": "Controlá cada carga de combustible, desde el pedido hasta la factura.",
     "loadedSample": "Datos cargados: ejemplo del caso",
     "loadedOwn": "Datos cargados: los que subiste",
     "upload": "Subir datos",
-    "uploadNote": "Subir archivos es parte de la demo. En la vida real los datos llegarían solos.",
+    "uploadText": "Probá la app con otra carpeta que tenga los mismos archivos. En la vida real los datos llegarían solos.",
     "back": "Borrar lo hecho y volver al ejemplo",
     "backTitle": "¿Volver a los datos de ejemplo?",
     "backText": "Se borran los pedidos, los límites que cambiaste y los datos que hayas subido.",
     "backConfirm": "Volver al ejemplo",
     "how": "¿Cómo querés entrar?",
-    "noPassword": "Es un ingreso de demostración, sin contraseña.",
-    "admin": "Admin de flota",
-    "adminText": "Ve qué necesita atención, qué se rechazó y por qué. En computadora.",
     "enterAdmin": "Entrar como Admin",
+    "adminText": "Ve qué necesita atención, qué se rechazó y por qué. Mejor en computadora.",
+    "enterDriver": "Entrar como Conductor",
+    "driverText": "Pide una carga y sabe si puede pagar. Elegí quién sos:",
     "driver": "Conductor",
-    "driverText": "Pide una carga y sabe si puede pagar. En el celular.",
-    "who": "¿Quién sos?",
-    "noDrivers": "Estos datos no traen conductores con una tarjeta y un vehículo asignados.",
-    "enterDriver": "Entrar como Conductor"
+    "noDrivers": "Estos datos no traen conductores con una tarjeta y un vehículo asignados."
   },
   "upload": {
     "title": "Subir datos",

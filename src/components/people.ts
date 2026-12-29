@@ -12,6 +12,8 @@ export interface Person {
   about: string
 }
 
+export const driverPath = (id: string) => `conductor/${encodeURIComponent(id)}`
+
 /** The demo offers a few drivers, not all of them: the first ones by name in the loaded data. */
 const OFFERED = 3
 
@@ -30,8 +32,8 @@ export function usePeople(): Person[] {
 }
 
 /** Also finds the drivers that are not offered: some cases to try belong to one of them. */
-export function useDriverName(user?: User) {
+export function useDriverName(user: User) {
   const { model } = useApp()
-  const id = user?.role === 'driver' ? user.id : null
+  const id = user.role === 'driver' ? user.id : null
   return useMemo(() => drivers(model).find((d) => d.id === id)?.name, [model, id])
 }

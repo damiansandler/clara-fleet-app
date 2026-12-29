@@ -27,7 +27,9 @@ const samples = await Promise.all(
     return `<script type="text/plain" id="sample:${name}">${text}</script>`
   }),
 )
-const page = await readFile(`${out}index.html`, 'utf8')
+// The plugin leaves the tab icon out, as a separate file.
+const icon = await readFile(new URL('src/assets/favicon.png', root), 'base64')
+const page = (await readFile(`${out}index.html`, 'utf8')).replace(/(<link rel="icon"[^>]*href=")[^"]*/, `$1data:image/png;base64,${icon}`)
 const at = page.indexOf('<div id="root">')
 await mkdir(out, { recursive: true })
 await writeFile(`${out}clara-fleet.html`, page.slice(0, at) + samples.join('\n') + '\n' + page.slice(at))

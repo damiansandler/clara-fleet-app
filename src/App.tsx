@@ -59,8 +59,10 @@ function Screens() {
   const user: User | undefined =
     area === 'admin' ? { role: 'admin' } : area === 'conductor' && section ? { role: 'driver', id: section } : undefined
 
+  if (!user) return <Entry />
+
   const screen = () => {
-    if (user?.role === 'admin') {
+    if (user.role === 'admin') {
       if (section === 'cargas') return id ? <Detail key={id} id={id} /> : <Purchases />
       if (section === 'reglas') {
         return <Rules fleetId={query.get('flota') ?? ''} rule={query.get('regla') ?? ''} from={query.get('carga') ?? ''} />
@@ -70,7 +72,7 @@ function Screens() {
     return (
       <>
         <TopBar user={user} />
-        {user ? <Driver driverId={user.id} requestId={id} /> : <Entry />}
+        <Driver driverId={user.id} requestId={id} />
       </>
     )
   }
