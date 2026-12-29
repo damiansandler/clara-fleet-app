@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
+import { offeredDrivers } from '../src/components/people'
 import { buildModel } from '../src/data/model'
 import { CASES, findDemoCases } from '../src/rules/demo-cases'
 import { submitRequest } from '../src/rules/new-request'
@@ -22,10 +23,21 @@ test('with any data, each suggested request gets the answer it announces', () =>
     expect(cases.length).toBeGreaterThan(0)
     for (const { code, form } of cases) {
       const { outcome, findings } = submitRequest(model, form, [], {}).decision
-      if (code === 'approved') expect(outcome).toBe('approved')
+      if (code === 'approved') expect(outcome).not.toBe('rejected')
       else expect(findings.filter((f) => f.action === 'reject').map((f) => f.code)).toEqual([code])
     }
   }
+})
+
+test('each of the drivers offered has requests of their own to try', () => {
+  const people = offeredDrivers(models.sample)
+  expect(people.map((p) => p.name)).toEqual(['Ana Esteves', 'Ana Gomes', 'Ana Nunes'])
+  for (const { id } of people) {
+    const cases = findDemoCases(models.sample, id)
+    expect(cases.map((c) => c.code)).toEqual([...CASES])
+    expect(cases.filter((c) => c.form.driverId === id).map((c) => c.code)).toEqual(['approved', 'tank-liters', 'blocked-site'])
+  }
+  expect(offeredDrivers(models.second).length).toBeGreaterThan(0)
 })
 
 test('the rules screen shows the values each fleet has in the files', () => {

@@ -1,34 +1,37 @@
 import { useMemo } from 'react'
 import { useApp } from '@/app-state'
+import type { Model } from '@/data/model'
 import { drivers } from '@/rules/new-request'
 
-const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+export type User = { role: 'admin' } | { role: 'driver'; id: string }
 
 export interface Person {
   id: string
   name: string
   /** Vehicles they can use, with their plates */
   about: string
-  /** Plate and fleet, to tell apart two people with the same name */
-  short: string
-  search: string
 }
 
-/** The drivers in the loaded data. */
+/** The demo offers a few drivers, not all of them: the first ones by name in the loaded data. */
+const OFFERED = 3
+
+export function offeredDrivers(model: Model): Person[] {
+  return drivers(model)
+    .slice(0, OFFERED)
+    .map((d) => {
+      const vehicles = [...new Set(d.options.map((o) => o.vehicleId))].map((id) => model.look.vehicles.get(id)!)
+      return { id: d.id, name: d.name, about: vehicles.map((v) => `${v.model} · ${v.plate}`).join(' / ') }
+    })
+}
+
 export function usePeople(): Person[] {
   const { model } = useApp()
-  return useMemo(
-    () =>
-      drivers(model).map((d) => {
-        const vehicles = [...new Set(d.options.map((o) => o.vehicleId))].map((id) => model.look.vehicles.get(id)!)
-        const cards = d.options.map((o) => model.look.cards.get(o.cardId)?.fleetId)
-        const fleets = model.data.fleets.filter((f) => cards.includes(f.id)).map((f) => f.name)
-        const about = vehicles.map((v) => `${v.model} · ${v.plate}`).join(' / ')
-        const short = [vehicles.map((v) => v.plate).join(' / '), ...fleets].join(' · ')
-        return { id: d.id, name: d.name, about, short, search: plain(`${d.name} ${about} ${short}`) }
-      }),
-    [model],
-  )
+  return useMemo(() => offeredDrivers(model), [model])
 }
 
-export const matches = (person: Person, search: string) => person.search.includes(plain(search.trim()))
+/** Also finds the drivers that are not offered: some cases to try belong to one of them. */
+export function useDriverName(user?: User) {
+  const { model } = useApp()
+  const id = user?.role === 'driver' ? user.id : null
+  return useMemo(() => drivers(model).find((d) => d.id === id)?.name, [model, id])
+}

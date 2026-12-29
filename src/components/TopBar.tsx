@@ -1,5 +1,4 @@
-import { Building2, Check, ChevronDown, CircleHelp, CircleUserRound, Globe, LogOut } from 'lucide-react'
-import { DropdownMenu, Popover } from 'radix-ui'
+import { Building2, ChevronDown, CircleHelp, CircleUserRound, Globe } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
@@ -7,12 +6,10 @@ import logo from '@/assets/clara-symbol.png'
 import { companyOf } from '@/data/company'
 import { cn } from '@/lib/cn'
 import { number } from '@/lib/format'
-import { go } from '@/lib/router'
-import { matches, usePeople } from './people'
+import { ChoiceMenu } from './ChoiceMenu'
+import { useDriverName, type User } from './people'
 import { DecisionBadge, StateBadge } from './state-badge'
-import { Dialog, Field } from './ui'
-
-export type User = { role: 'admin' } | { role: 'driver'; id: string }
+import { Dialog } from './ui'
 
 /** The only one with its texts written is Spanish. */
 const LANGUAGES = [
@@ -29,7 +26,6 @@ export const Logo = () => {
 const action =
   'flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-md px-2.5 hover:bg-accent data-[state=open]:bg-accent max-lg:w-11 max-lg:px-0 max-lg:hover:bg-white/12 max-lg:data-[state=open]:bg-white/12'
 const icon = { className: 'size-[18px] shrink-0', strokeWidth: 1.5, 'aria-hidden': true }
-const floating = 'z-50 rounded-lg border border-border-strong bg-popover text-popover-foreground shadow-menu'
 
 /** `beside`: on a computer the logo is already in the menu on the left. */
 export function TopBar({ user, beside }: { user?: User; beside?: boolean }) {
@@ -49,7 +45,7 @@ export function TopBar({ user, beside }: { user?: User; beside?: boolean }) {
       <div className="ml-auto flex shrink-0 items-center lg:gap-1">
         <Language />
         <Help />
-        <UserMenu user={user} />
+        <UserName user={user} />
       </div>
     </header>
   )
@@ -85,33 +81,17 @@ function Language() {
   const { t, i18n } = useTranslation()
   const now = LANGUAGES.find((l) => l.code === i18n.language) ?? LANGUAGES[0]
   return (
-    <DropdownMenu.Root modal={false}>
-      <DropdownMenu.Trigger className={cn(action, 'lg:font-medium lg:text-link')} aria-label={`${t('bar.language')}: ${now.name}`}>
+    <ChoiceMenu
+      value={now.code}
+      choices={LANGUAGES.map((l) => ({ value: l.code, name: l.name, lang: l.code, off: l.ready ? undefined : t('bar.later') }))}
+      onChoose={(code) => void i18n.changeLanguage(code)}
+    >
+      <button type="button" className={cn(action, 'lg:font-medium lg:text-link')} aria-label={`${t('bar.language')}: ${now.name}`}>
         <Globe {...icon} />
         <span className="max-lg:hidden">{now.name}</span>
         <ChevronDown className="size-4 max-lg:hidden" strokeWidth={1.5} aria-hidden />
-      </DropdownMenu.Trigger>
-      <DropdownMenu.Portal>
-        <DropdownMenu.Content align="end" sideOffset={4} collisionPadding={12} className={cn(floating, 'min-w-60 p-1.5')}>
-          <DropdownMenu.RadioGroup value={now.code} onValueChange={(code) => void i18n.changeLanguage(code)}>
-            {LANGUAGES.map((l) => (
-              <DropdownMenu.RadioItem
-                key={l.code}
-                value={l.code}
-                disabled={!l.ready}
-                className="flex min-h-10 cursor-pointer items-center gap-2 rounded-sm px-2.5 outline-none data-disabled:cursor-default data-disabled:text-subtle-foreground data-highlighted:bg-accent"
-              >
-                <span lang={l.code}>{l.name}</span>
-                {!l.ready && <span className="ml-auto text-[13px]">{t('bar.later')}</span>}
-                <DropdownMenu.ItemIndicator className="ml-auto">
-                  <Check className="size-4" aria-hidden />
-                </DropdownMenu.ItemIndicator>
-              </DropdownMenu.RadioItem>
-            ))}
-          </DropdownMenu.RadioGroup>
-        </DropdownMenu.Content>
-      </DropdownMenu.Portal>
-    </DropdownMenu.Root>
+      </button>
+    </ChoiceMenu>
   )
 }
 
@@ -159,93 +139,18 @@ function Help() {
   )
 }
 
-function UserMenu({ user }: { user?: User }) {
+/** Who is using the app. It is changed from the strip of the demo, above. */
+function UserName({ user }: { user?: User }) {
   const { t } = useTranslation()
-  const people = usePeople()
-  const [open, setOpen] = useState(false)
-  const [search, setSearch] = useState('')
-  const person = user?.role === 'driver' ? people.find((p) => p.id === user.id) : undefined
-  const name = user?.role === 'admin' ? t('bar.admin') : (person?.name ?? t('bar.demoUser'))
-  const shown = people.filter((p) => matches(p, search))
-
-  const change = (next: boolean) => {
-    setOpen(next)
-    if (next) setSearch('')
-  }
-  const enter = (path: string) => {
-    change(false)
-    go(path)
-  }
-  const row = (key: string, title: string, about: string, current: boolean, path: string) => (
-    <button
-      key={key}
-      type="button"
-      aria-current={current || undefined}
-      onClick={() => enter(path)}
-      className={cn('flex min-h-11 w-full items-center gap-2 rounded-sm px-2.5 py-1.5 text-left hover:bg-accent', current && 'bg-accent')}
-    >
-      <span className="min-w-0 flex-1">
-        <b className="block truncate font-semibold">{title}</b>
-        <span className="block truncate text-[13px] text-subtle-foreground">{about}</span>
-      </span>
-      {current && <Check className="size-4 shrink-0" aria-hidden />}
-    </button>
-  )
-
+  const driver = useDriverName(user)
+  const name = user?.role === 'admin' ? t('bar.admin') : (driver ?? t('bar.demoUser'))
   return (
-    <Popover.Root open={open} onOpenChange={change}>
-      <Popover.Trigger className={action} aria-label={t('bar.user', { name })}>
-        <CircleUserRound {...icon} />
-        <span className="max-w-44 truncate max-lg:hidden">{name}</span>
-        <ChevronDown className="size-4 shrink-0 max-lg:hidden" strokeWidth={1.5} aria-hidden />
-      </Popover.Trigger>
-      <Popover.Portal>
-        <Popover.Content
-          align="end"
-          sideOffset={4}
-          collisionPadding={12}
-          aria-label={t('bar.use')}
-          // The keyboard of a phone would cover the list if the search took the focus.
-          onOpenAutoFocus={(e) => window.matchMedia('(pointer: coarse)').matches && e.preventDefault()}
-          className={cn(
-            floating,
-            'flex max-h-(--radix-popover-content-available-height) w-[min(340px,calc(100vw-24px))] flex-col gap-2 p-2.5',
-          )}
-        >
-          <p className="px-2.5 pt-1 text-[13px] text-subtle-foreground">{t('bar.use')}</p>
-          {row('admin', t('bar.admin'), t('bar.adminAbout'), user?.role === 'admin', 'admin')}
-          {people.length > 0 && (
-            <div className="grid min-h-0 gap-2 border-t pt-2.5">
-              <Field
-                id="user-search"
-                type="search"
-                className="px-1"
-                label={`${t('bar.drivers')} (${number(people.length)})`}
-                placeholder={t('entry.search')}
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-              <div className="max-h-64 min-h-0 overflow-y-auto p-0.5">
-                {shown.map((p) => row(p.id, p.name, p.short, p.id === person?.id, `conductor/${encodeURIComponent(p.id)}`))}
-                {!shown.length && <p className="px-2.5 py-2">{t('entry.noMatch')}</p>}
-              </div>
-            </div>
-          )}
-          {user && (
-            <button
-              type="button"
-              onClick={() => enter('')}
-              className="flex min-h-11 shrink-0 items-center gap-2.5 border-t px-2.5 pt-2 text-left hover:text-link"
-            >
-              <LogOut {...icon} />
-              <span>
-                <b className="block font-semibold">{t('bar.exit')}</b>
-                <span className="block text-[13px] text-subtle-foreground">{t('bar.exitText')}</span>
-              </span>
-            </button>
-          )}
-        </Popover.Content>
-      </Popover.Portal>
-    </Popover.Root>
+    <p className="flex min-w-0 items-center gap-1.5 px-2.5 max-lg:px-1.5 max-lg:text-[13px]">
+      <CircleUserRound {...icon} className={cn(icon.className, 'max-lg:hidden')} />
+      <span className="sr-only">{t('bar.user')}</span>
+      <span className="max-w-44 truncate max-lg:max-w-24" title={name}>
+        {name}
+      </span>
+    </p>
   )
 }

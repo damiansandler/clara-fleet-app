@@ -3,6 +3,7 @@ import { type FormEvent, type ReactNode, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
 import { rejectDo, rejectWhy } from '@/components/finding-text'
+import { usePeople } from '@/components/people'
 import { Alert, Badge, Button, Field, LinkButton, Option, Plate, Select, Simulated } from '@/components/ui'
 import type { Site } from '@/data/types'
 import { cn } from '@/lib/cn'
@@ -39,7 +40,7 @@ export function Driver({ driverId, requestId }: { driverId: string; requestId?: 
   }
   const mine = filled?.form.driverId === driverId ? filled : null
   return (
-    <Phone name={driver.name} aside={<Guide onPick={fill} />}>
+    <Phone name={driver.name} aside={<Guide driverId={driverId} onPick={fill} />}>
       {requestId ? (
         <Answer
           driverId={driverId}
@@ -62,7 +63,7 @@ const Phone = ({ name, aside, children }: { name: string; aside?: ReactNode; chi
   const { t } = useTranslation()
   return (
     <main className="mx-auto grid justify-center gap-7 pb-12 md:grid-cols-[390px_minmax(0,320px)] md:gap-12 md:px-6 md:pt-8 md:pb-18">
-      <div className="flex min-h-[calc(100dvh-108px)] w-full min-w-0 flex-col overflow-clip border-border-strong bg-card md:min-h-[720px] md:rounded-[32px] md:border md:shadow-card">
+      <div className="flex min-h-[calc(100dvh-144px)] w-full min-w-0 flex-col overflow-clip border-border-strong bg-card md:min-h-[720px] md:rounded-[32px] md:border md:shadow-card">
         <header className="flex items-baseline gap-2 bg-muted px-4 py-2.5 md:grid md:gap-0 md:bg-sidebar md:px-5 md:py-4 md:text-white">
           <p className="text-xs text-subtle-foreground md:text-white/75">{t('entry.driver')}</p>
           <b className="block truncate font-semibold">{name}</b>
@@ -74,10 +75,27 @@ const Phone = ({ name, aside, children }: { name: string; aside?: ReactNode; chi
   )
 }
 
-function Guide({ onPick }: { onPick: (form: RequestForm) => void }) {
+function Guide({ driverId, onPick }: { driverId: string; onPick: (form: RequestForm) => void }) {
   const { t } = useTranslation()
   const { model } = useApp()
-  const cases = useMemo(() => findDemoCases(model), [model])
+  const people = usePeople()
+  // A case can take the app to a driver who is not offered. The list then goes back to the first one who is.
+  const mainId = people.some((p) => p.id === driverId) ? driverId : people[0]?.id
+  const cases = useMemo(() => findDemoCases(model, mainId), [model, mainId])
+  const own = cases.filter((c) => c.form.driverId === mainId)
+  const others = cases.filter((c) => c.form.driverId !== mainId)
+  const list = (some: typeof cases) => (
+    <ul>
+      {some.map((c) => (
+        <li key={c.code} className="border-t py-2.5">
+          <LinkButton onClick={() => onPick(c.form)}>{t(`driver.case.${c.code}`)}</LinkButton>
+          <span className="block text-subtle-foreground">
+            {c.driverName} · {t('units.liters', { n: number(c.form.liters) })}
+          </span>
+        </li>
+      ))}
+    </ul>
+  )
   return (
     <aside className="grid content-start gap-4 px-4 md:px-0">
       {cases.length > 0 && (
@@ -86,16 +104,14 @@ function Guide({ onPick }: { onPick: (form: RequestForm) => void }) {
             <h2>{t('driver.guideTitle')}</h2>
             <p className="text-subtle-foreground">{t('driver.guideText')}</p>
           </div>
-          <ul>
-            {cases.map((c) => (
-              <li key={c.code} className="border-t py-2.5">
-                <LinkButton onClick={() => onPick(c.form)}>{t(`driver.case.${c.code}`)}</LinkButton>
-                <span className="block text-subtle-foreground">
-                  {c.driverName} · {t('units.liters', { n: number(c.form.liters) })}
-                </span>
-              </li>
-            ))}
-          </ul>
+          {list(own)}
+          {others.length > 0 && (
+            <div className="grid gap-2">
+              <h3 className="font-semibold">{t('driver.guideOthers')}</h3>
+              <p className="text-[13px] text-subtle-foreground">{t('driver.guideOthersText')}</p>
+              {list(others)}
+            </div>
+          )}
         </>
       )}
       <p className="text-subtle-foreground">{t('driver.guideLimit')}</p>
