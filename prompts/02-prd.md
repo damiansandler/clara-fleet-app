@@ -7,7 +7,7 @@ Asks for a recommendation based on the analysis, the brief and an MVP proposed b
 > En base a todo lo que vos has analizado, en base a esas conclusiones, en base a la consigna de Clara (lo que me pidieron) y en base a esta propuesta de MVP que me sugirio otro agente, que me sugeris vos?
 
 **Result:** worked. The focus stayed, following one fill-up from start to finish, with a smaller scope.
-**What we changed:** one question took the internal panel for Clara out of scope:
+**What changed:** one question took the internal panel for Clara out of scope:
 > […]
 
 ### Two roles
@@ -26,10 +26,10 @@ Asks whether the PRD covers everything the case asks for.
 
 **Result:** failed. The previous work had gaps.
 **What happened:** the PRD had been called complete. Compared line by line, only three of the nine points in the brief were fully covered.
-**What we changed:** we added six changes.
+**What changed:** six changes were added.
 
 ### Change the data without touching the code
-Asks to upload fleet data with a button, including data we hadn't seen.
+Asks to upload fleet data with a button, including data nobody had seen yet.
 
 **Prompts:**
 > Este prototipo admite subir la data de las flotas no? y que si me pasan otra data, se pueda subir tmb?
@@ -46,7 +46,7 @@ Asks to upload fleet data with a button, including data we hadn't seen.
 
 **Result:** it changed the recommendation.
 […]
-**What we changed:** only Claude, with a short `CLAUDE.md`.
+**What changed:** only Claude, with a short `CLAUDE.md`.
 
 ### A second opinion on the PRD
 Feedback from another agent: keep "do the documents match?" apart from "do we know which vehicle it was?", and check the count of 292 ready fill-ups.
@@ -60,7 +60,7 @@ Feedback from another agent: keep "do the documents match?" apart from "do we kn
 
 **Result:** it found two mistakes in the PRD.
 **What happened:** the PRD counted 6 fill-ups as ready when the vehicle was in doubt. It also didn't separate a request saved without signal from a payment the network had already decided.
-**What we changed:** each fill-up now has two labels, papers and vehicle, and the ready ones went from 292 to 286.
+**What changed:** each fill-up now has two labels, papers and vehicle, and the ready ones went from 292 to 286.
 
 ### A plan by versions
 Asks for a first version, and a plan to build on it step by step.
@@ -78,4 +78,4 @@ Says the PRD reads as if it were written for an AI agent, and asks for a single 
 
 **Result:** failed. The long version had to be rewritten.
 **What happened:** it was useful to build from, but nobody was going to read all of it.
-**What we changed:** seven sections to read, and the detail in appendices. The product decisions, which were in another file, became the first one. Later we added a summary of the case and a table showing where each point is solved.
+**What changed:** seven sections to read, and the detail in appendices. The product decisions, which were in another file, became the first one. Later came a summary of the case and a table showing where each point is solved.

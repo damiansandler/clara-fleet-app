@@ -13,7 +13,7 @@ The main prompts behind this case, by stage, in their original Spanish. "[…]" 
 | Go-to-market presentation | [06-go-to-market.md](06-go-to-market.md) |
 | Card flow, website and case page | [07-tarjeta-y-sitio.md](07-tarjeta-y-sitio.md) |
 
-## What didn't work, and what we learned
+## What didn't work, and what I learned
 
 | Stage | What failed | Lesson |
 |---|---|---|

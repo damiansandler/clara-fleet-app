@@ -14,7 +14,7 @@ Asks for a dashboard to see how the files connect, browse the raw data, view cha
 
 **Result:** worked in part.
 **What happened:** the dashboard came out without the cards, because the upload of `credentials.csv` was stopped by its file name.
-**What we changed:** the same data was saved under another name, with explicit permission. The original files weren't touched.
+**What changed:** the same data was saved under another name, with explicit permission. The original files weren't touched.
 
 ### Findings, asking before building
 Asks whether a findings section makes sense, and for a plan before building it.
@@ -46,7 +46,7 @@ Asks whether a finding was mixing Clara's revenue with the fleet's costs.
 
 **Result:** failed at first.
 **What happened:** the finding subtracted costs from a revenue and concluded that someone was losing money. The math was right, but no file says who earns that revenue or who pays those costs.
-**What we changed:** the conclusion became three scenarios, depending on who pays, with a warning at the top. The prompt that asked for it:
+**What changed:** the conclusion became three scenarios, depending on who pays, with a warning at the top. The prompt that asked for it:
 > ok podes poner el hallazgo, con distintos escenarios, y poner como la advertencia que no está claro?
 
 ### Who said it should be blocked?
@@ -56,8 +56,8 @@ Asks why the system approved fill-ups that had a reason to be blocked.
 > esto como se analizo? se sabe si es un error del sistema de clara? o que la politica no estaba bien configurada? por que se da esta casuistica que el sistema aprueba cargas que tenian motivo de bloqueo?
 
 **Result:** failed at first.
-**What happened:** the finding put together 22 fill-ups "with a reason to block". Only 7 broke a rule written by the company. The other 15 were checks of our own.
-**What we changed:** we separated them. That difference became a rule of the product: reject only for something the company already set up.
+**What happened:** the finding put together 22 fill-ups "with a reason to block". Only 7 broke a rule written by the company. The other 15 were checks proposed in the analysis.
+**What changed:** the two groups were separated. That difference became a rule of the product: reject only for something the company already set up.
 
 ### Opportunities, without forcing them
 Asks to add a product opportunity to each finding, only where there is one.
