@@ -14,7 +14,7 @@ Fecha: 28 de diciembre de 2026. Es un documento aparte del PRD, que es el que ma
 - **Estimado:** calculado a ojo sobre la pantalla. Siempre está marcado.
 - **Propuesta:** decisión mía para el prototipo, no es de Clara.
 
-Los componentes se construyen desde cero con estos valores. No se copia código, logo, ilustraciones ni textos de Clara.
+Los componentes se construyen desde cero con estos valores. No se copia código, ilustraciones ni textos de Clara. El logo se usa, con el aviso de que no es un producto oficial.
 
 ### Clara usa más de un estilo
 
@@ -417,7 +417,7 @@ Dirección base: https://www.clara.com/en-br/demo/. Muchas páginas son **captur
 
 Es una propuesta del 28 de diciembre, anterior al PRD actual. El esfuerzo es una estimación.
 
-| # | Función vista en Clara | Dónde iría en nuestro prototipo | Esfuerzo | Mi opinión |
+| # | Función vista en Clara | Dónde iría en nuestro prototipo | Esfuerzo | Propuesta |
 |---|---|---|---|---|
 | 1 | Aviso de tarjeta congelada: qué pasa, consecuencia y qué hacer | Bloqueos del Admin y respuesta al Conductor | Bajo | **Sumar** |
 | 2 | Lista de lo que necesita atención, con días de espera | Cargas y Cierre | Bajo | **Sumar** |
