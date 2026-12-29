@@ -2,8 +2,8 @@ import { LayoutGrid, Smartphone, Upload } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
-import { Actions, Button, Card, Dialog, Field, LinkButton, Option } from '@/components/ui'
-import { matches, usePeople } from '@/components/people'
+import { Actions, Button, Card, Dialog, LinkButton, Option } from '@/components/ui'
+import { usePeople } from '@/components/people'
 import { dateRange, list, number } from '@/lib/format'
 import { go } from '@/lib/router'
 import { UploadDialog } from './UploadDialog'
@@ -85,11 +85,7 @@ const RoleIcon = ({ icon: Icon }: { icon: typeof LayoutGrid }) => (
 function DriverCard() {
   const { t } = useTranslation()
   const people = usePeople()
-  const [search, setSearch] = useState('')
   const [chosen, setChosen] = useState(people[0]?.id ?? '')
-  const shown = people.filter((p) => matches(p, search))
-  // The button always enters as someone who is in sight.
-  const driver = shown.find((p) => p.id === chosen) ?? shown[0]
 
   return (
     <Card className="grid gap-3 shadow-card">
@@ -102,25 +98,16 @@ function DriverCard() {
         <p>{t('entry.noDrivers')}</p>
       ) : (
         <>
-          <Field
-            id="driver-search"
-            type="search"
-            label={t('entry.who')}
-            placeholder={t('entry.search')}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-          <fieldset className="-mx-1 grid max-h-[216px] gap-2 overflow-y-auto p-1">
-            <legend className="sr-only">{t('entry.who')}</legend>
-            {shown.map((p) => (
-              <Option key={p.id} name="driver" value={p.id} checked={p.id === driver?.id} onChange={() => setChosen(p.id)}>
+          <fieldset className="grid gap-2">
+            <legend className="mb-2 text-[13px] font-semibold">{t('entry.who')}</legend>
+            {people.map((p) => (
+              <Option key={p.id} name="driver" value={p.id} checked={p.id === chosen} onChange={() => setChosen(p.id)}>
                 <b className="block font-semibold">{p.name}</b>
                 <span className="block text-[13px] text-subtle-foreground">{p.about}</span>
               </Option>
             ))}
-            {!shown.length && <p className="py-2">{t('entry.noMatch')}</p>}
           </fieldset>
-          <Button disabled={!driver} onClick={() => driver && go(`conductor/${encodeURIComponent(driver.id)}`)}>
+          <Button onClick={() => go(`conductor/${encodeURIComponent(chosen)}`)}>
             {t('entry.enterDriver')}
           </Button>
         </>

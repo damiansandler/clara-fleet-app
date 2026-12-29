@@ -18,7 +18,7 @@ const item = 'flex min-h-9.5 items-center gap-3 rounded-md px-3 font-medium hove
 export function Layout({ section, children }: { section: Section; children: ReactNode }) {
   const { t } = useTranslation()
   return (
-    <div className="grid min-h-[calc(100dvh-36px)] grid-cols-[minmax(0,1fr)] grid-rows-[auto_auto_1fr] lg:grid-cols-[240px_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
+    <div className="grid min-h-[calc(100dvh-40px)] grid-cols-[minmax(0,1fr)] grid-rows-[auto_auto_1fr] lg:grid-cols-[240px_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
       <TopBar user={{ role: 'admin' }} beside />
       <nav
         aria-label={t('app.sections')}

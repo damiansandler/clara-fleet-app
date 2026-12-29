@@ -18,6 +18,11 @@
     "crashTitle": "Algo falló en la app",
     "crashText": "Tus datos siguen guardados en este navegador. Volvé a la pantalla de ingreso para seguir."
   },
+  "demo": {
+    "role": "Rol",
+    "choose": "Elegir",
+    "adminAbout": "Ve todas las flotas"
+  },
   "bar": {
     "logo": "Clara",
     "label": "Empresa, idioma, ayuda y usuario",
@@ -28,13 +33,8 @@
     "later": "más adelante",
     "help": "Ayuda",
     "demoUser": "Usuario demo",
-    "user": "Usuario: {{name}}",
-    "admin": "Admin",
-    "adminAbout": "Ve todas las flotas",
-    "use": "Usar la app como",
-    "drivers": "Conductores",
-    "exit": "Volver al ingreso",
-    "exitText": "Ahí también se suben otros datos."
+    "user": "Usuario:",
+    "admin": "Admin"
   },
   "help": {
     "title": "Ayuda",
@@ -42,7 +42,7 @@
     "steps": [
       "Entrá como Conductor y pedí una carga. En “Qué probar acá” hay pedidos ya completos.",
       "Si se rechaza, la app te dice por qué y qué podés hacer.",
-      "Tocá tu usuario, arriba a la derecha, y pasá a Admin. El pedido está en Cargas.",
+      "En “Rol”, en la franja de arriba, pasá a Admin. El pedido está en Cargas.",
       "Abrilo, cambiá el límite de la tarjeta y volvé a pedir como Conductor."
     ],
     "states": "Qué significa cada estado",
@@ -98,8 +98,6 @@
     "driver": "Conductor",
     "driverText": "Pide una carga y sabe si puede pagar. En el celular.",
     "who": "¿Quién sos?",
-    "search": "Buscar por nombre o patente",
-    "noMatch": "Nadie coincide con esa búsqueda.",
     "noDrivers": "Estos datos no traen conductores con una tarjeta y un vehículo asignados.",
     "enterDriver": "Entrar como Conductor"
   },
@@ -175,6 +173,8 @@
     "gone": "Este pedido ya no está. Puede ser que se hayan reemplazado los datos.",
     "guideTitle": "Qué probar acá",
     "guideText": "Tocá un caso y se completa el pedido. Los casos salen de los datos cargados.",
+    "guideOthers": "Con otros conductores",
+    "guideOthersText": "En los datos, estos casos les pasan a otras personas. Al tocarlos, seguís como esa persona.",
     "guideDate": "Los pedidos nuevos llevan la fecha del cierre de los datos: {{date}}, {{time}}.",
     "guideLimit": "Para cambiar el límite de una tarjeta, entrá como Admin y abrí Reglas.",
     "case": {

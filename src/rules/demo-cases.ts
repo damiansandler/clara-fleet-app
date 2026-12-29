@@ -12,10 +12,13 @@ export interface DemoCase {
 /**
  * Looks in the loaded data for one example of each answer, trying requests against the real rules.
  * Nothing about the case is written here: with other data it finds other examples, or none.
+ * It prefers the driver given, then the rest by name.
  */
-export function findDemoCases(model: Model): DemoCase[] {
+export function findDemoCases(model: Model, preferredId?: string): DemoCase[] {
   const found = new Map<DemoCase['code'], DemoCase>()
-  for (const driver of drivers(model)) {
+  const all = drivers(model)
+  const ordered = [...all.filter((d) => d.id === preferredId), ...all.filter((d) => d.id !== preferredId)]
+  for (const driver of ordered) {
     for (const option of driver.options) {
       const vehicle = model.look.vehicles.get(option.vehicleId)!
       const tank = vehicle.tankLiters ?? 50
@@ -36,9 +39,10 @@ export function findDemoCases(model: Model): DemoCase[] {
             odometer: last == null ? null : Math.round(last + liters * (vehicle.expectedKmPerL ?? 5)),
             fuel: vehicle.fuel,
           }
-          const { outcome, findings } = submitRequest(model, form, [], {}).decision
+          const { findings } = submitRequest(model, form, [], {}).decision
           const reasons = findings.filter((f) => f.action === 'reject')
-          const code = outcome === 'approved' ? 'approved' : reasons.length === 1 ? reasons[0].code : null
+          // With a warning the driver can also pay: the warning is for the Admin.
+          const code = reasons.length === 0 ? 'approved' : reasons.length === 1 ? reasons[0].code : null
           const known = CASES.find((c) => c === code)
           if (known && !found.has(known)) found.set(known, { code: known, form, driverName: driver.name })
         }
