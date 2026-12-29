@@ -2,8 +2,30 @@
 
 The prompts for the market research are in [05-deep-research.md](05-deep-research.md). These are the ones to build the [presentation](https://clara-fleet.up.railway.app/case/go-to-market/).
 
+### Build the presentation from both researches
+Asks for the structure and a first draft with the first research, and to finish it with the second.
+
+**Prompt:** (excerpt)
+> […] anda pensando el formato, estructura de la ppt, y comenzalo con lo que tengas […]
+>
+> […]
+>
+> Uno de los entregables es una propuesta de Go-to-Market de máximo 10 slides que debe responder seis preguntas:
+>
+> 1. Who you sell to first in each country, and who you leave for later.
+> 2. What they use today, and why they would switch.
+> 3. What is the same in both countries, and what is not.
+> 4. What you charge, what it costs, and what is left.
+> 5. How you sell it, and how you get from a signed contract to vehicles filling up.
+> 6. What you launch in the first 90 days, and the one number you would answer for.
+
+**Prompt:**
+> te paso […] la 2da investigacion para la ppt de go to market asi la terminas?
+
+**Result:** a first draft of ten slides, with the gaps marked, and then the full [presentation](https://clara-fleet.up.railway.app/case/go-to-market/). The next prompts set how to use the research, and corrected the story.
+
 ### The research informs my strategy, it doesn't decide it
-From the brief for the presentation, which came with the first research. It sets what the research is for.
+Another part of the brief for the presentation. It sets what the research is for.
 
 **Prompt:** (excerpt)
 > No quiero que las investigaciones definan automáticamente mi estrategia ni que generen todavía la presentación final.
@@ -26,7 +48,7 @@ From the brief for the presentation, which came with the first research. It sets
 **What changed:** the argument became financing the fill-up and closing all the spending in one place.
 
 ### What is a fact, and what is a hypothesis?
-Another part of the same brief. It sets how to treat each piece of evidence, and what to do with the figures Clara doesn't publish.
+From the same brief. It sets how to treat each piece of evidence, and what to do with the figures Clara doesn't publish.
 
 **Prompt:** (excerpt)
 > Es fundamental distinguir entre:

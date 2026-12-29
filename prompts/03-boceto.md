@@ -1,12 +1,16 @@
 # 3. Clickable mockup
 
-### Design first, code later
-Asks whether a visual prototype is worth the effort before building, and then sets a limit.
+### Make a prototype first, and code later
+Asks whether a visual prototype is worth the effort before building, sets a limit, and gives the go-ahead.
 
 **Prompts:**
 > vale la pena hacer un prototipo visual antes que empieces a construir? o es el mism oesfuerzo?
 
-> ok cambailo, pero aun no arranques a construir nada
+> […] aun no arranques a construir nada
+
+> como prototipo para que vea que podrias hacer?
+
+> dale hacelo
 
 **Decision:** a mockup of the main screens, without calculations.
 **Why it mattered:** almost every screen change was made on the mockup, without touching the app's code.
