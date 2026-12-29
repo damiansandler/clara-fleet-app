@@ -4,6 +4,8 @@ interface Downloads {
 /** Inside claude.ai the page can't download by itself: it asks the page that holds it. */
 type Host = { use(name: 'downloads'): Promise<Downloads | null> }
 
+const WAIT = 8000
+
 /** Offers a text file to whoever is using the app. False if it couldn't, so the screen can offer another way. */
 export async function saveFile(filename: string, text: string): Promise<boolean> {
   // The mark at the start makes spreadsheets read the accents correctly.
@@ -11,7 +13,8 @@ export async function saveFile(filename: string, text: string): Promise<boolean>
   const host = (window as { claude?: Host }).claude
   if (host?.use) {
     try {
-      const downloads = await host.use('downloads')
+      // Where nobody answers, it can take a minute to say no.
+      const downloads = await Promise.race([host.use('downloads'), new Promise<null>((r) => setTimeout(r, WAIT, null))])
       if (!downloads) return false
       await downloads.save({ filename, data })
       return true
