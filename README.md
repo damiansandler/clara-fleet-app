@@ -33,7 +33,7 @@ What you do stays in your browser. Nobody else sees it.
 
 ## How it was built
 
-I decided the product. Claude proposed options and wrote the code and its tests. Each one has its [prompts](prompts/README.md), including the ones that failed (in Spanish).
+I decided the product. Claude proposed options and wrote the code and its tests. It took five steps, and each one links to its [prompts](prompts/README.md), including the ones that failed (in Spanish).
 
 1. **[Discovery](prompts/01-discovery.md).** A [data explorer](https://claude.ai/artifact/MPTYr3kC13ef9SgnCNgJQh) to understand the files, the product and the business, and to find opportunities for the fleet manager, the driver, finance and Clara's internal team. It is a working tool that keeps facts apart from hypotheses. It opens in Spanish and can be switched to English.
 2. **[Requirements](prompts/02-prd.md).** The [product requirements](docs/04_PRD_MVP_Clara_Fleet.md), checked against the brief point by point.
@@ -70,7 +70,7 @@ All of them, with the options we turned down: [Product decisions](docs/07_Decisi
 | Feature | What it does | Real or simulated |
 |---|---|---|
 | **Request a fill-up** | The driver sees each station's price and gets an answer, with the reason | Real decision, simulated payment |
-| **Ask for an exception** | The manager authorizes one request, or says no, with a reason | Real. The alert on the manager's phone is simulated |
+| **Ask for an exception** | For the card limit, a blocked station or too many fill-ups in a day. The manager authorizes that request or says no | Real. The alert on the manager's phone is simulated |
 | **Dashboard** | What needs attention, then spending, prices and vehicles, by date and fleet | Real |
 | **Fill-ups** | Each one step by step, with a question if something doesn't match | Real |
 | **Closing** | What is ready, what is missing, and a file with the journal entries | Real file, sample account codes. The connection to an accounting system is simulated |
@@ -107,17 +107,16 @@ And the code:
 ## How it works
 
 ```mermaid
-flowchart LR
-  A[Driver's request] --> B{Rules}
-  B -->|Breaks a blocking rule| C[Rejected, with the reason]
-  C -->|Manager authorizes once| D
-  B -->|Something to look at| D[Can pay]
-  B -->|All good| D
-  D --> E[Charge, receipt and invoice]
-  E --> F{Do they match, and is the vehicle clear?}
+flowchart TB
+  A[Driver's request] --> B{Fleet's rules}
+  B -->|Passes, with or without an alert| D[Can pay]
+  B -->|Doesn't pass| C[Rejected, with the reason]
+  C -.->|Some can be authorized once| D
+  D --> E[Charge, receipt and invoice arrive]
+  E --> F{Do they match? Is the vehicle clear?}
   F -->|Yes| G[Journal entry]
   F -->|No| H[A question for the manager]
-  H --> G
+  H -->|Answered| G
 ```
 
 - **Before paying,** the request is compared with the card, the vehicle, the station and the fleet's rules in force at that moment. An alert doesn't stop the driver.
