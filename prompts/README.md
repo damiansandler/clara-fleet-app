@@ -4,10 +4,11 @@
 
 Los pedidos que le dieron forma a la app, con su resultado. Es una selección, no el registro completo: quedaron afuera las preguntas sueltas, los "sí" y lo que no era sobre el producto.
 
-El primer análisis de los datos y las investigaciones de mercado se hicieron con ChatGPT, y esos pedidos no están en esta carpeta. El dashboard de Discovery, el PRD, el diseño y el código se hicieron con Claude, sin otro framework.
+El primer análisis de los datos y las investigaciones de mercado se hicieron con ChatGPT: [esos pedidos](00-chatgpt.md) van aparte. El dashboard de Discovery, el PRD, el diseño y el código se hicieron con Claude, sin otro framework.
 
 | Etapa | Archivo |
 |---|---|
+| Primer análisis de los datos e investigación de mercado, con ChatGPT | [00-chatgpt.md](00-chatgpt.md) |
 | Entender los datos | [01-discovery.md](01-discovery.md) |
 | Definir el producto | [02-prd.md](02-prd.md) |
 | Boceto navegable | [03-boceto.md](03-boceto.md) |
