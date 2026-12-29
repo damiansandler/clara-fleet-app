@@ -2,7 +2,7 @@
 
 **[Leer con mejor formato →](https://clara-fleet.up.railway.app/case/prd/)**
 
-**Autor: Damian Sandler · Versión 45 · 29 de diciembre de 2026**
+**Autor: Damian Sandler · Versión 46 · 29 de diciembre de 2026**
 
 Una app para controlar cada carga de combustible de una flota, desde el pedido del conductor hasta el asiento contable.
 
@@ -61,6 +61,22 @@ El objetivo es que una empresa con 500 vehículos la elija en lugar de lo que us
 | Leer fotos de recibos | Los archivos ya traen los datos leídos |
 | Automatizar el trabajo manual | Los datos no dicen qué tarea es |
 | Reglas fiscales de Brasil y documentos de México | No están confirmadas, y los datos son solo de Brasil |
+
+### Qué pidió el caso y dónde está resuelto
+
+De los nueve puntos, cinco están resueltos, tres están en parte y uno queda para la V3.
+
+| # | Punto | Estado | Qué hay hoy y qué falta |
+|---|---|---|---|
+| 1 | Tener a mano vehículos, conductores y tarjetas, y definir cuánto y dónde se carga | **Resuelto** (V1 y V2) | Flota los muestra. El Admin cambia el límite de cada tarjeta y las estaciones bloqueadas. |
+| 2 | Decidir cada carga antes del pago | **Resuelto** (V1) | La app aprueba o rechaza, con el motivo. La V2 suma las excepciones. La red de tarjetas es simulada. |
+| 3 | Comparar cobro, recibo y factura, y saber a qué vehículo corresponden | **Resuelto** (V1 y V2) | Dos etiquetas marcan lo que no cierra, y el Admin lo resuelve con una respuesta |
+| 4 | Usar la ubicación y el odómetro | **En parte** (V1) | La app los usa para avisar si algo no cierra. Falta verlos completos en cada carga (V3). |
+| 5 | Aprovechar los precios acordados con las estaciones | **Resuelto** (V1 y V2) | El conductor los ve antes de elegir y el Admin, con su vencimiento. Hay un aviso si se cobró de más. |
+| 6 | Saber cuánto cuesta cada vehículo y cada conductor, con taller y peajes | **Pendiente** (V3) | Hoy se ve el gasto en cargas por flota |
+| 7 | Que el conductor pida desde el celular, también por mensaje, por voz o sin señal | **En parte** (V1) | El formulario funciona. Faltan el mensaje, la voz y el pedido sin señal (V4). |
+| 8 | Pasar los gastos al sistema contable | **Resuelto** (V2) | Cierre descarga los asientos en un archivo. La conexión con el sistema es simulada. |
+| 9 | Controlar los tanques propios y el patio | **En parte** (V2) | La app avisa si lo medido no coincide con lo registrado. Falta la sección para seguir los tanques y anotar despachos y mediciones (V3). |
 
 ## 3. Las decisiones clave
 
