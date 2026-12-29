@@ -1,12 +1,10 @@
 # 3. Clickable mockup
 
 ### A prototype of the first version, before any code
-Asks whether a visual prototype is worth the effort, and sets a limit: the app doesn't start yet.
+Asks whether a visual prototype is worth the effort before building. The app didn't start until the mockup was approved.
 
-**Prompts:**
+**Prompt:**
 > vale la pena hacer un prototipo visual antes que empieces a construir? o es el mism oesfuerzo?
-
-> […]
 
 This is the brief to build it from the PRD, the design guide and the case data. I approved its five screens first: sign-in, the driver's request, the answer, the Admin's list and one fill-up in detail. Prepared with Claude.
 
@@ -41,9 +39,7 @@ Follows the flow as a driver at the station would, and finds a missing step.
 
 > y el flujo seria, […] llama por telefono al Admin y le pide que la autorice?
 
-> […]
-
-**What happened:** the mockup only told the driver to talk to the manager.
+**What happened:** the mockup only told the driver to talk to the manager. No screen had a way to ask for authorization.
 **What changed:** the driver can ask for authorization in the app. The Admin can authorize three kinds of rejection, such as a fill-up over the card's limit. The other four need the problem fixed first.
 
 ### Do these statuses say what really happened?

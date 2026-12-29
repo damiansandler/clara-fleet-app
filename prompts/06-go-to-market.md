@@ -28,11 +28,9 @@ Asks for the structure and a first draft, based on [Deep Research 1](05-deep-res
 **Result:** a first draft of ten slides, with the figures still missing marked instead of guessed.
 
 ### Update it with the second research, and make it one story
-Shares [Deep Research 2](05-deep-research.md#deep-research-2-what-the-first-one-couldnt-answer) to complete the draft. Then asks for a review of the content, the structure and the questions it has to answer.
+Shares [Deep Research 2](05-deep-research.md#deep-research-2-what-the-first-one-couldnt-answer) to complete the draft. With both in, asks for a review of the content, the structure and the questions it has to answer.
 
-**Prompts:**
-> […]
-
+**Prompt:**
 > revisa nuevamente la ppt que hiciste, revisa el contenido, la estructura, que responda las preguntas planeadas, pero que tenga un hilo conductor ejecutivo, como el de un go to market profesional ok?
 
 **What changed:** the second research filled the gaps on price, costs and the first 90 days. After the review, the slides were put in a new order, to tell one story and still answer the six questions.

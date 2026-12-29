@@ -86,7 +86,7 @@ nuestra propia estrategia de Go-to-Market.
 [Read the research](https://clara-fleet.up.railway.app/case/research/market-and-competitors.pdf) (PDF, in Spanish).
 
 ### Deep Research 2: What the first one couldn't answer
-The first research was good on customers and competitors, and weak on numbers. This is the gap, as set out in the brief for the presentation:
+The first research was good on customers and competitors, and weak on numbers. The second one started in the same ChatGPT conversation, to cover what was missing. This is the gap, as set out in the brief for the presentation:
 
 **Prompt:** (excerpt)
 > Aunque proporciona una buena base cualitativa y competitiva, todavía no tiene suficiente profundidad cuantitativa, financiera y comercial para construir una propuesta de negocio completa.
@@ -94,14 +94,6 @@ The first research was good on customers and competitors, and weak on numbers. T
 > […]
 >
 > Un aspecto especialmente importante es determinar si Clara puede ofrecer financiación competitiva sin destruir el margen del negocio.
-
-And this is the prompt that started the second research. It is short because the topic had already been agreed in that conversation.
-
-**Prompt:**
-
-````text
-[…]
-````
 
 **Result:** it covered pricing, income and costs for a fleet of 500 vehicles, the cost of switching provider, and the first 90 days. It was the basis for the price in the presentation, where some of its figures were corrected.
 
