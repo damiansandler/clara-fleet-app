@@ -33,9 +33,9 @@ What you do stays in your browser. Nobody else sees it.
 
 ## How it was built
 
-I decided the product. Claude proposed options and wrote the code and its tests. It took five steps, and each one links to its [prompts](prompts/README.md), including the ones that failed (in Spanish).
+I decided the product. I used ChatGPT for a first look at the data and for the market research. Claude built the data explorer, proposed options and wrote the PRD, the code and its tests. It took five steps, and each one links to its [prompts](prompts/README.md), including the ones that failed (in Spanish).
 
-1. **[Discovery](prompts/01-discovery.md).** A [data explorer](https://claude.ai/artifact/MPTYr3kC13ef9SgnCNgJQh) to understand the files, the product and the business, and to find opportunities for the fleet manager, the driver, finance and Clara's internal team. It is a working tool that keeps facts apart from hypotheses. It opens in Spanish and can be switched to English.
+1. **[Discovery](prompts/01-discovery.md).** A first look at the data with ChatGPT, and then a [data explorer](https://claude.ai/artifact/MPTYr3kC13ef9SgnCNgJQh) to understand the files, the product and the business, and to find opportunities for the fleet manager, the driver, finance and Clara's internal team. It is a working tool that keeps facts apart from hypotheses. It opens in Spanish and can be switched to English.
 2. **[PRD](prompts/02-prd.md).** The [product requirements document](https://clara-fleet.up.railway.app/case/prd/), checked against the brief point by point.
 3. **[Clickable mockup](prompts/03-boceto.md).** Five screens without calculations, to settle the design before writing code.
 4. **[First version](prompts/04-v1.md).** Request a fill-up, decide it and see the spending.
