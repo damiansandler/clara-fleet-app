@@ -18,4 +18,4 @@ palabras simples.
   funcionar con otros datos.
 - Los textos van en src/i18n/, no en las pantallas.
 - Lo simulado lleva una etiqueta visible.
-- Estilo: docs/05_Guia_de_diseno_Clara.md.
+- Estilo: docs/06_Estilo_azul_variables.md. El resto de la guía: docs/05.

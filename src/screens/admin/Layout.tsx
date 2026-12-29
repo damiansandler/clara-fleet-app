@@ -34,7 +34,7 @@ export function Layout({ section, children }: { section: Section; children: Reac
             aria-current={id === section ? 'page' : undefined}
             className={cn(
               item,
-              id === section && 'bg-white/12 shadow-[inset_3px_0_#00adb1] max-lg:shadow-[inset_0_-3px_#00adb1]',
+              id === section && 'bg-white/12 shadow-[inset_3px_0_#a4eb71] max-lg:shadow-[inset_0_-3px_#a4eb71]',
             )}
           >
             <Icon className="size-[18px] shrink-0" strokeWidth={1.5} aria-hidden />

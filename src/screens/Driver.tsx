@@ -62,7 +62,7 @@ const Phone = ({ name, aside, children }: { name: string; aside?: ReactNode; chi
   const { t } = useTranslation()
   return (
     <main className="mx-auto grid justify-center gap-7 pb-12 md:grid-cols-[390px_minmax(0,320px)] md:gap-12 md:px-6 md:pt-8 md:pb-18">
-      <div className="flex min-h-[calc(100dvh-108px)] w-full min-w-0 flex-col overflow-clip border-border-strong md:min-h-[720px] md:rounded-[32px] md:border md:shadow-card">
+      <div className="flex min-h-[calc(100dvh-108px)] w-full min-w-0 flex-col overflow-clip border-border-strong bg-card md:min-h-[720px] md:rounded-[32px] md:border md:shadow-card">
         <header className="flex items-baseline gap-2 bg-muted px-4 py-2.5 md:grid md:gap-0 md:bg-sidebar md:px-5 md:py-4 md:text-white">
           <p className="text-xs text-subtle-foreground md:text-white/75">{t('entry.driver')}</p>
           <b className="block truncate font-semibold">{name}</b>
@@ -308,7 +308,7 @@ function Form({ driver, start }: { driver: ReturnType<typeof drivers>[number]; s
 }
 
 const PhoneFooter = ({ children }: { children: ReactNode }) => (
-  <footer className="sticky bottom-0 grid gap-2 border-t bg-background px-4 py-3">{children}</footer>
+  <footer className="sticky bottom-0 grid gap-2 border-t bg-card px-4 py-3">{children}</footer>
 )
 
 function Answer(props: {

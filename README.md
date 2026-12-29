@@ -62,7 +62,7 @@ The plan for the next versions is in section 10 of the [product requirements](do
 | Prompts, including the ones that failed (in Spanish) | [prompts/](prompts/README.md) |
 | The files of the case, unmodified | [public/sample-data/](public/sample-data/) |
 
-Also, in Spanish: the [product requirements](docs/04_PRD_MVP_Clara_Fleet.md), the [product decisions](docs/07_Decisiones_de_producto.md) and the [design guide](docs/05_Guia_de_diseno_Clara.md).
+Also, in Spanish: the [product requirements](docs/04_PRD_MVP_Clara_Fleet.md), the [product decisions](docs/07_Decisiones_de_producto.md) and the [design guide](docs/05_Guia_de_diseno_Clara.md) with its [current colors](docs/06_Estilo_azul_variables.md).
 
 ## Run it on your computer
 

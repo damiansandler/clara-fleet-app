@@ -30,7 +30,7 @@ export function SpendingOverTime({ data, period }: { data: Spending; period: Per
               onClick={() => setMode(m)}
               className={cn(
                 'flex min-h-8 items-center gap-1 rounded-[10px] px-3 text-[13px] font-medium max-md:min-h-10',
-                mode === m && 'bg-white font-semibold shadow-[0_1px_3px_rgb(3_34_87/0.16)]',
+                mode === m && 'bg-white font-semibold',
               )}
             >
               {mode === m && <Check className="size-3.5" aria-hidden />}
@@ -56,7 +56,7 @@ export function SpendingOverTime({ data, period }: { data: Spending; period: Per
                 const d = active && (payload?.[0]?.payload as Spending['byDay'][number] | undefined)
                 if (!d) return null
                 return (
-                  <div className="grid gap-0.5 rounded-md border border-border-strong bg-white px-3 py-2 text-xs tabular-nums shadow-card">
+                  <div className="grid gap-0.5 rounded-md border border-border-strong bg-white px-3 py-2 text-xs tabular-nums shadow-menu">
                     <b>{day(d.day)}</b>
                     <Line label={t('dashboard.amount')} value={money(d.amount)} />
                     <Line label={t('dashboard.accumulated')} value={money(d.accumulated)} />

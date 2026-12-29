@@ -11,7 +11,7 @@ const button = cva(
     variants: {
       variant: {
         primary: 'rounded-md bg-primary text-primary-foreground enabled:hover:bg-primary-hover',
-        secondary: 'rounded-full border-input bg-secondary text-secondary-foreground enabled:hover:bg-accent',
+        secondary: 'rounded-md border-link bg-secondary text-secondary-foreground enabled:hover:bg-accent',
       },
       size: {
         default: 'min-h-10 px-4 py-2',
@@ -143,7 +143,7 @@ export const Actions = ({ children }: { children: ReactNode }) => (
   <div className="flex flex-wrap justify-end gap-2">{children}</div>
 )
 
-const control = 'w-full border border-input bg-background text-foreground hover:border-[#5f7475] aria-invalid:border-destructive'
+const control = 'w-full border border-input bg-card text-foreground hover:border-[#71757a] aria-invalid:border-destructive'
 
 /** Label, control, help and error together, so a screen reader reads them as one. */
 export function Field({

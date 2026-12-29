@@ -1,57 +1,56 @@
 @import "tailwindcss";
 @import "@fontsource-variable/dm-sans";
 
-/* Values from docs/05_Guia_de_diseno_Clara.md */
+/* Values from docs/06_Estilo_azul_variables.md */
 :root {
   --radius: 0.75rem; /* 12px */
 
-  --background: #ffffff;
-  --foreground: #003436;
+  --background: #f9fafc;
+  --foreground: #13171c;
   --card: #ffffff;
-  --card-foreground: #003436;
+  --card-foreground: #13171c;
   --popover: #ffffff;
-  --popover-foreground: #003436;
+  --popover-foreground: #13171c;
 
-  --primary: #86ea63;
-  --primary-hover: #00cf60;
-  --primary-foreground: #00081c;
+  --primary: #0853b6;
+  --primary-hover: #00449d;
+  --primary-foreground: #ffffff;
   --secondary: #ffffff;
-  --secondary-foreground: #003436;
-  --muted: #f2f7f6;
-  --muted-foreground: #44585a;
-  --subtle-foreground: #566d70;
-  --accent: #eef8f8;
-  --accent-foreground: #003436;
-  --link: #007c80;
+  --secondary-foreground: #0853b6;
+  --muted: #f3f5f8;
+  --muted-foreground: #3e4349;
+  --subtle-foreground: #6b6f74;
+  --accent: #eef4ff;
+  --accent-foreground: #13171c;
+  --link: #0853b6;
 
-  --border: rgb(0 52 54 / 0.11);
-  --border-strong: rgb(0 52 54 / 0.2);
-  --input: #7f9293;
-  --ring: #003436;
+  --border: #dde0e4;
+  --border-strong: #b9bcc1;
+  --input: #888c91;
+  --ring: #0853b6;
 
-  --success: #007336;
-  --success-bg: rgb(134 234 99 / 0.18);
-  --warning: #6f6946;
-  --warning-bg: rgb(237 216 118 / 0.2);
-  --destructive: #994242;
-  --destructive-bg: rgb(196 3 38 / 0.14);
-  --info: #003f41;
-  --info-bg: rgb(0 82 85 / 0.14);
-  --neutral: #566d70;
-  --neutral-bg: #f2f7f6;
+  --success: #125800;
+  --success-bg: #cff1cf;
+  --warning: #6b3b00;
+  --warning-bg: #fff5d0;
+  --destructive: #890619;
+  --destructive-bg: #ffdbdb;
+  --info: #004f77;
+  --info-bg: #caeaff;
+  --neutral: #3e4349;
+  --neutral-bg: #edf0f5;
 
-  --sidebar: #001a1a;
+  --sidebar: #011131;
   --sidebar-foreground: #ffffff;
-  --sidebar-primary: #86ea63;
+  --sidebar-primary: #a4eb71;
   --sidebar-primary-foreground: #00081c;
-  --sidebar-accent: rgb(255 255 255 / 0.12);
+  --sidebar-accent: #2b3750;
   --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: rgb(255 255 255 / 0.08);
+  --sidebar-border: #2b3750;
   --sidebar-ring: #ffffff;
 
-  /* chart-1 es de Clara Fleet; el resto sale de la página del Analista */
-  --chart-1: #007c80;
-  --chart-2: #0853b6;
+  --chart-1: #0853b6;
+  --chart-2: #009497;
   --chart-3: #be8213;
   --chart-4: #8b40e8;
   --chart-5: #d35a5a;
@@ -60,13 +59,14 @@
 @theme inline {
   --font-sans: "DM Sans Variable", "DM Sans", system-ui, sans-serif;
 
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
-  --radius-2xl: 24px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
 
-  --shadow-card: 0 12px 32px -12px rgb(3 34 87 / 0.18);
+  --shadow-card: 0 0 #0000;
+  --shadow-menu: 0 12px 32px -12px rgb(1 12 39 / 0.28);
   --shadow-overlay: 0 40px 80px -24px rgb(1 12 39 / 0.6);
 
   --color-background: var(--background);
