@@ -155,6 +155,24 @@ La métrica de control cuida que la principal no mejore a costa de dejar conduct
 
 **Por qué este orden.** La V1 prueba lo central: decidir antes del pago. La V2 termina la historia de una carga, hasta la contabilidad. La V3 suma lo que pasa alrededor de la carga: costos, tanques y ubicación. La V4 agrega otras formas de hacer un pedido que ya funciona con el formulario.
 
+### Los nueve puntos, versión por versión
+
+La V1 y la V2 están publicadas. La V3 y la V4 son propuestas. La V5 no aparece porque no suma nada nuevo a estos puntos.
+
+| # | Punto del caso | V1 | V2 | V3 (propuesta) | V4 (propuesta) |
+|---|---|---|---|---|---|
+| 1 | Vehículos, conductores y tarjetas | Límite de cada tarjeta | Sección Flota y estaciones bloqueadas | Filtros de lo que falta configurar | |
+| 2 | Aprobar o rechazar antes del pago | Decisión con su motivo | Excepciones y cambio de reglas | | |
+| 3 | Cobro, recibo y factura | Dos etiquetas marcan lo que no cierra | El Admin lo resuelve | | |
+| 4 | Ubicación y odómetro | Avisos si algo no cierra | | Distancia, hora de la señal y odómetro completos en cada carga | |
+| 5 | Precios negociados | El conductor los ve antes de pagar. Aviso si se cobró de más. | El Admin los ve con su vencimiento | Precio pagado contra el negociado en cada carga | |
+| 6 | Costo por vehículo y conductor | | | Combustible, taller y peajes | |
+| 7 | El conductor en el celular | Formulario | | | Mensaje, voz y sin señal |
+| 8 | Asientos para el sistema contable | | Archivo para descargar | | |
+| 9 | Tanques propios y patio | | Aviso en el Dashboard si lo medido no coincide | Sección Tanques, con despachos y mediciones | |
+
+El estado de cada punto, y qué es simulado, está en la [sección 2](#qué-pidió-el-caso-y-dónde-está-resuelto).
+
 ## 7. Riesgos y preguntas abiertas
 
 | Riesgo | Qué hacemos |
@@ -646,20 +664,6 @@ La app no dice que fue un robo, porque hay una sola medición por tanque. En la 
 - **Idiomas:** portugués, español e inglés. Abre en español y recuerda el elegido. El español usa "tú", porque uno de los mercados es México. Los nombres que vienen en los archivos no se traducen.
 - **Privacidad:** los archivos que se suben no salen del navegador.
 - **Claridad:** un estado nunca se indica solo con color. Lo simulado lleva una etiqueta visible.
-
-### Qué cubre cada versión
-
-| Capacidad | Hoy, en la V2 | Qué falta |
-|---|---|---|
-| Vehículos, conductores y tarjetas, con límites y estaciones | Completa | Filtros de lo que falta configurar (V3) |
-| Aprobar o rechazar antes de pagar | Completa, con la red de tarjetas simulada | |
-| Unir pago, recibo y factura | Completa | |
-| Ubicación y odómetro | Avisos en la carga | Detalle con la distancia y la hora de la señal (V3) |
-| Precios negociados | El conductor los ve antes de pagar. El Admin los ve con su vencimiento y con un aviso si se cobró más. | El precio pagado contra el negociado en cada carga (V3) |
-| Costo por vehículo y conductor | | Toda (V3) |
-| El conductor en el teléfono | Formulario | Mensaje, voz y sin señal (V4) |
-| Asientos para el sistema contable | Completa, con la conexión simulada | |
-| Tanques propios y patio | Aviso en el Dashboard | Sección Tanques y registro de movimientos (V3) |
 
 Los límites conocidos y cómo se comprobaron los números están en [Checks and limits](checks-and-limits.md), en inglés.
 
