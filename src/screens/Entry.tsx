@@ -1,5 +1,5 @@
-import { ArrowRight, LayoutGrid, type LucideIcon, Smartphone, Upload } from 'lucide-react'
-import { type ReactNode, useState } from 'react'
+import { ArrowRight, LayoutGrid, Smartphone, Upload } from 'lucide-react'
+import { useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
 import logo from '@/assets/clara-logo.png'
@@ -62,10 +62,30 @@ export function Entry() {
           </div>
 
           <section aria-label={t('entry.how')} className="grid gap-3.5">
-            <ActionCard icon={Upload} title={t('entry.upload')} text={t('entry.uploadText')} onClick={() => setDialog('upload')} />
-            <ActionCard icon={LayoutGrid} title={t('entry.enterAdmin')} text={t('entry.adminText')} onClick={() => go('admin')} />
-            <div className={card}>
-              <CardText icon={Smartphone} title={t('entry.enterDriver')} text={people.length ? t('entry.driverText') : t('entry.noDrivers')} />
+            <button
+              type="button"
+              onClick={() => go('admin')}
+              className="group flex w-full items-center gap-4 rounded-2xl bg-card p-5 text-left text-foreground shadow-overlay transition-colors hover:bg-accent md:px-6 md:py-8"
+            >
+              <span className="grid size-14 shrink-0 place-items-center self-start rounded-xl bg-primary text-primary-foreground max-md:size-11">
+                <LayoutGrid className="size-6" strokeWidth={1.5} aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1">
+                <b className="block text-xl/[1.3] font-semibold md:text-2xl/[1.3]">{t('entry.enterAdmin')}</b>
+                <span className="mt-1 block text-muted-foreground md:text-base">{t('entry.adminText')}</span>
+              </span>
+              <Arrow className="size-6 text-primary" />
+            </button>
+            <div className="rounded-2xl border border-white/18 bg-[#020d29]/75 p-5">
+              <div className="flex items-start gap-4">
+                <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-white/12">
+                  <Smartphone className="size-5" strokeWidth={1.5} aria-hidden />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <b className="block text-lg/[1.4] font-semibold">{t('entry.enterDriver')}</b>
+                  <p className="text-white/80">{people.length ? t('entry.driverText') : t('entry.noDrivers')}</p>
+                </div>
+              </div>
               {people.length > 0 && (
                 <ul className="mt-3.5 grid gap-2 sm:grid-cols-3">
                   {people.map((p) => (
@@ -83,6 +103,17 @@ export function Entry() {
                   ))}
                 </ul>
               )}
+            </div>
+            <div className="flex flex-wrap items-center gap-x-3 px-1 text-sm text-white/80">
+              <button
+                type="button"
+                className="flex min-h-11 items-center gap-2 font-semibold text-white underline underline-offset-3"
+                onClick={() => setDialog('upload')}
+              >
+                <Upload className="size-4 shrink-0" strokeWidth={2} aria-hidden />
+                {t('entry.upload')}
+              </button>
+              <p className="min-w-0">{t('entry.uploadText')}</p>
             </div>
           </section>
         </div>
@@ -102,32 +133,10 @@ export function Entry() {
   )
 }
 
-const card = 'block w-full rounded-2xl border border-white/18 bg-[#020d29]/75 p-5 text-left'
-
-const Arrow = () => (
+const Arrow = ({ className }: { className?: string }) => (
   <ArrowRight
-    className="size-[18px] shrink-0 text-[#a4eb71] transition-transform group-hover:translate-x-0.5"
+    className={cn('size-[18px] shrink-0 text-[#a4eb71] transition-transform group-hover:translate-x-0.5', className)}
     strokeWidth={2}
     aria-hidden
   />
-)
-
-const CardText = ({ icon: Icon, title, text, end }: { icon: LucideIcon; title: string; text: string; end?: ReactNode }) => (
-  <span className="flex items-center gap-4">
-    <span className="grid size-11 shrink-0 place-items-center self-start rounded-lg bg-white/12">
-      <Icon className="size-5" strokeWidth={1.5} aria-hidden />
-    </span>
-    <span className="min-w-0 flex-1">
-      <b className="block text-lg/[1.4] font-semibold">{title}</b>
-      <span className="block text-white/80">{text}</span>
-    </span>
-    {end}
-  </span>
-)
-
-/** The whole card is the button. */
-const ActionCard = ({ onClick, ...text }: { icon: LucideIcon; title: string; text: string; onClick: () => void }) => (
-  <button type="button" onClick={onClick} className={cn(card, 'group transition-colors hover:border-white/45 hover:bg-[#04163f]/85')}>
-    <CardText {...text} end={<Arrow />} />
-  </button>
 )
