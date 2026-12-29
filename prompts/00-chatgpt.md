@@ -34,6 +34,6 @@ Asks to split each opportunity between Clara and the company that owns the fleet
 > - **Herramientas internas de Clara** para verificar que la plataforma funciona bien y detectar o resolver problemas.
 > - **Producto que usa la flota**, tanto para el administrador como para los conductores.
 >
-> Mantene el contenido del informe que hiciste, o sea los hallazgos e insights, conclusiones, etc. Solamente re-enfoca esto un poco
+> Mantené el contenido del informe que hiciste, o sea los hallazgos e insights, conclusiones, etc. Solamente re-enfocá esto un poco
 
 **Decision:** the app focuses on the opportunities for the fleet, and the internal tools for Clara stayed out.

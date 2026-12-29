@@ -33,9 +33,9 @@ Decí con claridad lo que no hayas podido probar.
 Asks for a way to load other fleets without touching the code.
 
 **Prompts:**
-> Este prototipo admite subir la data de las flotas no? y que si me pasan otra data, se pueda subir tmb?
+> Este prototipo admite subir la data de las flotas, ¿no? ¿Y que si me pasan otra data, se pueda subir también?
 
-> la idea seria tener un boton de upload y ahi subis los datos
+> La idea sería tener un botón de upload y ahí subís los datos
 
 **Why it mattered:** an app that only works with the sample would prove very little.
 **What changed:** no fleet, date or fill-up is written into the code, and it is tested with a second set of data.
@@ -44,6 +44,6 @@ Asks for a way to load other fleets without touching the code.
 Says where the app will be hosted, and asks whether a database is needed or goes beyond the scope.
 
 **Prompt:**
-> yo voy a querer hostear esto en un railway, preciamos armar una base de datos tmb? o no hace falta y es demasiado para el scope?
+> Yo voy a querer hostear esto en un Railway, ¿precisamos armar una base de datos también? ¿O no hace falta y es demasiado para el scope?
 
 **What I decided:** no database, knowing that two people can't see the same data on two devices and that a real product would need a server.

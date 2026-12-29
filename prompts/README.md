@@ -2,6 +2,8 @@
 
 The main prompts behind this case, by stage, in their original Spanish. Each stage opens with the one that started it. "[…]" marks a cut.
 
+<sub>Typos corrected; wording unchanged.</sub>
+
 | Stage | Prompts |
 |---|---|
 | First look at the data, with ChatGPT | [00-chatgpt.md](00-chatgpt.md) |
