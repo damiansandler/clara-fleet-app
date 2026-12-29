@@ -8,7 +8,7 @@ Asks to build V1 from the PRD and the mockup: the driver's request, the decision
 **Build brief:** (excerpt)
 
 ````text
-Damian aprobó construir la V1 de Clara Fleet […].
+[…] construir la V1 de Clara Fleet […].
 
 Qué leer […]:
 - El PRD más nuevo […]. Define el alcance de la V1, las reglas, los números de control y la tecnología. Lo propuesto se construye así.

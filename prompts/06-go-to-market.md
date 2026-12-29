@@ -18,14 +18,12 @@ Asks for the structure and a first draft, based on [Deep Research 1](05-deep-res
 >
 > […]
 >
-> Los principales gaps son:
+> Los principales gaps son: […]
 >
-> - […]
 > - Pricing y willingness to pay.
 > - Unit economics.
 > - Rentabilidad del negocio para Clara.
-> - ROI cuantificado para el cliente.
-> - […]
+> - ROI cuantificado para el cliente. […]
 
 **Result:** a first draft of ten slides, with the figures still missing marked instead of guessed.
 
