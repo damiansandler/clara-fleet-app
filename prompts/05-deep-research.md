@@ -6,7 +6,7 @@
 Both were for the go-to-market plan, and did not shape the app.
 
 ### Deep Research 1: Why would a customer switch, and why not?
-Asks for customers, competitors, and how Mexico and Brazil differ. It also asks to question whether Clara can compete at all.
+Asks for customers, competitors, and how Mexico and Brazil differ. It also asks to question whether Clara can compete at all. Prepared with ChatGPT.
 
 **Prompt:**
 
@@ -87,7 +87,7 @@ nuestra propia estrategia de Go-to-Market.
 [Read the research](https://clara-fleet.up.railway.app/case/research/market-and-competitors.pdf) (PDF, in Spanish).
 
 ### Deep Research 2: What the first one couldn't answer
-The first research was good on customers and competitors, and weak on numbers. The prompt that started the second one was a single line with the topic, already agreed in the same ChatGPT conversation, so it isn't shown. The gap it had to cover is explained in the brief for the presentation.
+The first research was good on customers and competitors, and weak on numbers. The prompt that started the second one was a single line with the topic, already agreed in the same ChatGPT conversation, so it isn't shown. The gap it had to cover is explained in the brief for the presentation, prepared with ChatGPT.
 
 **From the presentation brief:** (excerpt)
 > Aunque proporciona una buena base cualitativa y competitiva, todavía no tiene suficiente profundidad cuantitativa, financiera y comercial para construir una propuesta de negocio completa.

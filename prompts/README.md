@@ -3,7 +3,7 @@
 The main prompts behind this case, by stage, in Spanish. Mine are in the Spanish I speak, with "vos"; the refined versions use "tú", like the app. Each stage opens with what it started from and what it handed on. "[…]" marks a cut.
 
 - The **prompts** are the ones I used, including the ones that failed.
-- A **brief** marked "Prepared with Claude" was used too. It was put together with Claude, and the note above each one says from what.
+- Some were longer and I prepared them with AI. They were used too, and the note above each one says "Prepared with ChatGPT" or "Prepared with Claude".
 - A **refined version** was written afterwards with Claude, to show how I would ask it now. It wasn't used in the case. Neither was the one marked "Proposed, not used".
 
 <sub>Typos corrected; wording unchanged.</sub>
