@@ -28,7 +28,7 @@ const action =
 const icon = { className: 'size-[18px] shrink-0', strokeWidth: 1.5, 'aria-hidden': true }
 
 /** `beside`: on a computer the logo is already in the menu on the left. */
-export function TopBar({ user, beside }: { user?: User; beside?: boolean }) {
+export function TopBar({ user, beside }: { user: User; beside?: boolean }) {
   const { t } = useTranslation()
   return (
     <header
@@ -140,10 +140,10 @@ function Help() {
 }
 
 /** Who is using the app. It is changed from the strip of the demo, above. */
-function UserName({ user }: { user?: User }) {
+function UserName({ user }: { user: User }) {
   const { t } = useTranslation()
   const driver = useDriverName(user)
-  const name = user?.role === 'admin' ? t('bar.admin') : (driver ?? t('bar.demoUser'))
+  const name = user.role === 'admin' ? t('bar.admin') : (driver ?? user.id)
   return (
     <p className="flex min-w-0 items-center gap-1.5 px-2.5 max-lg:px-1.5 max-lg:text-[13px]">
       <CircleUserRound {...icon} className={cn(icon.className, 'max-lg:hidden')} />

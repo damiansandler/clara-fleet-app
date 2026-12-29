@@ -1,9 +1,12 @@
-import { LayoutGrid, Smartphone, Upload } from 'lucide-react'
-import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
+import { ArrowRight, LayoutGrid, type LucideIcon, Smartphone, Upload } from 'lucide-react'
+import { type ReactNode, useState } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
-import { Actions, Button, Card, Dialog, LinkButton, Option } from '@/components/ui'
-import { usePeople } from '@/components/people'
+import { DemoStrip } from '@/components/DemoStrip'
+import { driverPath, usePeople } from '@/components/people'
+import { Logo } from '@/components/TopBar'
+import { Actions, Button, Dialog } from '@/components/ui'
+import { cn } from '@/lib/cn'
 import { dateRange, list, number } from '@/lib/format'
 import { go } from '@/lib/router'
 import { UploadDialog } from './UploadDialog'
@@ -11,6 +14,7 @@ import { UploadDialog } from './UploadDialog'
 export function Entry() {
   const { t } = useTranslation()
   const { model, isSample, work, persistent, replaceData } = useApp()
+  const people = usePeople()
   const [dialog, setDialog] = useState<'upload' | 'back' | null>(null)
   const { data } = model
   const touched = !isSample || work.requests.length > 0 || Object.keys(work.limits).length > 0
@@ -23,44 +27,59 @@ export function Entry() {
   ]
 
   return (
-    <main className="mx-auto grid max-w-[880px] gap-7 px-4 pt-7 pb-12 md:px-6 md:pt-12 md:pb-18">
-      <div>
-        <h1 className="text-[32px]/[38px]">{t('app.name')}</h1>
-        <p className="mt-1 text-base text-subtle-foreground">{t('entry.tagline')}</p>
-      </div>
-
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-muted p-5">
-        <div className="grid flex-[1_1_320px] gap-1">
-          <h2>{t(isSample ? 'entry.loadedSample' : 'entry.loadedOwn')}</h2>
-          {companies.length > 0 && <p>{list(companies.slice(0, 4))}</p>}
-          <p className="text-subtle-foreground">{counts.join(' · ')}</p>
-          <p className="text-[13px] text-subtle-foreground">{t('entry.uploadNote')}</p>
-          {!persistent && <p className="text-[13px] font-medium">{t('upload.memory')}</p>}
-        </div>
-        <div className="grid justify-items-start gap-2">
-          <Button variant="secondary" onClick={() => setDialog('upload')}>
-            <Upload className="size-[18px]" strokeWidth={1.5} aria-hidden />
-            {t('entry.upload')}
-          </Button>
-          {touched && <LinkButton onClick={() => setDialog('back')}>{t('entry.back')}</LinkButton>}
-        </div>
-      </section>
-
-      <section>
-        <h2>{t('entry.how')}</h2>
-        <p className="text-subtle-foreground">{t('entry.noPassword')}</p>
-        <div className="mt-3 grid items-start gap-4 md:grid-cols-2">
-          <Card className="grid gap-3 shadow-card">
-            <RoleIcon icon={LayoutGrid} />
-            <div>
-              <h3 className="text-lg font-semibold">{t('entry.admin')}</h3>
-              <p className="text-subtle-foreground">{t('entry.adminText')}</p>
+    <div className="on-dark flex min-h-dvh flex-col bg-night text-white">
+      <DemoStrip dark />
+      <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col px-4 pt-5 pb-10 md:px-8 md:pt-7">
+        <Logo />
+        <div className="my-auto grid gap-8 pt-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:items-center lg:gap-16 lg:py-10">
+          <div className="grid gap-4 md:gap-5">
+            <h1 className="font-title text-[42px]/[1.08] font-semibold tracking-[-0.02em] md:text-[60px]/[1.08]">
+              <Trans i18nKey="entry.title" components={[<em key="0" className="text-[#6ea8ff]" />]} />
+            </h1>
+            <p className="max-w-[30em] text-base text-white/85 md:text-xl/[1.5]">{t('entry.tagline')}</p>
+            <div className="mt-1 grid justify-items-start gap-1 border-t border-white/20 pt-4 text-white/85 md:mt-3 md:pt-5">
+              <h2 className="text-sm text-white">{t(isSample ? 'entry.loadedSample' : 'entry.loadedOwn')}</h2>
+              {companies.length > 0 && <p>{list(companies.slice(0, 4))}</p>}
+              <p>{counts.join(' · ')}</p>
+              {!persistent && <p className="font-medium text-white">{t('upload.memory')}</p>}
+              {touched && (
+                <button
+                  type="button"
+                  className="min-h-11 text-left font-semibold text-white underline underline-offset-3"
+                  onClick={() => setDialog('back')}
+                >
+                  {t('entry.back')}
+                </button>
+              )}
             </div>
-            <Button onClick={() => go('admin')}>{t('entry.enterAdmin')}</Button>
-          </Card>
-          <DriverCard key={model.closing + data.assignments.length} />
+          </div>
+
+          <section aria-label={t('entry.how')} className="grid gap-3.5">
+            <ActionCard icon={Upload} title={t('entry.upload')} text={t('entry.uploadText')} onClick={() => setDialog('upload')} />
+            <ActionCard icon={LayoutGrid} title={t('entry.enterAdmin')} text={t('entry.adminText')} onClick={() => go('admin')} />
+            <div className={card}>
+              <CardText icon={Smartphone} title={t('entry.enterDriver')} text={people.length ? t('entry.driverText') : t('entry.noDrivers')} />
+              {people.length > 0 && (
+                <ul className="mt-3.5 grid gap-2 sm:grid-cols-3">
+                  {people.map((p) => (
+                    <li key={p.id}>
+                      <button
+                        type="button"
+                        title={p.about}
+                        onClick={() => go(driverPath(p.id))}
+                        className="group flex min-h-11 w-full items-center justify-between gap-2 rounded-md border border-white/30 px-3 py-2 text-left font-semibold transition-colors hover:border-white/60 hover:bg-white/12"
+                      >
+                        {p.name}
+                        <Arrow />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </section>
         </div>
-      </section>
+      </main>
 
       <UploadDialog open={dialog === 'upload'} onClose={() => setDialog(null)} />
       <Dialog open={dialog === 'back'} onClose={() => setDialog(null)} title={t('entry.backTitle')}>
@@ -72,46 +91,36 @@ export function Entry() {
           <Button onClick={() => replaceData(null).then(() => setDialog(null))}>{t('entry.backConfirm')}</Button>
         </Actions>
       </Dialog>
-    </main>
+    </div>
   )
 }
 
-const RoleIcon = ({ icon: Icon }: { icon: typeof LayoutGrid }) => (
-  <span className="grid size-10 place-items-center rounded-lg bg-accent">
-    <Icon className="size-[18px]" strokeWidth={1.5} aria-hidden />
+const card = 'block w-full rounded-2xl border border-white/18 bg-[#020d29]/75 p-5 text-left'
+
+const Arrow = () => (
+  <ArrowRight
+    className="size-[18px] shrink-0 text-[#a4eb71] transition-transform group-hover:translate-x-0.5"
+    strokeWidth={2}
+    aria-hidden
+  />
+)
+
+const CardText = ({ icon: Icon, title, text, end }: { icon: LucideIcon; title: string; text: string; end?: ReactNode }) => (
+  <span className="flex items-center gap-4">
+    <span className="grid size-11 shrink-0 place-items-center self-start rounded-lg bg-white/12">
+      <Icon className="size-5" strokeWidth={1.5} aria-hidden />
+    </span>
+    <span className="min-w-0 flex-1">
+      <b className="block text-lg/[1.4] font-semibold">{title}</b>
+      <span className="block text-white/80">{text}</span>
+    </span>
+    {end}
   </span>
 )
 
-function DriverCard() {
-  const { t } = useTranslation()
-  const people = usePeople()
-  const [chosen, setChosen] = useState(people[0]?.id ?? '')
-
-  return (
-    <Card className="grid gap-3 shadow-card">
-      <RoleIcon icon={Smartphone} />
-      <div>
-        <h3 className="text-lg font-semibold">{t('entry.driver')}</h3>
-        <p className="text-subtle-foreground">{t('entry.driverText')}</p>
-      </div>
-      {people.length === 0 ? (
-        <p>{t('entry.noDrivers')}</p>
-      ) : (
-        <>
-          <fieldset className="grid gap-2">
-            <legend className="mb-2 text-[13px] font-semibold">{t('entry.who')}</legend>
-            {people.map((p) => (
-              <Option key={p.id} name="driver" value={p.id} checked={p.id === chosen} onChange={() => setChosen(p.id)}>
-                <b className="block font-semibold">{p.name}</b>
-                <span className="block text-[13px] text-subtle-foreground">{p.about}</span>
-              </Option>
-            ))}
-          </fieldset>
-          <Button onClick={() => go(`conductor/${encodeURIComponent(chosen)}`)}>
-            {t('entry.enterDriver')}
-          </Button>
-        </>
-      )}
-    </Card>
-  )
-}
+/** The whole card is the button. */
+const ActionCard = ({ onClick, ...text }: { icon: LucideIcon; title: string; text: string; onClick: () => void }) => (
+  <button type="button" onClick={onClick} className={cn(card, 'group transition-colors hover:border-white/45 hover:bg-[#04163f]/85')}>
+    <CardText {...text} end={<Arrow />} />
+  </button>
+)
