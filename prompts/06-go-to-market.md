@@ -10,9 +10,7 @@ Asks for the structure and a first draft with the first research, and to finish 
 >
 > […]
 >
-> Uno de los entregables es una propuesta de Go-to-Market de máximo 10 slides que debe responder seis preguntas:
->
-> […]
+> Uno de los entregables es una propuesta de Go-to-Market de máximo 10 slides que debe responder seis preguntas: […]
 
 **Prompt:**
 > […]
