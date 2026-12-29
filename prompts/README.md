@@ -1,6 +1,6 @@
 # Prompts
 
-The prompts that shaped the product, its rules, its numbers and the strategy, by stage, in Spanish. I wrote them, except the two briefs to build the app, which Claude wrote and are marked. "[…]" marks a cut.
+The main prompts behind this case, by stage, in their original Spanish. "[…]" marks a cut.
 
 | Stage | Prompts |
 |---|---|
@@ -8,11 +8,10 @@ The prompts that shaped the product, its rules, its numbers and the strategy, by
 | Understanding the data | [01-discovery.md](01-discovery.md) |
 | Defining the product | [02-prd.md](02-prd.md) |
 | Clickable mockup | [03-boceto.md](03-boceto.md) |
-| First version of the app | [04-v1.md](04-v1.md) |
-| Second version of the app | [05-v2.md](05-v2.md) |
-| Deep Research for go-to-market, with ChatGPT | [06-deep-research.md](06-deep-research.md) |
-| Go-to-market presentation | [07-go-to-market.md](07-go-to-market.md) |
-| Card flow, website and case page | [08-tarjeta-y-sitio.md](08-tarjeta-y-sitio.md) |
+| Building the app | [04-app.md](04-app.md) |
+| Deep Research for go-to-market, with ChatGPT | [05-deep-research.md](05-deep-research.md) |
+| Go-to-market presentation | [06-go-to-market.md](06-go-to-market.md) |
+| Card flow, website and case page | [07-tarjeta-y-sitio.md](07-tarjeta-y-sitio.md) |
 
 ## What didn't work, and what we learned
 
@@ -24,4 +23,4 @@ The prompts that shaped the product, its rules, its numbers and the strategy, by
 | [A PRD that was too long](02-prd.md#a-prd-that-was-too-long) | Whoever builds needs more detail than whoever reads |
 | [A list with two rows of filters](03-boceto.md#the-confusing-list-of-fill-ups) | If a screen needs explaining, the screen is wrong |
 | ["Payment authorized" in green next to a problem](03-boceto.md#payment-authorized-next-to-a-problem) | Say what happened, not the state of the system |
-| [A calculation with revenue that doesn't exist in Mexico](07-go-to-market.md#finish-it-with-the-second-research) | Check each number at its source before building on it |
+| [A calculation with revenue that doesn't exist in Mexico](06-go-to-market.md#finish-it-with-the-second-research) | Check each number at its source before building on it |

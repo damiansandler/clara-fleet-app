@@ -22,7 +22,7 @@ Asks whether a findings section makes sense, and for a plan before building it.
 **Prompt:**
 > […]
 
-**Result:** worked. Claude proposed six findings and kept what the data shows apart from hypotheses. Only then was it built.
+**Result:** worked. Six findings came out of it, with what the data shows kept apart from hypotheses. The plan came first, and then the section.
 
 ### A glossary to understand the business
 Asks what each term means and who pays or earns each amount.
@@ -45,7 +45,7 @@ Asks whether a finding was mixing Clara's revenue with the fleet's costs.
 > […]
 
 **Result:** failed at first.
-**What happened:** the finding subtracted costs from a revenue and concluded that someone was losing money. The math was right, but no file says who earns that revenue or who pays those costs. Claude defended the finding at first, and only admitted the problem after comparing it with another agent's analysis.
+**What happened:** the finding subtracted costs from a revenue and concluded that someone was losing money. The math was right, but no file says who earns that revenue or who pays those costs.
 **What we changed:** the conclusion became three scenarios, depending on who pays, with a warning at the top. The prompt that asked for it:
 > ok podes poner el hallazgo, con distintos escenarios, y poner como la advertencia que no está claro?
 

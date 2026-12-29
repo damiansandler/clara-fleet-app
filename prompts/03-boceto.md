@@ -64,4 +64,4 @@ Asks how a receipt differs from an invoice, and for a tooltip that explains each
 **Prompts:**
 > […]
 
-**Result:** worked. Claude wanted to hide that card when everything matched. It stayed, with help next to each word.
+**Result:** worked. The card is always there, with help next to each word.

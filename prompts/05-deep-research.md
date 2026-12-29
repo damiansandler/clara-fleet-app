@@ -1,4 +1,4 @@
-# 6. Deep Research for go-to-market, with ChatGPT
+# 5. Deep Research for go-to-market, with ChatGPT
 
 Two research projects for the go-to-market plan, not for the app.
 
@@ -85,7 +85,7 @@ nuestra propia estrategia de Go-to-Market.
 [Read the research](https://clara-fleet.up.railway.app/case/research/market-and-competitors.pdf) (PDF, in Spanish).
 
 ### Deep Research 2: Business model and unit economics
-Asks to start the second research. The prompt is short because the topic was already agreed in the conversation: after a question of mine, ChatGPT suggested a second research on the business model, and I used the name it had given it.
+Asks to start the second research. The prompt is short because the topic had already been agreed in the conversation.
 
 **Prompt:**
 
@@ -103,7 +103,7 @@ What it covered, for Mexico and Brazil:
 - How to sell it, from the signed contract to the first fill-up.
 - Options for the product and the first 90 days.
 
-Before starting, ChatGPT made two points:
+Two criteria guided it:
 - The research should give evidence to decide with, not make the decisions.
 - Some of Clara's figures aren't public, such as its cost of funding or of winning a customer. Those needed explicit assumptions and a range of values, not to be shown as facts.
 
