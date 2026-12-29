@@ -68,14 +68,13 @@ Feedback from another agent: keep "do the documents match?" apart from "do we kn
 
 **Result:** it found two mistakes in the PRD.
 **What happened:** the PRD counted 6 fill-ups as ready when the vehicle was in doubt. It also didn't separate a request saved without signal from a payment the network had already decided.
-**What we changed:** each fill-up now has two labels, papers and vehicle, and the ready ones went from 292 to 286. Before accepting it, I asked for a clearer explanation:
-> […]
+**What we changed:** each fill-up now has two labels, papers and vehicle, and the ready ones went from 292 to 286.
 
 ### A plan by versions
-[…]
+Asks for a first version, and a plan to build on it step by step.
 
 **Prompt:**
-> […]
+> actualiza el PRD, suma el recorrido, tmb propone una primera version […], se te ocurre un plan incremental?
 
 **Result:** worked. The first version is small but complete: upload data, request a fill-up and understand the decision.
 

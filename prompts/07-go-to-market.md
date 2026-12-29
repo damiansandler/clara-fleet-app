@@ -2,7 +2,7 @@
 
 The prompts for the market research are in [06-deep-research.md](06-deep-research.md). These are the ones for Claude, to build the [presentation](https://clara-fleet.up.railway.app/case/go-to-market/).
 
-### Start with what we had
+### A first draft
 Asks for a structure and a first draft in Clara's style, and says the research should inform my decisions, not make them. The original goes on with an outline of both researches.
 
 **Prompt:** (excerpt)
@@ -19,14 +19,14 @@ Asks for a structure and a first draft in Clara's style, and says the research s
 **What we changed:** the argument became financing the fill-up and closing all the spending in one place.
 
 ### Finish it with the second research
-Asks to finish the presentation with the second research, answer everything, and leave a list of decisions for me to review.
+Shares the second research, to finish the presentation with it.
 
-**Prompts:**
+**Prompt:**
 > […]
 
 **Result:** failed on one number of the first draft.
 **What happened:** Claude had calculated that, in Mexico, payment revenue was enough to finance 64 days. It relied on revenue that doesn't exist there: the central bank publishes a 0% credit interchange for gas stations.
-**What we changed:** the pricing slide was redone with a fixed fee per vehicle. Assumptions are marked, and Claude left a list of decisions to review, in order of importance.
+**What we changed:** the pricing slide was redone with a fixed fee per vehicle. Assumptions are marked.
 
 ### Make it tell a story
 Asks for a review of content and structure, with the thread of a professional go-to-market. Then shares a generic ten-slide structure, only as a guide.
@@ -37,12 +37,14 @@ Asks for a review of content and structure, with the thread of a professional go
 > aca tengo una estructura, pero solo como guia, toma lo que sirva, la prioridad es responder lo que la consigna dice, esto es solo una guia, ok?
 
 **Result:** worked. The story can be followed by reading only the titles.
-**What happened:** from the guide we took the one-sentence bet, the risks and the conditions to move forward. We left out the budget, because we would have had to make it up.
+**What happened:** from the guide we took the one-sentence bet, the risks and the conditions to move forward. We left out the budget, because Clara's internal costs aren't public.
 
 ### A cover with too much text
 Asks for a clean cover, the Brazil slides in Spanish and more executive titles.
 
 **Prompt:**
+> […]
+>
 > […]
 >
 > tmb que los titulos sean mas ejecutivos: "Que cobramos, cuanto queda..", "A quien le vendemos primero y a quien despues" no son titulos ejecutivos de una presentacion de Go to Market

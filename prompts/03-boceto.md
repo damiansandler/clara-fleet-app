@@ -22,19 +22,17 @@ Asks whether a visual prototype is worth it before writing code.
 Asks whether a rejected driver would have to phone the Admin.
 
 **Prompt:**
-> […]
+> y el flujo seria, […] llama por telefono al Admin y le pide que la autorice?
 
 **Result:** it showed that a step was missing. "Ask for authorization" was planned for the second version.
 
 ### The confusing list of fill-ups
-Three questions about what the statuses mean and what they are for.
+Asks what one of the statuses means, and whether a filter is missing.
 
 **Prompts:**
 > […]
 
 > no falta entonces un filtro de "Aprobadas"?
-
-> […]
 
 **Result:** failed twice.
 **What happened:** the list mixed the state of each fill-up with what this app would have decided. First we changed the names. Then we added another row of filters, which made it worse.
@@ -59,7 +57,7 @@ Asks about details of the Dashboard that weren't clear.
 **Result:** worked. The Dashboard ended up with two groups: what needs attention and how spending is going.
 
 ### Cards too small, then too big
-Says the text on the cards is too small, and then that it went to the other extreme.
+Says the text on the cards is too small, and then that it became too big.
 
 **Prompts:**
 > […]
