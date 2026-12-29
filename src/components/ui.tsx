@@ -1,5 +1,5 @@
 import { cva, type VariantProps } from 'class-variance-authority'
-import { Info, type LucideIcon } from 'lucide-react'
+import { Info, type LucideIcon, X } from 'lucide-react'
 import { Dialog as RadixDialog, Popover } from 'radix-ui'
 import { type ComponentProps, type ReactNode, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -113,7 +113,8 @@ export function InfoTip({ what, children }: { what: string; children: ReactNode 
   )
 }
 
-export function Dialog(props: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+export function Dialog(props: { open: boolean; onClose: () => void; title: string; closable?: boolean; children: ReactNode }) {
+  const { t } = useTranslation()
   return (
     <RadixDialog.Root open={props.open} onOpenChange={(open) => !open && props.onClose()}>
       <RadixDialog.Portal>
@@ -123,6 +124,14 @@ export function Dialog(props: { open: boolean; onClose: () => void; title: strin
           className="fixed top-1/2 left-1/2 z-40 grid max-h-[calc(100dvh-32px)] w-[min(500px,calc(100vw-32px))] -translate-1/2 gap-4 overflow-y-auto rounded-2xl bg-popover p-6 shadow-overlay"
         >
           <RadixDialog.Title>{props.title}</RadixDialog.Title>
+          {props.closable && (
+            <RadixDialog.Close
+              aria-label={t('app.close')}
+              className="absolute top-3.5 right-3.5 grid size-11 place-items-center rounded-full hover:bg-accent"
+            >
+              <X className="size-[18px]" strokeWidth={1.5} aria-hidden />
+            </RadixDialog.Close>
+          )}
           {props.children}
         </RadixDialog.Content>
       </RadixDialog.Portal>

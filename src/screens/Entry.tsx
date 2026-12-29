@@ -1,11 +1,11 @@
 import { LayoutGrid, Smartphone, Upload } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
 import { Actions, Button, Card, Dialog, Field, LinkButton, Option } from '@/components/ui'
+import { matches, usePeople } from '@/components/people'
 import { dateRange, list, number } from '@/lib/format'
 import { go } from '@/lib/router'
-import { drivers } from '@/rules/new-request'
 import { UploadDialog } from './UploadDialog'
 
 export function Entry() {
@@ -82,23 +82,12 @@ const RoleIcon = ({ icon: Icon }: { icon: typeof LayoutGrid }) => (
   </span>
 )
 
-const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
-
 function DriverCard() {
   const { t } = useTranslation()
-  const { model } = useApp()
-  const people = useMemo(
-    () =>
-      drivers(model).map((d) => {
-        const vehicles = [...new Set(d.options.map((o) => o.vehicleId))].map((id) => model.look.vehicles.get(id)!)
-        const about = vehicles.map((v) => `${v.model} · ${v.plate}`).join(' / ')
-        return { id: d.id, name: d.name, about, search: plain(`${d.name} ${about}`) }
-      }),
-    [model],
-  )
+  const people = usePeople()
   const [search, setSearch] = useState('')
   const [chosen, setChosen] = useState(people[0]?.id ?? '')
-  const shown = people.filter((p) => p.search.includes(plain(search.trim())))
+  const shown = people.filter((p) => matches(p, search))
   // The button always enters as someone who is in sight.
   const driver = shown.find((p) => p.id === chosen) ?? shown[0]
 

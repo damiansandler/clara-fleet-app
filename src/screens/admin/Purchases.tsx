@@ -1,41 +1,20 @@
-import { Ban, Check, Clock, Eye, Minus, Sparkles } from 'lucide-react'
+import { Check, Sparkles } from 'lucide-react'
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp, type View } from '@/app-state'
 import { findingTitle } from '@/components/finding-text'
+import { DecisionBadge, StateBadge } from '@/components/state-badge'
 import { Badge, Button, Card, linkStyle, LinkButton, Plate, Select } from '@/components/ui'
-import type { State } from '@/closing/labels'
 import type { Purchase } from '@/data/model'
 import { cn } from '@/lib/cn'
 import { day, dayHour, money, number } from '@/lib/format'
 import { go, href } from '@/lib/router'
 import { inPeriod } from '@/metrics/spending'
-import type { NewRequest } from '@/rules/new-request'
 import { Layout } from './Layout'
 import { PeriodPicker } from './PeriodPicker'
 
 const PAGE = 100
 const FILTERS = ['all', 'review', 'waiting', 'ready'] as const
-
-export function StateBadge({ state }: { state: State }) {
-  const { t } = useTranslation()
-  const look = {
-    review: { tone: 'warning', icon: Eye },
-    waiting: { tone: 'neutral', icon: Clock },
-    ready: { tone: 'success', icon: Check },
-    void: { tone: 'neutral', icon: Minus },
-  } as const
-  return <Badge {...look[state]}>{t(`state.${state}`)}</Badge>
-}
-
-export function DecisionBadge({ request }: { request: NewRequest }) {
-  const { t } = useTranslation()
-  return request.decision.outcome === 'rejected' ? (
-    <Badge tone="destructive" icon={Ban}>{t('state.rejected')}</Badge>
-  ) : (
-    <Badge tone="success" icon={Check}>{t('state.approved')}</Badge>
-  )
-}
 
 /** Why it has to be reviewed. The prefix tells apart papers and vehicle. */
 const reasonsOf = (p: Purchase): string[] => [
@@ -138,7 +117,7 @@ export function Purchases() {
                 driver={driverName(model.data.assignments, r.driverId)}
                 station={model.look.sites.get(r.siteId)?.name ?? r.siteId}
                 amount={r.amount}
-                badge={<DecisionBadge request={r} />}
+                badge={<DecisionBadge rejected={r.decision.outcome === 'rejected'} />}
                 note={r.decision.findings.filter((f) => f.action === 'reject').map((f) => findingTitle(t, f)).join('. ')}
               />
             ))}

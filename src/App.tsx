@@ -1,6 +1,7 @@
 import { Component, type ReactNode, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AppProvider } from './app-state'
+import { TopBar } from './components/TopBar'
 import { Button } from './components/ui'
 import { go, useRoute } from './lib/router'
 import { Dashboard } from './screens/admin/Dashboard'
@@ -48,7 +49,14 @@ function Screens() {
     document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true })
   }, [path])
 
-  if (area === 'conductor' && section) return <Driver driverId={section} requestId={id} />
+  if (area === 'conductor' && section) {
+    return (
+      <>
+        <TopBar user={{ role: 'driver', id: section }} />
+        <Driver driverId={section} requestId={id} />
+      </>
+    )
+  }
   if (area === 'admin') {
     if (section === 'cargas') return id ? <Detail key={id} id={id} /> : <Purchases />
     if (section === 'reglas') {
@@ -56,7 +64,12 @@ function Screens() {
     }
     return <Dashboard />
   }
-  return <Entry />
+  return (
+    <>
+      <TopBar />
+      <Entry />
+    </>
+  )
 }
 
 /** If a screen fails, it says so and offers a way out instead of leaving the page blank. */

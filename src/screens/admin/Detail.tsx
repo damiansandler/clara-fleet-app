@@ -12,7 +12,8 @@ import type { Finding } from '@/rules/decide'
 import type { NewRequest } from '@/rules/new-request'
 import { Layout } from './Layout'
 import { LimitDialog } from './LimitDialog'
-import { DecisionBadge, driverName, StateBadge } from './Purchases'
+import { DecisionBadge, StateBadge } from '@/components/state-badge'
+import { driverName } from './Purchases'
 
 export function Detail({ id }: { id: string }) {
   const { t } = useTranslation()
@@ -348,7 +349,7 @@ function NewDetail({ request }: { request: NewRequest }) {
           vehicle ? `${vehicle.model} ${vehicle.plate}` : '',
           model.data.fleets.find((f) => f.id === fleetId)?.name ?? '',
         ]}
-        badge={<DecisionBadge request={request} />}
+        badge={<DecisionBadge rejected={request.decision.outcome === 'rejected'} />}
       />
       <div className={columns}>
         <Card className="shadow-card">
