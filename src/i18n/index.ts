@@ -12,22 +12,44 @@ export const LANGUAGES = [
 
 const KEY = 'clara-fleet-language'
 
-/** Spanish until someone chooses another one. Some browsers don't allow storage: then it lasts until the page is reloaded. */
+const known = (code: string | null) => LANGUAGES.find((l) => l.code.toLowerCase() === code?.toLowerCase())?.code
+
+/** The website opens the app in the language someone was reading, with ?lang= in the link. */
+function fromLink() {
+  if (typeof location === 'undefined') return undefined
+  const url = new URL(location.href)
+  const code = known(url.searchParams.get('lang'))
+  if (!code) return undefined
+  remember(code)
+  // Out of the address, so that it doesn't win over what is chosen later.
+  url.searchParams.delete('lang')
+  try {
+    history.replaceState(history.state, '', url)
+  } catch {
+    // A page inside another one may not be allowed to.
+  }
+  return code
+}
+
+/** Some browsers don't allow storage: then the language lasts until the page is reloaded. */
 function remembered() {
   try {
-    const code = localStorage.getItem(KEY)
-    return LANGUAGES.some((l) => l.code === code) ? code! : 'es'
+    return known(localStorage.getItem(KEY))
   } catch {
-    return 'es'
+    return undefined
   }
 }
 
-export function chooseLanguage(code: string) {
+function remember(code: string) {
   try {
     localStorage.setItem(KEY, code)
   } catch {
     // It still changes on the screen.
   }
+}
+
+export function chooseLanguage(code: string) {
+  remember(code)
   return i18n.changeLanguage(code)
 }
 
@@ -37,7 +59,7 @@ i18n.on('languageChanged', (code) => {
 })
 
 void i18n.use(initReactI18next).init({
-  lng: remembered(),
+  lng: fromLink() ?? remembered() ?? 'es',
   fallbackLng: 'es',
   resources: { es: { translation: es }, en: { translation: en }, 'pt-BR': { translation: ptBR } },
   interpolation: { escapeValue: false }, // React already escapes
