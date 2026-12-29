@@ -8,11 +8,9 @@ Asks to build V1 from the PRD and the mockup: the driver's request, the decision
 **Build brief:** (excerpt)
 
 ````text
-[…] construir la V1 de Clara Fleet […].
+[…] construir la V1 de Clara Fleet […]
 
-Qué leer […]:
-- El PRD más nuevo […]. Define el alcance de la V1, las reglas, los números de control y la tecnología. Lo propuesto se construye así.
-- […] el boceto […]. Es la referencia de pantallas y textos. En la V1 va solo lo que no lleva marca V2 o V3.
+En la V1 va solo lo que no lleva marca V2 o V3.
 
 […]
 
@@ -21,10 +19,14 @@ Qué leer […]:
 
 […]
 
-Antes de decir que está lista, comprobá que los resultados coincidan con los números de control del PRD y recorré la app como Admin y como Conductor. […] Decí con claridad lo que no hayas podido probar.
+Antes de decir que está lista, comprobá que los resultados coincidan con los números de control del PRD y recorré la app como Admin y como Conductor.
+
+[…]
+
+Decí con claridad lo que no hayas podido probar.
 ````
 
-**What happened:** the tests compared the results with the control numbers in the PRD. They caught two fill-ups with a repeated invoice shown as "Waiting", and a driver who saw stations from two cities.
+**What happened:** the tests caught two fill-ups with a repeated invoice shown as "Waiting", and a driver who saw stations from two cities.
 **Result:** both were fixed, and the first version gives the same results as the PRD: 322 fill-ups, 27 to review, 7 waiting, 286 ready and 2 cancelled.
 
 ### Does it work with data nobody has seen?
@@ -36,7 +38,7 @@ Asks for a way to load other fleets without touching the code.
 > la idea seria tener un boton de upload y ahi subis los datos
 
 **Why it mattered:** an app that only works with the sample would prove very little.
-**What changed:** no fleet, date or fill-up is written into the code. It is tested with a second set of data, with results worked out by hand.
+**What changed:** no fleet, date or fill-up is written into the code, and it is tested with a second set of data.
 
 ### Is a database too much for this scope?
 Says where the app will be hosted, and asks whether a database is needed or goes beyond the scope.
@@ -44,12 +46,4 @@ Says where the app will be hosted, and asks whether a database is needed or goes
 **Prompt:**
 > yo voy a querer hostear esto en un railway, preciamos armar una base de datos tmb? o no hace falta y es demasiado para el scope?
 
-**What I decided:** no database. The data stays in the browser. The cost is that two people can't see the same data on two devices, and a real product would need a server.
-
-### Where are the product decisions written down?
-Asks for the repo to explain the decisions, and not only hold the code.
-
-**Prompt:**
-> a mi me gustaria que el repo diga tmb las product decisions de cada cosa que armamos, eso vos lo tenes registrado?
-
-**Result:** [Appendix A of the PRD](../docs/04_PRD_MVP_Clara_Fleet.md#apéndice-a-decisiones-de-producto) shows each decision, the other option there was, and the reason.
+**What I decided:** no database, knowing that two people can't see the same data on two devices and that a real product would need a server.

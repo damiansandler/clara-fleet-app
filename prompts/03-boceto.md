@@ -11,12 +11,11 @@ This is the brief to build it from the PRD, the design guide and the case data. 
 **Build brief:** (excerpt)
 
 ````text
-[…] una página privada (artifact) con cinco pantallas y clicks entre ellas. Es solo el boceto. […]
+[…] una página privada (artifact) con cinco pantallas y clicks entre ellas. Es solo el boceto.
 
-Fuentes:
-- PRD: la copia más nueva […].
-- Diseño: […] Componentes propios […].
-- Datos: […] No inventar cifras de Serra Alta; si un ejemplo necesita un dato que no existe, marcarlo como ejemplo.
+[…]
+
+No inventar cifras de Serra Alta; si un ejemplo necesita un dato que no existe, marcarlo como ejemplo.
 
 […]
 
@@ -28,7 +27,7 @@ With the mockup done, this one compares it with what the PRD has for V1.
 **Prompt:**
 > y que mas falta de lo que iria en V1 en el boceot?
 
-**What changed:** two screens of V1 were missing, changing a card's limit and loading other data. They were added to the mockup.
+**What changed:** two screens of V1 were missing, changing a card's limit and loading other data, and they were added to the mockup.
 **Why it mattered:** almost every screen change was made on the mockup, without touching the app's code.
 
 ### Who can authorize a rejected fill-up?
@@ -39,21 +38,19 @@ Follows the flow as a driver at the station would, and finds a missing step.
 
 > y el flujo seria, […] llama por telefono al Admin y le pide que la autorice?
 
-**What happened:** the mockup only told the driver to talk to the manager. No screen had a way to ask for authorization.
-**What changed:** the driver can ask for authorization in the app. The Admin can authorize three kinds of rejection, such as a fill-up over the card's limit. The other four need the problem fixed first.
+**What happened:** the mockup only told the driver to talk to the manager.
+**What changed:** the driver can ask for authorization in the app, and the Admin can authorize three kinds of rejection, such as a fill-up over the card's limit.
 
 ### Do these statuses say what really happened?
-Questions the names on the screen, one by one.
+Questions two names on the screen that didn't match what had happened.
 
 **Prompts:**
-> Que significa el estado: "Habria aprobado"?
-
 > Bloqueda deberia ser rechazada no?
 
 > el pago fue autorizado pero el vehiculo retirado que signifca eso? esta bien?
 
-**What happened:** the list mixed the state of each fill-up with what this app would have decided. A new row of filters made it worse. Another screen showed "Payment authorized" with a green tick next to a retired vehicle.
-**What changed:** one state per fill-up and one row of filters. A fill-up is rejected, and only a card or a station is blocked. Next to the problem, the screen says that it was paid anyway.
+**What happened:** the list mixed each fill-up's state with what this app would have decided, and a second row of filters made it worse.
+**What changed:** each fill-up has one state, only a card or a station is "blocked", and next to a problem the screen says that it was paid anyway.
 
 ### Where does the company set its own rules?
 Asks where the rules are set, and whether they apply to one fleet or to all of them.
@@ -64,7 +61,7 @@ Asks where the rules are set, and whether they apply to one fleet or to all of t
 > Las reglas del a flota, se aplican por flota? a todas? como pensanste eso?
 
 **What happened:** the mockup rejected fill-ups with rules that no screen showed.
-**What changed:** "Rules" became its own section, by fleet. An Admin can change a value and apply it to other fleets.
+**What changed:** "Rules" became its own section, where an Admin can change a fleet's rule and apply it to other fleets.
 
 ### Would this screen make sense with other data?
 Two of nine points I raised after going through the Dashboard.
@@ -77,4 +74,4 @@ Two of nine points I raised after going through the Dashboard.
 > 6. El problema del "Tanque de Joiville" si suben datos que no tienen esos problemas, apareceria ese card? esta medio raro no?
 
 **Why it mattered:** the screen had been designed around the sample data, and the app has to work with other fleets.
-**What changed:** the tanks only appear if the data includes them. The Dashboard was left with two groups: what needs attention, and how spending is going.
+**What changed:** the tanks only appear if the data includes them.
