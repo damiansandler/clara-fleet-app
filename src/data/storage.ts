@@ -30,6 +30,11 @@ export const emptyWork = (): Work => ({
   reviewed: [],
 })
 
+/** Whether there is anything to erase */
+export const hasWork = (w: Work) =>
+  [w.requests, w.resolutions, w.reviewed].some((list) => list.length > 0) ||
+  [w.limits, w.rules.values, w.rules.sites].some((changes) => Object.keys(changes).length > 0)
+
 const STORE = 'state'
 // Its own name: the first version can be open in the same browser, with data of another shape.
 let db: Promise<IDBPDatabase> | null = null

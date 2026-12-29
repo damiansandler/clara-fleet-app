@@ -11,7 +11,7 @@ import type { Question } from '@/closing/resolve'
 import type { Purchase } from '@/data/model'
 import { netCharge } from '@/data/operations'
 import { cn } from '@/lib/cn'
-import { day, dayHour, list, money, number, word } from '@/lib/format'
+import { day, dayHour, list, money, number, requestName, word } from '@/lib/format'
 import { href } from '@/lib/router'
 import type { Finding } from '@/rules/decide'
 import { admitsException, canPay, stageOf } from '@/rules/exception'
@@ -40,7 +40,7 @@ export function Detail({ id }: { id: string }) {
 const Heading = ({ id, about, badge }: { id: string; about: string[]; badge: ReactNode }) => (
   <div className="-mt-5 flex flex-wrap items-start justify-between gap-3">
     <div>
-      <h1 tabIndex={-1}>{id}</h1>
+      <h1 tabIndex={-1}>{requestName(id)}</h1>
       <p className="text-subtle-foreground">{about.filter(Boolean).join(' · ')}</p>
     </div>
     {badge}

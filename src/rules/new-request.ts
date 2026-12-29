@@ -57,7 +57,8 @@ export function submitRequest(
   return { ...form, id: `${NEW}${earlier.length + 1}`, at, decision, noLocation }
 }
 
-const NEW = 'NUEVO-'
+/** How the id of a request starts. It tells it apart from the purchases of the files. */
+export const NEW = 'NUEVO-'
 
 /** History first, then the requests of the demo that could be paid. A rejected one never became a purchase. */
 function knownPurchases(model: Model, vehicleId: string, earlier: NewRequest[]): Previous[] {

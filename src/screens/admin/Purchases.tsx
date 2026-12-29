@@ -7,7 +7,7 @@ import { RequestBadges, StateBadge } from '@/components/state-badge'
 import { Badge, Button, Card, linkStyle, LinkButton, Plate, Select } from '@/components/ui'
 import type { Purchase } from '@/data/model'
 import { cn } from '@/lib/cn'
-import { day, dayHour, money, number } from '@/lib/format'
+import { day, dayHour, money, number, requestName } from '@/lib/format'
 import { go, href } from '@/lib/router'
 import type { Question } from '@/closing/resolve'
 import { stageOf } from '@/rules/exception'
@@ -195,7 +195,7 @@ function Row(props: {
     >
       <td className={cell}>
         <a href={href(path)} className={cn(linkStyle, 'mr-2')} onClick={(e) => e.stopPropagation()}>
-          {props.id}
+          {requestName(props.id)}
         </a>
         {props.tag}
         <div className={cn(sub, 'tabular-nums')}>{props.date}</div>
