@@ -1,10 +1,13 @@
 import { expect, test } from 'vitest'
+import { ACCOUNTS } from '../src/closing/entries'
 import type { PapersReason, State, VehicleReason } from '../src/closing/labels'
 import i18n from '../src/i18n'
 import es from '../src/i18n/es.json'
 import { dateRange, day, hour, money, number, parseNumber, percent } from '../src/lib/format'
 import type { FindingCode } from '../src/rules/decide'
 import { CASES } from '../src/rules/demo-cases'
+import { EDITABLE } from '../src/rules/overview'
+import type { Stage } from '../src/rules/exception'
 import type { RuleCode } from '../src/rules/overview'
 
 /** If a new code is added to the rules and not here, the type check fails. */
@@ -22,6 +25,7 @@ const RULES = all<RuleCode>({
 })
 const PAPERS = all<PapersReason>({ amount: true, 'repeated-invoice': true, shop: true, 'no-charge': true, 'no-documents': true })
 const VEHICLE = all<VehicleReason>({ 'no-request': true, plate: true, retired: true, assignment: true, fuel: true })
+const STAGES = all<Stage>({ approved: true, rejected: true, asked: true, granted: true, denied: true })
 const STATES = all<State>({ review: true, waiting: true, ready: true, void: true })
 
 test('every code the rules can return has its words', () => {
@@ -33,6 +37,9 @@ test('every code the rules can return has its words', () => {
     ...[...PAPERS, ...VEHICLE].map((c) => `reason.${c}`),
     ...STATES.map((c) => `state.${c}`),
     ...CASES.map((c) => `driver.case.${c}`),
+    ...STAGES.flatMap((c) => [`state.${c}`, `help.${c}`, `driver.${c}`, `driver.${c}Text`]),
+    ...Object.keys(ACCOUNTS).map((c) => `closing.accounts.${c}`),
+    ...Object.values(EDITABLE).flat().map((c) => `ruleEdit.label.${c}`),
   ]
   expect(keys.filter((k) => !i18n.exists(k))).toEqual([])
 })

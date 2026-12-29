@@ -1,11 +1,16 @@
-import { type ReactNode, useMemo } from 'react'
+import type { TFunction } from 'i18next'
+import { type ReactNode, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp, type View } from '@/app-state'
-import { Card, InfoTip, Select } from '@/components/ui'
+import { Card, Dialog, InfoTip, Select } from '@/components/ui'
+import { vehiclesOf } from '@/data/model'
 import { round2 } from '@/data/operations'
-import { capital, money, number, word } from '@/lib/format'
+import { cn } from '@/lib/cn'
+import { capital, dayHour, money, number, word } from '@/lib/format'
 import { go } from '@/lib/router'
 import { spending } from '@/metrics/spending'
+import { type Tank, tanks } from '@/metrics/tanks'
+import { stageOf } from '@/rules/exception'
 import { Layout } from './Layout'
 import { PeriodPicker } from './PeriodPicker'
 import { SpendingByFleet } from './SpendingByFleet'
@@ -29,7 +34,11 @@ export function Dashboard() {
 
 function ToDo() {
   const { t } = useTranslation()
-  const { model, setView } = useApp()
+  const { model, work, setView } = useApp()
+  const [showTanks, setShowTanks] = useState(false)
+  const all = useMemo(() => tanks(model.data), [model.data])
+  const wrong = all.filter((x) => x.problem)
+  const asked = work.requests.filter((r) => stageOf(r) === 'asked')
   const of = (state: string) => model.purchases.filter((p) => p.state === state)
   const review = of('review')
   const waiting = of('waiting')
@@ -43,15 +52,20 @@ function ToDo() {
     setView({ state, reason: '', fleetId: '' })
     go('admin/cargas')
   }
-  const tile = (state: 'review' | 'waiting', count: number, amount: string, note: string) => (
+  // With a single request there is nothing to choose: it opens straight away.
+  const openAsked = () => (asked.length === 1 ? go(`admin/cargas/${encodeURIComponent(asked[0].id)}`) : open('all'))
+  const tile = (name: string, count: string, amount: string, note: string, onClick: () => void, urgent = false) => (
     <button
       type="button"
-      onClick={() => open(state)}
-      className="grid content-start gap-1 rounded-xl border bg-card p-4 text-left tabular-nums transition-colors hover:border-input"
+      onClick={onClick}
+      className={cn(
+        'grid content-start gap-1 rounded-xl border bg-card p-4 text-left tabular-nums transition-colors hover:border-input',
+        urgent && 'border-warning bg-warning-bg',
+      )}
     >
-      <span className="font-semibold">{t(`dashboard.${state}`)}</span>
-      <span className="text-[28px]/[34px] font-bold">{number(count)}</span>
-      <b className="text-[15px] font-semibold">{amount}</b>
+      <span className="font-semibold">{name}</span>
+      <span className="text-[28px]/[34px] font-bold">{count}</span>
+      {amount && <b className="text-[15px] font-semibold">{amount}</b>}
       <span className="text-[13px] text-subtle-foreground">{note}</span>
     </button>
   )
@@ -61,10 +75,67 @@ function ToDo() {
         {t('dashboard.todo')}
         <InfoTip what={t('dashboard.todo')}>{t('dashboard.todoInfo')}</InfoTip>
       </h2>
-      <div className="grid gap-3 sm:grid-cols-2">
-        {tile('review', review.length, total(review), t('dashboard.reviewText'))}
-        {tile('waiting', waiting.length, total(waiting), missing.join(` ${t('app.and')} `) || t('dashboard.waitingNone'))}
+      <div className={cn('grid gap-3 sm:grid-cols-2', all.length ? 'lg:grid-cols-4' : 'lg:grid-cols-3')}>
+        {tile(
+          t('dashboard.asked'),
+          number(asked.length),
+          asked.length ? money(round2(asked.reduce((s, r) => s + r.amount, 0))) : '',
+          t(asked.length ? 'dashboard.askedNote' : 'dashboard.askedNone'),
+          openAsked,
+          asked.length > 0,
+        )}
+        {tile(t('dashboard.review'), number(review.length), total(review), t('dashboard.reviewText'), () => open('review'))}
+        {tile(
+          t('dashboard.waiting'),
+          number(waiting.length),
+          total(waiting),
+          missing.join(` ${t('app.and')} `) || t('dashboard.waitingNone'),
+          () => open('waiting'),
+        )}
+        {all.length > 0 &&
+          tile(
+            t('dashboard.tanks'),
+            wrong.length ? number(wrong.length) : t('dashboard.tanksNone'),
+            '',
+            wrong.map((x) => difference(t, x)).join('. ') || t('dashboard.tanksOk'),
+            () => setShowTanks(true),
+          )}
       </div>
+      <Dialog open={showTanks} onClose={() => setShowTanks(false)} title={t('dashboard.tanks')} closable>
+        <p className="text-subtle-foreground">{t('dashboard.tanksText')}</p>
+        {(wrong.length ? wrong : all).map((x) => (
+          <TankCount key={x.siteId} tank={x} />
+        ))}
+      </Dialog>
+    </section>
+  )
+}
+
+const difference = (t: TFunction, tank: Tank) =>
+  t(tank.missing >= 0 ? 'dashboard.tankMissing' : 'dashboard.tankExtra', { city: tank.city || tank.name, n: number(Math.abs(tank.missing)) })
+
+function TankCount({ tank }: { tank: Tank }) {
+  const { t } = useTranslation()
+  const row = (name: string, value: number, strong = false) => (
+    <div className={cn('flex justify-between gap-4 border-t py-2', strong && 'font-semibold')}>
+      <dt>{name}</dt>
+      <dd>{t('units.liters', { n: number(value) })}</dd>
+    </div>
+  )
+  return (
+    <section className="grid gap-2">
+      <h3 className="font-semibold">{tank.name}</h3>
+      <dl className="tabular-nums">
+        {row(t('dashboard.tankHad'), tank.had)}
+        {row(t('dashboard.tankIn'), tank.in)}
+        {row(t('dashboard.tankOut'), tank.out)}
+        {row(t('dashboard.tankExpected'), tank.expected, true)}
+        {row(t('dashboard.tankMeasured', { date: dayHour(tank.readingAt) }), tank.measured, true)}
+        {row(t('dashboard.tankDiff'), Math.abs(tank.missing), true)}
+      </dl>
+      {tank.tolerance != null && (
+        <p className="text-subtle-foreground">{t('dashboard.tankTolerance', { n: number(tank.tolerance) })}</p>
+      )}
     </section>
   )
 }
@@ -73,10 +144,10 @@ function Summary() {
   const { t } = useTranslation()
   const { model, view, setView } = useApp()
   const operations = useMemo(() => model.purchases.map((p) => p.op), [model])
-  const labels = useMemo(() => new Map(model.purchases.map((p) => [p.op.id, p.labels])), [model])
+  const vehicleOf = useMemo(() => vehiclesOf(model.purchases), [model])
   const data = useMemo(
-    () => spending(model.data, operations, labels, view.period, view.summaryFleet),
-    [model, operations, labels, view.period, view.summaryFleet],
+    () => spending(model.data, operations, vehicleOf, view.period, view.summaryFleet),
+    [model, operations, vehicleOf, view.period, view.summaryFleet],
   )
   const fleets = model.data.fleets.filter((f) => operations.some((o) => o.fleetId === f.id))
 

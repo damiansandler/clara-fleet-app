@@ -1,12 +1,11 @@
 import { expect, test } from 'vitest'
-import { buildModel } from '../src/data/model'
+import { buildModel, vehiclesOf } from '../src/data/model'
 import { type Period, spending } from '../src/metrics/spending'
 import { filesIn, read, SAMPLE_DIR } from './helpers'
 
 const model = buildModel(read(filesIn(SAMPLE_DIR)).dataset)
-const labels = new Map(model.purchases.map((p) => [p.op.id, p.labels]))
 const run = (period: Period, fleet = '') =>
-  spending(model.data, model.purchases.map((p) => p.op), labels, period, fleet)
+  spending(model.data, model.purchases.map((p) => p.op), vehiclesOf(model.purchases), period, fleet)
 const all = run(model.period)
 
 test('the period comes from the files', () => {

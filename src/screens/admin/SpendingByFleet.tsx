@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
 import { Card, LinkButton } from '@/components/ui'
+import { vehiclesOf } from '@/data/model'
 import { cn } from '@/lib/cn'
 import { money, number, percent } from '@/lib/format'
 import { type Spending, spending } from '@/metrics/spending'
@@ -16,8 +17,7 @@ export function SpendingByFleet({ all }: { all: Spending }) {
   const fleetId = view.summaryFleet || (all.byFleet.some((f) => f.id === opened) ? opened : '')
   const data = useMemo(() => {
     if (!fleetId || view.summaryFleet) return all
-    const labels = new Map(model.purchases.map((p) => [p.op.id, p.labels]))
-    return spending(model.data, model.purchases.map((p) => p.op), labels, view.period, fleetId)
+    return spending(model.data, model.purchases.map((p) => p.op), vehiclesOf(model.purchases), view.period, fleetId)
   }, [all, fleetId, model, view])
 
   const fleetName = (id: string) => model.data.fleets.find((f) => f.id === id)?.name ?? id

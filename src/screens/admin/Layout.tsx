@@ -1,4 +1,4 @@
-import { ArrowLeftToLine, ArrowRightToLine, LayoutGrid, List, SlidersHorizontal } from 'lucide-react'
+import { ArrowLeftToLine, ArrowRightToLine, FileCheck, LayoutGrid, List, SlidersHorizontal, Truck } from 'lucide-react'
 import { Tooltip } from 'radix-ui'
 import { type ReactElement, type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -10,12 +10,14 @@ import { menuFolded, rememberMenu } from './menu-state'
 const SECTIONS = [
   { id: 'dashboard', path: 'admin', icon: LayoutGrid },
   { id: 'purchases', path: 'admin/cargas', icon: List },
+  { id: 'closing', path: 'admin/cierre', icon: FileCheck },
+  { id: 'fleet', path: 'admin/flota', icon: Truck },
   { id: 'rules', path: 'admin/reglas', icon: SlidersHorizontal },
 ] as const
 
 export type Section = (typeof SECTIONS)[number]['id']
 
-const item = 'flex min-h-9.5 items-center gap-3 rounded-md px-3 font-medium hover:bg-white/7 max-lg:min-h-11'
+const item = 'flex min-h-9.5 items-center gap-3 rounded-md px-3 font-medium hover:bg-white/7 max-lg:min-h-11 max-sm:px-2'
 
 /** On a computer the menu can be folded down to its icons. On a phone it's always a row. */
 export function Layout({ section, children }: { section: Section; children: ReactNode }) {
@@ -33,7 +35,7 @@ export function Layout({ section, children }: { section: Section; children: Reac
       <TopBar user={{ role: 'admin' }} beside />
       <nav
         aria-label={t('app.sections')}
-        className="on-dark flex gap-1 bg-sidebar p-2 text-white max-lg:items-center max-lg:overflow-x-auto lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:flex-col lg:px-3 lg:pt-0 lg:pb-5"
+        className="on-dark flex gap-1 bg-sidebar p-2 max-sm:justify-between max-sm:gap-0 text-white max-lg:items-center max-lg:overflow-x-auto lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:flex-col lg:px-3 lg:pt-0 lg:pb-5"
       >
         <Tooltip.Provider delayDuration={200}>
           <div className={cn('mb-2 flex shrink-0 items-center max-lg:hidden', folded ? 'flex-col' : 'justify-between pl-3')}>
@@ -66,7 +68,7 @@ export function Layout({ section, children }: { section: Section; children: Reac
                   id === section && 'bg-white/12 shadow-[inset_3px_0_#a4eb71] max-lg:shadow-[inset_0_-3px_#a4eb71]',
                 )}
               >
-                <Icon className="size-[18px] shrink-0" strokeWidth={1.5} aria-hidden />
+                <Icon className="size-[18px] shrink-0 max-sm:hidden" strokeWidth={1.5} aria-hidden />
                 <span className={cn(folded && 'lg:sr-only')}>{t(`nav.${id}`)}</span>
               </a>
             </Name>

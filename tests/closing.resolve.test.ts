@@ -1,0 +1,141 @@
+import { expect, test } from 'vitest'
+import { ACCOUNTS, entries, entriesCsv, entriesOf } from '../src/closing/entries'
+import { closingLists, daysWaiting } from '../src/closing/pending'
+import { type Answer, invoiceFits, invoiceTakenBy, type Resolution, withResolution } from '../src/closing/resolve'
+import { buildModel, type Model, vehiclesOf, withWork } from '../src/data/model'
+import { round2 } from '../src/data/operations'
+import { spending } from '../src/metrics/spending'
+import { filesIn, read, SAMPLE_DIR } from './helpers'
+
+const model = buildModel(read(filesIn(SAMPLE_DIR)).dataset)
+const none = { values: {}, sites: {} }
+const answer = (purchaseId: string, a: Answer): Resolution => ({
+  ...a, purchaseId, reason: { code: 'other', text: 'prueba' }, at: model.closing, before: [],
+})
+const withAnswers = (...list: Resolution[]) => withWork(model, list.reduce(withResolution, []), none)
+const lines = (m: Model, id: string) => entriesOf(m, m.byId.get(id)!).map((l) => [l.account, l.amount])
+const sumOf = (list: { amount: number }[]) => round2(list.reduce((s, l) => s + l.amount, 0)) + 0
+const accounts = { columns: ['a'], account: () => '' }
+
+/** An answer for everything that can be asked, so the whole file can be checked. */
+function answerAll(m: Model): Model {
+  let list: Resolution[] = []
+  let now = m
+  for (let turn = 0; turn < 5; turn++) {
+    for (const p of now.purchases) {
+      const [question] = p.settled.open
+      if (!question) continue
+      const taken = invoiceTakenBy(p.labels, list)
+      const a: Answer =
+        question === 'vehicle' ? { question, vehicleId: p.settled.vehicleId ?? p.labels.candidates[0].vehicleId }
+        : question === 'repeated-invoice' ? { question, choice: taken || !invoiceFits(p, m.byId) ? 'other' : 'mine' }
+        : question === 'amount' ? { question, choice: 'claim' }
+        : { question, choice: 'driver' }
+      list = withResolution(list, answer(p.op.id, a))
+    }
+    now = withWork(m, list, none)
+  }
+  return now
+}
+
+test('the entries of every purchase add up to zero, and match what was charged', () => {
+  for (const m of [model, answerAll(model)]) {
+    const all = entries(m, m.period)
+    const ready = m.purchases.filter((p) => p.state === 'ready')
+    expect(new Set(all.map((l) => l.purchaseId))).toEqual(new Set(ready.map((p) => p.op.id)))
+    for (const p of ready) {
+      const own = all.filter((l) => l.purchaseId === p.op.id)
+      expect(sumOf(own), p.op.id).toBe(0)
+      expect(sumOf(own.filter((l) => l.account === 'credit')), p.op.id).toBe(-p.amount)
+    }
+  }
+})
+
+test('answering everything leaves no purchase to review: 311 ready and 9 waiting', () => {
+  const m = answerAll(model)
+  const count = (state: string) => m.purchases.filter((p) => p.state === state).length
+  // The two purchases that showed an invoice of another one now wait for their own.
+  expect([count('review'), count('ready'), count('waiting'), count('void')]).toEqual([0, 311, 9, 2])
+})
+
+test('OP010250 is not exported until its vehicle is resolved', () => {
+  const inFile = (m: Model) => entries(m, m.period).some((l) => l.purchaseId === 'OP010250')
+  expect(inFile(model)).toBe(false)
+  const m = withAnswers(answer('OP010250', { question: 'vehicle', vehicleId: 'V140' }))
+  expect(m.byId.get('OP010250')!.state).toBe('ready')
+  expect(inFile(m)).toBe(true)
+  // What the data said is still there.
+  expect(m.byId.get('OP010250')!.labels.vehicle).toBe('doubt')
+})
+
+test('a difference goes to its own account and the debt is always what was charged', () => {
+  const claim = withAnswers(answer('OP010034', { question: 'amount', choice: 'claim' }))
+  expect(lines(claim, 'OP010034')).toEqual([['fuel', 144.3], ['claim', 39.76], ['credit', -184.06]])
+  const accept = withAnswers(answer('OP010034', { question: 'amount', choice: 'accept' }))
+  expect(lines(accept, 'OP010034')).toEqual([['fuel', 144.3], ['no-invoice', 39.76], ['credit', -184.06]])
+  const company = withAnswers(answer('OP010135', { question: 'shop', choice: 'company' }))
+  expect(lines(company, 'OP010135')).toEqual([['fuel', 1417.62], ['shop', 38.61], ['credit', -1456.23]])
+  const driver = withAnswers(answer('OP010135', { question: 'shop', choice: 'driver' }))
+  expect(lines(driver, 'OP010135')).toEqual([['fuel', 1417.62], ['driver', 38.61], ['credit', -1456.23]])
+})
+
+test('an adjustment has its own lines', () => {
+  const adjusted = model.purchases.filter((p) => p.state === 'ready' && p.op.adjustments.length)
+  expect(adjusted.length).toBeGreaterThan(0)
+  for (const p of adjusted) {
+    const own = entriesOf(model, p)
+    expect(own.filter((l) => l.adjustment)).toHaveLength(2 * p.op.adjustments.length)
+    expect(sumOf(own.filter((l) => l.adjustment))).toBe(0)
+  }
+})
+
+test('a repeated invoice is confirmed in one purchase, and it fits only OP010056', () => {
+  const group = ['OP010056', 'OP010169', 'OP010270']
+  expect(group.map((id) => invoiceFits(model.byId.get(id)!, model.byId))).toEqual([true, false, false])
+  const own = answer('OP010056', { question: 'repeated-invoice', choice: 'mine' })
+  const m = withAnswers(own, answer('OP010169', { question: 'repeated-invoice', choice: 'other' }))
+  expect(group.map((id) => m.byId.get(id)!.state)).toEqual(['ready', 'waiting', 'review'])
+  expect(invoiceTakenBy(model.byId.get('OP010270')!.labels, [own])).toBe('OP010056')
+})
+
+test('confirming an invoice with another amount asks about the difference', () => {
+  const mine = answer('OP010169', { question: 'repeated-invoice', choice: 'mine' })
+  const m = withAnswers(mine)
+  expect(m.byId.get('OP010169')).toMatchObject({ state: 'review', settled: { open: ['amount'], difference: 24.49 } })
+  const done = withAnswers(mine, answer('OP010169', { question: 'amount', choice: 'claim' }))
+  expect(lines(done, 'OP010169')).toEqual([['fuel', 1184.76], ['claim', 24.49], ['credit', -1209.25]])
+})
+
+test('with another vehicle, the cost moves to it and the total stays the same', () => {
+  const run = (m: Model) => spending(m.data, m.purchases.map((p) => p.op), vehiclesOf(m.purchases), m.period)
+  const before = run(model)
+  const after = run(withAnswers(answer('OP010240', { question: 'vehicle', vehicleId: 'V160' })))
+  expect(after.total).toBe(before.total)
+  expect(round2(before.noVehicle - after.noVehicle)).toBe(253.95)
+  const of = (s: typeof before) => s.byVehicle.find((v) => v.id === 'V160')?.amount ?? 0
+  expect(round2(of(after) - of(before))).toBe(253.95)
+})
+
+test('the file follows the period and says how many ready purchases were left out', () => {
+  const period = { from: '2026-03-09', to: '2026-03-15' }
+  const lists = closingLists(model, period)
+  expect([lists.review.length, lists.waiting.length, lists.ready.length + lists.readyOutside]).toEqual([27, 7, 286])
+  expect(new Set(entries(model, period).map((l) => l.purchaseId)).size).toBe(lists.ready.length)
+  expect(daysWaiting('2026-03-11T06:30:00-03:00', model.closing)).toBe(4)
+})
+
+test('each line says the company, and marks the vehicles of another one', () => {
+  const all = entries(model, model.period)
+  expect(all.every((l) => l.legalEntity && l.costCenter && l.plate && l.invoiceKey)).toBe(true)
+  expect([...new Set(all.filter((l) => l.vehicleEntity).map((l) => l.purchaseId))]).toEqual(['OP010032', 'OP010049'])
+})
+
+test('the CSV has one row per line, and text can not become a formula', () => {
+  const m = { ...model, data: { ...model.data, fleets: model.data.fleets.map((f) => ({ ...f, legalEntity: '=1+1' })) } }
+  const all = entries(m, model.period).slice(0, 2)
+  const csv = entriesCsv(all, accounts).split('\r\n')
+  expect(csv).toHaveLength(3)
+  expect(csv[1]).toContain("'=1+1")
+  expect(csv[1]).toContain(ACCOUNTS.fuel)
+  expect(csv[2]).toContain(`,${all[1].amount.toFixed(2)},`)
+})

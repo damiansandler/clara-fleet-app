@@ -1,0 +1,224 @@
+import { Check, Download } from 'lucide-react'
+import { type ReactNode, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useApp } from '@/app-state'
+import { type Account, ACCOUNTS, entries, entriesCsv, type EntryLine } from '@/closing/entries'
+import { closingLists, daysWaiting } from '@/closing/pending'
+import { Actions, Alert, Button, Card, Dialog, InfoTip, linkStyle, LinkButton, Plate, Simulated } from '@/components/ui'
+import type { Purchase } from '@/data/model'
+import { round2 } from '@/data/operations'
+import { cn } from '@/lib/cn'
+import { day, longDate, money, number } from '@/lib/format'
+import { go, href } from '@/lib/router'
+import { saveFile } from '@/lib/save-file'
+import { Layout } from './Layout'
+import { PeriodPicker } from './PeriodPicker'
+import { noteOf } from './Purchases'
+
+const FIRST = 8
+const total = (list: { amount: number }[]) => round2(list.reduce((s, x) => s + x.amount, 0))
+
+export function Closing() {
+  const { t } = useTranslation()
+  const { model, view } = useApp()
+  const lists = useMemo(() => closingLists(model, view.period), [model, view.period])
+  return (
+    <Layout section="closing">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div className="flex-[1_1_300px]">
+          <h1 tabIndex={-1}>{t('nav.closing')}</h1>
+          <p className="text-subtle-foreground">{t('closing.intro')}</p>
+        </div>
+        <PeriodPicker />
+      </div>
+      <Ready purchases={lists.ready} outside={lists.readyOutside} />
+      <Pending title={t('dashboard.review')} text={t('closing.reviewText')} purchases={lists.review} />
+      <Pending title={t('dashboard.waiting')} text={t('closing.waitingText')} purchases={lists.waiting} />
+    </Layout>
+  )
+}
+
+function Ready({ purchases, outside }: { purchases: Purchase[]; outside: number }) {
+  const { t } = useTranslation()
+  const { model, view } = useApp()
+  const [seeing, setSeeing] = useState(false)
+  const [saved, setSaved] = useState<boolean | null>(null)
+  const lines = useMemo(() => entries(model, view.period), [model, view.period])
+  const account = (l: Pick<EntryLine, 'account'>) => t(`closing.accounts.${l.account}`)
+  const csv = () =>
+    entriesCsv(lines, {
+      columns: t('closing.columns', { returnObjects: true }) as string[],
+      account: (l) => (l.adjustment ? t('closing.adjustment', { account: account(l) }) : account(l)),
+    })
+  const file = `${t('closing.file')}_${view.period.from}_${view.period.to}.csv`
+  const sums = (Object.keys(ACCOUNTS) as Account[]).flatMap((a) => {
+    const own = lines.filter((l) => l.account === a)
+    return own.length ? [{ account: a, amount: total(own) }] : []
+  })
+  const row = 'flex justify-between gap-4 border-t py-2'
+  return (
+    <Card className="grid gap-4 shadow-card">
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+        <div className="flex-[1_1_280px]">
+          <h2>{t('closing.ready')}</h2>
+          <p className="text-subtle-foreground">{t('closing.readyText')}</p>
+        </div>
+        {purchases.length > 0 && (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <LinkButton onClick={() => setSeeing(true)}>{t('closing.see')}</LinkButton>
+            <Button onClick={async () => setSaved(await saveFile(file, csv()))}>
+              <Download className="size-[18px]" strokeWidth={1.5} aria-hidden />
+              {t('closing.download')}
+            </Button>
+          </div>
+        )}
+      </div>
+      {purchases.length === 0 ? (
+        <p>{t('closing.readyNone')}</p>
+      ) : (
+        <div className="grid gap-x-10 gap-y-4 md:grid-cols-[auto_minmax(0,1fr)]">
+          <div className="grid content-start gap-1 tabular-nums">
+            <span className="text-[28px]/[34px] font-bold">{number(purchases.length)}</span>
+            <b className="text-[15px] font-semibold">{money(total(purchases))}</b>
+          </div>
+          <div>
+            <dl className="tabular-nums md:-mt-2">
+              {sums.map((s) => (
+                <div key={s.account} className={cn(row, 'first:border-t-0')}>
+                  <dt>
+                    {account(s)} <span className="text-[13px] text-subtle-foreground">{ACCOUNTS[s.account]}</span>
+                  </dt>
+                  <dd className="whitespace-nowrap">{money(s.amount)}</dd>
+                </div>
+              ))}
+              <div className={cn(row, 'font-semibold')}>
+                <dt>{t('closing.sum')}</dt>
+                <dd>{money(total(lines) + 0)}</dd>
+              </div>
+            </dl>
+            <p className="text-[13px] text-subtle-foreground">{t('closing.accountsNote')}</p>
+          </div>
+        </div>
+      )}
+      <div role="status" className="grid gap-3 empty:hidden">
+        {saved === true && (
+          <p className="flex items-center gap-1.5 text-success">
+            <Check className="size-4" aria-hidden />
+            {t('closing.saved', { file })}
+          </p>
+        )}
+        {saved === false && <Alert tone="warning" title={t('closing.notSaved')} />}
+      </div>
+      {outside > 0 && <Alert tone="info" title={t('closing.outside', { count: outside, n: number(outside) })} />}
+      {purchases.length > 0 && <Simulated>{t('closing.simulated')}</Simulated>}
+      <Dialog open={seeing} onClose={() => setSeeing(false)} title={file} closable>
+        {seeing && <Preview text={csv()} lines={lines.length} />}
+      </Dialog>
+    </Card>
+  )
+}
+
+/** The whole file, to read it or to copy it where a download isn't allowed. */
+function Preview({ text, lines }: { text: string; lines: number }) {
+  const { t } = useTranslation()
+  const [copied, setCopied] = useState<boolean | null>(null)
+  return (
+    <>
+      <p className="text-subtle-foreground">{t('closing.preview', { count: lines, n: number(lines) })}</p>
+      <textarea
+        readOnly
+        aria-label={t('closing.see')}
+        value={text}
+        wrap="off"
+        className="h-80 w-full resize-none rounded-md border bg-muted p-3 font-mono text-xs"
+      />
+      <Actions>
+        <span role="status" className="self-center text-[13px]">
+          {copied != null && t(copied ? 'closing.copied' : 'closing.notCopied')}
+        </span>
+        <Button
+          variant="secondary"
+          onClick={() => navigator.clipboard?.writeText(text).then(() => setCopied(true), () => setCopied(false)) ?? setCopied(false)}
+        >
+          {t('closing.copy')}
+        </Button>
+      </Actions>
+    </>
+  )
+}
+
+/** What stops the closing, with the oldest first. The period doesn't hide any of it. */
+function Pending({ title, text, purchases }: { title: string; text: ReactNode; purchases: Purchase[] }) {
+  const { t } = useTranslation()
+  const { model } = useApp()
+  const [all, setAll] = useState(false)
+  const shown = all ? purchases : purchases.slice(0, FIRST)
+  const cell = 'md:px-3 md:py-2.5'
+  return (
+    <section className="grid gap-3">
+      <div>
+        <h2>
+          {title} <span className="tabular-nums">{number(purchases.length)}</span>
+          {purchases.length > 0 && <span className="font-normal text-subtle-foreground"> · {money(total(purchases))}</span>}
+        </h2>
+        <p className="text-subtle-foreground">
+          {text} {t('closing.always')}
+        </p>
+      </div>
+      {purchases.length === 0 ? (
+        <p>{t('closing.none')}</p>
+      ) : (
+        <table className="w-full border-collapse max-md:block">
+          <thead className="max-md:hidden">
+            <tr className="border-b text-left text-xs text-muted-foreground">
+              <th className="p-3 font-semibold">{t('purchases.purchase')}</th>
+              <th className="p-3 font-semibold">{t('fleet.vehicle')}</th>
+              <th className="p-3 font-semibold">{t('why.label')}</th>
+              <th className="px-3 py-1 font-semibold">
+                <span className="flex items-center">
+                  {t('closing.waitingFor')}
+                  <InfoTip what={t('closing.waitingFor')}>{t('closing.waitingInfo', { date: longDate(model.closing) })}</InfoTip>
+                </span>
+              </th>
+              <th className="p-3 text-right font-semibold">{t('purchases.amount')}</th>
+            </tr>
+          </thead>
+          <tbody className="max-md:grid max-md:gap-2">
+            {shown.map((p) => {
+              const path = `admin/cargas/${encodeURIComponent(p.op.id)}`
+              const vehicle = p.settled.vehicleId ? model.look.vehicles.get(p.settled.vehicleId) : null
+              const days = daysWaiting(p.op.at, model.closing)
+              return (
+                <tr
+                  key={p.op.id}
+                  onClick={() => go(path)}
+                  className="cursor-pointer hover:bg-accent max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-x-3 max-md:gap-y-1.5 max-md:rounded-xl max-md:border max-md:px-4 max-md:py-3.5 md:border-b"
+                >
+                  <td className={cell}>
+                    <a href={href(path)} className={linkStyle} onClick={(e) => e.stopPropagation()}>
+                      {p.op.id}
+                    </a>{' '}
+                    <span className="text-[13px] text-subtle-foreground tabular-nums">{day(p.op.at)}</span>
+                  </td>
+                  <td className={cn(cell, 'max-md:order-3')}>
+                    {vehicle ? <Plate>{vehicle.plate}</Plate> : <span className="text-subtle-foreground">{t('detail.noVehicle')}</span>}
+                  </td>
+                  <td className={cn(cell, 'max-md:order-5 max-md:col-span-2')}>{noteOf(p).map((r) => t(`reason.${r}`)).join('. ')}</td>
+                  <td className={cn(cell, 'whitespace-nowrap tabular-nums max-md:order-4 max-md:text-right')}>
+                    {days ? t('closing.days', { count: days, n: number(days) }) : t('closing.today')}
+                  </td>
+                  <td className={cn(cell, 'text-right font-semibold whitespace-nowrap tabular-nums')}>{money(p.amount)}</td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      )}
+      {purchases.length > shown.length && (
+        <LinkButton className="justify-self-start" onClick={() => setAll(true)}>
+          {t('closing.seeAll', { n: number(purchases.length) })}
+        </LinkButton>
+      )}
+    </section>
+  )
+}

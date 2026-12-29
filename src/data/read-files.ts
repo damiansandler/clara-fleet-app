@@ -4,7 +4,7 @@ import type { Dataset, FleetEvent, Site } from './types'
 
 /** Columns the app uses. Anything else in the file is ignored. */
 const COLUMNS = {
-  'fleets.csv': ['fleet_id', 'fleet_name', 'legal_entity'],
+  'fleets.csv': ['fleet_id', 'fleet_name', 'legal_entity', 'cost_center'],
   'vehicles.csv': [
     'vehicle_id', 'fleet_id', 'plate', 'model', 'fuel_type', 'tank_liters',
     'expected_km_per_l', 'opening_odometer_km', 'status', 'retired_on',
@@ -17,7 +17,7 @@ const COLUMNS = {
   ],
   'sites.csv': [
     'site_id', 'site_name', 'type', 'city', 'lat', 'lon', 'fuel_type',
-    'list_price_brl', 'agreed_price_brl', 'agreed_from', 'agreed_to',
+    'list_price_brl', 'agreed_price_brl', 'agreed_from', 'agreed_to', 'opening_liters',
   ],
   'policies.csv': ['policy_id', 'fleet_id', 'rule', 'value', 'action', 'valid_from', 'valid_to'],
 } as const
@@ -42,6 +42,9 @@ const DATA_FIELDS: Record<string, Record<string, 'number' | 'text' | 'any'>> = {
   receipt: { fiscal_key: 'any', plate: 'any', liters: 'number', amount_brl: 'number', items: 'any' },
   fiscal_doc: { fiscal_key: 'any', amount_brl: 'number' },
   telematics: { lat: 'number', lon: 'number' },
+  tank_dispense: { liters: 'number' },
+  tank_receipt: { liters: 'number' },
+  tank_reading: { liters: 'number' },
 }
 
 export type ReadProblem =
@@ -128,6 +131,7 @@ export function readFiles(files: NamedText[]): ReadResult {
     id: r.id('fleet_id'),
     name: r.text('fleet_name') || r.text('fleet_id'),
     legalEntity: r.text('legal_entity'),
+    costCenter: r.text('cost_center'),
   }))
   const vehicles = build('vehicles.csv', (r) => ({
     id: r.id('vehicle_id'),
@@ -179,6 +183,7 @@ export function readFiles(files: NamedText[]): ReadResult {
       city: r.text('city'),
       lat: r.number('lat'),
       lon: r.number('lon'),
+      openingLiters: r.number('opening_liters'),
     }
     const price = {
       fuel: r.text('fuel_type'),

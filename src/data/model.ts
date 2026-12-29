@@ -1,5 +1,7 @@
-import { type Labels, labelOperations, type State, stateOf } from '../closing/labels'
+import { type Labels, labelOperations, type State } from '../closing/labels'
+import { settle, type Resolution, type Settled } from '../closing/resolve'
 import type { Period } from '../metrics/spending'
+import { type RuleChanges, withChanges } from '../rules/changes'
 import { type Decision, lookup, type Lookup } from '../rules/decide'
 import { Positions, reviewOperation, VehicleLog } from '../rules/history'
 import { fuelItems, fuelOf, overcharge } from '../rules/prices'
@@ -8,7 +10,10 @@ import type { Dataset } from './types'
 
 export interface Purchase {
   op: Operation
+  /** What the data says. An answer of the Admin doesn't change it. */
   labels: Labels
+  /** Where it stands with the answers of the Admin */
+  settled: Settled
   state: State
   review: Decision
   overcharge: ReturnType<typeof overcharge>
@@ -36,19 +41,20 @@ export function buildModel(data: Dataset): Model {
   const positions = new Positions(data.events)
   const labels = labelOperations(operations, look)
 
-  const purchases = operations.map((op): Purchase => {
+  const read = operations.map((op) => {
     const l = labels.get(op.id)!
     const declared = op.request?.fuel ?? ''
     const line = fuelItems(op)[0]
     return {
       op,
       labels: l,
-      state: stateOf(l),
       review: reviewOperation(look, op, log, positions),
       overcharge: overcharge(op, look.sites.get(op.siteId), line ? fuelOf(line.name, declared) : declared),
       amount: netCharge(op) ?? op.authorization?.amount ?? op.request?.amount ?? 0,
     }
   })
+
+  const purchases = settled(read, [])
 
   let from = ''
   let to = ''
@@ -70,3 +76,32 @@ export function buildModel(data: Dataset): Model {
     closing,
   }
 }
+
+type Unsettled = Omit<Purchase, 'settled' | 'state'>
+
+function settled(purchases: Unsettled[], resolutions: Resolution[]): Purchase[] {
+  const byId = new Map(purchases.map((p) => [p.op.id, p]))
+  return purchases.map((p) => {
+    const s = settle(p, byId, resolutions)
+    return { ...p, settled: s, state: s.state }
+  })
+}
+
+/**
+ * The model with what the Admin did on top: answers to the purchases to review, and changed rules.
+ * The decisions of the history were already made with the rules of their day, so they stay the same.
+ */
+export function withWork(model: Model, resolutions: Resolution[], rules: RuleChanges): Model {
+  const purchases = resolutions.length ? settled(model.purchases, resolutions) : model.purchases
+  const policies = withChanges(model.data.policies, rules, dayOf(model.closing))
+  const data = policies === model.data.policies ? model.data : { ...model.data, policies }
+  return {
+    ...model,
+    data,
+    look: data === model.data ? model.look : { ...model.look, data },
+    purchases,
+    byId: purchases === model.purchases ? model.byId : new Map(purchases.map((p) => [p.op.id, p])),
+  }
+}
+
+export const vehiclesOf = (purchases: Purchase[]) => new Map(purchases.map((p) => [p.op.id, p.settled.vehicleId]))

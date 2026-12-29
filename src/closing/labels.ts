@@ -31,15 +31,6 @@ export interface Labels {
 /** One state per purchase, for the list. */
 export type State = 'review' | 'waiting' | 'ready' | 'void'
 
-export const stateOf = (l: Labels): State =>
-  l.papers === 'void'
-    ? 'void'
-    : l.papers === 'mismatch' || l.vehicle === 'doubt'
-      ? 'review'
-      : l.papers === 'waiting'
-        ? 'waiting'
-        : 'ready'
-
 const cleanPlate = (plate: string) => plate.toUpperCase().replace(/[^A-Z0-9]/g, '')
 const same = (a: number, b: number) => Math.abs(a - b) < 0.005
 
