@@ -61,7 +61,7 @@ Besides the main finding, what we saw in the data and where it went:
 | Reject only for something the company already set up | A driver shouldn't be left without fuel because of a rule nobody asked for |
 | Two labels per fill-up, papers and vehicle | The amounts can match and still leave the wrong vehicle paying |
 | An exception is for one request | The limit and the rules stay the same, so the next request is checked again |
-| No database | The case doesn't ask for one. Uploaded data never leaves the browser |
+| No database | The prototype doesn't need one. Uploaded data never leaves the browser |
 
 All of them, with the options we turned down: [Product decisions](docs/07_Decisiones_de_producto.md) (in Spanish).
 
@@ -79,7 +79,7 @@ All of them, with the options we turned down: [Product decisions](docs/07_Decisi
 | **Upload data** | Any folder with the same files. It says if something is missing | Real |
 | **Sign in** | Choose the manager or a driver | Simulated, without a password |
 
-**Not in this version:** cost per vehicle and driver, the fuel tanks section, an accountant role, exporting the list of fill-ups, voice and message requests, and offline use. The [proposed plan](docs/04_PRD_MVP_Clara_Fleet.md#10-plan-por-versiones) is in section 10 of the PRD.
+**Not in this version:** cost per vehicle and driver, the fuel tanks section, an accountant role, exporting the list of fill-ups, voice and message requests, and offline use. The [proposed plan](docs/04_PRD_MVP_Clara_Fleet.md#6-plan-por-versiones) is in section 6 of the PRD.
 
 ## Where everything is
 

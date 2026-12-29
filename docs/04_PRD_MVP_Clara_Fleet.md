@@ -1,0 +1,684 @@
+# PRD · Clara Fleet
+
+**Versión 43 · 29 de diciembre de 2026**
+
+Una app para controlar cada carga de combustible de una flota, desde el pedido del conductor hasta el asiento contable.
+
+> Es el prototipo de un caso de entrevista. No es un producto oficial de Clara. Usa datos inventados.
+
+**Estado:** la V1 y la V2 están construidas y publicadas. [Abrir la app](https://clara-fleet-app.up.railway.app).
+
+**Cómo leerlo:** las siete secciones que siguen cuentan el producto. Los apéndices tienen el detalle para quien construye: [pantallas](#apéndice-a-pantallas), [reglas](#apéndice-b-reglas-de-decisión), [cierre](#apéndice-c-cierre-costos-y-tanques), [parte técnica](#apéndice-d-parte-técnica), [criterios de aceptación](#apéndice-e-criterios-de-aceptación), [hallazgos](#apéndice-f-hallazgos-en-los-datos) y [glosario](#apéndice-g-fuentes-y-glosario).
+
+## 1. El problema y para quién es
+
+**La empresa se entera tarde de los problemas de una carga, cuando ya se pagó.** El gerente escribe reglas que no se aplican. El conductor elige estación sin saber si tiene precio negociado. Finanzas recibe importes que no coinciden y tiene que buscar por qué.
+
+Los datos de ejemplo son de una empresa de Brasil con 12 flotas. En una muestra de cinco, del 2 al 15 de marzo de 2026, se ve en cada momento de la carga:
+
+| Momento | Qué muestran los datos |
+|---|---|
+| Al elegir la estación | 200 de 310 cargas se hicieron sin un precio negociado vigente |
+| Antes de pagar | El sistema actual aprobó las 322 cargas. Siete rompían una regla que la propia empresa había marcado como "bloquear". |
+| Al cobrar | 4 cargas tenían precio negociado y se cobraron más caras: R$ 101,54 de más |
+| Después de pagar | En 2 cargas, el cobro no coincide con el recibo ni con la factura, y ningún ajuste lo explica |
+
+### Para quién
+
+| Rol | Qué necesita | Dónde la usa |
+|---|---|---|
+| **Admin**, el gerente de flota. Es el usuario principal. | Saber si se respetaron sus reglas y cuánto cuesta cada vehículo | Computadora |
+| **Conductor** | Saber si puede cargar y, si no, por qué y qué hacer | Celular |
+| **Contador**, desde la V3 | Ver qué se puede contabilizar, qué falta y descargarlo | Computadora |
+
+El objetivo es que una empresa con 500 vehículos la elija en lugar de lo que usa hoy.
+
+## 2. La solución
+
+> El gerente define dónde y cuánto se puede cargar, el conductor conoce las condiciones antes de pagar y Finanzas recibe el gasto conciliado o una diferencia concreta para resolver.
+
+**Qué hace hoy:**
+
+- **El conductor pide la carga antes de pagar.** Ve el precio de cada estación y recibe una respuesta con el motivo. En algunos rechazos puede pedir una excepción.
+- **El Admin ve primero lo que tiene que resolver** y después cómo viene el gasto. Autoriza excepciones, cambia reglas y límites, y contesta las cargas dudosas.
+- **La app compara el cobro, el recibo y la factura.** Si coinciden y se sabe qué vehículo cargó, la carga queda lista. Si no, hace una pregunta concreta.
+- **Contabilidad recibe un archivo** solo con lo que está bien o lo que resolvió una persona.
+- **Funciona con otros datos.** Se puede subir otra carpeta con los mismos archivos.
+
+**Qué se simula:** la red de tarjetas, el aviso al celular del gerente, la conexión con el sistema contable y el ingreso, que no pide contraseña. Las reglas y los cálculos son reales.
+
+**Qué queda afuera:**
+
+| Fuera de alcance | Por qué |
+|---|---|
+| Un panel para el equipo interno de Clara | Es otro usuario y otro producto. Es un posible próximo paso. |
+| Base de datos y varios dispositivos con los mismos datos | El prototipo no la necesita. En un producto real haría falta, junto con usuarios y permisos. |
+| Crear reglas nuevas o cambiar un aviso por un rechazo | Se editan los valores de las reglas que la empresa ya tiene |
+| Dar de alta vehículos, conductores y tarjetas | Llegan en los archivos |
+| Mapa en vivo | Alcanza con la distancia a la estación y la hora de la señal |
+| Leer fotos de recibos | Los archivos ya traen los datos leídos |
+| Automatizar el trabajo manual | Los datos no dicen qué tarea es |
+| Reglas fiscales de Brasil y documentos de México | No están confirmadas, y los datos son solo de Brasil |
+
+## 3. Las decisiones clave
+
+| Decisión | Por qué | Qué se resigna |
+|---|---|---|
+| **Controlar antes de pagar** | Después del pago solo queda reclamar | El conductor tiene que pedir la carga |
+| **Rechazar solo por algo que la empresa ya cargó** | Nadie se queda sin combustible por una regla que nadie pidió | Lo demás pasa, con un aviso |
+| **Una persona puede destrabar un rechazo** | Puede haber una buena razón, como un viaje más largo | El conductor espera la respuesta |
+| **La excepción vale para un solo pedido** | El límite y las reglas siguen igual, y el próximo pedido se controla de nuevo | Si se repite, hay que cambiar la regla |
+| **Dos etiquetas por carga: Papeles y Vehículo** | Los importes pueden coincidir y el gasto ir al vehículo equivocado | Son dos cosas para entender en lugar de una |
+| **Nada dudoso pasa a la contabilidad** | Un error es más fácil de corregir antes de contabilizarlo | Algunas cargas esperan una respuesta |
+| **Un cambio de regla no toca lo ya decidido** | Cada decisión se explica con lo que se sabía en ese momento | Las cargas anteriores no se recalculan |
+| **Sin base de datos** | Los datos que se suben no salen del navegador | Dos personas no comparten los cambios |
+
+Las demás, con las opciones que se descartaron, están en [Decisiones de producto](07_Decisiones_de_producto.md).
+
+## 4. Cómo se decide y se cierra una carga
+
+### Antes de pagar
+
+El pedido se compara con la tarjeta, el vehículo, la estación y las reglas de la flota vigentes en ese momento.
+
+| Resultado | Cuándo |
+|---|---|
+| **Se rechaza** | Más litros que el tanque, estación bloqueada, más cargas por día que las permitidas, límite de la tarjeta superado, tipo de compra no permitido, tarjeta bloqueada o vehículo retirado |
+| **Pasa con un aviso** | Algo llama la atención, pero no alcanza para frenar: distancia, tiempo entre cargas, rendimiento, importe alto, combustible, odómetro o asignación de la tarjeta |
+| **Se aprueba** | Nada de lo anterior |
+
+**La excepción.** Tres rechazos se pueden autorizar: el límite de la tarjeta, la estación bloqueada y las cargas por día. En los otros cuatro hay que corregir antes el pedido o el dato.
+
+**Si falta el pedido.** Cuando el conductor no lo mandó o llegó tarde, la carga pasa si la tarjeta, el importe y la estación están bien, y el Admin recibe un aviso. Un pedido que llega tarde se une a la carga que ya existe y no genera otro pago.
+
+**El resultado con los datos de ejemplo:** de las 322 cargas que el sistema actual aprobó, estas reglas habrían rechazado **18, por R$ 16.502,76**. Otras 35 habrían pasado con un aviso y 269, sin ninguno. Los archivos no dicen si alguien había autorizado una excepción.
+
+### Después de pagar
+
+La app pone dos etiquetas. Nadie las carga a mano.
+
+| Etiqueta | Pregunta | Valores |
+|---|---|---|
+| **Papeles** | ¿El cobro con sus ajustes, el recibo y la factura coinciden? | Coinciden, No coinciden, Esperando |
+| **Vehículo** | ¿Hay evidencia suficiente para asignar el gasto a ese vehículo? | Confirmado, En duda |
+
+Con las dos bien, la carga queda lista para contabilizar. Si falta un documento, espera. Si algo no cierra, el Admin contesta una sola pregunta, como "¿Qué vehículo cargó?", y da un motivo.
+
+**El resultado con los datos de ejemplo:** 286 listas, 27 para revisar, 7 esperando y 2 anuladas.
+
+**Un ejemplo, OP010250.** El cobro, el recibo y la factura coinciden en R$ 1.364,43. Pero el vehículo estaba retirado desde el 10 de marzo y cargó el 11. Con una sola etiqueta parecería una carga correcta.
+
+## 5. Cómo medimos si funciona
+
+| Métrica | Hoy | Objetivo |
+|---|---|---|
+| **Principal:** cargas que rompen una regla "bloquear" y se aprueban sin una excepción registrada | 7 de 322 | 0 |
+| Cargas listas para contabilizar sin que nadie las toque | 286 de 322, con las etiquetas de la app | A definir |
+| Cargas hechas sin precio negociado vigente | 200 de 310 | A definir |
+| **De control:** rechazos que el Admin destraba con una excepción | Sin dato: hoy no se rechaza ninguna | A definir |
+
+La métrica de control cuida que la principal no mejore a costa de dejar conductores sin combustible. Si un mismo motivo se destraba seguido, conviene revisar esa regla. Los objetivos que faltan se definen con el cliente, porque dos semanas de datos no alcanzan para fijarlos.
+
+## 6. Plan por versiones
+
+| Versión | Qué suma | Estado |
+|---|---|---|
+| **V1 · Pedir y decidir** | Pedido del conductor, decisión con su motivo, lista de cargas con sus etiquetas, Dashboard, reglas a la vista, límite de cada tarjeta y subir otros datos | Publicada |
+| **V2 · Autorizar, resolver y cerrar** | Excepciones, cambio de reglas, respuestas a las cargas dudosas, Cierre con el archivo de asientos, Flota, aviso de tanques y tres idiomas | Publicada |
+| **V3 · Costos y patio** | Costo por vehículo y conductor, tanques propios, distancia y odómetro en el detalle, rol Contador y exportar las cargas | Propuesta |
+| **V4 · Conductor completo** | Pedidos sin señal, por mensaje y por voz | Propuesta |
+| **V5 · Terminación** | Ajustes finos de diseño, detalle de las filas que no se pudieron leer y una revisión completa | Propuesta |
+
+**Por qué este orden.** La V1 prueba lo central: decidir antes del pago. La V2 termina la historia de una carga, hasta la contabilidad. La V3 suma lo que pasa alrededor de la carga: costos, tanques y ubicación. La V4 agrega otras formas de hacer un pedido que ya funciona con el formulario.
+
+## 7. Riesgos y preguntas abiertas
+
+| Riesgo | Qué hacemos |
+|---|---|
+| Se rechaza a un conductor que tenía que cargar | Solo rechaza lo que la empresa ya configuró. En tres casos el conductor pide autorización desde la app. |
+| Los avisos son tantos que nadie los mira | No frenan al conductor ni piden una acción. El Admin puede cambiar los valores de distancia, tiempo entre cargas, importe alto y rendimiento. |
+| El conductor declara un vehículo que no es | La app lo compara con la placa del recibo, el combustible y la asignación de la tarjeta. Si no cierra, la carga queda para revisar. |
+| Otra empresa trae datos que no previmos | Si falta algo, la app dice qué es y conserva los datos anteriores. Si hay una regla que no conoce, avisa que no la va a controlar. |
+
+| Pregunta abierta | Qué hacemos mientras tanto |
+|---|---|
+| ¿Quién cobra el 1,1% del combustible, y quién paga el proveedor de datos y el trabajo manual? | Se muestran escenarios, no una conclusión. En la app no aparecen. |
+| ¿Qué tarea son los minutos manuales de la flota F03 y quién la hace? | No se automatiza |
+| ¿El sistema actual tenía cargadas las reglas que no aplicó? ¿Alguien aprobó una excepción? | Se dice que aprobó esas cargas, sin afirmar por qué |
+| ¿Quién negoció los precios con las estaciones? | El ahorro se presenta como un máximo, y de la flota |
+| ¿Cómo operan las flotas en México? | Los datos son solo de Brasil. No se suman reglas ni documentos de México. |
+
+## Apéndice A. Pantallas
+
+Lo que lleva una versión entre paréntesis todavía no está en la app.
+
+### El recorrido completo
+
+| Paso | En la vida real | En el prototipo |
+|---|---|---|
+| 1. Configurar | El Admin carga una vez vehículos, tarjetas, límites, estaciones y reglas | Vienen en los archivos. El Admin puede cambiar límites, estaciones y reglas. |
+| 2. Pedir | El conductor pide la carga desde el celular | Real |
+| 3. Decidir | La app aprueba o rechaza, y explica el motivo | Real |
+| 4. Pagar | El conductor paga con la tarjeta. El cobro llega por la red. | El cobro viene de los archivos |
+| 5. Recibo | El conductor le saca una foto | El recibo ya leído viene de los archivos |
+| 6. Factura | Llega la factura electrónica, a veces días después | Viene de los archivos |
+| 7. Comparar | La app compara todo y actualiza las dos etiquetas | Real |
+| 8. Revisar | Si algo no cierra, la app avisa al Admin | Real |
+| 9. Contabilizar | Con las dos etiquetas bien, el gasto pasa al sistema contable | Archivo real, conexión simulada |
+
+Un pedido nuevo llega hasta el paso 3. Como no tiene cobro, no llega a los asientos. Los pasos 4 a 9 se muestran con las cargas de los archivos.
+
+### Portada e ingreso
+
+- Tres tarjetas: **Subir datos**, **Entrar como Admin** y **Entrar como Conductor**. El conductor elige además quién es. El Contador se suma en la V3.
+- Arriba, el logo completo y la etiqueta que aclara que es un prototipo y no un producto oficial. Adentro de la app va solo el símbolo.
+- No pide contraseña.
+- Un botón borra lo hecho y vuelve a los datos de ejemplo.
+
+### Franja de demo, barra y menú
+
+- **Franja de demo:** tiene lo que solo existe porque es una demo. El botón **Rol** cambia entre el Admin y tres conductores, y **Volver al ingreso** lleva a la portada.
+- **Qué conductores aparecen:** los tres primeros por orden alfabético, entre los que tienen una asignación vigente al cierre de los datos. Con los datos de ejemplo son Ana Esteves, Ana Gomes y Ana Nunes. Con otros datos cambian solos.
+- **Barra de arriba:** empresa, idioma, ayuda y nombre del usuario. La empresa son las palabras con las que empiezan todas las razones sociales, si son dos o más. Si no, dice cuántas empresas hay.
+- **Menú lateral:** se puede plegar, y la app recuerda cómo quedó.
+
+### Subir datos
+
+Está solo en la portada, porque es parte de la demo. En la vida real los datos llegarían solos.
+
+- **Qué acepta:** la carpeta completa o los ocho archivos juntos. Los reconoce por su nombre e ignora los demás.
+- **Qué revisa:** que estén los archivos y las columnas que usa. Si falta algo, no carga nada, dice qué falta y conserva los datos anteriores.
+- **Qué tolera:** archivos y columnas de más, archivos con encabezado y sin filas, y la falta de `fleet_weeks.csv`, que ninguna pantalla usa.
+- **Filas que no puede leer:** las saltea y dice cuántas fueron y en qué archivo. Cuáles y por qué (V5).
+- **Reglas que no conoce:** avisa que no las va a controlar.
+- **Flotas sin vehículos ni cargas:** lo aclara. En los datos de ejemplo pasa con F06 a F12.
+- **Cómo reemplaza:** revisa los archivos nuevos, avisa qué se va a borrar, pide confirmar y reemplaza todo. No mezcla datos, porque un mismo código, como F01, puede ser otra flota.
+
+### Vista del Conductor
+
+Se presenta como una pantalla más de la app de Clara que ya usa, no como una app nueva. La conexión con esa app no se construye.
+
+1. Ve su vehículo, su tarjeta y su límite.
+2. Elige una estación. Ve si está permitida, su precio y si hay un precio negociado vigente.
+3. Ingresa litros, importe y odómetro. También por un mensaje o una voz de ejemplo, que la app convierte en un pedido para confirmar (V4).
+4. Recibe la respuesta. Si se rechaza, dice por qué y qué puede hacer.
+5. Si el rechazo admite una excepción, puede tocar **Pedir autorización** y elegir un motivo. Queda en "Esperando respuesta" hasta que contesta el Admin.
+6. Sin señal, el pedido queda pendiente de enviar y la app no dice que está aprobado. Al volver la señal se envía solo (V4).
+
+**Qué probar aquí** ofrece casos ya completos. Salen de los datos cargados. Con los de ejemplo, tres les pasan a otros conductores:
+
+| Caso | Conductor | Por qué pasa |
+|---|---|---|
+| Límite de la tarjeta | Fábio Pires, V115 | Su tarjeta permite R$ 1.240 por carga |
+| Vehículo retirado | Gisele Queiroz, V123 | Retirado desde el 10 de marzo |
+| Tarjeta bloqueada | Bruno Teles, V131 | Bloqueada desde el 11 de marzo |
+
+### Vista del Admin
+
+| Sección | Qué muestra | Qué puede hacer |
+|---|---|---|
+| **Dashboard** | Qué hay que resolver y el resumen del gasto | Tocar un número y ver qué lo forma |
+| **Cargas** | La lista, con el estado y el motivo de cada una | Filtrar por estado, flota y período. Exportar a Excel (V3). |
+| **Detalle de una carga** | Pedido, decisión, cobro, ajustes, recibo y factura. La compra al lado de sus comprobantes. Distancia, hora de la señal, odómetro y precio, completos (V3). | Contestar una carga dudosa. Autorizar o no un pedido. Marcar la compra como revisada, que no cambia su estado. |
+| **Cierre** | Cargas listas, para revisar y esperando, con sus días de espera | Descargar los asientos |
+| **Flota** | Vehículos, conductores, tarjetas y estaciones, con sus precios | Cambiar el límite de una tarjeta. Filtrar lo que falta configurar (V3). |
+| **Reglas** | Todas las reglas de una flota | Cambiar un valor, bloquear o permitir una estación y aplicarlo a otras flotas |
+| **Costos** (V3) | Combustible, taller y peajes por vehículo y conductor | Ver qué gastos forman cada total |
+| **Tanques** (V3) | Lo que había, entró, salió, debería quedar y se midió | Registrar un despacho o una medición |
+
+### Dashboard
+
+| Tarjeta | Qué muestra | Con los datos de ejemplo | ¿Cambia con el período? |
+|---|---|---|---|
+| **Qué tengo que resolver** | Pedidos que esperan autorización. Van primeros, porque hay alguien en la estación. | Solo hay si se piden en la demo | No |
+| | Para revisar | 27 cargas, R$ 28.473,55 | No |
+| | Esperando cobro o documentos | 7 cargas, R$ 7.231,49 | No |
+| | Tanques con problema | 1 | No |
+| | Vehículos sin tarjeta activa y conductores sin vehículo (V3) | 2 y 2 | No |
+| **Resumen** | Gasto en cargas | R$ 277.165,74 en 317 cargas | Sí |
+| | Precio por litro, por combustible | Diésel S10 R$ 6,08 · Gasolina R$ 6,21 · Etanol R$ 4,25 | Sí |
+| | Vehículos con cargas | 85 de 85 | Sí |
+| | Gráficos de gasto en el tiempo y mayor gasto | Más abajo | Sí |
+
+**Cómo se calcula cada métrica**
+
+- **Gasto en cargas:** cobros más ajustes, sin contar los repetidos. No entran las anuladas (2), las que no tienen cobro (3) ni los pedidos nuevos. Incluye R$ 102,91 de compras de tienda, y por eso no se llama "gasto en combustible".
+- **Precio por litro:** importe dividido por litros, de los renglones de combustible del recibo. No es un promedio de precios. Usa el combustible del recibo: en OP010267 y OP010299 el conductor declaró gasolina y el recibo dice diésel. Entran 219 cargas de diésel, 60 de gasolina y 34 de etanol. Las 4 sin recibo no entran. Con cuatro decimales: 6,0753, 6,2086 y 4,2479.
+- **Vehículos con cargas:** los que tuvieron al menos una carga cobrada, sobre los que estaban en uso o cargaron. No cuenta los que solo usan el tanque propio ni las 10 cargas sin pedido, porque no se sabe con seguridad cuál cargó.
+- **Lo que no se muestra:** el gasto promedio por carga, porque mezcla camiones y autos, y la comparación con el período anterior, porque hay solo dos semanas.
+
+**Gasto en el tiempo.** Se ve por día o acumulado, según la fecha de la carga.
+
+| Día de marzo | Gasto del día | Acumulado |
+|---|---|---|
+| 2 | R$ 36.293,86 | R$ 36.293,86 |
+| 3 | R$ 30.298,52 | R$ 66.592,38 |
+| 4 | Sin cargas | R$ 66.592,38 |
+| 5 | R$ 32.999,81 | R$ 99.592,19 |
+| 6 | R$ 35.093,35 | R$ 134.685,54 |
+| 7 | R$ 6.120,03 | R$ 140.805,57 |
+| 8 | R$ 31.117,43 | R$ 171.923,00 |
+| 9 | R$ 20.620,33 | R$ 192.543,33 |
+| 10 | R$ 17.103,63 | R$ 209.646,96 |
+| 11 | R$ 43.227,88 | R$ 252.874,84 |
+| 12 | R$ 24.290,90 | R$ 277.165,74 |
+| 13 a 15 | Sin cargas | R$ 277.165,74 |
+
+**Mayor gasto.** Barras por flota. Al tocar una se ven sus cinco vehículos con más gasto. No empieza por vehículo, porque las barras saldrían casi iguales: los tres primeros tienen entre 2,4% y 2,5% del total cada uno.
+
+| Flota | Gasto | Del total | Cargas | Sin vehículo |
+|---|---|---|---|---|
+| F01 | R$ 87.589,52 | 31,6% | 69 | R$ 1.467,91 |
+| F03 | R$ 83.257,58 | 30,0% | 62 | R$ 4.981,42 |
+| F05 | R$ 81.439,39 | 29,4% | 61 | R$ 3.026,81 |
+| F02 | R$ 12.907,56 | 4,7% | 61 | R$ 530,72 |
+| F04 | R$ 11.971,69 | 4,3% | 64 | R$ 401,05 |
+| **Total** | **R$ 277.165,74** | **100%** | **317** | **R$ 10.407,91** |
+
+- **La flota de una carga es la de la tarjeta,** porque ahí llega el cobro. En OP010032 y OP010049 el vehículo es de otra flota. Las dos tienen una asignación vigente, así que son normales.
+- **"Sin vehículo"** son las 10 cargas sin pedido.
+- Una carga con el vehículo en duda se suma al vehículo de su pedido hasta que el Admin la resuelve.
+
+### Período
+
+- Se elige con desde y hasta, dentro de las fechas de los datos. **Ver todo** vuelve al período completo.
+- Usa la fecha de la carga, no la del cobro.
+- **Lo que hay para resolver se ve siempre,** aunque sea de otra fecha. También los pedidos nuevos, los tanques y las reglas.
+- En Cierre, el archivo lleva las cargas listas del período, y la app avisa cuántas quedaron afuera.
+- Las reglas se calculan con toda la historia: la carga anterior de un vehículo cuenta aunque sea de antes del período.
+- Para comprobarlo: del 9 al 15 de marzo son R$ 105.242,74 en 116 cargas y 79 de 85 vehículos, con diésel a R$ 6,10, gasolina a R$ 6,23 y etanol a R$ 4,27.
+
+### Lista de cargas
+
+| Filtro | Qué significa | Cargas |
+|---|---|---|
+| **Todas** | Incluye las 2 anuladas | 322 |
+| **Para revisar** | El Admin tiene que contestar algo | 27 |
+| **Esperando** | Falta un cobro o un documento. No hay que hacer nada. | 7 |
+| **Listas** | Se pueden contabilizar | 286 |
+
+- **En las cargas del historial** se muestran los hechos, por ejemplo "Se pagó igual. El vehículo estaba retirado desde el 10/3". No se dice que la app las hubiera rechazado: eso no ayuda a decidir qué hacer hoy.
+- **Los pedidos nuevos** aparecen arriba de todo, marcados como "Nuevo", con "Aprobada" o "Rechazada".
+- **Al elegir "Para revisar"** aparecen los motivos, y cada uno filtra la lista.
+- **Cobro, recibo y factura** tienen una ayuda con su nombre en Brasil: el recibo es "comprovante" o "cupom" y la factura, "nota fiscal eletrônica (NF-e)". La ayuda no dice reglas fiscales.
+
+### Contador y exportación (V3)
+
+- **El Contador** usa las pantallas del Admin, sin los botones que cambian algo. Descarga los asientos y la lista de cargas. No autoriza, no resuelve y no edita.
+- **La lista exportada** incluye también los pedidos rechazados. Respeta los filtros y trae fecha, vehículo, conductor, tarjeta, estación, litros, importe, estado, las dos etiquetas y los avisos.
+- **Sin tarjeta:** vehículos en uso sin una tarjeta activa. Son V131 y V167. Los seis tractores de patio no cuentan, porque cargan del tanque propio.
+- **Sin vehículo:** conductores sin un vehículo en uso. Son D123 y D140. La lista sale de las asignaciones, así que no se ve a quien nunca tuvo una.
+
+Los roles siguen los que Clara describe en [la página de Clara Fleet](https://www.clara.com/fleet): el Admin equivale al dueño de la cuenta y el Contador, a quien lleva los libros.
+
+### Estilo
+
+- Azul de la [demo en español de Clara Fleet](https://www.clara.com/es-mx/fleet/demo/mobility/vehicles), porque muestra cómo se va a ver la sección de flotas. Los gráficos van en verde, `#007c80`.
+- Dos grises se oscurecieron para que se lean mejor.
+- Los valores están en [Estilo azul](06_Estilo_azul_variables.md) y el resto, en la [Guía de diseño](05_Guia_de_diseno_Clara.md).
+- No se copiaron las ilustraciones, los textos ni el código de Clara.
+
+## Apéndice B. Reglas de decisión
+
+### Las que rechazan
+
+| Regla | Valor en los datos | ¿Admite excepción? | Por qué | Cargas |
+|---|---|---|---|---|
+| Litros por carga | Hasta el 100% del tanque | No | Esos litros no entran. El conductor corrige el pedido. | 3 |
+| Estación bloqueada | Una por flota | Sí | Puede ser la única cerca | 3 |
+| Cargas por día y vehículo | Hasta 2 | Sí | Puede ser un viaje largo | 1 |
+| Límite de la tarjeta | El de cada tarjeta, por carga | Sí | El Admin puede cambiar ese límite | 5 |
+| Tipo de compra | Los permitidos en cada tarjeta | No | La tarjeta es solo para combustible | 2 |
+| Tarjeta bloqueada | | No | Puede estar perdida o robada | 2 |
+| Vehículo retirado | | No | Primero hay que corregir el estado del vehículo | 2 |
+| **Total** | | | | **18** |
+
+Las tres primeras son las 7 cargas que rompían una regla marcada "bloquear". Las otras 11 van contra algo que la empresa ya había configurado. De las 18, 9 admitirían una excepción.
+
+### Las que solo avisan
+
+| Regla | Cuándo avisa | De dónde sale | Cargas |
+|---|---|---|---|
+| Rendimiento | Menos del 60% o más del 170% de los km por litro esperados | Empresa | 10 |
+| Distancia a la estación | Más de 5 km, con una ubicación de 30 minutos o menos | Empresa | 4 |
+| Tiempo entre cargas | Menos de 4 horas | Empresa | 2 |
+| Importe alto | Más de R$ 2.900 en F01, F03 y F05, y de R$ 560 en F02 y F04 | Empresa | 2 |
+| Combustible | Distinto al del vehículo | App | 2 |
+| Asignación | La tarjeta no corresponde a ese vehículo, conductor y turno | App | 2 |
+| Odómetro | Marca menos que en el pedido anterior | App | 3 |
+| Sin pedido | El conductor no lo mandó | App | 10 |
+| Pedido tarde | Llegó cuando la red ya había decidido | App | 4 |
+| **Suma de motivos** | | | **39** |
+
+- **Son 35 cargas y no 39,** porque OP010238, OP010253, OP010282 y OP010296 tienen dos motivos. No cuenta las rechazadas, aunque también tengan un aviso.
+- **Precio mayor que el negociado:** pasa en 4 cargas. Se sabe después de pagar, con el recibo. Se muestra en la carga, pero no cuenta como aviso de la decisión.
+- **Tanque propio:** avisa con más de 60 litros de diferencia. Solo F01 y F03 tienen tanque.
+- **Importe alto:** la empresa lo marcó "revisar" y no "bloquear", así que la carga pasa.
+
+### Cómo se calculan
+
+- **Qué se sabía al decidir:** solo se usa lo disponible en ese momento, según `available_at`. En el historial, ese momento es la autorización de la red. En un pedido nuevo, es el pedido.
+- **Varios motivos:** se muestran todos. Con uno que rechace, la carga se rechaza.
+- **Qué flota manda:** la de la tarjeta.
+- **Vigencia:** cada carga se controla con la regla de su fecha. El importe alto cambió el 9 de marzo de 2026. Antes era R$ 3.200 en F01, F03 y F05, y R$ 620 en F02 y F04.
+- **Rendimiento:** kilómetros desde el pedido anterior, divididos por los litros de este. No se evalúa en la primera carga del vehículo ni si el odómetro retrocede. Es una estimación, porque no se sabe si el tanque se llenó cada vez.
+- **Distancia:** usa la última ubicación conocida al decidir. Sin una reciente no se controla, y el pedido lo dice.
+- **Pedidos nuevos:** llevan la fecha y la hora del cierre de los datos. A esa hora, 35 de los 85 vehículos tienen una ubicación reciente, y casi todos están lejos de una estación. Para ver una carga sin avisos conviene elegir otro vehículo.
+
+### Cambiar una regla
+
+| Se edita | No se edita |
+|---|---|
+| Cargas por día, horas entre cargas, litros contra el tanque, distancia, importe alto y kilómetros por litro | Vehículo retirado, tarjeta bloqueada y tipo de compra: dependen del estado de cada vehículo o tarjeta |
+| Bloquear o permitir una estación | Si una regla rechaza o avisa |
+| El límite de cada tarjeta | Qué rechazos admiten una excepción |
+| | La tolerancia del tanque propio |
+
+- Vale para los pedidos nuevos de esa flota. Cada pedido guarda la regla y el valor con que se decidió.
+- Se puede aplicar a otras flotas. Ninguna viene marcada, y se ve el valor actual de cada una. En estaciones se suma o se saca solo esa, sin reemplazar la lista.
+- No acepta valores imposibles, y se puede volver al valor original.
+- Al subir otros datos, los cambios se borran.
+- La acción de cada regla viene en `policies.csv`, así que con otra carpeta una regla puede pasar de avisar a rechazar.
+- Falta mostrar qué cargas del período habrían cambiado con otro valor. No tiene una versión asignada.
+
+### Autorizar una excepción
+
+1. El conductor toca **Pedir autorización** y elige un motivo.
+2. Al Admin le aparece primero: quién es, en qué estación está, cuánto pide y por qué se rechazó.
+3. El Admin autoriza o no, con un motivo.
+4. El conductor ve la respuesta en los dos casos.
+
+- **Vale para ese pedido:** misma tarjeta, vehículo y estación, y hasta el importe y los litros pedidos. Se usa una vez y vence al terminar el día.
+- **Si hay varios motivos,** todos tienen que admitirla.
+- **Quedan las dos cosas:** "Rechazada" y la respuesta. La decisión original no se borra.
+- **Si el conductor llama por teléfono,** el Admin puede abrir el pedido rechazado y autorizarlo igual.
+- **Solo para pedidos nuevos.** Las cargas del historial ya se pagaron.
+
+### Si falta el pedido
+
+Pasa en 14 de las 322 cargas: en 10 nunca hubo pedido y en 4 se hizo sin señal y llegó unas seis horas después. Las 14 pasan con el criterio de la [sección 4](#4-cómo-se-decide-y-se-cierra-una-carga).
+
+- El pedido tardío se une a la carga que ya existe y no genera otro intento de pago.
+- La decisión original no cambia.
+- Lo que llegó tarde se agrega con dos horas: cuándo ocurrió y cuándo se supo.
+- La app revisa la carga de nuevo y avisa si encuentra un problema.
+- En los archivos se unen por el número de operación. En un pedido nuevo sin señal se unirían por tarjeta, estación, importe y hora. Si no hay una sola carga posible, elige el Admin (V4).
+
+**Ejemplo, OP010290:**
+
+| Hora | Qué supo la app |
+|---|---|
+| 14:27 | La red autorizó R$ 1.256,65. Todavía no había pedido. |
+| 20:35 | Llegó el pedido, hecho a las 14:25 sin señal |
+| 20:41 | Llegó el recibo, sacado a las 14:31 |
+
+## Apéndice C. Cierre, costos y tanques
+
+### Qué da cada etiqueta
+
+| Papeles | Motivo | Cargas |
+|---|---|---|
+| Coinciden | Los tres importes son iguales | 305 |
+| Esperando | Falta el cobro (3), o falta el recibo o la factura (4) | 7 |
+| No coinciden | El importe es distinto (2), la misma factura aparece en más de una carga (3) o hay compras de tienda (3) | 8 |
+| Sin etiqueta | La carga se anuló | 2 |
+
+| Vehículo | Motivo | Cargas |
+|---|---|---|
+| Confirmado | Nada lo contradice | 303 |
+| En duda | No hubo pedido y el recibo no trae placa | 10 |
+| En duda | La placa del recibo es de otro vehículo | 3 |
+| En duda | El vehículo ya estaba retirado | 2 |
+| En duda | La tarjeta no tenía una asignación válida | 2 |
+| En duda | El combustible no es el del vehículo | 2 |
+
+De las 322 salen 17 por los papeles o porque se anularon, y 19 por el vehículo. Ninguna tiene los dos problemas, así que quedan **286 listas**.
+
+### Cómo se resuelve cada caso
+
+| Caso | Pregunta | Respuestas |
+|---|---|---|
+| Vehículo en duda | ¿Qué vehículo cargó? | Fue este, o fue otro. Si no hubo pedido, sugiere uno o dos según la tarjeta y el turno. |
+| Importe distinto | ¿Qué hacemos con la diferencia? | Reclamarla o aceptarla como gasto |
+| Factura repetida | ¿La factura es de esta carga? | Sí, o es de otra |
+| Compra de tienda | ¿Quién la paga? | La empresa o el conductor |
+
+- Siempre se pide un motivo. Queda registrado qué decía la etiqueta, quién contestó, cuándo y por qué.
+- Si falta un documento no hay nada que resolver: la etiqueta cambia sola cuando llega.
+- En las 10 cargas sin pedido, 6 tienen un solo candidato y 4 tienen dos.
+- **Factura repetida:** OP010056, OP010169 y OP010270 muestran la misma. El importe y los litros coinciden solo con OP010056, y la app lo dice. Una factura se confirma en una sola carga. Si es de otra, la carga queda esperando la suya.
+- **Si fue otro vehículo,** el costo pasa a ese vehículo.
+- **Un aviso de precio, distancia u odómetro** no impide contabilizar.
+- **Los cobros que llegan dos veces** con la misma referencia se cuentan una vez y se avisa. Hay 3.
+
+### Asientos
+
+Es un archivo CSV con las cargas listas del período.
+
+- **Las líneas de cada carga suman cero:** el gasto de un lado y la deuda con la línea de crédito del otro. La deuda es siempre lo que se cobró, con sus ajustes. La respuesta del Admin solo decide a qué cuenta va la diferencia.
+- **Cada línea lleva** fecha, razón social, centro de costos, carga, vehículo, cuenta, importe y clave de la factura.
+- **La razón social y el centro de costos** son los de la flota de la tarjeta. Si el vehículo es de otra razón social, el archivo lo indica. No reparte el gasto entre empresas.
+- **Los ajustes** van en líneas separadas del cobro.
+- **Las cuentas son de ejemplo,** porque los datos no traen un plan de cuentas.
+- **No entran** impuestos, taller, peajes ni tanques.
+
+| Respuesta | Gasto en combustible | Otra línea | Deuda |
+|---|---|---|---|
+| Aceptar la diferencia (OP010034) | R$ 144,30 | R$ 39,76, gasto sin factura | R$ 184,06 |
+| Reclamarla (OP010034) | R$ 144,30 | R$ 39,76, diferencia a reclamar | R$ 184,06 |
+| La tienda la paga la empresa (OP010135) | R$ 1.417,62 | R$ 38,61, compras de tienda | R$ 1.456,23 |
+| La tienda la paga el conductor (OP010135) | R$ 1.417,62 | R$ 38,61, a cobrar al conductor | R$ 1.456,23 |
+
+La app no reclama ni le cobra a nadie. Deja el importe en una cuenta aparte, para que Finanzas lo siga. "Gasto en cargas" no cambia al resolver, porque muestra lo que se cobró.
+
+### Costos (V3)
+
+- **Qué suma:** combustible cobrado con sus ajustes, taller (repuestos y mano de obra) y peajes. En los datos son R$ 277.165,74, R$ 39.621,58 y R$ 2.789,10. Los eventos repetidos se cuentan una vez.
+- **Por conductor:** los peajes y el taller no dicen quién manejaba. Se usa el conductor asignado en esa fecha y turno, y se muestra como "asignado, no confirmado". Un gasto de taller no significa que esa persona lo haya causado.
+- **Litros del tanque propio:** van aparte y sin importe, porque los datos no traen su precio. Los usan seis tractores de patio, tres en F01 y tres en F03: 12.833,2 litros en el período.
+
+### Tanques
+
+Lo que debería quedar es lo que había, más lo que entró, menos lo que salió. Si la diferencia con lo medido supera la tolerancia, el Dashboard avisa y muestra la cuenta.
+
+La app no dice que fue un robo, porque hay una sola medición por tanque. En la V3 se podrán registrar despachos y mediciones, y la cuenta se va a actualizar.
+
+## Apéndice D. Parte técnica
+
+### Cómo está hecho
+
+| Para qué | Qué se usa |
+|---|---|
+| Pantallas | React con TypeScript, armado con Vite |
+| Diseño | Tailwind y shadcn/ui |
+| Leer los CSV | Papa Parse |
+| Guardar en el navegador | IndexedDB |
+| Tres idiomas | i18next |
+| Gráficos | Recharts |
+| Probar las reglas | Vitest |
+
+- **Dos repositorios:** uno para la app y otro para el sitio que la presenta. Cada uno se publica por separado, en Railway.
+- **Sin base de datos:** el servidor solo entrega la app. Los cálculos, los datos subidos y los cambios quedan en el navegador. Si alguien borra los datos del navegador, pierde lo que hizo.
+- **Sin clave:** entra cualquiera que tenga el link, y se les pide a los buscadores que no lo muestren. Se le puede poner una clave sin tocar el código.
+- **Las reglas y los cálculos** van separados de las pantallas y siempre con pruebas.
+- **Ningún código de flota, fecha o carga** va fijo en el código.
+- **Se construyó con Claude.** `CLAUDE.md` tiene las reglas de trabajo.
+
+### Requisitos no funcionales
+
+- **Volumen:** tiene que funcionar bien con 500 vehículos. Se probó con 546 vehículos y 36.954 eventos.
+- **Celular:** la vista del Conductor se usa completa en 375 px de ancho, sin desplazarse hacia los costados.
+- **Idiomas:** portugués, español e inglés. Abre en español y recuerda el elegido. El español usa "tú", porque uno de los mercados es México. Los nombres que vienen en los archivos no se traducen.
+- **Privacidad:** los archivos que se suben no salen del navegador.
+- **Claridad:** un estado nunca se indica solo con color. Lo simulado lleva una etiqueta visible.
+
+### Qué cubre cada versión
+
+| Capacidad | Hoy, en la V2 | Qué falta |
+|---|---|---|
+| Vehículos, conductores y tarjetas, con límites y estaciones | Completa | Filtros de lo que falta configurar (V3) |
+| Aprobar o rechazar antes de pagar | Completa, con la red de tarjetas simulada | |
+| Unir pago, recibo y factura | Completa | |
+| Ubicación y odómetro | Avisos en la carga | Detalle con la distancia y la hora de la señal (V3) |
+| Precios negociados | El conductor los ve antes de pagar. El Admin los ve con su vencimiento y con un aviso si se cobró más. | El precio pagado contra el negociado en cada carga (V3) |
+| Costo por vehículo y conductor | | Toda (V3) |
+| El conductor en el teléfono | Formulario | Mensaje, voz y sin señal (V4) |
+| Asientos para el sistema contable | Completa, con la conexión simulada | |
+| Tanques propios y patio | Aviso en el Dashboard | Sección Tanques y registro de movimientos (V3) |
+
+Los límites conocidos y cómo se comprobaron los números están en [Checks and limits](checks-and-limits.md), en inglés.
+
+## Apéndice E. Criterios de aceptación
+
+### Lo que tiene que cumplir la versión publicada
+
+1. Abrir la app desde el link, ver qué datos están cargados y subir otros.
+2. Subir datos a los que les falta un archivo o una columna, ver cuál es y comprobar que los anteriores siguen.
+3. Reemplazar los datos por otros, sin que quede nada de los anteriores.
+4. Como Conductor, mandar un pedido que se aprueba y otro que se rechaza, y entender el motivo. Como Admin, encontrar los dos.
+5. Pedir autorización para un pedido rechazado, contestarla como Admin y ver la respuesta como Conductor. El siguiente pedido igual se vuelve a rechazar. Si el rechazo no admite una excepción, el botón no aparece.
+6. Cambiar un límite, bloquear una estación o editar una regla, y ver que cambia la decisión de un pedido nuevo y no la de los anteriores. Con 2 cargas por día, el tercer pedido se rechaza. Con 3, pasa.
+7. Aplicar una regla a otra flota y comprobar que las demás siguen igual.
+8. Entrar como Admin y ver primero qué hay para resolver, con su importe, y después el gasto.
+9. Cambiar el período y ver que cambian la lista y las métricas, pero que lo que está para revisar sigue a la vista.
+10. Ver el gasto por día y acumulado, y qué flotas y vehículos gastan más.
+11. Abrir una carga y ver qué se sabía al decidir, qué llegó después, cuánto costó y sus dos etiquetas.
+12. Resolver una carga en duda con un motivo, descargar los asientos y comprobar que suman cero y que no hay cargas sin resolver.
+13. Distinguir qué es real y qué es simulado.
+14. Usar la app en portugués, español o inglés.
+
+### Los números que tienen que dar
+
+| Qué | Resultado |
+|---|---|
+| En la pantalla | 27 para revisar, 7 esperando y 286 listas |
+| En la prueba automática de las reglas | 269 aprobadas, 35 con aviso y 18 rechazadas |
+| Después de contestar todas las dudosas | 311 listas, 9 esperando un documento y 2 anuladas |
+
+Se prueba también con una segunda carpeta inventada, con otras flotas, fechas y reglas, y resultados calculados a mano.
+
+### Lo que se suma en las próximas versiones
+
+| Versión | Está lista cuando |
+|---|---|
+| **V3** | Joinville muestra 386,1 litros de diferencia y al registrar una medición cambia. Se ve el costo de un vehículo y de un conductor, y los totales coinciden con el [apéndice C](#apéndice-c-cierre-costos-y-tanques). Los tractores de patio no figuran como vehículos sin tarjeta. El Contador descarga los asientos y las cargas, y no encuentra ningún botón que cambie datos. |
+| **V4** | Un mensaje o una voz de ejemplo se convierte en un pedido con su decisión. Un pedido sin señal queda pendiente y, si la red ya decidió, se une a esa carga sin generar otro pago. |
+| **V5** | Al subir datos se ve qué filas no se pudieron leer y por qué, y se cumplen todos los puntos anteriores. |
+
+### Casos para recorrer
+
+| Caso | Carga | Qué muestra |
+|---|---|---|
+| Regla de la empresa | OP010286 | Pidió 56,64 litros para un tanque de 48 |
+| Límite de la tarjeta | OP010159 | R$ 1.909,43 con un límite de R$ 1.520 |
+| Pedido sin señal | OP010290 | La red autorizó a las 14:27 y el pedido llegó a las 20:35 |
+| Precio negociado que no se respetó | OP010144 | Tenía R$ 5,93 por litro y se cobró R$ 6,15: R$ 48,69 de más |
+| Papeles bien, vehículo en duda | OP010250 | Los tres importes son R$ 1.364,43, pero el vehículo ya estaba retirado |
+| Diferencia sin explicar | OP010034 | Se cobraron R$ 184,06. El recibo y la factura dicen R$ 144,30. |
+| Diferencia mayor | OP010084 | Se cobraron R$ 1.341,61. El recibo y la factura dicen R$ 1.267,43. |
+| Diferencia explicada | OP010186 | Se cobraron R$ 809,03 y un ajuste de R$ 40 lo iguala al recibo de R$ 769,03 |
+| Odómetro que retrocede | OP010320 | Marca 48.248 km y el pedido anterior marcaba 49.420 |
+| Tanque propio | Joinville | Faltan 386,1 litros, con una tolerancia de 60 |
+
+## Apéndice F. Hallazgos en los datos
+
+Son seis. Hay dos bases que no se mezclan:
+
+- **Base 1:** las 12 flotas completas, semana del 9 al 15 de marzo de 2026. Sale de `fleet_weeks.csv`.
+- **Base 2:** una muestra de vehículos de F01 a F05, del 2 al 15 de marzo de 2026. Sale de `events.jsonl`.
+
+El **dato** se puede comprobar en los archivos. La **hipótesis** es una interpretación que falta validar.
+
+### 1. Cuatro flotas explican la mayor parte de los vehículos que no cargan · Base 1
+
+- **Dato:** 386 de 954 vehículos contratados no cargaron en la semana. 270 de ellos, el 70%, están en F09, F10, F11 y F12. F09 y F11 tienen 176 tarjetas entregadas y ninguna primera carga. F12 no recibió tarjetas. En F10, 37 de 40 vehículos cargaron alguna vez, pero solo 4 esa semana.
+- **Hipótesis:** son tres problemas distintos: entrega de tarjetas (F12), puesta en marcha (F09 y F11) y uso continuo (F10).
+- **A qué llevó:** no entra en la app. Sirve para la propuesta comercial.
+
+### 2. F03 necesita mucho más trabajo manual · Base 1
+
+- **Dato:** usa 31,1 minutos por vehículo activo, contra 3,4 en el resto, y concentra el 67% de los minutos de la semana. Ese trabajo cuesta R$ 3.431,40 por semana.
+- **Escenarios:** los archivos no dicen quién paga. Si el ingreso por pagos es de Clara, F03 le deja por semana:
+
+| Quién paga | Lo que le queda a Clara |
+|---|---|
+| Clara paga el proveedor de datos y el trabajo manual | −R$ 1.388,09 |
+| La flota paga el proveedor de datos | −R$ 912,49 |
+| La flota paga el trabajo manual | R$ 2.043,31 |
+
+- **Hipótesis:** F03 tiene un proceso manual propio que las demás no tienen.
+- **A qué llevó:** automatizarlo quedó afuera, porque no sabemos qué tarea es.
+
+### 3. Un vehículo liviano deja mucho menos que uno pesado · Base 1
+
+- **Dato:** un liviano activo genera R$ 3,63 de ingreso por pagos por semana. Un pesado, sin contar F03, genera R$ 21,02.
+- **Escenarios:** según quién pague los costos, a Clara le quedarían entre −R$ 0,78 y R$ 2,43 por liviano, y entre R$ 12,88 y R$ 16,98 por pesado sin F03. También supone que el ingreso es de Clara. No incluye riesgo de crédito, venta ni soporte.
+- **Hipótesis:** conviene empezar por flotas pesadas, o cobrar a las livianas un fijo por vehículo.
+- **A qué llevó:** no cambia la app. Sirve para la propuesta comercial: a quién vender primero y cómo cobrar.
+
+### 4. El sistema actual aprobó cargas con motivos para frenarlas · Base 2
+
+- **Dato:** aprobó las 322 cargas. **7** rompían una regla que la empresa había marcado como "bloquear" en `policies.csv`.
+- **Criterio de la app:** otras **15** tienen algo que no cierra, aunque no hay una regla en `policies.csv`. En 11, el dato ya estaba cargado por la empresa: límite de la tarjeta, tipo de compra, tarjeta bloqueada o vehículo retirado. En las otras 4, el aviso lo suma la app: combustible o asignación. En total son 22, el 7%.
+- **Hipótesis:** el sistema actual no aplica las reglas antes de pagar. También puede ser que no estuvieran cargadas o que alguien haya aprobado una excepción. No prueba fraude ni mide una pérdida.
+- **A qué llevó:** a decidir antes del pago. La app rechaza las 7 y 11 de las otras 15. Las 4 restantes solo generan un aviso. Con los demás motivos del [apéndice B](#apéndice-b-reglas-de-decisión), las cargas con aviso son 35.
+
+### 5. Casi 2 de cada 3 cargas se hacen sin precio negociado · Base 2
+
+- **Dato:** en 200 de 310 cargas, la estación no tenía un precio negociado vigente: en 198 no figura ninguno y en 2 ya había vencido.
+- **Cálculo:** al mejor precio negociado ese día en la misma ciudad, la flota habría gastado hasta **R$ 7.134** menos. Es un máximo teórico, porque no descuenta desvíos. El ahorro sería de la flota, no un ingreso de Clara.
+- **Hipótesis:** el conductor elige dónde cargar sin saber qué estación tiene precio negociado.
+- **A qué llevó:** el Conductor ve el precio negociado antes de pagar, y el Admin ve los precios con su vencimiento.
+
+### 6. Faltan 386,1 litros en el tanque propio de Joinville · Base 2
+
+- **Dato:** es un tanque de la empresa, que usa la flota F03 y no se paga con tarjeta. Había 6.900 litros, entraron 9.000 y salieron 6.299,3. Deberían quedar 9.600,7 y se midieron 9.214,6. La tolerancia de la empresa es de 60 litros. En el tanque de Campinas, que usa F01, faltan 34, dentro de lo aceptado.
+- **Hipótesis:** puede ser un despacho sin registrar, un error de medición o una pérdida. Con una sola medición por tanque no se puede saber.
+- **A qué llevó:** al aviso del Dashboard y a la sección Tanques de la V3.
+
+### Cuidados al usar estos números
+
+- Las 12 flotas pertenecen a tres razones sociales del mismo grupo, Serra Alta. No representan al mercado.
+- F06 a F12 no traen detalle de vehículos ni de cargas.
+- El ingreso por pagos es siempre el 1,1% del combustible. Los archivos no dicen quién lo cobra.
+
+## Apéndice G. Fuentes y glosario
+
+### Los ocho archivos
+
+| Archivo | Qué trae | Filas | Con qué se conecta |
+|---|---|---|---|
+| `fleets.csv` | Flotas: razón social, centro de costos, vehículos contratados y crédito | 12 | Es la base: los demás llegan a ella por la flota |
+| `vehicles.csv` | Una muestra de vehículos de F01 a F05: placa, combustible, tanque y fecha de retiro | 91 | Flota |
+| `credentials.csv` | Tarjetas: estado, límite por carga y tipos de compra permitidos | 85 | Flota |
+| `assignments.csv` | Qué conductor usa qué tarjeta y qué vehículo, en qué turno y fechas | 96 | Tarjeta y vehículo. Es la única lista de conductores. |
+| `sites.csv` | Estaciones y tanques propios, con precio de lista y precio negociado por combustible | 38 | Eventos, por sitio y combustible |
+| `policies.csv` | Reglas de la empresa por flota, con su acción y vigencia | 57 | Flota, y estación si la regla la bloquea |
+| `fleet_weeks.csv` | 13 semanas de uso, ingreso y costos | 156 | Flota. La app no lo usa. |
+| `events.jsonl` | Todo lo que pasó: pedidos, autorizaciones, cobros, recibos, facturas, ubicación, taller, peajes y tanques | 6.159 | Flota, vehículo, tarjeta y sitio, cuando la fuente los conoce |
+
+**Cómo se arma una carga.** El pedido, la autorización, el cobro, los ajustes, el recibo y la factura comparten un número de operación, como OP010290. Taller, peajes y ubicación se unen por vehículo. Los movimientos de un tanque se unen por sitio.
+
+**Cuidado con los repetidos.** 11 eventos llegaron dos veces y se cuentan una sola vez.
+
+### Glosario
+
+| Término | Qué significa aquí |
+|---|---|
+| **Ajuste** | Corrección de un cobro ya hecho |
+| **Asiento** | Registro contable de un gasto |
+| **Autorización** | El sí o no antes de pagar. Reserva el importe, pero todavía no es el cobro. |
+| **`available_at`** | Cuándo se pudo saber algo. `occurred_at` es cuándo pasó. Difieren si no había señal. |
+| **Carga** | Una compra de combustible, desde el pedido hasta la factura |
+| **Cobro** | El importe final que llega por la red de tarjetas. En inglés, *clearing*. |
+| **Factura** | El documento electrónico que informa la autoridad fiscal |
+| **Línea de crédito** | Lo que la empresa puede gastar y después devuelve. |
+| **Odómetro** | El cuentakilómetros del vehículo |
+| **Papeles y Vehículo** | Las dos etiquetas que la app le pone a cada carga. Ver la [sección 4](#4-cómo-se-decide-y-se-cierra-una-carga). |
+| **Patio** | El predio de la empresa, donde están sus tanques y sus tractores internos |
+| **Precio negociado** | Precio por litro acordado con una estación, con fecha de vencimiento |
+| **Recibo** | El comprobante de la estación, leído de una foto |
+| **Rechazada** | Una carga o un pedido que la app no deja pasar. "Bloqueada" se usa solo para tarjetas y estaciones, y "bloquear" es la acción que la empresa pone en sus reglas. |
+| **Sistema contable** | Donde la empresa lleva su contabilidad. También se lo llama ERP. |
+| **Tipo de compra** | Lo que permite una tarjeta, por ejemplo combustible |
+| **Tolerancia** | La diferencia de litros que la empresa acepta en un tanque |
