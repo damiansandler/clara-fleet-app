@@ -1,6 +1,8 @@
 # PRD · Clara Fleet
 
-**Versión 43 · 29 de diciembre de 2026**
+**[Leer con mejor formato →](https://clara-fleet.up.railway.app/case/prd/)**
+
+**Versión 44 · 29 de diciembre de 2026**
 
 Una app para controlar cada carga de combustible de una flota, desde el pedido del conductor hasta el asiento contable.
 
@@ -8,7 +10,7 @@ Una app para controlar cada carga de combustible de una flota, desde el pedido d
 
 **Estado:** la V1 y la V2 están construidas y publicadas. [Abrir la app](https://clara-fleet-app.up.railway.app).
 
-**Cómo leerlo:** las siete secciones que siguen cuentan el producto. Los apéndices tienen el detalle para quien construye: [pantallas](#apéndice-a-pantallas), [reglas](#apéndice-b-reglas-de-decisión), [cierre](#apéndice-c-cierre-costos-y-tanques), [parte técnica](#apéndice-d-parte-técnica), [criterios de aceptación](#apéndice-e-criterios-de-aceptación), [hallazgos](#apéndice-f-hallazgos-en-los-datos) y [glosario](#apéndice-g-fuentes-y-glosario).
+**Cómo leerlo:** las siete secciones que siguen cuentan el producto. El [apéndice A](#apéndice-a-decisiones-de-producto) reúne las decisiones, con lo que se descartó. Los demás tienen el detalle para quien construye: [pantallas](#apéndice-b-pantallas), [reglas](#apéndice-c-reglas-de-decisión), [cierre](#apéndice-d-cierre-costos-y-tanques), [parte técnica](#apéndice-e-parte-técnica), [criterios de aceptación](#apéndice-f-criterios-de-aceptación), [hallazgos](#apéndice-g-hallazgos-en-los-datos) y [glosario](#apéndice-h-fuentes-y-glosario).
 
 ## 1. El problema y para quién es
 
@@ -73,7 +75,7 @@ El objetivo es que una empresa con 500 vehículos la elija en lugar de lo que us
 | **Un cambio de regla no toca lo ya decidido** | Cada decisión se explica con lo que se sabía en ese momento | Las cargas anteriores no se recalculan |
 | **Sin base de datos** | Los datos que se suben no salen del navegador | Dos personas no comparten los cambios |
 
-Las demás, con las opciones que se descartaron, están en [Decisiones de producto](07_Decisiones_de_producto.md).
+Las demás, y las opciones que se descartaron en cada una, están en el [apéndice A](#apéndice-a-decisiones-de-producto).
 
 ## 4. Cómo se decide y se cierra una carga
 
@@ -148,7 +150,118 @@ La métrica de control cuida que la principal no mejore a costa de dejar conduct
 | ¿Quién negoció los precios con las estaciones? | El ahorro se presenta como un máximo, y de la flota |
 | ¿Cómo operan las flotas en México? | Los datos son solo de Brasil. No se suman reglas ni documentos de México. |
 
-## Apéndice A. Pantallas
+## Apéndice A. Decisiones de producto
+
+Qué otra opción había en cada caso y por qué no se eligió. Lo que quedó afuera del producto está en la [sección 2](#2-la-solución).
+
+- **Todo está decidido, salvo lo que dice "propuesto".** Eso es lo recomendado y falta confirmarlo.
+- **La versión se aclara** solo cuando la función todavía no está en la app.
+- **No todas las opciones se compararon en su momento.** Algunas son la alternativa más obvia y se agregaron al escribir esto, para que se entienda qué se eligió.
+
+### Qué se descartó en las decisiones clave
+
+El motivo de cada una está en la [sección 3](#3-las-decisiones-clave).
+
+| Decisión | Qué otra opción había | Qué muestran los datos |
+|---|---|---|
+| Controlar antes de pagar | Revisar después del pago | El sistema actual aprobó las 322 cargas. Con estas reglas se habrían frenado 18. |
+| Rechazar solo por algo que la empresa ya cargó | Rechazar ante cualquier duda, o solo avisar | De las 18, 7 van contra reglas marcadas "bloquear" y 11, contra otros datos que la empresa ya tenía |
+| Una persona puede destrabar un rechazo | Permitirlo siempre o nunca | Son tres motivos, y alcanzan a 9 de los 18 rechazos |
+| La excepción vale para un solo pedido y vence ese día (propuesto) | Subir el límite o apagar la regla | |
+| Dos etiquetas por carga | Una sola | En OP010250 los tres importes coinciden, pero el vehículo estaba retirado |
+| Nada dudoso pasa a la contabilidad | Exportar todo y corregir después | 286 de 322 cargas quedan listas sin que nadie las toque |
+| Un cambio de regla no toca lo ya decidido | Recalcular las decisiones anteriores | |
+| Sin base de datos | Guardar en un servidor | |
+
+### Usuarios
+
+| Decisión | Qué otra opción había | Por qué |
+|---|---|---|
+| El usuario principal es el gerente de flota, con el rol Admin | Centrarla en Finanzas o en el conductor | Necesita saber si se respetaron sus reglas y cuánto cuesta cada vehículo |
+| El Conductor la usa dentro de la app de Clara que ya tiene | Una app nueva para él | Clara dice que los conductores siguen usando su tarjeta y su app. Así no instalan otra. |
+| Un tercer rol, Contador, que solo lee y exporta (V3) | Que el Admin haga todo | Clara ya describe un rol así, el "Bookkeeper" |
+| Una sola app para todos los roles | Una app por rol | Todos trabajan sobre los mismos datos |
+| El rol se cambia desde la franja de demo | Cambiarlo desde el usuario, en la barra de arriba | Cambiar de rol es parte de la demo, no de la app |
+| Hay cuatro usuarios para elegir: el Admin y tres conductores | Los 85 conductores, con un buscador | Elección para la demo |
+| Los tres conductores son los primeros por orden alfabético con una asignación vigente (propuesto) | Dejar fijos los nombres del ejemplo | Esos nombres pueden no estar en otros datos |
+| Tres ejemplos para probar usan otros conductores (propuesto) | Usar solo los cuatro usuarios del botón "Rol" | En los datos, el límite bajo, el vehículo retirado y la tarjeta bloqueada les pasan a otras personas |
+| Portugués, español e inglés | Un solo idioma | Clara trabaja en México y Brasil, y el caso está en inglés |
+| El español usa "tú" y dice "placa" ("placa", propuesto) | "Vos" y "patente", como hasta la V2 | Uno de los dos mercados es México |
+
+*Fuente de los roles: [página de Clara Fleet](https://www.clara.com/fleet), consultada el 28 de diciembre de 2026.*
+
+### Rechazos, avisos y excepciones
+
+| Decisión | Qué otra opción había | Por qué |
+|---|---|---|
+| Distancia, horas entre cargas, rendimiento, odómetro, combustible y asignación solo avisan | Rechazar también esos casos | Son señales para mirar, no pruebas. Hay 35 cargas con aviso. |
+| El importe alto solo avisa (propuesto) | Frenar la carga hasta que alguien apruebe | La empresa lo marcó "revisar", no "bloquear" |
+| Sin pedido, la carga se aprueba si la tarjeta, el importe y la estación están bien | Rechazar todo lo que no tenga pedido | Pasa en 14 cargas: 10 nunca tuvieron pedido y 4 llegaron tarde por falta de señal |
+| Un pedido que llega tarde se une a la carga que ya existe (V4) | Tratarlo como un pedido nuevo | Evita un segundo pago |
+| Cada flota tiene sus reglas, y un cambio se puede aplicar a otras | Una sola regla para todas | Los archivos ya traen reglas por flota. El importe alto es R$ 2.900 en camiones y R$ 560 en livianos. |
+| Qué rechazos admiten una excepción es fijo | Que cada empresa lo elija | Mantiene simple el prototipo. Queda como próximo paso. |
+
+### Pantallas
+
+| Decisión | Qué otra opción había | Por qué |
+|---|---|---|
+| Todo gira alrededor de la carga | Partir del vehículo | En cada carga sale la plata, y de ahí se llega al vehículo, al conductor y a la tarjeta |
+| El Dashboard tiene dos tarjetas: "Qué tengo que resolver" y "Resumen" | Mostrar todo en una pantalla | Que se entienda de un vistazo qué hacer |
+| Lo que hay para resolver no cambia con el período | Filtrar todo por fecha | Una carga vieja sin resolver no puede desaparecer |
+| El período se elige con desde y hasta | Botones de 7, 30 y 90 días, como en Mobility | Los datos traen solo dos semanas, y las fechas salen de los archivos |
+| Tres métricas: gasto en cargas, precio por litro y vehículos con cargas | Gasto promedio por carga y comparación con el período anterior | El promedio mezcla camiones y autos, y no hay un período anterior en los datos |
+| "Gasto en cargas" en lugar de "Gasto en combustible" | Restar las compras de tienda | Incluye R$ 102,91 de tienda, así que el otro nombre no sería exacto |
+| "Mayor gasto" se muestra por flota (propuesto) | Mostrarlo por vehículo | Por vehículo las barras salen casi iguales |
+| "Por qué hay que revisar" está en Cargas | Ponerlo en el Dashboard | Sirve para filtrar la lista. Al Dashboard le alcanza con decir cuántas hay. |
+| Una ayuda explica cobro, recibo y factura, con su nombre en Brasil | Cambiar los nombres | Son tres comprobantes que se confunden fácil |
+| El estilo es el azul de la demo en español de Clara Fleet (aplicado, a confirmar) | El verde de la demo de Mobility | [Esa demo](https://www.clara.com/es-mx/fleet/demo/mobility/vehicles) dice "Así se verá la sección de flotas de Clara". No hay fechas que confirmen cuál es más nueva. |
+| Los gráficos van en el verde de Mobility | El mismo azul del resto de la app | Elección de diseño |
+| La portada tiene fondo azul, el título "Explora Clara Fleet" y tres tarjetas | La pantalla de ingreso simple que había antes | Elección de diseño, a partir de la portada de la demo de Clara |
+| La portada aclara que es un prototipo y no un producto oficial | No aclararlo | La pantalla usa el logo de Clara |
+| El logo completo va solo en la portada. Adentro va el símbolo. | El logo completo en toda la app | Elección de diseño |
+| El menú lateral se puede plegar | Un menú fijo | Elección de diseño |
+
+### Revisión y cierre
+
+| Decisión | Qué otra opción había | Por qué |
+|---|---|---|
+| Las etiquetas las pone la app | Que alguien las cargue a mano | Menos trabajo para el Admin |
+| Resolver es contestar una pregunta y dar un motivo | Un formulario para corregir datos | Es más rápido y queda registrado quién decidió y por qué |
+| La deuda es siempre lo que se cobró. Una diferencia va a una cuenta aparte. (propuesto) | Ajustar la deuda al importe de la factura | Lo cobrado se debe igual, y las líneas del asiento siempre suman cero |
+| Los litros del tanque propio van aparte y sin importe (V3) | Estimar un precio | Los datos no traen el precio |
+| La app avisa si falta combustible en un tanque, pero no dice que fue un robo (propuesto) | Marcarlo como pérdida | Hay una sola medición por tanque. En Joinville faltan 386,1 litros, con una tolerancia de 60. |
+
+### Tecnología
+
+| Decisión | Qué otra opción había | Por qué |
+|---|---|---|
+| La app abre otra carpeta con los mismos archivos | Dejar fijos los datos del ejemplo | Que sirva para otras flotas, y no solo para las del ejemplo |
+| Si falta un archivo o una columna, se conservan los datos anteriores | Cargar lo que se pueda | No dejar la app a medias, con números incompletos |
+| React, TypeScript y Vite | Next.js | La app no necesita funciones de servidor |
+| Se publica en Railway | Otro servicio, o abrirla solo con un comando | Ya es una herramienta conocida y permite compartir la app con un link |
+| El link se abre sin clave | Pedir una clave a quien entra | Que probar la app sea abrir un link. La contra: entra cualquiera que lo tenga, y los datos de ejemplo quedan a la vista. |
+| La app y el sitio que la presenta van en dos repositorios | Uno solo con las dos cosas | Son dos cosas distintas, y así cada una se publica por separado |
+| Se construye con Claude, con un archivo corto de instrucciones y pruebas para las reglas | Un framework de desarrollo con agentes | El PRD ya define qué construir y el repositorio queda más fácil de explicar. La contra: nada obliga a probar cada cambio. |
+
+### Lo que cambió de rumbo
+
+| Antes | Ahora | Por qué cambió |
+|---|---|---|
+| La lista de cargas tenía dos filas de filtros: el estado y qué hubiera decidido la app | Una sola fila: Todas, Para revisar, Esperando y Listas | Mezclaba dos preguntas y confundía. El Admin necesita saber qué hacer hoy. |
+| La app mostraba qué hubiera decidido en cada carga vieja | Esa comparación va en la presentación | Muestra el valor del producto, pero no ayuda en el trabajo diario del Admin |
+| Una carga que no pasaba decía "Bloqueada" | Dice "Rechazada". "Bloqueada" queda para tarjetas y estaciones. | Una misma palabra nombraba dos cosas distintas |
+| Las reglas se editaban en la V4 | Se editan en la V2 | Ver una regla, cambiarla y autorizar una excepción son parte de lo mismo |
+| El rol Contador y exportar las cargas entraban en la V2 | Pasan a la V3 | Hacer lugar a la edición de reglas. Son útiles, pero no cambian la historia principal. |
+| Los tres idiomas llegaban en la V5 | Están desde la V2 | Se adelantaron el 29 de diciembre |
+| "Reglas" estaba dentro de Flota | Es una sección propia del menú | Se encuentra más fácil |
+| Los gráficos iban solo si sobraba tiempo | Entraron en la V1 | Suman a la parte visual |
+| La pantalla principal se llamaba "Resumen" y tenía más tarjetas | Se llama "Dashboard" y tiene dos | Sacar lo que no ayuda a decidir qué hacer |
+| El conductor tenía que llamar al Admin para destrabar una carga | La pide desde la app | No depender de un llamado. El teléfono queda como respaldo. |
+| "Subir datos" estaba en la vista del Admin | Está en la portada | Subir archivos es parte de la demo, no una tarea del gerente |
+| El estilo era el verde de la demo de Mobility | Es el azul de la demo en español, con los gráficos en verde | Está explicado en Pantallas |
+| Había 292 cargas listas para contabilizar | Son 286 | La cuenta anterior incluía 6 cargas con el vehículo en duda |
+
+## Apéndice B. Pantallas
 
 Lo que lleva una versión entre paréntesis todavía no está en la app.
 
@@ -318,7 +431,7 @@ Los roles siguen los que Clara describe en [la página de Clara Fleet](https://w
 - Los valores están en [Estilo azul](06_Estilo_azul_variables.md) y el resto, en la [Guía de diseño](05_Guia_de_diseno_Clara.md).
 - No se copiaron las ilustraciones, los textos ni el código de Clara.
 
-## Apéndice B. Reglas de decisión
+## Apéndice C. Reglas de decisión
 
 ### Las que rechazan
 
@@ -412,7 +525,7 @@ Pasa en 14 de las 322 cargas: en 10 nunca hubo pedido y en 4 se hizo sin señal 
 | 20:35 | Llegó el pedido, hecho a las 14:25 sin señal |
 | 20:41 | Llegó el recibo, sacado a las 14:31 |
 
-## Apéndice C. Cierre, costos y tanques
+## Apéndice D. Cierre, costos y tanques
 
 ### Qué da cada etiqueta
 
@@ -483,7 +596,7 @@ Lo que debería quedar es lo que había, más lo que entró, menos lo que salió
 
 La app no dice que fue un robo, porque hay una sola medición por tanque. En la V3 se podrán registrar despachos y mediciones, y la cuenta se va a actualizar.
 
-## Apéndice D. Parte técnica
+## Apéndice E. Parte técnica
 
 ### Cómo está hecho
 
@@ -528,7 +641,7 @@ La app no dice que fue un robo, porque hay una sola medición por tanque. En la 
 
 Los límites conocidos y cómo se comprobaron los números están en [Checks and limits](checks-and-limits.md), en inglés.
 
-## Apéndice E. Criterios de aceptación
+## Apéndice F. Criterios de aceptación
 
 ### Lo que tiene que cumplir la versión publicada
 
@@ -561,7 +674,7 @@ Se prueba también con una segunda carpeta inventada, con otras flotas, fechas y
 
 | Versión | Está lista cuando |
 |---|---|
-| **V3** | Joinville muestra 386,1 litros de diferencia y al registrar una medición cambia. Se ve el costo de un vehículo y de un conductor, y los totales coinciden con el [apéndice C](#apéndice-c-cierre-costos-y-tanques). Los tractores de patio no figuran como vehículos sin tarjeta. El Contador descarga los asientos y las cargas, y no encuentra ningún botón que cambie datos. |
+| **V3** | Joinville muestra 386,1 litros de diferencia y al registrar una medición cambia. Se ve el costo de un vehículo y de un conductor, y los totales coinciden con el [apéndice D](#apéndice-d-cierre-costos-y-tanques). Los tractores de patio no figuran como vehículos sin tarjeta. El Contador descarga los asientos y las cargas, y no encuentra ningún botón que cambie datos. |
 | **V4** | Un mensaje o una voz de ejemplo se convierte en un pedido con su decisión. Un pedido sin señal queda pendiente y, si la red ya decidió, se une a esa carga sin generar otro pago. |
 | **V5** | Al subir datos se ve qué filas no se pudieron leer y por qué, y se cumplen todos los puntos anteriores. |
 
@@ -580,7 +693,7 @@ Se prueba también con una segunda carpeta inventada, con otras flotas, fechas y
 | Odómetro que retrocede | OP010320 | Marca 48.248 km y el pedido anterior marcaba 49.420 |
 | Tanque propio | Joinville | Faltan 386,1 litros, con una tolerancia de 60 |
 
-## Apéndice F. Hallazgos en los datos
+## Apéndice G. Hallazgos en los datos
 
 Son seis. Hay dos bases que no se mezclan:
 
@@ -621,7 +734,7 @@ El **dato** se puede comprobar en los archivos. La **hipótesis** es una interpr
 - **Dato:** aprobó las 322 cargas. **7** rompían una regla que la empresa había marcado como "bloquear" en `policies.csv`.
 - **Criterio de la app:** otras **15** tienen algo que no cierra, aunque no hay una regla en `policies.csv`. En 11, el dato ya estaba cargado por la empresa: límite de la tarjeta, tipo de compra, tarjeta bloqueada o vehículo retirado. En las otras 4, el aviso lo suma la app: combustible o asignación. En total son 22, el 7%.
 - **Hipótesis:** el sistema actual no aplica las reglas antes de pagar. También puede ser que no estuvieran cargadas o que alguien haya aprobado una excepción. No prueba fraude ni mide una pérdida.
-- **A qué llevó:** a decidir antes del pago. La app rechaza las 7 y 11 de las otras 15. Las 4 restantes solo generan un aviso. Con los demás motivos del [apéndice B](#apéndice-b-reglas-de-decisión), las cargas con aviso son 35.
+- **A qué llevó:** a decidir antes del pago. La app rechaza las 7 y 11 de las otras 15. Las 4 restantes solo generan un aviso. Con los demás motivos del [apéndice C](#apéndice-c-reglas-de-decisión), las cargas con aviso son 35.
 
 ### 5. Casi 2 de cada 3 cargas se hacen sin precio negociado · Base 2
 
@@ -642,7 +755,7 @@ El **dato** se puede comprobar en los archivos. La **hipótesis** es una interpr
 - F06 a F12 no traen detalle de vehículos ni de cargas.
 - El ingreso por pagos es siempre el 1,1% del combustible. Los archivos no dicen quién lo cobra.
 
-## Apéndice G. Fuentes y glosario
+## Apéndice H. Fuentes y glosario
 
 ### Los ocho archivos
 

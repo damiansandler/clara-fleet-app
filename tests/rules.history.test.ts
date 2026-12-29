@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { buildModel } from '../src/data/model'
 import { filesIn, read, SAMPLE_DIR } from './helpers'
 
-/** Control numbers of the PRD, appendices B and E. Only this file and its neighbors know the case data. */
+/** Control numbers of the PRD, appendices C and F. Only this file and its neighbors know the case data. */
 const model = buildModel(read(filesIn(SAMPLE_DIR)).dataset)
 const count = <T extends string>(values: T[]) =>
   values.reduce<Record<string, number>>((m, v) => ({ ...m, [v]: (m[v] ?? 0) + 1 }), {})
