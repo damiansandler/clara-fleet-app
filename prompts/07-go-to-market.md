@@ -38,29 +38,3 @@ Asks for a review of content and structure, with the thread of a professional go
 
 **Result:** worked. The story can be followed by reading only the titles.
 **What happened:** from the guide we took the one-sentence bet, the risks and the conditions to move forward. We left out the budget, because Clara's internal costs aren't public.
-
-### A cover with too much text
-Asks for a clean cover, the Brazil slides in Spanish and more executive titles.
-
-**Prompt:**
-> la presentacion de Clara, necesito que la caratula no tenga tanta info, las presentaciones no usan la caratula para poner un monton de texto
->
-> […]
->
-> necesito que las slides de de Brasil sean en español
->
-> tmb que los titulos sean mas ejecutivos: "Que cobramos, cuanto queda..", "A quien le vendemos primero y a quien despues" no son titulos ejecutivos de una presentacion de Go to Market
-
-**Result:** failed on the cover and the titles of the previous version.
-**What happened:** the cover summed up the whole proposal, and the titles repeated the questions of the case.
-**What we changed:** the cover has the title, the name and the date. Each title now states the conclusion of its slide.
-
-### From PDF to web page
-Asks how much work it would be to show the slides online and still download the same PDF, since the content would keep changing.
-
-**Prompt:** (excerpt)
-> Cual es el esfuerzo de que la PPT de Go to market, sea una pagina como el flujo de la tarjeta, que se vea bien que son 10 slides, como si uno viera que es un PDF, pero que sea online, y que tenga un boton de exportar a PDF y al exportarse se vea tal cual es el PDF que tenemos ahora?
->
-> […]
-
-**Result:** worked. The page and the PDF come from the same source, so one change updates both.

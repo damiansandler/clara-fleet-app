@@ -1,15 +1,5 @@
 # 3. Clickable mockup
 
-### Learn the style of Clara's public demo
-Asks to go through Clara's demo portal and learn its style, for a design guide.
-
-**Prompt:**
-> tengo un portal de demo de Clara abierto en mi browser, vos podrias tomar el control por mi, analizar todas las paginas, aprender los estilos de UX/UI, features, etc? para luego poder incoporar por lo menos la guia de diseño? y luego tal vez algu nfeature?
-
-**Result:** worked in part.
-**What happened:** Claude couldn't use the browser that was already open, so it went through the public demo in another one. Many screens were still images.
-**What we changed:** the [design guide](../docs/05_Guia_de_diseno_Clara.md) says what was seen, what was partly seen and what wasn't. The app uses the style values with its own components. No code, texts or illustrations were copied.
-
 ### A mockup before building
 Asks whether a visual prototype is worth it before writing code.
 
@@ -56,17 +46,6 @@ Asks about details of the Dashboard that weren't clear.
 > 9. 286 de 322 cargas listas que sginficia eso? Las que no estan listas por que es?
 
 **Result:** worked. The Dashboard ended up with two groups: what needs attention and how spending is going.
-
-### Cards too small, then too big
-Says the text on the cards is too small, and then that it became too big.
-
-**Prompts:**
-> Creo que los textos y numeros en las Cards de "Que tengo que resolver" estan como chiquitos no?
-
-> quedo muy grande ahoraa […]
-
-**Result:** failed twice.
-**What we changed:** the size was taken from the metrics next to them, with the cards in a single row.
 
 ### "Payment authorized" next to a problem
 Asks what it means that a payment was authorized for a retired vehicle, and what has to be resolved.
