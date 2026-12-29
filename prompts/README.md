@@ -15,12 +15,11 @@ The main prompts behind this case, by stage, in their original Spanish. "[…]" 
 
 ## What didn't work, and what we learned
 
-| What failed | Lesson |
-|---|---|
-| [A finding assumed who pays each cost](01-discovery.md#a-finding-that-mixed-revenue-and-costs) | When the data doesn't say, show scenarios |
-| [The PRD claimed to cover the brief, and didn't](02-prd.md#check-the-prd-against-the-brief) | Ask for a line-by-line comparison, not whether it's "complete" |
-| [292 fill-ups marked "ready" that weren't](02-prd.md#a-second-opinion-on-the-prd) | A second reviewer catches what the first one can't see |
-| [A PRD that was too long](02-prd.md#a-prd-that-was-too-long) | Whoever builds needs more detail than whoever reads |
-| [A list with two rows of filters](03-boceto.md#the-confusing-list-of-fill-ups) | If a screen needs explaining, the screen is wrong |
-| ["Payment authorized" in green next to a problem](03-boceto.md#payment-authorized-next-to-a-problem) | Say what happened, not the state of the system |
-| [A calculation with revenue that doesn't exist in Mexico](06-go-to-market.md#finish-it-with-the-second-research) | Check each number at its source before building on it |
+| Stage | What failed | Lesson |
+|---|---|---|
+| [Understanding the data](01-discovery.md#a-finding-that-mixed-revenue-and-costs) | A finding mixed Clara's revenue with the fleet's costs | When the data doesn't say who pays, ask for scenarios, not a conclusion |
+| [Defining the product](02-prd.md#check-the-prd-against-the-brief) | The first PRD fully covered three of the nine points in the brief | Ask for a line-by-line comparison with the brief, not whether it's complete |
+| [Defining the product](02-prd.md#a-second-opinion-on-the-prd) | Six fill-ups counted as ready when their vehicle was in doubt | Ask for a second review with a specific criterion and a number to recalculate |
+| [Clickable mockup](03-boceto.md#the-confusing-list-of-fill-ups) | A second row of filters made the list harder to read | Ask what each status is for before asking for another filter |
+| [Deep Research for go-to-market](05-deep-research.md#deep-research-1-market-and-competitive-landscape) | The report said two competitors lacked features they already offered | Ask for sources, and open the ones behind each key claim |
+| [Go-to-market presentation](06-go-to-market.md#finish-it-with-the-second-research) | A calculation used payment revenue that doesn't exist in Mexico | Check each input at its source before building on the result |
