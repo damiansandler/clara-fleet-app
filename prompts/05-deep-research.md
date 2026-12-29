@@ -86,7 +86,7 @@ nuestra propia estrategia de Go-to-Market.
 [Read the research](https://clara-fleet.up.railway.app/case/research/market-and-competitors.pdf) (PDF, in Spanish).
 
 ### Deep Research 2: What the first one couldn't answer
-The first research was good on customers and competitors, and weak on numbers. This is how I described the gap when I asked for the presentation:
+The first research was good on customers and competitors, and weak on numbers. This is the gap, as set out in the brief for the presentation:
 
 **Prompt:** (excerpt)
 > Aunque proporciona una buena base cualitativa y competitiva, todavía no tiene suficiente profundidad cuantitativa, financiera y comercial para construir una propuesta de negocio completa.

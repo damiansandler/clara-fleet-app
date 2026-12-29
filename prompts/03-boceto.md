@@ -32,8 +32,6 @@ Questions the names on the screen, one by one.
 
 > Bloqueda deberia ser rechazada no?
 
-> es lo mismo que aprobadas?
-
 > el pago fue autorizado pero el vehiculo retirado que signifca eso? esta bien?
 
 **What happened:** the list mixed the state of each fill-up with what this app would have decided. A new row of filters made it worse. Another screen showed "Payment authorized" with a green tick next to a retired vehicle.
