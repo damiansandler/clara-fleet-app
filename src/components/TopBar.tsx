@@ -3,7 +3,7 @@ import { DropdownMenu, Popover } from 'radix-ui'
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
-import logo from '@/assets/clara-logo.png'
+import logo from '@/assets/clara-symbol.png'
 import { companyOf } from '@/data/company'
 import { cn } from '@/lib/cn'
 import { number } from '@/lib/format'
@@ -23,7 +23,7 @@ const LANGUAGES = [
 
 export const Logo = () => {
   const { t } = useTranslation()
-  return <img src={logo} alt={t('bar.logo')} width={111} height={22} className="shrink-0" />
+  return <img src={logo} alt={t('bar.logo')} width={22} height={22} className="shrink-0" />
 }
 
 const action =
