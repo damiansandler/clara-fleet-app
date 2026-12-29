@@ -1,6 +1,6 @@
 # 6. Go-to-market presentation
 
-**Input:** both [research reports](05-deep-research.md), checked against their sources, and the case data on adoption, costs and payment revenue.
+**Input:** both [research reports](05-deep-research.md), checked against their sources, and the case data: adoption, costs, payment revenue and the 18 fill-ups the app declines.
 **Output:** ten [slides](https://clara-fleet.up.railway.app/case/go-to-market/) on customers, price and the first 90 days.
 
 ### Start the presentation with the first research
@@ -60,7 +60,7 @@ Two more parts of the brief for the presentation. They set what the research is 
 >
 > Algunos datos internos de Clara, como el interchange neto, costo real de fondeo, acuerdos comerciales, CAC, pérdidas crediticias y composición de su cartera, podrían no estar disponibles públicamente. En esos casos se utilizarán supuestos explícitos, rangos y análisis de sensibilidad, sin presentarlos como hechos.
 
-**What happened:** checking the sources broke two arguments. Credit interchange at gas stations in Mexico is 0%, so payments can't fund the product there, and a competitor already offers a single invoice.
+**What happened:** checking the sources broke two arguments. The first draft said payment revenue in Mexico could finance 64 days of credit, but credit interchange at gas stations there is 0%. The single invoice, one of Clara's strengths in the first research, didn't set it apart either: a competitor already offers one.
 **What changed:** the price became a fixed monthly fee per vehicle, with its assumptions marked. The argument for Mexico became financing the fill-up and closing all the spending in one place.
 
 ### The brief comes first, the template is only a guide

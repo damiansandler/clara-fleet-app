@@ -57,9 +57,13 @@ Follows the flow as a driver at the station would, and finds a missing step.
 **What changed:** the driver can ask for authorization in the app, and the Admin can authorize three kinds of rejection, such as a fill-up over the card's limit.
 
 ### Do these statuses say what really happened?
-Questions two names on the screen that didn't match what had happened.
+Asks for one more filter, then what the statuses are for. Also questions two names that didn't match what had happened.
 
 **Prompts:**
+> ¿No falta entonces un filtro de "Aprobadas"?
+
+> No entiendo lo de los estados […]. ¿Cuál es el objetivo de todo esto?
+
 > Bloqueada debería ser rechazada, ¿no?
 
 > El pago fue autorizado pero el vehículo retirado, ¿qué significa eso? ¿Está bien?
