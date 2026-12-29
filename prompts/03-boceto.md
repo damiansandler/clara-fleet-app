@@ -1,16 +1,35 @@
 # 3. Clickable mockup
 
 ### A prototype of the first version, before any code
-Asks whether a visual prototype is worth the effort, sets a limit, and then compares the mockup with what the PRD has for V1.
+Asks whether a visual prototype is worth the effort, and sets a limit: the app doesn't start yet.
 
 **Prompts:**
 > vale la pena hacer un prototipo visual antes que empieces a construir? o es el mism oesfuerzo?
 
 > […]
 
+This is the brief to build it from the PRD, the design guide and the case data. I approved its five screens first: sign-in, the driver's request, the answer, the Admin's list and one fill-up in detail. Prepared with Claude.
+
+**Build brief:** (excerpt)
+
+````text
+[…] una página privada (artifact) con cinco pantallas y clicks entre ellas. Es solo el boceto. […]
+
+Fuentes:
+- PRD: la copia más nueva […].
+- Diseño: […] Componentes propios […].
+- Datos: […] No inventar cifras de Serra Alta; si un ejemplo necesita un dato que no existe, marcarlo como ejemplo.
+
+[…]
+
+La página tiene que decir que es un boceto con casos preparados: no calcula, no sube archivos y no guarda nada.
+````
+
+With the mockup done, this one compares it with what the PRD has for V1.
+
+**Prompt:**
 > y que mas falta de lo que iria en V1 en el boceot?
 
-**Decision:** a mockup of the main screens, without calculations.
 **What changed:** two screens of V1 were missing, changing a card's limit and loading other data. They were added to the mockup.
 **Why it mattered:** almost every screen change was made on the mockup, without touching the app's code.
 

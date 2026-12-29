@@ -3,12 +3,16 @@
 The app was built from the [PRD](https://clara-fleet.up.railway.app/case/prd/) and the mockup, following the [plan by versions](../docs/04_PRD_MVP_Clara_Fleet.md#6-plan-por-versiones). First comes the brief for the first version, and then the prompts that set how it had to work.
 
 ### Build the first version
-Sets what to read, the limits, and what to check before calling it ready. Prepared with Claude from the PRD, the mockup and the product decisions.
+Asks to build V1 from the PRD and the mockup: the driver's request, the decision and its reason, the list of fill-ups, the Dashboard, and loading other data. Prepared with Claude from the PRD, the mockup and the product decisions.
 
 **Build brief:** (excerpt)
 
 ````text
+[…]
+
+Qué leer […]:
 - El PRD más nuevo […]. Define el alcance de la V1, las reglas, los números de control y la tecnología. Lo propuesto se construye así.
+- […] el boceto […]. Es la referencia de pantallas y textos. En la V1 va solo lo que no lleva marca V2 o V3.
 
 […]
 
