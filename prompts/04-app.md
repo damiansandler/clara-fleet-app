@@ -8,23 +8,16 @@ Sets what to read, the limits, and what to check before calling it ready. Prepar
 **Build brief:** (excerpt)
 
 ````text
-Qué leer […]:
-- El PRD más nuevo […]. Define el alcance de la V1, las reglas, los números de control y la tecnología. […]
-- […] el boceto […]. Es la referencia de pantallas y textos. En la V1 va solo lo que no lleva marca V2 o V3.
+- El PRD más nuevo […]. Define el alcance de la V1, las reglas, los números de control y la tecnología. Lo propuesto se construye así.
+
 […]
 
-Límites […]:
-[…]
 - "Subir datos" tiene que leer de verdad otra carpeta con el mismo esquema. No dejes números del caso fijos en el código.
-- Guardá los prompts, incluidos los que fallaron, sin inventar ninguno. […]
-- […] No copies código, textos ni ilustraciones de Clara. […]
+- Guardá los prompts, incluidos los que fallaron, sin inventar ninguno.
+
+[…]
 
 Antes de decir que está lista, comprobá que los resultados coincidan con los números de control del PRD y recorré la app como Admin y como Conductor. […] Decí con claridad lo que no hayas podido probar.
-
-[…]
-- Hay eventos repetidos a propósito: deduplicá por `event_id` y `network_ref`.
-[…]
-- Números de control: 322 cargas; 27 para revisar, 7 esperando, 286 listas y 2 anuladas; 269 aprobadas, 35 con aviso y 18 rechazadas; gasto en cargas R$ 277.165,74.
 ````
 
 **Result:** the first version, with the same results as the PRD.
