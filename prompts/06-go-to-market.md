@@ -2,8 +2,25 @@
 
 The prompts for the market research are in [05-deep-research.md](05-deep-research.md). These are the ones to build the [presentation](https://clara-fleet.up.railway.app/case/go-to-market/).
 
+### Build the presentation from both researches
+Asks for the structure and a first draft with the first research, and to finish it with the second.
+
+**Prompt:** (excerpt)
+> […] anda pensando el formato, estructura de la ppt, y comenzalo con lo que tengas […]
+>
+> […]
+>
+> Uno de los entregables es una propuesta de Go-to-Market de máximo 10 slides que debe responder seis preguntas:
+>
+> […]
+
+**Prompt:**
+> […]
+
+**Result:** a first draft of ten slides, with the gaps marked, and then the full [presentation](https://clara-fleet.up.railway.app/case/go-to-market/). The next prompts set how to use the research, and corrected the story.
+
 ### The research informs my strategy, it doesn't decide it
-From the brief for the presentation, which came with the first research. It sets what the research is for.
+Another part of the brief for the presentation. It sets what the research is for.
 
 **Prompt:** (excerpt)
 > No quiero que las investigaciones definan automáticamente mi estrategia ni que generen todavía la presentación final.
@@ -26,7 +43,7 @@ From the brief for the presentation, which came with the first research. It sets
 **What changed:** the argument became financing the fill-up and closing all the spending in one place.
 
 ### What is a fact, and what is a hypothesis?
-Another part of the same brief. It sets how to treat each piece of evidence, and what to do with the figures Clara doesn't publish.
+From the same brief. It sets how to treat each piece of evidence, and what to do with the figures Clara doesn't publish.
 
 **Prompt:** (excerpt)
 > Es fundamental distinguir entre:

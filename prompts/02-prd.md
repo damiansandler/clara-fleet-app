@@ -1,5 +1,17 @@
 # 2. Defining the product
 
+### Turn the analysis into a PRD
+Asks for a recommendation from four sources: the data analysis, my conclusions, the brief and an MVP proposed by another agent. The full proposal followed. Then it starts the PRD.
+
+**Prompts:**
+> En base a todo lo que vos has analizado, en base a esas conclusiones, en base a la consigna de Clara (lo que me pidieron) y en base a esta propuesta de MVP que me sugirio otro agente, que me sugeris vos? […]
+
+> […]
+
+**What happened:** it was built answer by answer. Claude raised the open questions, and I settled them one at a time: who the main user is, which roles there are, what gets rejected and what only gets a warning.
+
+**Result:** the [PRD](https://clara-fleet.up.railway.app/case/prd/). The next prompts are the ones that corrected it.
+
 ### Is a panel for Clara out of scope?
 The first proposal for the product included an internal panel for Clara. This prompt questions it.
 

@@ -1,6 +1,6 @@
 # Prompts
 
-The main prompts behind this case, by stage, in their original Spanish. "[…]" marks a cut.
+The main prompts behind this case, by stage, in their original Spanish. Each stage opens with the one that started it. "[…]" marks a cut.
 
 | Stage | Prompts |
 |---|---|
