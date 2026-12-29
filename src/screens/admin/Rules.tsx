@@ -5,7 +5,7 @@ import { useApp } from '@/app-state'
 import { Alert, Button, LinkButton, linkStyle, Select } from '@/components/ui'
 import type { Model } from '@/data/model'
 import { cn } from '@/lib/cn'
-import { day, dayHour, list, longDate, money, moneyShort, number, word } from '@/lib/format'
+import { day, dayHour, list, longDate, money, moneyShort, number, requestName, word } from '@/lib/format'
 import { go, href } from '@/lib/router'
 import { changeKey, originalValue } from '@/rules/changes'
 import type { FindingCode } from '@/rules/decide'
@@ -101,7 +101,7 @@ export function Rules({ fleetId, rule, from }: { fleetId: string; rule: string; 
                     <b className="font-semibold">{t(`rules.name.${r.code}`)}</b>
                     {r.source === 'app' && <div className="text-[13px] text-subtle-foreground">{t('rules.byApp')}</div>}
                     {r.code === rule && from && (
-                      <div className="text-[13px] text-subtle-foreground">{t('rules.caseOf', { id: from })}</div>
+                      <div className="text-[13px] text-subtle-foreground">{t('rules.caseOf', { id: requestName(from) })}</div>
                     )}
                   </td>
                   <td>
@@ -150,7 +150,7 @@ export function Rules({ fleetId, rule, from }: { fleetId: string; rule: string; 
       <div className="grid gap-2">
         {from && (
           <a href={href(`admin/cargas/${encodeURIComponent(from)}`)} className={cn(linkStyle, 'justify-self-start')}>
-            {t('rules.backTo', { id: from })}
+            {t('rules.backTo', { id: requestName(from) })}
           </a>
         )}
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">

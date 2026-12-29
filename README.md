@@ -8,9 +8,11 @@ The fleet manager sets the rules of each fleet. Drivers know whether they can fu
 
 ![Dashboard: what needs attention first, spending second](docs/images/dashboard.png)
 
-The app is in Spanish. Portuguese and English are planned, and every text already lives outside the screens, in [src/i18n/](src/i18n/).
+The app is in Spanish, English and Portuguese. It opens in Spanish and remembers the language you choose. Every text lives outside the screens, in [src/i18n/](src/i18n/). The translations were written by Claude and haven't been read by a native speaker.
 
 ## Try it in five minutes
+
+The names below are the ones in Spanish. The language is changed at the top right.
 
 1. **Sign in as Driver** (tap a name under "Entrar como Conductor"). Under "Qué probar acá", choose "Una estación bloqueada" and send the request. The app rejects it and says why. Tap "Pedir autorización" and choose a reason.
 2. **Switch to Admin** with "Rol", in the strip at the top. The request comes first on the Dashboard. Authorize it, or don't, with a reason.
@@ -48,7 +50,7 @@ All of them, with the options we turned down: [Product decisions (in Spanish)](d
 | The decision on each request, with the rules in the files | The card network's response | Cost per vehicle and driver, and the fuel tanks section |
 | Matching the charge, the receipt and the invoice | Signing in, which has no password | Accountant role and exporting the list of purchases |
 | Spending, prices and vehicles, by date and fleet | The connection to the accounting system. The file is real and its account codes are samples | Voice and message requests, offline use |
-| Resolving purchases, accounting entries, changing rules, authorizing once | The manager's phone alert. In the demo you switch roles | Portuguese and English |
+| Resolving purchases, accounting entries, changing rules, authorizing once | The manager's phone alert. In the demo you switch roles | |
 | Reading any folder with the same files | | |
 
 The plan for the next versions is in section 10 of the [product requirements](docs/04_PRD_MVP_Clara_Fleet.md).
@@ -98,4 +100,5 @@ To publish it: `npm run build`, then `npm start` with a password in `DEMO_PASSWO
 - New requests carry the date and time the data ends, not today's, so they are decided with the rules in force at that point.
 - The clock of the demo doesn't move, so an authorization says it ends with the day but you can't see it expire.
 - The invoice key has 44 digits. A spreadsheet that opens the entries by double click can round it. Import that column as text.
+- The date fields and the names in the files (stations, fleets, vehicles) don't follow the language chosen. The browser writes the first ones and the files bring the others.
 - The app only knows the rules in the case files. If a folder brings another one, it says so and doesn't apply it.

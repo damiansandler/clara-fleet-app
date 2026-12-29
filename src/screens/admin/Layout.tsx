@@ -24,6 +24,8 @@ export function Layout({ section, children }: { section: Section; children: Reac
   const { t } = useTranslation()
   const [folded, setFolded] = useState(menuFolded)
   const fold = t(folded ? 'nav.unfold' : 'nav.fold')
+  // On a phone, the names of some languages only fit in small letters.
+  const long = SECTIONS.map(({ id }) => t(`nav.${id}`)).join('').length > 38
   const FoldIcon = folded ? ArrowRightToLine : ArrowLeftToLine
   return (
     <div
@@ -64,6 +66,7 @@ export function Layout({ section, children }: { section: Section; children: Reac
                 aria-current={id === section ? 'page' : undefined}
                 className={cn(
                   item,
+                  long && 'max-sm:px-1.5 max-sm:text-xs',
                   folded && 'lg:justify-center lg:px-0',
                   id === section && 'bg-white/12 shadow-[inset_3px_0_#a4eb71] max-lg:shadow-[inset_0_-3px_#a4eb71]',
                 )}

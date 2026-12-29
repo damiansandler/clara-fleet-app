@@ -3,8 +3,10 @@ import { type ReactNode, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
 import logo from '@/assets/clara-logo.png'
+import { LanguageMenu } from '@/components/LanguageMenu'
 import { driverPath, usePeople } from '@/components/people'
 import { Actions, Button, Dialog } from '@/components/ui'
+import { hasWork } from '@/data/storage'
 import { cn } from '@/lib/cn'
 import { dateRange, list, number } from '@/lib/format'
 import { go } from '@/lib/router'
@@ -16,7 +18,7 @@ export function Entry() {
   const people = usePeople()
   const [dialog, setDialog] = useState<'upload' | 'back' | null>(null)
   const { data } = model
-  const touched = !isSample || work.requests.length > 0 || Object.keys(work.limits).length > 0
+  const touched = !isSample || hasWork(work)
   const companies = [...new Set(data.fleets.map((f) => f.legalEntity).filter(Boolean))]
   const counts = [
     t('units.fleets', { count: data.fleets.length, n: number(data.fleets.length) }),
@@ -28,12 +30,13 @@ export function Entry() {
   return (
     <div className="on-dark flex min-h-dvh flex-col bg-night text-white">
       <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col px-4 pt-5 pb-10 md:px-8 md:pt-7">
-        <header className="flex items-center justify-between gap-5">
-          <img src={logo} alt={t('bar.logo')} width={121} height={24} className="shrink-0" />
-          <p className="flex items-center gap-2.5 rounded-2xl border border-white/18 bg-white/10 px-3.5 py-1.5 text-xs/[1.35] font-medium md:rounded-full md:text-[13px]/[1.4]">
+        <header className="flex flex-wrap items-center gap-x-3 gap-y-4">
+          <img src={logo} alt={t('bar.logo')} width={121} height={24} className="mr-auto shrink-0" />
+          <p className="flex items-center gap-2.5 rounded-full border border-white/18 bg-white/10 px-3.5 py-1.5 text-xs/[1.35] font-medium max-md:order-1 max-md:w-full max-md:rounded-2xl md:text-[13px]/[1.4]">
             <span aria-hidden className="size-2 shrink-0 rounded-full bg-[#5b9bff] ring-3 ring-[#5b9bff]/30" />
             {t('app.notice')}
           </p>
+          <LanguageMenu className="flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-md px-2.5 font-medium hover:bg-white/12 data-[state=open]:bg-white/12 max-lg:w-11 max-lg:px-0" />
         </header>
         <div className="my-auto grid gap-8 pt-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:items-center lg:gap-16 lg:py-10">
           <div className="grid gap-4 md:gap-5">

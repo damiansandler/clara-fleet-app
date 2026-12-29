@@ -29,7 +29,6 @@
     "companies_other": "{{n}} empresas",
     "noCompany": "Empresa sin nombre",
     "language": "Idioma",
-    "later": "más adelante",
     "help": "Ayuda",
     "user": "Usuario:",
     "admin": "Admin"
@@ -328,6 +327,7 @@
     "amount": "Importe",
     "state": "Estado",
     "new": "Nuevo",
+    "newId": "NUEVO-{{n}}",
     "none": "No hay cargas con estos filtros."
   },
   "reason": {

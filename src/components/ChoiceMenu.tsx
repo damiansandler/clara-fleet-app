@@ -7,8 +7,6 @@ export interface Choice {
   name: string
   lang?: string
   about?: string
-  /** Why it can't be chosen */
-  off?: string
 }
 
 /** A button that opens a short list to choose one. `children` is the button. */
@@ -28,14 +26,12 @@ export function ChoiceMenu(props: { children: ReactNode; value: string; choices:
               <DropdownMenu.RadioItem
                 key={c.value}
                 value={c.value}
-                disabled={!!c.off}
-                className="flex min-h-11 cursor-pointer items-center gap-3 rounded-sm px-2.5 py-1 outline-none data-disabled:cursor-default data-disabled:text-subtle-foreground data-highlighted:bg-accent"
+                className="flex min-h-11 cursor-pointer items-center gap-3 rounded-sm px-2.5 py-1 outline-none data-highlighted:bg-accent"
               >
                 <span className="min-w-0 flex-1" lang={c.lang}>
                   <span className={c.about && 'block font-semibold'}>{c.name}</span>
                   {c.about && <span className="block text-[13px] text-subtle-foreground">{c.about}</span>}
                 </span>
-                {c.off && <span className="text-[13px]">{c.off}</span>}
                 <DropdownMenu.ItemIndicator>
                   <Check className="size-4" aria-hidden />
                 </DropdownMenu.ItemIndicator>

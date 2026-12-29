@@ -9,7 +9,7 @@ import { StateBadge } from '@/components/state-badge'
 import { Alert, Badge, Button, Field, LinkButton, Option, Plate, Select, Simulated } from '@/components/ui'
 import type { Site } from '@/data/types'
 import { cn } from '@/lib/cn'
-import { day, hour, longDate, money, number, parseNumber, word } from '@/lib/format'
+import { day, hour, longDate, money, number, parseNumber, requestName, word } from '@/lib/format'
 import { go, href } from '@/lib/router'
 import { findDemoCases } from '@/rules/demo-cases'
 import { admitsException, canPay, stageOf } from '@/rules/exception'
@@ -133,6 +133,16 @@ function Guide({ driverId, onPick }: { driverId: string; onPick: (form: RequestF
   )
 }
 
+/** What was typed as a number. If the language changes, it's written again so that it still means the same. */
+function useTyped<T extends string | null>(start: T, decimals = 0) {
+  const { i18n } = useTranslation()
+  const [typed, setTyped] = useState<{ text: string | null; language: string }>({ text: start, language: i18n.language })
+  const { text, language } = typed
+  const value = text != null && language !== i18n.language ? parseNumber(text, language) : null
+  const shown = value == null ? text : number(value, 2, decimals)
+  return [shown as T, (next: T) => setTyped({ text: next, language: i18n.language })] as const
+}
+
 function Form({ driver, start }: { driver: ReturnType<typeof drivers>[number]; start?: RequestForm }) {
   const { t } = useTranslation()
   const { model, work, send } = useApp()
@@ -140,10 +150,10 @@ function Form({ driver, start }: { driver: ReturnType<typeof drivers>[number]; s
   const startAt = driver.options.findIndex((o) => o.cardId === start?.cardId && o.vehicleId === start?.vehicleId)
   const [chosen, setChosen] = useState(Math.max(startAt, 0))
   const [siteId, setSiteId] = useState(start?.siteId ?? '')
-  const [liters, setLiters] = useState(start ? number(start.liters) : '')
+  const [liters, setLiters] = useTyped(start ? number(start.liters) : '')
   // Null while nobody has typed it: the app works it out from the price.
-  const [typedAmount, setTypedAmount] = useState<string | null>(start ? number(start.amount, 2, 2) : null)
-  const [odometer, setOdometer] = useState(start?.odometer != null ? number(start.odometer) : '')
+  const [typedAmount, setTypedAmount] = useTyped<string | null>(start ? number(start.amount, 2, 2) : null, 2)
+  const [odometer, setOdometer] = useTyped(start?.odometer != null ? number(start.odometer) : '')
   const [tried, setTried] = useState(false)
 
   const { cardId, vehicleId } = driver.options[chosen]
@@ -468,7 +478,7 @@ function Result({ request, onFix, onAgain }: { request: NewRequest; onFix: (form
           )
         )}
         <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 tabular-nums">
-          {row(t('driver.request'), request.id)}
+          {row(t('driver.request'), requestName(request.id))}
           {row(t('driver.station'), site)}
           {row(t('driver.liters'), number(liters))}
           {row(t('purchases.amount'), money(amount))}

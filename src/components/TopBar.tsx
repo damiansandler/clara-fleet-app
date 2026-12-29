@@ -1,4 +1,4 @@
-import { Building2, ChevronDown, CircleHelp, CircleUserRound, Globe } from 'lucide-react'
+import { Building2, CircleHelp, CircleUserRound } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
@@ -6,17 +6,10 @@ import logo from '@/assets/clara-symbol.png'
 import { companyOf } from '@/data/company'
 import { cn } from '@/lib/cn'
 import { number } from '@/lib/format'
-import { ChoiceMenu } from './ChoiceMenu'
+import { LanguageMenu } from './LanguageMenu'
 import { useDriverName, type User } from './people'
 import { StateBadge } from './state-badge'
 import { Dialog } from './ui'
-
-/** The only one with its texts written is Spanish. */
-const LANGUAGES = [
-  { code: 'es', name: 'Español', ready: true },
-  { code: 'pt-BR', name: 'Português (Brasil)', ready: false },
-  { code: 'en', name: 'English', ready: false },
-]
 
 export const Logo = () => {
   const { t } = useTranslation()
@@ -43,7 +36,7 @@ export function TopBar({ user, beside }: { user: User; beside?: boolean }) {
       </div>
       <CompanyName className={beside ? 'lg:pl-6' : 'lg:pl-3'} />
       <div className="ml-auto flex shrink-0 items-center lg:gap-1">
-        <Language />
+        <LanguageMenu className={cn(action, 'lg:font-medium lg:text-link')} />
         <Help />
         <UserName user={user} />
       </div>
@@ -74,24 +67,6 @@ function CompanyName({ className }: { className?: string }) {
         {name}
       </span>
     </p>
-  )
-}
-
-function Language() {
-  const { t, i18n } = useTranslation()
-  const now = LANGUAGES.find((l) => l.code === i18n.language) ?? LANGUAGES[0]
-  return (
-    <ChoiceMenu
-      value={now.code}
-      choices={LANGUAGES.map((l) => ({ value: l.code, name: l.name, lang: l.code, off: l.ready ? undefined : t('bar.later') }))}
-      onChoose={(code) => void i18n.changeLanguage(code)}
-    >
-      <button type="button" className={cn(action, 'lg:font-medium lg:text-link')} aria-label={`${t('bar.language')}: ${now.name}`}>
-        <Globe {...icon} />
-        <span className="max-lg:hidden">{now.name}</span>
-        <ChevronDown className="size-4 max-lg:hidden" strokeWidth={1.5} aria-hidden />
-      </button>
-    </ChoiceMenu>
   )
 }
 

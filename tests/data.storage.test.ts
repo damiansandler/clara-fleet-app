@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto'
 import { expect, test } from 'vitest'
-import { emptyWork, load, replaceAll, saveWork } from '../src/data/storage'
+import { emptyWork, hasWork, load, replaceAll, saveWork } from '../src/data/storage'
 import { filesIn, read, SAMPLE_DIR } from './helpers'
 
 test('replacing the data deletes the requests and the limits that were changed', async () => {
@@ -15,4 +15,12 @@ test('replacing the data deletes the requests and the limits that were changed',
 
   await replaceAll(null)
   expect((await load()).dataset).toBeNull()
+})
+
+test('knows if there is something to erase, whatever it is', () => {
+  const none = emptyWork()
+  expect(hasWork(none)).toBe(false)
+  expect(hasWork({ ...none, reviewed: ['OP1'] })).toBe(true)
+  expect(hasWork({ ...none, rules: { values: {}, sites: { a: true } } })).toBe(true)
+  expect(hasWork({ ...none, limits: { a: 1 } })).toBe(true)
 })

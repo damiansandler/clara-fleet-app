@@ -1,14 +1,18 @@
-import { expect, test } from 'vitest'
+import { afterEach, expect, test } from 'vitest'
 import { ACCOUNTS } from '../src/closing/entries'
 import type { PapersReason, State, VehicleReason } from '../src/closing/labels'
 import i18n from '../src/i18n'
+import en from '../src/i18n/en.json'
 import es from '../src/i18n/es.json'
-import { dateRange, day, hour, money, number, parseNumber, percent } from '../src/lib/format'
+import ptBR from '../src/i18n/pt-BR.json'
+import { dateRange, day, dayHour, hour, money, number, parseNumber, percent, requestName } from '../src/lib/format'
 import type { FindingCode } from '../src/rules/decide'
 import { CASES } from '../src/rules/demo-cases'
 import { EDITABLE } from '../src/rules/overview'
 import type { Stage } from '../src/rules/exception'
 import type { RuleCode } from '../src/rules/overview'
+
+afterEach(() => i18n.changeLanguage('es'))
 
 /** If a new code is added to the rules and not here, the type check fails. */
 const all = <T extends string>(codes: Record<T, true>) => Object.keys(codes) as T[]
@@ -64,4 +68,43 @@ test('understands the numbers a person types', () => {
   const typed = { '1.234,50': 1234.5, '1234.5': 1234.5, '56,64': 56.64, '1.500': 1500, '23.500': 23500, ' 200 ': 200, '0,5': 0.5 }
   for (const [text, value] of Object.entries(typed)) expect(parseNumber(text), text).toBe(value)
   for (const text of ['', 'abc', '-5', '1,2,3', '12 litros', 'NaN']) expect(parseNumber(text), text).toBeNull()
+})
+
+/** Every text with its place, and the values it needs. */
+const texts = (node: unknown, path = ''): [string, string][] =>
+  typeof node === 'string' ? [[path, node]] : Object.entries(node as object).flatMap(([k, v]) => texts(v, `${path}/${k}`))
+const needs = (text: string) => [...text.matchAll(/{{\w+}}|<\/?\d>/g)].map((m) => m[0]).sort()
+
+test('the three languages have the same texts, with the same values inside', () => {
+  const spanish = texts(es)
+  for (const other of [texts(en), texts(ptBR)]) {
+    expect(other.map(([k]) => k).sort()).toEqual(spanish.map(([k]) => k).sort())
+    const by = new Map(other)
+    expect(spanish.filter(([k, v]) => needs(v).join() !== needs(by.get(k)!).join())).toEqual([])
+    expect(other.filter(([, v]) => !v.trim())).toEqual([])
+  }
+})
+
+test('English and Portuguese write amounts, dates and plurals their own way', async () => {
+  await i18n.changeLanguage('en')
+  expect(money(277165.74)).toBe('R$ 277,165.74')
+  expect(percent(0.937)).toBe('93.7%')
+  expect(day('2026-03-09')).toBe('Mar 9')
+  expect(dayHour('2026-03-02T23:30:00-03:00')).toBe('Mar 2, 23:30')
+  expect(dateRange('2026-03-02', '2026-03-15')).toBe('from March 2 to March 15, 2026')
+  expect(dateRange('2025-12-30', '2026-01-02')).toBe('from December 30, 2025 to January 2, 2026')
+  expect(i18n.t('units.purchases', { count: 1, n: 1 })).toBe('1 fill-up')
+  expect(requestName('NUEVO-3')).toBe('NEW-3')
+  expect(requestName('OP010001')).toBe('OP010001')
+  await i18n.changeLanguage('pt-BR')
+  expect(money(277165.74)).toBe('R$ 277.165,74')
+  expect(day('2026-03-09')).toBe('9/3')
+  expect(dateRange('2026-03-02', '2026-03-15')).toBe('de 2 a 15 de março de 2026')
+  expect(i18n.t('units.vehicles', { count: 85, n: 85 })).toBe('85 veículos')
+})
+
+test('in English the dot marks the decimals, and a number already typed keeps its meaning', () => {
+  const typed = { '1,234.50': 1234.5, '1,500': 1500, '1.500': 1.5, '56.64': 56.64, '56,64': 56.64, '123,456': 123456 }
+  for (const [text, value] of Object.entries(typed)) expect(parseNumber(text, 'en'), text).toBe(value)
+  expect(parseNumber('123.456', 'es')).toBe(123456)
 })
