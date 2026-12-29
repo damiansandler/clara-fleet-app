@@ -1,4 +1,3 @@
-import type { TFunction } from 'i18next'
 import { type ReactNode, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp, type View } from '@/app-state'
@@ -97,7 +96,7 @@ function ToDo() {
             t('dashboard.tanks'),
             wrong.length ? number(wrong.length) : t('dashboard.tanksNone'),
             '',
-            wrong.map((x) => difference(t, x)).join('. ') || t('dashboard.tanksOk'),
+            t(wrong.length ? 'dashboard.tanksSee' : 'dashboard.tanksOk'),
             () => setShowTanks(true),
           )}
       </div>
@@ -110,9 +109,6 @@ function ToDo() {
     </section>
   )
 }
-
-const difference = (t: TFunction, tank: Tank) =>
-  t(tank.missing >= 0 ? 'dashboard.tankMissing' : 'dashboard.tankExtra', { city: tank.city || tank.name, n: number(Math.abs(tank.missing)) })
 
 function TankCount({ tank }: { tank: Tank }) {
   const { t } = useTranslation()
@@ -131,7 +127,7 @@ function TankCount({ tank }: { tank: Tank }) {
         {row(t('dashboard.tankOut'), tank.out)}
         {row(t('dashboard.tankExpected'), tank.expected, true)}
         {row(t('dashboard.tankMeasured', { date: dayHour(tank.readingAt) }), tank.measured, true)}
-        {row(t('dashboard.tankDiff'), Math.abs(tank.missing), true)}
+        {row(t(tank.missing >= 0 ? 'dashboard.tankMissing' : 'dashboard.tankExtra'), Math.abs(tank.missing), true)}
       </dl>
       {tank.tolerance != null && (
         <p className="text-subtle-foreground">{t('dashboard.tankTolerance', { n: number(tank.tolerance) })}</p>
