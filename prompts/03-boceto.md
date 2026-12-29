@@ -1,7 +1,7 @@
 # 3. Clickable mockup
 
 ### Make a prototype first, and code later
-Asks whether a visual prototype is worth the effort before building, sets a limit, and gives the go-ahead.
+Asks whether a visual prototype is worth the effort before building, and sets a limit: no code yet.
 
 **Prompts:**
 > vale la pena hacer un prototipo visual antes que empieces a construir? o es el mism oesfuerzo?
