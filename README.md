@@ -20,10 +20,10 @@ Drivers know whether they can fuel before they pay. The fleet manager sets the r
 
 1. **Request a fill-up as a driver.** [Open the app](https://clara-fleet-app.up.railway.app/?lang=en) and tap Ana Esteves, under "Enter as Driver". In "What to try here", choose "A blocked station" and tap "Request fill-up". The app rejects it and says why.
 2. **Ask for an exception.** Tap "Ask for authorization", choose a reason and send it.
-3. **Answer as the manager.** Switch to Admin with "Role", at the top. The request is on the Dashboard, under "Awaiting authorization". Authorize it with a reason.
+3. **Answer as the manager.** Switch to Admin with "Role", at the top. The request is the first one under "Most urgent", on the Dashboard. Tap "Authorize" and give a reason.
 4. **See the answer.** Go back to Ana Esteves with "Role". It is under "Your requests". If you send the same case again, it is rejected again: the authorization was for one request.
 5. **Resolve a fill-up in doubt.** As Admin, open "Fill-ups", then OP010250, and answer which vehicle it was.
-6. **Close the month.** In "Closing", tap "Download the journal entries". OP010250 is now in the file.
+6. **Close the month.** In "Accounting", tap "Download the journal entries". OP010250 is now in the file. For every transaction, ready or not, go to "Reports".
 
 To go further, change a rule in "Rules", or tap "Upload data" on the start screen to use other fleets. There is a second, invented set of files in [tests/fixtures/second-data/](tests/fixtures/second-data/).
 
@@ -40,6 +40,8 @@ I decided the product. I used ChatGPT for a first look at the data and for the [
 3. **[Clickable mockup](prompts/03-boceto.md).** Five screens without calculations, to settle the design before writing code.
 4. **[First version](prompts/04-app.md).** Request a fill-up, decide it and see the spending.
 5. **[Second version](prompts/04-app.md).** Exceptions, answers to fill-ups in doubt, closing, rules and three languages.
+
+The third version comes in two parts. The first is already in the app: a menu ordered by how often each part is used, the most urgent fill-ups, a page for each vehicle, a panel for each driver and a file with every transaction.
 
 | The files, in the data explorer | One finding, with its hypothesis and opportunity |
 |:---:|:---:|
@@ -71,15 +73,17 @@ All of them, with the options we turned down: [Appendix A of the PRD](https://cl
 |---|---|---|
 | **Request a fill-up** | The driver sees each station's price and gets an answer, with the reason | Real decision, simulated payment |
 | **Ask for an exception** | For the card limit, a blocked station or too many fill-ups in a day. The manager authorizes that request or says no | Real. The alert on the manager's phone is simulated |
-| **Dashboard** | What needs attention, then spending, prices and vehicles, by date and fleet | Real |
-| **Fill-ups** | Each one step by step, with a question if something doesn't match | Real |
-| **Closing** | What is ready, what is missing, and a file with the journal entries | Real file, sample account codes. The connection to an accounting system is simulated |
-| **Fleet** | Vehicles, drivers, cards and stations. Card limits can be changed | Real |
+| **Dashboard** | What needs attention, with the five most urgent fill-ups, then spending, prices and vehicles, by date and fleet | Real |
+| **Fill-ups** | Each one step by step, with a question if something doesn't match. A missing receipt can be asked of the driver | Real. The message to the driver is simulated |
+| **Accounting** | What is ready, what is missing, and a file with the journal entries | Real file, sample account codes. The connection to an accounting system is simulated |
+| **Vehicles, Drivers and Cards** | What each one did and with which card. Card limits can be changed | Real |
+| **Stations and prices** | The list price, the negotiated one and when it expires | Real |
+| **Reports** | A file with every transaction, also the ones with problems and the rejected ones | Real |
 | **Rules** | Change a rule for one fleet or several. Earlier decisions don't change | Real |
 | **Upload data** | Any folder with the same files. It says if something is missing | Real |
 | **Sign in** | Choose the manager or a driver | Simulated, without a password |
 
-**Not in this version:** cost per vehicle and driver, the fuel tanks section, an accountant role, exporting the list of fill-ups, voice and message requests, and offline use. The [proposed plan](https://clara-fleet.up.railway.app/case/prd/#6-plan-por-versiones) is in section 6 of the PRD.
+**Not in this version:** cost per vehicle and driver, the fuel tanks section, an accountant role, Excel files, voice and message requests, and offline use. The [proposed plan](https://clara-fleet.up.railway.app/case/prd/#6-plan-por-versiones) is in section 6 of the PRD.
 
 ## Where everything is
 
@@ -96,9 +100,9 @@ And the code:
 | Folder | What's in it |
 |---|---|
 | [src/rules/](src/rules/) | Approve, alert or reject, and exceptions |
-| [src/closing/](src/closing/) | Papers and vehicle labels, answers and journal entries |
+| [src/closing/](src/closing/) | Papers and vehicle labels, answers, journal entries and the transactions file |
 | [src/data/](src/data/) | Reading, checking and saving the files |
-| [src/metrics/](src/metrics/) | Spending, prices and fuel tanks |
+| [src/metrics/](src/metrics/) | Spending, prices, cards and fuel tanks |
 | [src/screens/](src/screens/) and [src/i18n/](src/i18n/) | Screens, and their texts in three languages |
 | [tests/](tests/) | Named after what they test: `rules.*`, `closing.*`, `data.*` |
 | [public/sample-data/](public/sample-data/) | The files of the case, unmodified |
