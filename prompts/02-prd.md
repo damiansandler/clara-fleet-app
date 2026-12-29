@@ -10,14 +10,6 @@ Asks for a recommendation based on the analysis, the brief and an MVP proposed b
 **What we changed:** one question took the internal panel for Clara out of scope:
 > […]
 
-### Build the PRD one answer at a time
-Asks to write the PRD as I answer the open questions.
-
-**Prompt:**
-> […]
-
-**Result:** worked. Each point was marked as decided or proposed, so that Claude's ideas weren't mistaken for decisions.
-
 ### Two roles
 Proposes two roles, Admin and Driver, and asks whether Finance needs its own.
 

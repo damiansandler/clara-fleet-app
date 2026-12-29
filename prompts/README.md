@@ -1,6 +1,6 @@
 # Prompts
 
-The main prompts behind this case, by stage, in Spanish. I wrote them, except the two briefs to build the app, which Claude wrote and are marked. "[…]" marks a cut.
+The prompts that shaped the product, its rules, its numbers and the strategy, by stage, in Spanish. I wrote them, except the two briefs to build the app, which Claude wrote and are marked. "[…]" marks a cut.
 
 | Stage | Prompts |
 |---|---|
@@ -12,8 +12,7 @@ The main prompts behind this case, by stage, in Spanish. I wrote them, except th
 | Second version of the app | [05-v2.md](05-v2.md) |
 | Deep Research for go-to-market, with ChatGPT | [06-deep-research.md](06-deep-research.md) |
 | Go-to-market presentation | [07-go-to-market.md](07-go-to-market.md) |
-| Card flow | [08-diagrama-tarjeta.md](08-diagrama-tarjeta.md) |
-| Website and case page | [09-sitio.md](09-sitio.md) |
+| Card flow, website and case page | [08-tarjeta-y-sitio.md](08-tarjeta-y-sitio.md) |
 
 ## What didn't work, and what we learned
 
