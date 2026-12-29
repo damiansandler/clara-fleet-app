@@ -2,7 +2,7 @@
 
 **[Leer con mejor formato →](https://clara-fleet.up.railway.app/case/prd/)**
 
-**Versión 44 · 29 de diciembre de 2026**
+**Autor: Damian Sandler · Versión 44 · 29 de diciembre de 2026**
 
 Una app para controlar cada carga de combustible de una flota, desde el pedido del conductor hasta el asiento contable.
 
