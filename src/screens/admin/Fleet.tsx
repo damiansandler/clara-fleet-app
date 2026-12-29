@@ -1,5 +1,5 @@
 import { Ban, Check, Minus } from 'lucide-react'
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
 import { Badge, Button, linkStyle, Plate, Select } from '@/components/ui'
@@ -11,6 +11,10 @@ import { inForceOn } from '@/rules/assignments'
 import { isCardBlockedAt, isRetiredOn } from '@/rules/decide'
 import { policiesOn } from '@/rules/policies'
 import { priceOn } from '@/rules/prices'
+import { cn } from '@/lib/cn'
+import { cardSpending } from '@/metrics/cards'
+import { DriverPanel } from './DriverPanel'
+import { openVehicle } from './Vehicle'
 import { Layout } from './Layout'
 import { LimitDialog } from './LimitDialog'
 
@@ -21,47 +25,32 @@ const PATHS: Record<Tab, string> = { vehicles: 'vehiculos', drivers: 'conductore
 
 interface Table {
   columns: string[]
-  rows: { id: string; cells: ReactNode[] }[]
+  rows: { id: string; cells: ReactNode[]; open?: () => void }[]
 }
 
-export function Fleet({ show, fleetId }: { show: string; fleetId: string }) {
+export function Fleet({ tab, fleetId, driverId }: { tab: Tab; fleetId: string; driverId: string }) {
   const { t } = useTranslation()
   const { model } = useApp()
-  const tab = TABS.find((x) => PATHS[x] === show) ?? 'vehicles'
   const [card, setCard] = useState<string | null>(null)
   const { data } = model
   const fleets = data.fleets.filter((f) => [...data.vehicles, ...data.cards].some((x) => x.fleetId === f.id))
   const fleet = fleets.some((f) => f.id === fleetId) ? fleetId : ''
-  const path = (to: Tab, of: string) => `admin/flota?${new URLSearchParams({ ver: PATHS[to], ...(of ? { flota: of } : {}) })}`
   const tables = useTables(fleet, setCard)
   const { columns, rows } = tables[tab]()
 
   return (
-    <Layout section="fleet">
-      <div>
-        <h1 tabIndex={-1}>{t('nav.fleet')}</h1>
-        <p className="text-subtle-foreground">{t('fleet.intro', { date: longDate(model.closing) })}</p>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <nav aria-label={t('fleet.tabs')} className="flex flex-wrap gap-2">
-          {TABS.map((x) => (
-            <a
-              key={x}
-              href={href(path(x, fleet))}
-              aria-current={x === tab ? 'page' : undefined}
-              className="grid min-h-9 items-center rounded-full border border-border-strong bg-white px-3.5 text-[13px] font-medium aria-[current=page]:border-foreground aria-[current=page]:bg-accent aria-[current=page]:font-semibold max-md:min-h-11"
-            >
-              {t(`fleet.${x}`)}
-            </a>
-          ))}
-        </nav>
+    <Layout section={tab}>
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div className="flex-[1_1_300px]">
+          <h1 tabIndex={-1}>{t(`nav.${tab}`)}</h1>
+          <p className="text-subtle-foreground">{t(`fleet.${tab}Intro`, { date: longDate(model.closing) })}</p>
+        </div>
         <Select
           id="fleet-fleet"
           label={t('period.fleet')}
-          hideLabel
-          className="max-md:w-full md:ml-auto"
+          className="max-md:w-full"
           value={fleet}
-          onChange={(e) => go(path(tab, e.target.value))}
+          onChange={(e) => go(`admin/${PATHS[tab]}${e.target.value ? `?flota=${e.target.value}` : ''}`)}
         >
           <option value="">{t('period.allFleets')}</option>
           {fleets.map((f) => (
@@ -86,15 +75,17 @@ export function Fleet({ show, fleetId }: { show: string; fleetId: string }) {
           <thead className="max-md:hidden">
             <tr className="border-b text-left text-xs text-muted-foreground">
               {columns.map((c) => (
-                <th key={c} className="p-3 font-semibold">
-                  {t(c)}
-                </th>
+                <th key={c} className="p-3 font-semibold">{t(c)}</th>
               ))}
             </tr>
           </thead>
           <tbody className="max-md:grid max-md:gap-2">
             {rows.map((r) => (
-              <tr key={r.id} className="max-md:grid max-md:gap-1.5 max-md:rounded-xl max-md:border max-md:px-4 max-md:py-3.5 md:border-b">
+              <tr
+                key={r.id}
+                onClick={r.open}
+                className={cn(r.open && 'cursor-pointer hover:bg-accent', 'max-md:grid max-md:gap-1.5 max-md:rounded-xl max-md:border max-md:px-4 max-md:py-3.5 md:border-b')}
+              >
                 {r.cells.map((cell, i) => (
                   <td key={columns[i]} className="tabular-nums max-md:flex max-md:flex-wrap max-md:justify-between max-md:gap-x-4 md:px-3 md:py-2.5">
                     <span className="text-[13px] text-subtle-foreground md:hidden">{t(columns[i])}</span>
@@ -105,6 +96,9 @@ export function Fleet({ show, fleetId }: { show: string; fleetId: string }) {
             ))}
           </tbody>
         </table>
+      )}
+      {tab === 'drivers' && data.assignments.some((a) => a.driverId === driverId) && (
+        <DriverPanel id={driverId} onClose={() => go(`admin/conductores${fleet ? `?flota=${fleet}` : ''}`)} />
       )}
       {card && (
         <LimitDialog fleetId={model.look.cards.get(card)?.fleetId ?? ''} cardId={card} open onClose={() => setCard(null)} />
@@ -133,6 +127,8 @@ function useTables(fleet: string, onLimit: (cardId: string) => void): Record<Tab
   const lines = (list: string[], empty: string) =>
     list.length ? list.map((x) => <div key={x}>{x}</div>) : <span className="text-subtle-foreground">{t(empty)}</span>
 
+  const byCard = useMemo(() => cardSpending(model.purchases), [model])
+  const driverPath = (id: string) => `admin/conductores?${new URLSearchParams({ ...(fleet && { flota: fleet }), conductor: id })}`
   return {
     vehicles: () => {
       const yard = yardVehicles(data)
@@ -144,9 +140,10 @@ function useTables(fleet: string, onLimit: (cardId: string) => void): Record<Tab
           const retired = isRetiredOn(v, today)
           return {
             id: v.id,
+            open: () => openVehicle(v.id),
             cells: [
               <>
-                <Plate>{v.plate}</Plate>
+                <a href={href(`admin/vehiculos/${encodeURIComponent(v.id)}`)} className={linkStyle} onClick={(e) => e.stopPropagation()}>{v.plate}</a>
                 <Sub>{v.model}</Sub>
               </>,
               fleetName(v.fleetId),
@@ -187,8 +184,9 @@ function useTables(fleet: string, onLimit: (cardId: string) => void): Record<Tab
           .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id))
           .map(({ id, name, own, usable, fleetId }) => ({
             id,
+            open: () => go(driverPath(id)),
             cells: [
-              <b className="font-semibold">{name}</b>,
+              <a href={href(driverPath(id))} className={linkStyle} onClick={(e) => e.stopPropagation()}>{name}</a>,
               usable.length ? plates(usable).map((p) => <Plate key={p}>{p}</Plate>) : <span className="text-subtle-foreground">{t('fleet.noVehicle')}</span>,
               lines([...new Set(own.map((a) => a.cardId).filter(live))], 'fleet.noCard'),
               lines([...new Set(own.map((a) => t(`fleet.${a.shift}`, { defaultValue: a.shift })))], 'fleet.nobody'),
@@ -198,7 +196,7 @@ function useTables(fleet: string, onLimit: (cardId: string) => void): Record<Tab
       }
     },
     cards: () => ({
-      columns: ['fleet.card', 'fleet.driver', 'fleet.vehicle', 'fleet.state', 'fleet.limit'],
+      columns: ['fleet.card', 'fleet.type', 'fleet.driver', 'fleet.vehicle', 'fleet.state', 'fleet.cardSpent', 'fleet.limit'],
       rows: data.cards.filter(inFleet).map((c) => {
         const own = current.filter((a) => a.cardId === c.id)
         const limit = work.limits[c.id] ?? c.limit
@@ -210,6 +208,7 @@ function useTables(fleet: string, onLimit: (cardId: string) => void): Record<Tab
               <b className="font-semibold">{c.id}</b>
               <Sub>{fleetName(c.fleetId)}</Sub>
             </>,
+            c.form ? t(`fleet.form.${c.form}`, { defaultValue: c.form }) : <span className="text-subtle-foreground">{t('fleet.unknown')}</span>,
             lines(names(own), 'fleet.nobody'),
             own.length ? plates(own).map((p) => <Plate key={p}>{p}</Plate>) : <span className="text-subtle-foreground">{t('fleet.noVehicle')}</span>,
             live(c.id) ? (
@@ -219,7 +218,8 @@ function useTables(fleet: string, onLimit: (cardId: string) => void): Record<Tab
                 {c.blockedAt ? t('fleet.cardBlockedSince', { date: dayHour(c.blockedAt) }) : t('fleet.cardBlocked')}
               </Badge>
             ),
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+            <b className="font-semibold whitespace-nowrap">{money(byCard.get(c.id) ?? 0)}</b>,
+            <div className="flex items-center justify-between gap-x-3 whitespace-nowrap max-md:flex-wrap">
               <span>
                 {limit == null ? noLimit : money(limit)}
                 {c.id in work.limits && <Sub>{t('fleet.limitBefore', { amount: c.limit == null ? noLimit : money(c.limit) })}</Sub>}

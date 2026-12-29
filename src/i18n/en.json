@@ -42,7 +42,7 @@
       "In “Role”, in the strip at the top, switch to Admin. The request is in Fill-ups.",
       "Open it, change the card limit and request again as Driver.",
       "If the rejection allows an exception, the Driver can ask for authorization. The Admin sees it first on the Dashboard.",
-      "In Fill-ups, open one to review and answer the question. It becomes ready and goes into the journal entries, in Closing."
+      "In Fill-ups, open one to review and answer the question. It becomes ready and goes into the journal entries, in Accounting."
     ],
     "states": "What each status means",
     "before": "New requests, before paying",
@@ -57,7 +57,12 @@
     "ready": "The papers match and the vehicle is confirmed.",
     "void": "It was cancelled and there is nothing to pay."
   },
-  "nav": { "dashboard": "Dashboard", "purchases": "Fill-ups", "closing": "Closing", "fleet": "Fleet", "rules": "Rules", "fold": "Collapse the menu", "unfold": "Open the menu" },
+  "nav": {
+    "dashboard": "Dashboard", "purchases": "Fill-ups", "vehicles": "Vehicles", "drivers": "Drivers", "cards": "Cards",
+    "stations": "Stations and prices", "closing": "Accounting", "reports": "Reports", "rules": "Rules",
+    "groupFleet": "Fleet", "groupFuel": "Fuel", "groupFinance": "Finance", "groupSetup": "Settings",
+    "pending": "{{n}} to resolve", "open": "Open the menu", "fold": "Collapse the menu", "unfold": "Open the menu"
+  },
   "units": {
     "liters": "{{n}} liters",
     "km": "{{n}} km",
@@ -248,7 +253,6 @@
     "todoInfo": "These are fill-ups that can't be booked yet, and requests or tanks that need you. The amount isn't a loss. They're always shown, even if you change the dates of the Summary.",
     "review": "To review",
     "reviewText": "Papers or vehicle in doubt",
-    "waiting": "Waiting for charge or documents",
     "waitingNone": "None",
     "asked": "Awaiting authorization",
     "askedNote": "A driver is standing at the station",
@@ -266,8 +270,6 @@
     "tankExpected": "Should be left",
     "tankMeasured": "Measured on {{date}}",
     "tankTolerance": "The rule accepts a difference of up to {{n}} liters.",
-    "noCharge": "{{n}} without a charge",
-    "noDocuments": "{{n}} without a receipt or invoice",
     "summary": "Summary",
     "empty": "There are no fill-ups in these dates",
     "emptyText": "Choose others or tap \"See all\".",
@@ -308,14 +310,31 @@
     "others_one": "There is {{n}} more vehicle.",
     "others_other": "There are {{n}} more vehicles.",
     "otherFleets_one": "There is {{n}} more fleet.",
-    "otherFleets_other": "There are {{n}} more fleets."
+    "otherFleets_other": "There are {{n}} more fleets.",
+    "documents": "Waiting for documents",
+    "documentsText": "The receipt or the invoice is missing",
+    "alsoCharge_one": "And {{n}} waits for the charge, which arrives by itself",
+    "alsoCharge_other": "And {{n}} wait for the charge, which arrives by itself",
+    "urgent": "Most urgent",
+    "urgentText": "First, whoever is waiting at the station. Then, the oldest.",
+    "urgentAll_one": "See the {{n}} to review",
+    "urgentAll_other": "See the {{n}} to review",
+    "atStation": "Waiting now",
+    "ago_one": "{{n}} day ago",
+    "ago_other": "{{n}} days ago",
+    "kind": { "authorize": "Authorization", "papers": "Papers", "vehicle": "Vehicle" },
+    "authorize": "Authorize",
+    "check": "Review",
+    "authorizeOf": "Authorize {{id}} or not",
+    "checkOf": "Review {{id}}",
+    "readyTitle": "Ready to book",
+    "readyGo": "Go to download the entries"
   },
   "state": { "review": "To review", "waiting": "Waiting", "ready": "Ready to book", "void": "Cancelled", "approved": "Approved", "rejected": "Rejected", "asked": "Awaiting authorization", "granted": "Authorized this time", "denied": "Not authorized" },
   "purchases": {
     "title": "Fill-ups",
     "all": "All",
     "review": "To review",
-    "waiting": "Waiting",
     "ready": "Ready",
     "filters": "Filter by status",
     "always": "Anything to review or waiting is always shown, even from other dates.",
@@ -328,7 +347,17 @@
     "state": "Status",
     "new": "New",
     "newId": "NEW-{{n}}",
-    "none": "There are no fill-ups with these filters."
+    "none": "There are no fill-ups with these filters.",
+    "documents": "Waiting for documents",
+    "charge": "Waiting for the charge",
+    "next": {
+      "documents": "The receipt or the invoice is missing.",
+      "documentsText": "Ask the driver for the receipt. The invoice arrives by itself.",
+      "charge": "You don't have to do anything.",
+      "chargeText": "The purchase was authorized and the card charge arrives by itself.",
+      "ready": "They are complete.",
+      "readyText": "They are downloaded all together, as journal entries."
+    }
   },
   "reason": {
     "amount": "Different amount",
@@ -432,7 +461,10 @@
     "resolved": "Resolved by you",
     "next_one": "See the one left to review",
     "next_other": "See the next of {{count}} to review",
-    "changeLimit": "Change the limit"
+    "changeLimit": "Change the limit",
+    "backDashboard": "Back to the Dashboard",
+    "backVehicle": "Back to the vehicle",
+    "backDriver": "Back to the driver"
   },
   "rules": {
     "intro": "Each fleet has its own. The app uses them to decide what to do with each request. They belong to the company, except those marked \"Added by the app\".",
@@ -638,7 +670,7 @@
     "same": "Already like that"
   },
   "closing": {
-    "intro": "What's missing to close and what can already be booked.",
+    "intro": "Which fill-ups can already be booked and which are missing something.",
     "ready": "Ready to book",
     "readyText": "The papers match and the vehicle is confirmed, or you resolved it.",
     "readyNone": "There are no fill-ups ready in these dates.",
@@ -660,7 +692,6 @@
     "copied": "Copied",
     "notCopied": "It couldn't be copied. Select the text and copy it by hand.",
     "reviewText": "Answer the question of each one and it becomes ready.",
-    "waitingText": "There is nothing to resolve. They change by themselves when what's missing arrives.",
     "always": "All of them are shown, even if you change the dates.",
     "none": "None.",
     "days_one": "{{n}} day",
@@ -678,15 +709,12 @@
       "claim": "Difference to claim",
       "driver": "To collect from the driver",
       "credit": "Credit line payable"
-    }
+    },
+    "charge": "Waiting for the charge",
+    "chargeText": "There is nothing to do: the card charge arrives by itself.",
+    "documentsText": "The receipt or the invoice is missing. You can ask the driver for the receipt."
   },
   "fleet": {
-    "intro": "What each fleet has, as of {{date}}.",
-    "tabs": "What to see",
-    "vehicles": "Vehicles",
-    "drivers": "Drivers",
-    "cards": "Cards",
-    "stations": "Stations",
     "vehicle": "Vehicle",
     "driver": "Driver",
     "card": "Card",
@@ -720,6 +748,86 @@
     "stationsText": "To block or allow a station, go to",
     "limitBefore": "Before: {{amount}}",
     "changeLimitOf": "Change the limit of {{card}}",
-    "none": "Nothing to show in this fleet."
+    "none": "Nothing to show in this fleet.",
+    "vehiclesIntro": "Which vehicles there are, who uses them and with which card, as of {{date}}.",
+    "driversIntro": "Who drives what and with which card, as of {{date}}.",
+    "cardsIntro": "Who has each card, how much was spent with it and how much it allows per fill-up, as of {{date}}.",
+    "stationsIntro": "Where drivers can fill up and at what price, as of {{date}}.",
+    "type": "Type",
+    "form": { "physical": "Physical", "virtual": "Virtual" },
+    "cardSpent": "Spending in the period",
+    "unknown": "No data"
+  },
+  "reports": {
+    "intro": "Every purchase, one per row, to compare them or take them to another system.",
+    "title": "Export transactions",
+    "text": "It includes every fill-up in the period: ready, with problems and rejected. The journal entries are downloaded in Accounting.",
+    "count_one": "{{n}} transaction",
+    "count_other": "{{n}} transactions",
+    "charged": "{{amount}} charged",
+    "rejected_one": "{{n}} not allowed to pay",
+    "rejected_other": "{{n}} not allowed to pay",
+    "export": "Export to CSV",
+    "notSaved": "The download didn't work. Try again and accept the download.",
+    "none": "There are no transactions with these filters.",
+    "preview": "Preview",
+    "previewText": "The {{n}} newest of {{total}}, with the {{columns}} columns of the file.",
+    "file": "transactions",
+    "match": "They match",
+    "solved": "Resolved by the Admin",
+    "noPapers": "Not applicable",
+    "columns": {
+      "day": "Date",
+      "hour": "Time",
+      "id": "Fill-up",
+      "plate": "Plate",
+      "vehicle": "Vehicle",
+      "driver": "Driver",
+      "card": "Card",
+      "station": "Station",
+      "city": "City",
+      "fuel": "Fuel",
+      "liters": "Liters",
+      "odometer": "Odometer (km)",
+      "amount": "Amount (R$)",
+      "charged": "Charged (R$)",
+      "decision": "Decision",
+      "papers": "Papers",
+      "fleet": "Fleet",
+      "costCenter": "Cost center",
+      "invoice": "Invoice key"
+    }
+  },
+  "receipt": { "ask": "Ask for the receipt", "askOf": "Ask for the receipt of {{id}}", "asked": "Asked {{driver}} (the message is simulated)" },
+  "vehicle": {
+    "back": "Back to Vehicles",
+    "missing": "This vehicle isn't in the data.",
+    "tabs": "What to see about the vehicle",
+    "general": "General",
+    "data": "Vehicle data",
+    "summary": "Summary",
+    "inPeriod": "In the period",
+    "pending": "To resolve",
+    "pendingText": "To review or waiting",
+    "people": "Cards and drivers",
+    "ended": "Ended",
+    "from": "from {{from}}",
+    "fromTo": "from {{from}} to {{to}}",
+    "uses": "Uses",
+    "expected": "Expected efficiency",
+    "kmPerLiter": "{{n}} km per liter",
+    "identity": "Identification",
+    "plate": "Plate",
+    "model": "Model",
+    "company": "Legal entity",
+    "costCenter": "Cost center",
+    "retiredText": "Requests for a retired vehicle are rejected."
+  },
+  "person": {
+    "period": "In the period",
+    "recent": "Recent transactions",
+    "noMovements": "No fill-ups in the period.",
+    "withCard": "Spent with it",
+    "shared": "Shared with {{names}}. In total, {{total}} was spent."
   }
 }

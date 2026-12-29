@@ -9,32 +9,18 @@ import type { Purchase } from '@/data/model'
 import { cn } from '@/lib/cn'
 import { day, dayHour, money, number, requestName } from '@/lib/format'
 import { go, href } from '@/lib/router'
-import type { Question } from '@/closing/resolve'
 import { stageOf } from '@/rules/exception'
 import { inPeriod } from '@/metrics/spending'
+import { notesOf, reasonsOf, waitsFor } from '@/closing/pending'
+import { AskReceipt } from './AskReceipt'
 import { Layout } from './Layout'
 import { PeriodPicker } from './PeriodPicker'
 
 const PAGE = 100
-const FILTERS = ['all', 'review', 'waiting', 'ready'] as const
+const FILTERS = ['all', 'review', 'documents', 'charge', 'ready'] as const
 
-/** Why it has to be reviewed. The prefix tells apart papers and vehicle. */
-const reasonsOf = (p: Purchase): string[] => {
-  const { open } = p.settled
-  // An answered question no longer counts as a reason.
-  const papers = p.labels.papers === 'mismatch' ? p.labels.papersReasons.filter((r) => open.includes(r as Question)) : []
-  // The invoice was confirmed and its amount doesn't match: a new question, not one of the data.
-  const later = open.includes('amount') && !papers.includes('amount') ? ['amount'] : []
-  return [...papers, ...later, ...(open.includes('vehicle') ? p.labels.vehicleReasons : [])]
-}
-
-/** What the list says under the state. */
-export const noteOf = (p: Purchase): string[] =>
-  p.state === 'review'
-    ? reasonsOf(p)
-    : p.state === 'waiting'
-      ? p.labels.papers === 'waiting' ? p.labels.papersReasons : ['no-documents']
-      : []
+/** The filter it belongs to */
+const groupOf = (p: Purchase) => waitsFor(p) ?? p.state
 
 export function Purchases() {
   const { t } = useTranslation()
@@ -57,10 +43,10 @@ export function Purchases() {
   const reason = state === 'review' && reasons.has(view.reason) ? view.reason : ''
 
   const shown = visible.filter(
-    (p) => (state === 'all' || p.state === state) && (!reason || reasonsOf(p).includes(reason)),
+    (p) => (state === 'all' || groupOf(p) === state) && (!reason || reasonsOf(p).includes(reason)),
   )
   const count = (f: View['state']) =>
-    f === 'all' ? visible.length + requests.length : visible.filter((p) => p.state === f).length
+    f === 'all' ? visible.length + requests.length : visible.filter((p) => groupOf(p) === f).length
   const fleets = model.data.fleets.filter((f) => model.purchases.some((p) => p.op.fleetId === f.id))
   const outside = shown.some((p) => !inPeriod(p.op.at, period))
 
@@ -108,6 +94,15 @@ export function Purchases() {
       {state === 'review' && reasons.size > 0 && (
         <Reasons reasons={reasons} chosen={reason} onChoose={(r) => setView({ reason: r })} />
       )}
+      {(state === 'documents' || state === 'charge' || state === 'ready') && (
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-xl border bg-card px-4 py-3">
+          <p className="flex-[1_1_320px]">
+            <b className="font-semibold">{t(`purchases.next.${state}`)}</b>{' '}
+            <span className="text-muted-foreground">{t(`purchases.next.${state}Text`)}</span>
+          </p>
+          {state === 'ready' && <Button onClick={() => go('admin/contabilidad')}>{t('closing.download')}</Button>}
+        </div>
+      )}
       {outside && <p className="text-subtle-foreground">{t('purchases.always')}</p>}
 
       {news.length + shown.length === 0 ? (
@@ -151,10 +146,11 @@ export function Purchases() {
                   amount={p.amount}
                   badge={<StateBadge state={p.state} />}
                   note={[
-                    ...noteOf(p).map((r) => t(`reason.${r}`)),
+                    ...notesOf(p).map((r) => t(`reason.${r}`)),
                     ...(p.state === 'ready' && p.settled.answers.length ? [t('detail.resolved')] : []),
                     ...(work.reviewed.includes(op.id) ? [t('detail.reviewed')] : []),
                   ].join('. ')}
+                  action={state === 'documents' ? <AskReceipt purchase={p} /> : undefined}
                 />
               )
             })}
@@ -183,6 +179,7 @@ function Row(props: {
   amount: number
   badge: ReactNode
   note: string
+  action?: ReactNode
 }) {
   const path = `admin/cargas/${encodeURIComponent(props.id)}`
   const sub = 'text-[13px] text-subtle-foreground'
@@ -208,6 +205,7 @@ function Row(props: {
       <td className={cn(cell, 'max-md:order-4 max-md:col-span-2')}>
         {props.badge}
         {props.note && <div className={cn(sub, 'mt-0.5')}>{props.note}</div>}
+        {props.action && <div className="mt-1.5">{props.action}</div>}
       </td>
     </tr>
   )
