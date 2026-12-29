@@ -7,15 +7,10 @@ import { ChoiceMenu } from './ChoiceMenu'
 import { driverPath, useDriverName, usePeople, type User } from './people'
 
 /** What belongs to the demo and not to the product: the notice and, once there is data, the controls. */
-export function DemoStrip({ dark, children }: { dark?: boolean; children?: ReactNode }) {
+export function DemoStrip({ children }: { children?: ReactNode }) {
   const { t } = useTranslation()
   return (
-    <div
-      className={cn(
-        'flex min-h-9 flex-wrap items-center justify-between gap-x-4 px-4 py-1 text-[13px] font-medium md:px-6',
-        dark ? 'border-b border-white/12 text-white/85' : 'bg-info-bg text-info',
-      )}
-    >
+    <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-4 bg-info-bg px-4 py-1 text-[13px] font-medium text-info md:px-6">
       <p>{t('app.notice')}</p>
       {children}
     </div>
