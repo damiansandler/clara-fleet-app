@@ -2,7 +2,9 @@
 
 *In English: the requests that shaped this app, quoted as they were written, with what came out and what we changed. The ones that failed come first.*
 
-Los pedidos que le dieron forma a la app, con su resultado. El texto de cada pedido está como se escribió, con sus errores de tipeo. Es una selección, no el registro completo: quedaron afuera las preguntas sueltas, los "sí" y lo que no era sobre el producto. Todo se hizo con Claude, sin otro framework.
+Los pedidos que le dieron forma a la app, con su resultado. El texto de cada pedido está como se escribió, con sus errores de tipeo. Es una selección, no el registro completo: quedaron afuera las preguntas sueltas, los "sí" y lo que no era sobre el producto.
+
+El primer análisis de los datos y las investigaciones de mercado se hicieron con ChatGPT, y esos pedidos no están en esta carpeta. El dashboard de Discovery, el PRD, el diseño y el código se hicieron con Claude, sin otro framework.
 
 | Etapa | Archivo |
 |---|---|
