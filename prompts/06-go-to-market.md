@@ -3,7 +3,7 @@
 The prompts for the market research are in [05-deep-research.md](05-deep-research.md). These are the ones to build the [presentation](https://clara-fleet.up.railway.app/case/go-to-market/).
 
 ### The research informs my strategy, it doesn't decide it
-Shares the first research and says what it is for. This is the end of a longer prompt.
+From the brief for the presentation, which came with the first research. It sets what the research is for.
 
 **Prompt:** (excerpt)
 > No quiero que las investigaciones definan automáticamente mi estrategia ni que generen todavía la presentación final.
@@ -19,12 +19,14 @@ Shares the first research and says what it is for. This is the end of a longer p
 > - Medible y defendible ante el equipo de liderazgo de Clara.
 >
 > […]
+>
+> La investigación es el input para la toma de decisiones, no un sustituto del criterio estratégico y de negocio […]
 
 **What happened:** when the sources were checked, one argument from the first draft fell apart. A single invoice didn't set Clara apart in Mexico, because a competitor already offers it.
 **What changed:** the argument became financing the fill-up and closing all the spending in one place.
 
 ### What is a fact, and what is a hypothesis?
-Another part of the same prompt. It sets how to treat each piece of evidence, and what to do with the figures Clara doesn't publish.
+Another part of the same brief. It sets how to treat each piece of evidence, and what to do with the figures Clara doesn't publish.
 
 **Prompt:** (excerpt)
 > Es fundamental distinguir entre:
