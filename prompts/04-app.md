@@ -21,14 +21,6 @@ Says where the app will be hosted, and asks whether a database is needed or goes
 
 **What I decided:** no database. The data stays in the browser. The cost is that two people can't see the same data on two devices, and a real product would need a server.
 
-[…]
-
-**Prompts:**
-> […]
-
-[…]
-**What I decided:** only Claude, with a short `CLAUDE.md`. The first rule in it is that the PRD is in charge.
-
 ### Where are the product decisions written down?
 Asks for the repo to explain the decisions, and not only hold the code.
 
