@@ -1,5 +1,8 @@
 # 0. First look at the data, with ChatGPT
 
+**Input:** the case files only.
+**Output:** a report with findings, open questions and opportunities, split between Clara and the fleet. It went into [my conclusions](https://clara-fleet.up.railway.app/case/discovery/), together with the [data dashboard](01-discovery.md).
+
 ### Which questions could change a decision?
 Sets the limits of the first analysis: only the case files, a reason for each question, and a source for each number.
 
@@ -36,4 +39,4 @@ Asks to split each opportunity between Clara and the company that owns the fleet
 >
 > Mantené el contenido del informe que hiciste, o sea los hallazgos e insights, conclusiones, etc. Solamente re-enfocá esto un poco
 
-**Decision:** the app focuses on the opportunities for the fleet, and the internal tools for Clara stayed out.
+**Decision:** the app focuses on the fleet. The PRD lists a panel for Clara's internal team as out of scope, because it is another user and another product.

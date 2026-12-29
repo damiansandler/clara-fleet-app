@@ -1,6 +1,7 @@
 # 6. Go-to-market presentation
 
-The prompts for the market research are in [05-deep-research.md](05-deep-research.md). These are the ones to build the [presentation](https://clara-fleet.up.railway.app/case/go-to-market/).
+**Input:** both [research reports](05-deep-research.md), checked against their sources, and the case data on adoption, costs and payment revenue.
+**Output:** ten [slides](https://clara-fleet.up.railway.app/case/go-to-market/) on customers, price and the first 90 days.
 
 ### Start the presentation with the first research
 Asks for the structure and a first draft, based on [Deep Research 1](05-deep-research.md#deep-research-1-why-would-a-customer-switch-and-why-not): the market, the customers and the competitors.
@@ -27,17 +28,8 @@ Asks for the structure and a first draft, based on [Deep Research 1](05-deep-res
 
 **Result:** a first draft of ten slides, with the figures still missing marked instead of guessed.
 
-### Update it with the second research, and make it one story
-Shares [Deep Research 2](05-deep-research.md#deep-research-2-what-the-first-one-couldnt-answer) to complete the draft. With both in, asks for a review of the content, the structure and the questions it has to answer.
-
-**Prompt:**
-> Revisá nuevamente la PPT que hiciste, revisá el contenido, la estructura, que responda las preguntas planeadas, pero que tenga un hilo conductor ejecutivo, como el de un go to market profesional, ¿ok?
-
-**What changed:** the slides were put in a new order, to tell one story and still answer the six questions.
-**Result:** the [presentation](https://clara-fleet.up.railway.app/case/go-to-market/).
-
 ### The research informs my strategy, it doesn't decide it
-Another part of the brief for the presentation. It sets what the research is for.
+Two more parts of the brief for the presentation. They set what the research is for, and how to treat each piece of evidence.
 
 **Prompt:** (excerpt)
 > No quiero que las investigaciones definan automáticamente mi estrategia ni que generen todavía la presentación final.
@@ -56,12 +48,6 @@ Another part of the brief for the presentation. It sets what the research is for
 >
 > La investigación es el input para la toma de decisiones, no un sustituto del criterio estratégico y de negocio […]
 
-**What happened:** when the sources were checked, a single invoice turned out not to set Clara apart in Mexico, because a competitor already offers it.
-**What changed:** the argument became financing the fill-up and closing all the spending in one place.
-
-### What is a fact, and what is a hypothesis?
-From the same brief. It sets how to treat each piece of evidence, and what to do with the figures Clara doesn't publish.
-
 **Prompt:** (excerpt)
 > Es fundamental distinguir entre:
 >
@@ -74,15 +60,30 @@ From the same brief. It sets how to treat each piece of evidence, and what to do
 >
 > Algunos datos internos de Clara, como el interchange neto, costo real de fondeo, acuerdos comerciales, CAC, pérdidas crediticias y composición de su cartera, podrían no estar disponibles públicamente. En esos casos se utilizarán supuestos explícitos, rangos y análisis de sensibilidad, sin presentarlos como hechos.
 
-**What happened:** the first draft said that payment revenue in Mexico was enough to finance 64 days, but the central bank publishes a 0% credit interchange for gas stations.
-**What changed:** the pricing slide was redone with a fixed fee per vehicle, and its assumptions are marked.
+**What happened:** checking the sources broke two arguments. Credit interchange at gas stations in Mexico is 0%, so payments can't fund the product there, and a competitor already offers a single invoice.
+**What changed:** the price became a fixed monthly fee per vehicle, with its assumptions marked. The argument for Mexico became financing the fill-up and closing all the spending in one place.
 
 ### The brief comes first, the template is only a guide
-Limits what to take from a generic ten-slide structure, and turns down two titles.
+With the second research in, asks for a review of the whole deck. Then limits what to take from a generic ten-slide structure, and turns down two titles.
 
 **Prompts:**
+> Revisá nuevamente la PPT que hiciste, revisá el contenido, la estructura, que responda las preguntas planeadas, pero que tenga un hilo conductor ejecutivo, como el de un go to market profesional, ¿ok?
+
 > Acá tengo una estructura, pero solo como guía, tomá lo que sirva, la prioridad es responder lo que la consigna dice, esto es solo una guía, ¿ok? […]
 
 > […] que los títulos sean más ejecutivos: "Qué cobramos, cuánto queda...", "A quién le vendemos primero y a quién después" no son títulos ejecutivos de una presentación de Go to Market
 
-**What changed:** the titles were rewritten to tell the story, and only the one-sentence bet, the risks and the conditions to move forward came from the guide.
+**What changed:** the slides were put in a new order and the titles rewritten, to tell one story and still answer the six questions. Only the one-sentence bet, the risks and the conditions to move forward came from the guide.
+
+**Refined version:** written afterwards with Claude, to show how I would ask it now.
+
+> Revisa la presentación como si tuvieras que aprobar este lanzamiento.
+>
+> 1. Lee solo los títulos. ¿Cuentan la historia completa, del problema a lo que se le pide a Clara?
+> 2. Para cada una de las seis preguntas de la consigna, di qué slide la responde y con qué dato.
+> 3. Marca cada cifra sin fuente y cada supuesto escrito como si fuera un hecho.
+> 4. Elige la afirmación más débil y di qué dato la haría caer.
+>
+> La prioridad es responder la consigna, en diez slides como máximo. La estructura que te paso es solo una guía, y no inventes los costos internos de Clara.
+>
+> Primero dame los problemas, del más al menos importante. No reescribas nada hasta que yo elija.
