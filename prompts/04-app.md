@@ -24,7 +24,8 @@ Qué leer […]:
 Antes de decir que está lista, comprobá que los resultados coincidan con los números de control del PRD y recorré la app como Admin y como Conductor. […] Decí con claridad lo que no hayas podido probar.
 ````
 
-**Result:** the first version, with the same results as the PRD.
+**What happened:** the tests compared the results with the control numbers in the PRD. They caught two fill-ups with a repeated invoice shown as "Waiting", and a driver who saw stations from two cities.
+**Result:** both were fixed, and the first version gives the same results as the PRD: 322 fill-ups, 27 to review, 7 waiting, 286 ready and 2 cancelled.
 
 ### Does it work with data nobody has seen?
 Asks for a way to load other fleets without touching the code.
@@ -52,14 +53,3 @@ Asks for the repo to explain the decisions, and not only hold the code.
 > a mi me gustaria que el repo diga tmb las product decisions de cada cosa que armamos, eso vos lo tenes registrado?
 
 **Result:** [Appendix A of the PRD](../docs/04_PRD_MVP_Clara_Fleet.md#apéndice-a-decisiones-de-producto) shows each decision, the other option there was, and the reason.
-
-### What testing found
-Each version was ready only when its results matched the control numbers in the PRD: 322 fill-ups, 27 to review, 7 waiting, 286 ready and 2 cancelled.
-
-| What failed | What changed |
-|---|---|
-| Two fill-ups with a repeated invoice showed as "Waiting" | The repeated invoice is checked before the missing document |
-| A driver saw stations from two cities | First the cities where that card was already used, then the rest of the fleet's |
-| Confirming a repeated invoice for a different amount left a difference nobody asked about | The app asks a second question about that difference |
-| "Ask again" deleted every answer of the fill-up | It deletes only that answer and what depended on it |
-| A number typed in Spanish changed value when read in English: 123.456 became 123,456 | When the language changes, the app rewrites the number so it keeps its value |
