@@ -732,7 +732,7 @@ El **dato** se puede comprobar en los archivos. La **hipótesis** es una interpr
 
 ### 2. F03 necesita mucho más trabajo manual · Base 1
 
-- **Dato:** usa 31,1 minutos por vehículo activo, contra 3,4 en el resto, y concentra el 67% de los minutos de la semana. Ese trabajo cuesta R$ 3.431,40 por semana.
+- **Dato:** usa 31,1 minutos por vehículo activo, contra 3,4 en el resto de las flotas que cargan (sin F09, F11 y F12, que no tuvieron cargas), y concentra el 67% de los minutos de la semana. Ese trabajo cuesta R$ 3.431,40 por semana.
 - **Escenarios:** los archivos no dicen quién paga. Si el ingreso por pagos es de Clara, F03 le deja por semana:
 
 | Quién paga | Lo que le queda a Clara |
