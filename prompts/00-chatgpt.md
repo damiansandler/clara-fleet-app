@@ -1,6 +1,4 @@
-# 0. Data analysis and market research, with ChatGPT
-
-## First look at the data
+# 0. First look at the data, with ChatGPT
 
 ### Choose which questions to investigate
 Asks for a discovery based only on the case files, with evidence, open questions and opportunities.
@@ -8,7 +6,7 @@ Asks for a discovery based only on the case files, with evidence, open questions
 **Prompt:**
 
 ````text
-[…]
+Acabo de completar el encuadre del business case de Clara. Ahora quiero hacer el discovery inicial con los datos y decidir qué oportunidades merecen una investigación más profunda. Trabajá únicamente con los materiales originales de […]. Tomá la consigna como contexto y elegí vos qué preguntas vale la pena investigar.
 
 Empezá explicando brevemente qué preguntas elegirías y qué decisión de producto o negocio podría cambiar según la respuesta. Después ejecutá el análisis necesario para responderlas. Priorizá las preguntas con mayor valor para el caso […].
 
@@ -44,103 +42,3 @@ Asks to split each opportunity between Clara and the company that owns the fleet
 > Mantene el contenido del informe que hiciste, o sea los hallazgos e insights, conclusiones, etc. Solamente re-enfoca esto un poco
 
 **Result:** worked. The app focuses on the opportunities for the fleet.
-
-## Market research
-
-For the go-to-market proposal, not for the app. Both were done with Deep Research.
-
-### First: customers, competitors and the two countries
-Asks for customers, competitors, Clara's opportunity, and how Mexico and Brazil differ.
-
-**Prompt:**
-
-````text
-# Deep Research — Clara Fleet | Go-to-Market Discovery
-
-[…] Adjunto la consigna original.
-
-El objetivo es lanzar una solución de Fleet Management para empresas
-con aproximadamente 500 vehículos en México y Brasil.
-
-Necesito una investigación de mercado que me permita tomar decisiones
-estratégicas de producto y Go-to-Market.
-
-Investigar ambos países por separado y luego compararlos.
-
-## 1. Clientes y problemas
-
-- ¿Cuáles son los principales segmentos de clientes potenciales?
-- ¿Cuáles son sus principales problemas operativos y financieros?
-- ¿Cómo gestionan actualmente sus gastos de combustible y flota?
-- ¿Quién decide la compra y qué criterios utiliza?
-- ¿Qué segmentos serían más atractivos para Clara y por qué?
-
-Buscar casos reales de clientes, testimonios y evidencia cuantitativa.
-
-## 2. Competidores y alternativas actuales
-
-Identificar los tres competidores más relevantes de cada país.
-
-Analizar y comparar en una tabla:
-
-- Propuesta de valor y segmento objetivo.
-- Funcionalidades, tomando como referencia la consigna adjunta.
-- Red de aceptación y cobertura.
-- Pricing, monetización y financiamiento.
-- Ventajas, debilidades y barreras de migración.
-
-Considerar también soluciones indirectas y procesos manuales.
-
-## 3. Oportunidad para Clara
-
-Investigar qué ofrece Clara actualmente en cada país y responder:
-
-- ¿Qué capacidades existentes podría aprovechar?
-- ¿Qué problemas ya están bien resueltos por los competidores?
-- ¿Qué necesidades siguen estando insatisfechas?
-- ¿Dónde podría Clara diferenciarse?
-- ¿Por qué un cliente cambiaría su proveedor actual por Clara?
-- ¿Por qué podría decidir no hacerlo?
-
-## 4. Diferencias entre México y Brasil
-
-Identificar las principales diferencias comerciales, competitivas,
-fiscales, regulatorias y operativas que afectarían al producto,
-su monetización y su estrategia de lanzamiento.
-
-## Metodología
-
-- Investigar en español, portugués e inglés.
-- Priorizar fuentes primarias, locales y recientes.
-- Incluir fuentes verificables.
-- Diferenciar hechos, inferencias e hipótesis.
-- No asumir que una funcionalidad no existe por falta de información.
-- Cuestionar críticamente las posibilidades de Clara de competir.
-- Priorizar profundidad y evidencia sobre extensión.
-
-Entregar un informe ejecutivo en español, con tablas comparativas,
-hallazgos accionables y conclusiones estratégicas.
-
-El objetivo es obtener evidencia para construir posteriormente
-nuestra propia estrategia de Go-to-Market.
-````
-
-**Result:** worked in part.
-**What happened:** when we checked the sources for the presentation, some facts were wrong. For example, two competitors already offered features the report said they lacked.
-**What we changed:** we corrected them, and left out what we couldn't verify.
-
-### Second: pricing, costs and launch
-This one came out of a conversation. After a question of mine, ChatGPT suggested closing the first stage and running a second research on the business model. It also made two points:
-
-- The research should give evidence to decide with, not make the decisions.
-- Some of Clara's figures aren't public, such as its cost of funding or of winning a customer. Those needed explicit assumptions and a range of values, not to be shown as facts.
-
-My final prompt asks to start that second research, using the name ChatGPT had suggested.
-
-**Prompt:**
-
-````text
-[…]
-````
-
-**Result:** worked. It was the basis for the price and the cost calculation in the presentation, which keeps facts apart from assumptions.

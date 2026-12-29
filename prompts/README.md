@@ -1,10 +1,11 @@
 # Prompts
 
-The main prompts behind this case, by stage, in Spanish. "[…]" marks a cut.
+The main prompts behind this case, by stage, in Spanish. I wrote them, except the two briefs to build the app, which Claude wrote and are marked. "[…]" marks a cut.
 
 | Stage | Prompts |
 |---|---|
-| Data analysis and market research, with ChatGPT | [00-chatgpt.md](00-chatgpt.md) |
+| First look at the data, with ChatGPT | [00-chatgpt.md](00-chatgpt.md) |
+| Deep Research for go-to-market, with ChatGPT | [00b-deep-research.md](00b-deep-research.md) |
 | Understanding the data | [01-discovery.md](01-discovery.md) |
 | Defining the product | [02-prd.md](02-prd.md) |
 | Clickable mockup | [03-boceto.md](03-boceto.md) |
