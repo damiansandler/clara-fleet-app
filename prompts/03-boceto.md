@@ -1,14 +1,17 @@
 # 3. Clickable mockup
 
-### Make a prototype first, and code later
-Asks whether a visual prototype is worth the effort before building, and sets a limit: no code yet.
+### A prototype of the first version, before any code
+Asks whether a visual prototype is worth the effort, sets a limit, and then compares the mockup with what the PRD has for V1.
 
 **Prompts:**
 > vale la pena hacer un prototipo visual antes que empieces a construir? o es el mism oesfuerzo?
 
 > […]
 
+> y que mas falta de lo que iria en V1 en el boceot?
+
 **Decision:** a mockup of the main screens, without calculations.
+**What changed:** two screens of V1 were missing, changing a card's limit and loading other data. They were added to the mockup.
 **Why it mattered:** almost every screen change was made on the mockup, without touching the app's code.
 
 ### Who can authorize a rejected fill-up?
