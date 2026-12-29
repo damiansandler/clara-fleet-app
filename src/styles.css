@@ -65,8 +65,9 @@
   --sidebar-border: #2b3750;
   --sidebar-ring: #ffffff;
 
-  --chart-1: #0853b6;
-  --chart-2: #009497;
+  /* The charts keep the teal of Mobility, apart from the blue of the rest */
+  --chart-1: #007c80;
+  --chart-2: #0853b6;
   --chart-3: #be8213;
   --chart-4: #8b40e8;
   --chart-5: #d35a5a;

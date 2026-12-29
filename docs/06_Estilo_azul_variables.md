@@ -24,4 +24,6 @@ Origen: https://www.clara.com/es-mx/fleet/demo/mobility/vehicles. Los valores es
 
 Otras diferencias: botones y campos con radio de 8 px, tarjetas de 12 px, sin sombra, menú de 200 px y títulos de 28 px. La letra es la misma, DM Sans. La app todavía usa el menú de 240 px y los títulos de 24 px.
 
+Los gráficos no van en azul: van en el verde azulado de Mobility, `#007c80` (variable `--chart-1`).
+
 El verde anterior está en el historial del repo: el cambio al azul es uno solo y se puede deshacer.
