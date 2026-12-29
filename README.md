@@ -40,7 +40,7 @@ What we saw there, and where it went:
 
 | What the data showed | What we did with it |
 |---|---|
-| All 322 purchases were approved, and 22 had a reason to be stopped. Only 7 of those broke a rule the company had marked as "block" | The app decides before payment. It rejects only for something the company already set up, and alerts on the rest |
+| All 322 purchases were approved, and 22 had a reason to be stopped. Only 7 of those broke a rule the company had marked as "block" | The app decides before payment. It rejects 18 of the 22, for something the company already set up. The other 4 pass with an alert: 2 with the wrong fuel and 2 on a card with no valid assignment |
 | 200 of 310 purchases were made at stations with no negotiated price in force | The driver sees the negotiated price before paying |
 | 386.1 liters were missing from the company's own tank in Joinville, with a tolerance of 60 | The Dashboard warns about it, without calling it a theft: there is only one measurement |
 | 386 of 954 contracted vehicles didn't fuel in the latest week | Left out of the app. A view for Clara's internal team is a possible next step |
