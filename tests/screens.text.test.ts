@@ -1,0 +1,60 @@
+import { expect, test } from 'vitest'
+import type { PapersReason, State, VehicleReason } from '../src/closing/labels'
+import i18n from '../src/i18n'
+import es from '../src/i18n/es.json'
+import { dateRange, day, hour, money, number, parseNumber, percent } from '../src/lib/format'
+import type { FindingCode } from '../src/rules/decide'
+import { CASES } from '../src/rules/demo-cases'
+import type { RuleCode } from '../src/rules/overview'
+
+/** If a new code is added to the rules and not here, the type check fails. */
+const all = <T extends string>(codes: Record<T, true>) => Object.keys(codes) as T[]
+
+const FINDINGS = all<FindingCode>({
+  'card-limit': true, 'blocked-site': true, 'fillups-per-day': true, 'tank-liters': true, category: true,
+  'card-blocked': true, 'vehicle-retired': true, distance: true, 'hours-between': true, 'high-amount': true,
+  efficiency: true, fuel: true, assignment: true, odometer: true, 'no-request': true, 'late-request': true,
+})
+const RULES = all<RuleCode>({
+  'card-limit': true, 'blocked-site': true, 'fillups-per-day': true, 'tank-liters': true, category: true,
+  'card-blocked': true, 'vehicle-retired': true, distance: true, 'hours-between': true, 'high-amount': true,
+  efficiency: true, fuel: true, assignment: true, odometer: true, price: true, 'tank-tolerance': true,
+})
+const PAPERS = all<PapersReason>({ amount: true, 'repeated-invoice': true, shop: true, 'no-charge': true, 'no-documents': true })
+const VEHICLE = all<VehicleReason>({ 'no-request': true, plate: true, retired: true, assignment: true, fuel: true })
+const STATES = all<State>({ review: true, waiting: true, ready: true, void: true })
+
+test('every code the rules can return has its words', () => {
+  const keys = [
+    ...FINDINGS.flatMap((c) => [`finding.${c}.title`, `finding.${c}.text`]),
+    ...['card-blocked', 'vehicle-retired'].map((c) => `finding.${c}.textSince`),
+    ...Object.keys(es.reject).flatMap((c) => [`reject.${c}.why`, `reject.${c}.do`]),
+    ...RULES.map((c) => `rules.name.${c}`),
+    ...[...PAPERS, ...VEHICLE].map((c) => `reason.${c}`),
+    ...STATES.map((c) => `state.${c}`),
+    ...CASES.map((c) => `driver.case.${c}`),
+  ]
+  expect(keys.filter((k) => !i18n.exists(k))).toEqual([])
+})
+
+test('every rule that can reject a request tells the driver why and what to do', () => {
+  const never = ['fuel', 'assignment', 'odometer', 'no-request', 'late-request']
+  expect(Object.keys(es.reject).sort()).toEqual(FINDINGS.filter((c) => !never.includes(c)).sort())
+})
+
+test('amounts, numbers and dates are written the way they are read in Spanish', () => {
+  expect(money(277165.74)).toBe('R$ 277.165,74')
+  expect(money(-39.76)).toBe('−R$ 39,76')
+  expect(money(1240)).toBe('R$ 1.240,00')
+  expect(number(56.64)).toBe('56,64')
+  expect(percent(0.937)).toBe('93,7%')
+  expect(day('2026-03-02T23:30:00-03:00')).toBe('2/3')
+  expect(hour('2026-03-02T23:30:00-03:00')).toBe('23:30')
+  expect(dateRange('2026-03-02', '2026-03-15')).toBe('del 2 al 15 de marzo de 2026')
+})
+
+test('understands the numbers a person types', () => {
+  const typed = { '1.234,50': 1234.5, '1234.5': 1234.5, '56,64': 56.64, '1.500': 1500, '23.500': 23500, ' 200 ': 200, '0,5': 0.5 }
+  for (const [text, value] of Object.entries(typed)) expect(parseNumber(text), text).toBe(value)
+  for (const text of ['', 'abc', '-5', '1,2,3', '12 litros', 'NaN']) expect(parseNumber(text), text).toBeNull()
+})
