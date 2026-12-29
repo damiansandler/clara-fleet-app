@@ -108,3 +108,9 @@ test('in English the dot marks the decimals, and a number already typed keeps it
   for (const [text, value] of Object.entries(typed)) expect(parseNumber(text, 'en'), text).toBe(value)
   expect(parseNumber('123.456', 'es')).toBe(123456)
 })
+
+test('the Spanish texts say "tú", which is also read in Mexico', () => {
+  const words = /(?<![\p{L}])(vos|sos|acá|\p{L}*(?:[^aeiou\W]ás|[^aeiou\W]és|ís|[^aeiou\W]á))(?![\p{L}])/giu
+  const fine = ['más', 'después', 'está', 'atrás', 'país', 'además', 'pasará']
+  expect(texts(es).flatMap(([, v]) => v.match(words) ?? []).filter((w) => !fine.includes(w.toLowerCase()))).toEqual([])
+})

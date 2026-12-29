@@ -14,7 +14,7 @@ The app is in Spanish, English and Portuguese. It opens in Spanish and remembers
 
 The names below are the ones in Spanish. The language is changed at the top right.
 
-1. **Sign in as Driver** (tap a name under "Entrar como Conductor"). Under "Qué probar acá", choose "Una estación bloqueada" and send the request. The app rejects it and says why. Tap "Pedir autorización" and choose a reason.
+1. **Sign in as Driver** (tap a name under "Entrar como Conductor"). Under "Qué probar aquí", choose "Una estación bloqueada" and send the request. The app rejects it and says why. Tap "Pedir autorización" and choose a reason.
 2. **Switch to Admin** with "Rol", in the strip at the top. The request comes first on the Dashboard. Authorize it, or don't, with a reason.
 3. **Go back to the same driver.** The answer is under "Tus pedidos". Send the same case again: it is rejected again, because the authorization was for one request.
 4. **Resolve a purchase.** As Admin, open OP010250 in "Cargas" and answer the question about its vehicle.
