@@ -1,4 +1,4 @@
-# 0b. Deep Research for go-to-market, with ChatGPT
+# 6. Deep Research for go-to-market, with ChatGPT
 
 Two research projects for the go-to-market plan, not for the app.
 

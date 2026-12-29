@@ -1,6 +1,6 @@
-# 6. Go-to-market presentation
+# 7. Go-to-market presentation
 
-The prompts for the market research are in [00b-deep-research.md](00b-deep-research.md). These are the ones for Claude, to build the [presentation](https://clara-fleet.up.railway.app/case/go-to-market/).
+The prompts for the market research are in [06-deep-research.md](06-deep-research.md). These are the ones for Claude, to build the [presentation](https://clara-fleet.up.railway.app/case/go-to-market/).
 
 ### Start with what we had
 Asks for a structure and a first draft in Clara's style, and says the research should inform my decisions, not make them. The original goes on with an outline of both researches.

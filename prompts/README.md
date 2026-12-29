@@ -5,15 +5,15 @@ The main prompts behind this case, by stage, quoted in Spanish as they were writ
 | Stage | Prompts |
 |---|---|
 | First look at the data, with ChatGPT | [00-chatgpt.md](00-chatgpt.md) |
-| Deep Research for go-to-market, with ChatGPT | [00b-deep-research.md](00b-deep-research.md) |
 | Understanding the data | [01-discovery.md](01-discovery.md) |
 | Defining the product | [02-prd.md](02-prd.md) |
 | Clickable mockup | [03-boceto.md](03-boceto.md) |
 | First version of the app | [04-v1.md](04-v1.md) |
 | Second version of the app | [05-v2.md](05-v2.md) |
-| Go-to-market presentation | [06-go-to-market.md](06-go-to-market.md) |
-| Card flow | [07-diagrama-tarjeta.md](07-diagrama-tarjeta.md) |
-| Website and case page | [08-sitio.md](08-sitio.md) |
+| Deep Research for go-to-market, with ChatGPT | [06-deep-research.md](06-deep-research.md) |
+| Go-to-market presentation | [07-go-to-market.md](07-go-to-market.md) |
+| Card flow | [08-diagrama-tarjeta.md](08-diagrama-tarjeta.md) |
+| Website and case page | [09-sitio.md](09-sitio.md) |
 
 ## What didn't work, and what we learned
 
@@ -25,4 +25,4 @@ The main prompts behind this case, by stage, quoted in Spanish as they were writ
 | [A PRD that was too long](02-prd.md#a-prd-that-was-too-long) | Whoever builds needs more detail than whoever reads |
 | [A list with two rows of filters](03-boceto.md#the-confusing-list-of-fill-ups) | If a screen needs explaining, the screen is wrong |
 | ["Payment authorized" in green next to a problem](03-boceto.md#payment-authorized-next-to-a-problem) | Say what happened, not the state of the system |
-| [A calculation with revenue that doesn't exist in Mexico](06-go-to-market.md#finish-it-with-the-second-research) | Check each number at its source before building on it |
+| [A calculation with revenue that doesn't exist in Mexico](07-go-to-market.md#finish-it-with-the-second-research) | Check each number at its source before building on it |
