@@ -1,0 +1,4 @@
+fleet_id,fleet_name,legal_entity,tax_id,cost_center,segment,signed_on,eligible_vehicles,credit_limit_brl,guarantee,region
+NORTE,Reparto Norte,Pampa Logística SA,1,CC-1,light,2027-01-02,20,1000,none,x
+SUR-9,Larga distancia Sur,Pampa Logística SA,1,CC-2,heavy,2027-01-02,30,1000,none,x
+VACIA,Sin arrancar,Otra Razón Ltda,2,CC-3,light,2027-01-02,5,1000,none,x

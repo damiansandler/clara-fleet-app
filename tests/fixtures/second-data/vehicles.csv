@@ -1,0 +1,6 @@
+plate,vehicle_id,fleet_id,model,fuel_type,tank_liters,expected_km_per_l,opening_odometer_km,status,retired_on
+AAA-111,CAM1,NORTE,Box truck,gasoline,80,8,1000,active,
+BBB222,CAM2,NORTE,Box truck,gasoline,80,8,5000,active,
+CCC333,TRK1,SUR-9,Long haul 40t,diesel_s10,600,2,200000,active,
+DDD444,TRK2,SUR-9,Long haul 40t,diesel_s10,600,2,300000,retired,2027-05-11
+EEE555,TRK3,SUR-9,Long haul 40t,diesel_s10,seiscientos,2,300000,active,

@@ -76,13 +76,15 @@ export function drivers(model: Model) {
   return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id))
 }
 
-/** Stations that sell that fuel. The ones in the cities where the fleet already works come first. */
-export function stationsFor(model: Model, fleetId: string, fuel: string) {
-  const known = new Set<string>()
-  for (const p of model.purchases) if (p.op.fleetId === fleetId) known.add(p.op.siteId)
-  for (const p of model.data.policies) if (p.fleetId === fleetId && p.rule === 'blocked_site') known.add(p.value)
-  const cities = new Set([...known].map((id) => model.look.sites.get(id)?.city).filter(Boolean))
+/** Stations that sell that fuel. First, the cities where the card was already used or, if it's new, its fleet's. */
+export function stationsFor(model: Model, cardId: string, fuel: string) {
   const selling = model.data.sites.filter((s) => s.type !== 'tank' && s.prices.some((p) => p.fuel === fuel))
-  const near = selling.filter((s) => cities.has(s.city) || known.has(s.id))
-  return { near: near.length ? near : selling, rest: near.length ? selling.filter((s) => !near.includes(s)) : [] }
+  const fleetId = model.look.cards.get(cardId)?.fleetId
+  const citiesOf = (test: (p: Model['purchases'][number]) => boolean) =>
+    new Set(model.purchases.filter(test).map((p) => model.look.sites.get(p.op.siteId)?.city))
+  const inCities = (cities: Set<string | undefined>) => selling.filter((s) => cities.has(s.city))
+
+  let near = inCities(citiesOf((p) => p.op.cardId === cardId))
+  if (!near.length) near = inCities(citiesOf((p) => p.op.fleetId === fleetId))
+  return near.length ? { near, rest: selling.filter((s) => !near.includes(s)) } : { near: selling, rest: [] }
 }

@@ -1,0 +1,9 @@
+policy_id,fleet_id,rule,value,unit,action,valid_from,valid_to
+a,NORTE,max_liters_pct_of_tank,50,percent,block,2027-01-01,
+b,NORTE,max_fillups_per_day,1,,review,2027-01-01,
+c,SUR-9,min_hours_between_fillups,10,hours,block,2027-01-01,
+d,SUR-9,max_station_distance_km,20,km,review,2027-01-01,
+e,SUR-9,max_signal_age_min,30,minutes,parameter,2027-01-01,
+f,SUR-9,blocked_site,E2,site_id,review,2027-01-01,2027-05-10
+g,SUR-9,blocked_site,E2,site_id,block,2027-05-11,
+h,SUR-9,weekend_fueling,0,,block,2027-01-01,

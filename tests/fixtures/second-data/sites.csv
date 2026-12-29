@@ -1,0 +1,4 @@
+site_id,site_name,type,city,lat,lon,merchant_category,fuel_type,list_price_brl,agreed_price_brl,agreed_from,agreed_to,tank_capacity_l,opening_liters
+E1,Estación Uno,station,Monterrey,25.0,-100.0,fuel,gasoline,5,4.5,2027-05-01,2027-05-11,,
+E1,Estación Uno,station,Monterrey,25.0,-100.0,fuel,diesel_s10,6,5,2027-05-01,2027-12-31,,
+E2,Estación Dos,station,Puebla,19.0,-98.0,fuel,diesel_s10,6,,,,,
