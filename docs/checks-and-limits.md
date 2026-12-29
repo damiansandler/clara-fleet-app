@@ -2,7 +2,7 @@
 
 ## How the numbers were checked
 
-- The 322 fill-ups of the case give the results worked out in the [PRD](04_PRD_MVP_Clara_Fleet.md#apéndice-e-criterios-de-aceptación): 269 approved, 35 with an alert and 18 rejected.
+- The 322 fill-ups of the case give the results worked out in the [PRD](04_PRD_MVP_Clara_Fleet.md#apéndice-f-criterios-de-aceptación): 269 approved, 35 with an alert and 18 rejected.
 - Answering every fill-up in doubt leaves 311 ready, 9 waiting for a document and 2 cancelled. The entries of each one add up to zero and match what was charged.
 - A second folder, with other fleets, dates, rules and time offset, gives results worked out by hand. No fleet, date or fill-up of the case is written into the code.
 - With six times the data (546 vehicles and 36,954 events), it reads and calculates everything in about half a second on the machine where it was built.
