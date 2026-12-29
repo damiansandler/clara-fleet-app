@@ -1,7 +1,7 @@
 # 3. Clickable mockup
 
 **Input:** the [PRD](https://clara-fleet.up.railway.app/case/prd/), the design guide and the case data.
-**Output:** an approved mockup, and changes that went back into the PRD, such as exceptions and a Rules section.
+**Output:** an approved [mockup](https://clara-fleet.up.railway.app/case/mockup/), and changes that went back into the PRD, such as exceptions and a Rules section.
 
 ### A prototype of the first version, before any code
 Asks whether a visual prototype is worth the effort before building. The app didn't start until the mockup was approved.
