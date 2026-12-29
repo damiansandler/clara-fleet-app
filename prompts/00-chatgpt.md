@@ -127,7 +127,7 @@ nuestra propia estrategia de Go-to-Market.
 **Qué cambiamos:** se corrigieron, y lo que no se pudo verificar quedó afuera.
 
 ### Segunda: precio, costos y lanzamiento
-Salió de un ida y vuelta. Damian hizo una pregunta sobre lo que faltaba y ChatGPT recomendó cerrar la primera etapa y hacer otra investigación, sobre el modelo de negocio. También aclaró dos cosas:
+Salió de un ida y vuelta. A partir de una pregunta de Damian, ChatGPT recomendó cerrar la primera etapa y hacer otra investigación, sobre el modelo de negocio. También aclaró dos cosas:
 
 - La investigación tenía que dar evidencia para decidir, no tomar las decisiones.
 - Algunos datos de Clara no son públicos, como lo que le cuesta el dinero que presta o conseguir un cliente. Ahí había que trabajar con supuestos a la vista y probar distintos valores, sin presentarlos como hechos.
