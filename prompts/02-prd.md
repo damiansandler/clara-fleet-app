@@ -14,15 +14,6 @@ Asks for a recommendation from four sources: the data analysis, my conclusions, 
 
 **Result:** the [PRD](https://clara-fleet.up.railway.app/case/prd/), with a summary of the case at the start and the findings in an appendix. The next prompts are the ones that corrected it.
 
-### Is a panel for Clara out of scope?
-The first proposal for the product included an internal panel for Clara. This prompt questions it.
-
-**Prompt:**
-> espera, un panel para Clara se escapa del scope?
-
-**Why it mattered:** the case asks for an app that the company with the fleet would choose. A panel for Clara would have taken effort away from the nine points in the brief.
-**Decision:** it stayed out of the product.
-
 ### Two roles, or three?
 Proposes Admin and Driver, and asks whether Finance needs its own role.
 

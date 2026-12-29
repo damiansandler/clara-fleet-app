@@ -3,33 +3,34 @@
 The prompts for the market research are in [05-deep-research.md](05-deep-research.md). These are the ones to build the [presentation](https://clara-fleet.up.railway.app/case/go-to-market/).
 
 ### Start the presentation with the first research
-Asks for the structure and a first draft. The brief says which questions the presentation has to answer, and what the first research still leaves open.
+Asks for the structure and a first draft, based on [Deep Research 1](05-deep-research.md#deep-research-1-why-would-a-customer-switch-and-why-not): the market, the customers and the competitors.
 
 **Prompt:** (excerpt)
 > […] anda pensando el formato, estructura de la ppt, y comenzalo con lo que tengas […]
 >
+> Uno de los entregables es una propuesta de Go-to-Market de máximo 10 slides que debe responder seis preguntas: […]
+>
+> Investigación 1 — Clara Fleet: Market & Go-to-Market Discovery
+>
 > […]
 >
-> Uno de los entregables es una propuesta de Go-to-Market de máximo 10 slides que debe responder seis preguntas: […]
+> El objetivo fue entender el mercado, los clientes, la competencia y el posicionamiento actual de Clara antes de tomar decisiones estratégicas.
+>
+> […]
 >
 > Los principales gaps son:
 >
-> - Market sizing cuantificado por país y segmento.
-> - Gasto promedio de combustible por vehículo.
-> - Volumen transaccional potencial (TPV).
+> - […]
 > - Pricing y willingness to pay.
 > - Unit economics.
 > - Rentabilidad del negocio para Clara.
 > - ROI cuantificado para el cliente.
-> - Estrategia de adquisición comercial.
-> - Costos y tiempos de implementación.
-> - Roadmap de lanzamiento de 90 días.
-> - Definición y justificación de la métrica principal de éxito.
+> - […]
 
-**Result:** a first draft of ten slides, with the gaps marked instead of filled with guesses.
+**Result:** a first draft of ten slides, with the figures still missing marked instead of guessed.
 
 ### Update it with the second research, and make it one story
-Shares the second research to complete the draft. Then asks for a review of the content, the structure and the questions it has to answer.
+Shares [Deep Research 2](05-deep-research.md#deep-research-2-what-the-first-one-couldnt-answer) to complete the draft. Then asks for a review of the content, the structure and the questions it has to answer.
 
 **Prompts:**
 > te paso […] la 2da investigacion para la ppt de go to market asi la terminas?
