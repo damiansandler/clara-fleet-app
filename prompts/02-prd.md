@@ -62,3 +62,11 @@
 > actualiza el PRD, suma el recorrido, tmb propone una primera version para que salga hoy, y luego mañana voy sumando mas cosas, se te ocurre un plan incremental?
 
 **Resultado:** sirvió. La primera versión es chica pero completa: subir datos, pedir una carga y entender la decisión.
+
+### Un PRD demasiado largo
+**Pedido:** (extracto)
+> es un monton, tiene muchas secciones demasiado detallado, como el historial de cambios, el recorrido de las pantallas, entregas de la consigna. Es un PRD para un agente de AI creo pero no para un humano. Estaba pensando en hacer dos versiones una mas amigable reducida y otra mas larga, pero tal vez para no mabejar dos versiones, podemos tener una sola, y todo lo relevante primero, y en Apendice todo lo que sobra
+
+**Resultado:** falló la versión larga.
+**Qué pasó:** servía para construir, pero nadie la iba a leer entera.
+**Qué cambiamos:** siete secciones para leer y el detalle en apéndices. Las decisiones de producto, que estaban en otro archivo, pasaron a ser el primero. Después se sumó un resumen del caso y una tabla con dónde está resuelto cada punto.
