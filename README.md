@@ -12,7 +12,7 @@ Drivers know whether they can fuel before they pay. The fleet manager sets the r
 
 ## The main finding
 
-**The company's current system approved all 322 fill-ups in the sample. This app would have rejected 18 of them before payment, worth R$ 16,502.76.** Seven broke rules the company itself had marked as "block". The other 11 went against something it had already set up, such as a card limit or a blocked card.
+**The company's current system approved all 322 fill-ups in the sample. This app would have rejected 18 of them before payment, worth R$ 16,502.76.** Seven broke rules the company itself had marked as "block". The other 11 went against something it had already set up, such as a card limit or a blocked card. Another 4 would have passed with an alert, because of the fuel or the card assignment.
 
 *Sample of five fleets, March 2 to 15, 2026. The files don't say whether someone had approved an exception.*
 
@@ -31,26 +31,27 @@ What you do stays in your browser. Nobody else sees it.
 
 ![A driver's request, rejected before paying, with the reason and what to do](docs/images/driver-rejected.png)
 
-## How we got to the product
+## How it was built
 
-Before the app, we built a [data explorer](https://claude.ai/artifact/MPTYr3kC13ef9SgnCNgJQh) to understand the case. It is a working tool, not part of the product, and it keeps what the data show apart from our hypotheses. It opens in Spanish and can be switched to English. We used it to:
+I decided the product. Claude proposed options and wrote the code and its tests. Each one has its [prompts](prompts/README.md), including the ones that failed (in Spanish).
 
-- **Understand the data we were given:** the eight files, how they connect, and every table.
-- **Understand the product and the business:** what each user needs, what the terms mean, and what the files don't say.
-- **Look for product opportunities** for the fleet manager, the driver, the company's finance team and Clara's internal team.
+1. **[Discovery](prompts/01-discovery.md).** A [data explorer](https://claude.ai/artifact/MPTYr3kC13ef9SgnCNgJQh) to understand the files, the product and the business, and to find opportunities for the fleet manager, the driver, finance and Clara's internal team. It is a working tool that keeps facts apart from hypotheses. It opens in Spanish and can be switched to English.
+2. **[Requirements](prompts/02-prd.md).** The [product requirements](docs/04_PRD_MVP_Clara_Fleet.md), checked against the brief point by point.
+3. **[Clickable mockup](prompts/03-boceto.md).** Five screens without calculations, to settle the design before writing code.
+4. **[First version](prompts/04-v1.md).** Request a fill-up, decide it and see the spending.
+5. **[Second version](prompts/05-v2.md).** Exceptions, answers to fill-ups in doubt, closing, rules and three languages.
 
-![Data explorer: how the files connect](docs/images/discovery-map.png)
+| The files, in the data explorer | One finding, with its hypothesis and opportunity |
+|:---:|:---:|
+| <img src="docs/images/discovery-map.png" width="420" alt="Map of how the eight files connect"> | <img src="docs/images/discovery-finding.png" width="420" alt="Finding: the current system approved fill-ups that had reasons to be stopped"> |
 
-What we saw there, and where it went:
+Besides the main finding, what we saw in the data and where it went:
 
 | What the data showed | What we did with it |
 |---|---|
-| 22 of the 322 approved fill-ups had a reason to be stopped | The app decides before payment. It rejects 18. The other 4 pass with an alert: 2 with the wrong fuel and 2 on a card with no valid assignment |
 | 200 of 310 fill-ups were made at stations with no negotiated price in force | The driver sees the negotiated price before paying |
 | 386.1 liters were missing from the company's own tank in Joinville, with a tolerance of 60 | The Dashboard warns about it, without calling it a theft: there is only one measurement |
 | 386 of 954 contracted vehicles didn't fuel in the latest week | Left out of the app. A view for Clara's internal team is a possible next step |
-
-![One finding, with the data, the hypothesis and the product opportunity](docs/images/discovery-finding.png)
 
 ## Decisions worth reading
 
@@ -60,30 +61,25 @@ What we saw there, and where it went:
 | Reject only for something the company already set up | A driver shouldn't be left without fuel because of a rule nobody asked for |
 | Two labels per fill-up, papers and vehicle | The amounts can match and still leave the wrong vehicle paying |
 | An exception is for one request | The limit and the rules stay the same, so the next request is checked again |
-| The main screen says what needs to be done | Pending work first, spending second |
 | No database | The case doesn't ask for one. Uploaded data never leaves the browser |
 
 All of them, with the options we turned down: [Product decisions](docs/07_Decisiones_de_producto.md) (in Spanish).
 
-## What is real and what is simulated
+## Features
 
-| Real | Simulated | Not in this version |
+| Feature | What it does | Real or simulated |
 |---|---|---|
-| The decision on each request, with the rules in the files | The card network's response | Cost per vehicle and driver, and the fuel tanks section |
-| Matching the charge, the receipt and the invoice | Signing in, which has no password | Accountant role and exporting the list of fill-ups |
-| Spending, prices and vehicles, by date and fleet | The connection to the accounting system. The file is real and its account codes are samples | Voice and message requests, offline use |
-| Resolving fill-ups, journal entries, changing rules, authorizing once | The manager's phone alert. In the demo you switch roles | |
-| Reading any folder with the same files | | |
+| **Request a fill-up** | The driver sees each station's price and gets an answer, with the reason | Real decision, simulated payment |
+| **Ask for an exception** | The manager authorizes one request, or says no, with a reason | Real. The alert on the manager's phone is simulated |
+| **Dashboard** | What needs attention, then spending, prices and vehicles, by date and fleet | Real |
+| **Fill-ups** | Each one step by step, with a question if something doesn't match | Real |
+| **Closing** | What is ready, what is missing, and a file with the journal entries | Real file, sample account codes. The connection to an accounting system is simulated |
+| **Fleet** | Vehicles, drivers, cards and stations. Card limits can be changed | Real |
+| **Rules** | Change a rule for one fleet or several. Earlier decisions don't change | Real |
+| **Upload data** | Any folder with the same files. It says if something is missing | Real |
+| **Sign in** | Choose the manager or a driver | Simulated, without a password |
 
-## Good to know when you try it
-
-- Changes stay in one browser. A phone and a computer don't share requests.
-- New requests carry the date the data ends, March 15, 2026, not today's.
-- The vehicle and driver of a fill-up are the ones the driver declares.
-- An alert is a sign to look closer, not proof of fraud.
-- The app is in English, Spanish and Portuguese. The translations haven't been read by a native speaker.
-
-The rest of the limits, and how the numbers were checked: [Checks and limits](docs/checks-and-limits.md).
+**Not in this version:** cost per vehicle and driver, the fuel tanks section, an accountant role, exporting the list of fill-ups, voice and message requests, and offline use. The [proposed plan](docs/04_PRD_MVP_Clara_Fleet.md#10-plan-por-versiones) is in section 10 of the product requirements.
 
 ## Where everything is
 
@@ -91,18 +87,44 @@ The rest of the limits, and how the numbers were checked: [Checks and limits](do
 |---|---|
 | Prototype | [Open the app](https://clara-fleet-app.up.railway.app/?lang=en), or [run it on your computer](#run-it-on-your-computer) |
 | Website that presents it | [clara-fleet.up.railway.app](https://clara-fleet.up.railway.app) |
-| Data explorer from discovery | [Open it](https://claude.ai/artifact/MPTYr3kC13ef9SgnCNgJQh) |
 | Prompts, including the ones that failed | [prompts/](prompts/README.md) (in Spanish) |
 | Product requirements, with the plan for the next versions | [docs/04](docs/04_PRD_MVP_Clara_Fleet.md) (in Spanish) |
 | Product decisions | [docs/07](docs/07_Decisiones_de_producto.md) (in Spanish) |
 | Design guide and current colors | [docs/05](docs/05_Guia_de_diseno_Clara.md) and [docs/06](docs/06_Estilo_azul_variables.md) (in Spanish) |
-| Rules: approve, alert or reject | [src/rules/](src/rules/) |
-| Papers and vehicle labels, answers and journal entries | [src/closing/](src/closing/) |
-| Reading and checking the files | [src/data/](src/data/) |
-| Spending, prices and fuel tanks | [src/metrics/](src/metrics/) |
-| Screens, and their texts in three languages | [src/screens/](src/screens/) and [src/i18n/](src/i18n/) |
-| Tests | [tests/](tests/) |
-| The files of the case, unmodified | [public/sample-data/](public/sample-data/) |
+
+And the code:
+
+| Folder | What's in it |
+|---|---|
+| [src/rules/](src/rules/) | Approve, alert or reject, and exceptions |
+| [src/closing/](src/closing/) | Papers and vehicle labels, answers and journal entries |
+| [src/data/](src/data/) | Reading, checking and saving the files |
+| [src/metrics/](src/metrics/) | Spending, prices and fuel tanks |
+| [src/screens/](src/screens/) and [src/i18n/](src/i18n/) | Screens, and their texts in three languages |
+| [tests/](tests/) | Named after what they test: `rules.*`, `closing.*`, `data.*` |
+| [public/sample-data/](public/sample-data/) | The files of the case, unmodified |
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[Driver's request] --> B{Rules}
+  B -->|Breaks a blocking rule| C[Rejected, with the reason]
+  C -->|Manager authorizes once| D
+  B -->|Something to look at| D[Can pay]
+  B -->|All good| D
+  D --> E[Charge, receipt and invoice]
+  E --> F{Do they match, and is the vehicle clear?}
+  F -->|Yes| G[Journal entry]
+  F -->|No| H[A question for the manager]
+  H --> G
+```
+
+- **Before paying,** the request is compared with the card, the vehicle, the station and the fleet's rules in force at that moment. An alert doesn't stop the driver.
+- **After paying,** each fill-up gets two labels. Papers: do the charge, the receipt and the invoice say the same? Vehicle: is it clear which one fueled?
+- **To the books** goes only what matches or what a person resolved. The entries of each fill-up add up to zero.
+
+New requests stop at the answer, because the card network is simulated. What comes after paying is shown with the 322 fill-ups of the case.
 
 ## Run it on your computer
 
@@ -114,3 +136,13 @@ npm run dev             # starts the app
 npm test                # runs the tests
 npm run build:one-file  # makes dist-single/clara-fleet.html, which opens with a double click
 ```
+
+## Known limits
+
+- Changes stay in one browser. A phone and a computer don't share requests.
+- New requests carry the date the data ends, March 15, 2026, not today's.
+- The vehicle and driver of a fill-up are the ones the driver declares.
+- An alert is a sign to look closer, not proof of fraud.
+- The app is in English, Spanish and Portuguese. The translations haven't been read by a native speaker.
+
+The rest of them, and how the numbers were checked: [Checks and limits](docs/checks-and-limits.md).
