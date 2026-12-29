@@ -45,7 +45,7 @@ Asks for the pros and cons of using only Claude, with no framework.
 > y no usar nada? y usarte solo a ti? que pro y cons tiene para esto?
 
 **Result:** it changed the recommendation.
-**What happened:** Claude had suggested an agent framework. Asked about using none, it found that better for this case.
+**What happened:** the first recommendation was an agent framework. Compared with using none, the simpler option was better for this case.
 **What we changed:** only Claude, with a short `CLAUDE.md`.
 
 ### A second opinion on the PRD

@@ -67,4 +67,4 @@ Asks how a receipt differs from an invoice, and for a tooltip that explains each
 
 > dejalo pone un tooltip que explique que es cada uno en brasil
 
-**Result:** worked. Claude wanted to hide that card when everything matched. It stayed, with help next to each word.
+**Result:** worked. The card is always there, with help next to each word.
