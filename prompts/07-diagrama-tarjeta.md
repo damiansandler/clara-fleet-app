@@ -1,23 +1,27 @@
-# 7. El flujo de la tarjeta
+# 7. Card flow
 
-Los pedidos a Claude para armar el [flujo de la tarjeta](https://clara-fleet.up.railway.app/case/card-diagram/). "[…]" marca lo que se sacó.
+The prompts for Claude to build the [card flow](https://clara-fleet.up.railway.app/case/card-diagram/).
 
-### Que sea interactivo
-**Pedidos:**
+### Make it interactive
+Asks for the diagram of the case, and whether an interactive one with movement would be better.
+
+**Prompts:**
 > y te pido algo mas, me piden esto:
 >
 > […] vos podrias hacer ese diagrama?
 
 > y no seria mejor un artifact interactivo que se mueva?
 
-**Con qué se construyó:** los datos del caso y fuentes públicas sobre cómo funcionan las tarjetas. La página marca como supuesto lo que los datos no traen: el *settlement* y el pago de la empresa.
+**What it was built from:** the data of the case and public sources on how cards work. The page marks as assumed what the data doesn't include: settlement and the company's repayment.
 
-**Resultado:** sirvió. Se puede seguir una carga real de los datos, aprobada, rechazada o anulada.
-**Qué pasó:** antes de dibujar, Claude comprobó con los datos los números que ya se habían calculado y encontró un error. Los cobros que llegaron dos veces son 5, no 3: dos se repetían con el mismo número de evento.
-**Qué cambiamos:** se corrigió el número. También se sumó un paso antes de la autorización, porque 7 de los 18 rechazos necesitan el pedido del conductor.
+**Result:** worked. You can follow a real fill-up from the data, approved, declined or cancelled.
+**What happened:** before drawing, Claude checked the numbers we already had against the data and found a mistake. The charges that arrived twice are 5, not 3: two repeated the same event number.
+**What we changed:** we corrected the number. We also added a step before authorization, because 7 of the 18 rejections need the driver's request.
 
-### Un fondo difícil de leer y un título raro
-**Pedido:** (con dos capturas)
+### A background that was hard to read, and an odd title
+Asks for lighter tones, a title that says what the page is, and an intro that connects the charts with the flow. It came with two screenshots.
+
+**Prompt:**
 > me parece que en flujo de tarjeta el fondo azul tan oscuro lo hace dificil de leer, capaz algo mas en estos tonos? No se que opinas?
 >
 > y lo otro el titulo es raro: "Authorization is the only moment Clara can say no"
@@ -28,6 +32,6 @@ Los pedidos a Claude para armar el [flujo de la tarjeta](https://clara-fleet.up.
 >
 > Si es relevante, hace como un enganche, una intro para conectarlo
 
-**Resultado:** fallaron tres cosas de la primera versión.
-**Qué pasó:** el fondo cansaba, el título era una conclusión y no decía qué se estaba viendo, y dos gráficos aparecían debajo sin explicar por qué.
-**Qué cambiamos:** fondo claro y un título que describe la página. No dice solo "autorización", porque el flujo tiene más pasos. Una intro une los gráficos con el flujo, y cada uno lleva el nombre de su paso.
+**Result:** failed on three things in the first version.
+**What happened:** the background was tiring, the title was a conclusion that didn't say what you were looking at, and two charts appeared below without explaining why.
+**What we changed:** a light background and a title that describes the page. It doesn't say only "authorization", because the flow has more steps. An intro connects the charts with the flow, and each one carries the name of its step.
