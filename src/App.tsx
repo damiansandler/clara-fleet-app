@@ -6,8 +6,10 @@ import type { User } from './components/people'
 import { TopBar } from './components/TopBar'
 import { Button } from './components/ui'
 import { go, useRoute } from './lib/router'
+import { Closing } from './screens/admin/Closing'
 import { Dashboard } from './screens/admin/Dashboard'
 import { Detail } from './screens/admin/Detail'
+import { Fleet } from './screens/admin/Fleet'
 import { Purchases } from './screens/admin/Purchases'
 import { Rules } from './screens/admin/Rules'
 import { Driver } from './screens/Driver'
@@ -64,6 +66,8 @@ function Screens() {
   const screen = () => {
     if (user.role === 'admin') {
       if (section === 'cargas') return id ? <Detail key={id} id={id} /> : <Purchases />
+      if (section === 'cierre') return <Closing />
+      if (section === 'flota') return <Fleet show={query.get('ver') ?? ''} fleetId={query.get('flota') ?? ''} />
       if (section === 'reglas') {
         return <Rules fleetId={query.get('flota') ?? ''} rule={query.get('regla') ?? ''} from={query.get('carga') ?? ''} />
       }

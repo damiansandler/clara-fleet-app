@@ -7,14 +7,19 @@ import type { Model } from '@/data/model'
 import { cn } from '@/lib/cn'
 import { day, dayHour, list, longDate, money, moneyShort, number, word } from '@/lib/format'
 import { go, href } from '@/lib/router'
-import { fleetsWithRules, type RuleRow, rulesOf } from '@/rules/overview'
+import { changeKey, originalValue } from '@/rules/changes'
+import type { FindingCode } from '@/rules/decide'
+import { EXCEPTIONS } from '@/rules/exception'
+import { EDITABLE, fleetsWithRules, type RuleCode, type RuleRow, rulesOf } from '@/rules/overview'
+import { policiesOn } from '@/rules/policies'
 import { Layout } from './Layout'
 import { LimitDialog } from './LimitDialog'
+import { RuleDialog, showRuleValue } from './RuleDialog'
 
 export function Rules({ fleetId, rule, from }: { fleetId: string; rule: string; from: string }) {
   const { t } = useTranslation()
-  const { model, work, resetLimits } = useApp()
-  const [editing, setEditing] = useState(false)
+  const { model, original, work, resetLimits, setStations } = useApp()
+  const [editing, setEditing] = useState<RuleCode | null>(null)
   const fleets = fleetsWithRules(model)
   const fleet = fleets.find((f) => f.id === fleetId) ?? fleets[0]
 
@@ -33,6 +38,34 @@ export function Rules({ fleetId, rule, from }: { fleetId: string; rule: string; 
 
   const rows = rulesOf(model, fleet.id)
   const changed = model.data.cards.filter((c) => c.fleetId === fleet.id && c.id in work.limits)
+  const today = model.closing.slice(0, 10)
+  const files = original.data.policies
+  /** What the rule said in the files, if the Admin changed it */
+  const before = (code: RuleCode) => {
+    if (code === 'blocked-site') {
+      const touched = model.data.sites.some((s) => changeKey(fleet.id, s.id) in work.rules.sites)
+      if (!touched) return null
+      const sites = policiesOn(files, fleet.id, 'blocked_site', today)
+      return list(sites.map((p) => model.look.sites.get(p.value)?.name ?? p.value)) || t('rules.none')
+    }
+    const rules = EDITABLE[code] ?? []
+    if (!rules.some((r) => changeKey(fleet.id, r) in work.rules.values)) return null
+    return rules
+      .flatMap((r) => {
+        const value = originalValue(files, fleet.id, r, today)
+        return value == null ? [] : [showRuleValue(r, value)]
+      })
+      .join(' – ')
+  }
+  const resetStations = () =>
+    setStations(
+      [fleet.id],
+      Object.fromEntries(
+        model.data.sites
+          .filter((s) => changeKey(fleet.id, s.id) in work.rules.sites)
+          .map((s) => [s.id, policiesOn(files, fleet.id, 'blocked_site', today).some((p) => p.value === s.id)]),
+      ),
+    )
   const table = (action: RuleRow['action']) => (
     <section>
       <h2>{t(`rules.${action}`)}</h2>
@@ -42,6 +75,7 @@ export function Rules({ fleetId, rule, from }: { fleetId: string; rule: string; 
           <tr className="border-b text-left text-xs text-muted-foreground">
             <th className="w-[32%] p-3 font-semibold">{t('rules.rule')}</th>
             <th className="p-3 font-semibold">{t('rules.what')}</th>
+            {action === 'reject' && <th className="w-40 p-3 font-semibold">{t('rules.exception')}</th>}
             <th className="w-32 p-3">
               <span className="sr-only">{t('rules.change')}</span>
             </th>
@@ -52,6 +86,8 @@ export function Rules({ fleetId, rule, from }: { fleetId: string; rule: string; 
             .filter((r) => r.action === action)
             .map((r) => {
               const { what, note } = describe(t, r, model, fleet.id, work.limits)
+              const edited = before(r.code)
+              const canChange = r.code === 'card-limit' || r.code === 'blocked-site' || r.code in EDITABLE
               return (
                 <tr
                   key={r.code}
@@ -70,11 +106,33 @@ export function Rules({ fleetId, rule, from }: { fleetId: string; rule: string; 
                   </td>
                   <td>
                     {what}
-                    {note && <div className="text-[13px] text-subtle-foreground">{note}</div>}
+                    {edited != null ? (
+                      <div className="text-[13px] font-medium text-info">
+                        {t('rules.edited', { value: edited })}
+                        {r.code === 'blocked-site' && (
+                          <LinkButton className="ml-2" onClick={resetStations}>
+                            {t('ruleEdit.original')}
+                          </LinkButton>
+                        )}
+                      </div>
+                    ) : (
+                      note && <div className="text-[13px] text-subtle-foreground">{note}</div>
+                    )}
                   </td>
+                  {action === 'reject' && (
+                    <td>
+                      <span className="text-[13px] text-subtle-foreground md:hidden">{t('rules.exception')} </span>
+                      {t(EXCEPTIONS.includes(r.code as FindingCode) ? 'rules.yes' : 'rules.no')}
+                    </td>
+                  )}
                   <td className="md:text-right">
-                    {r.code === 'card-limit' && (
-                      <Button variant="secondary" size="small" aria-label={t('rules.changeLimit')} onClick={() => setEditing(true)}>
+                    {canChange && (
+                      <Button
+                        variant="secondary"
+                        size="small"
+                        aria-label={r.code === 'card-limit' ? t('rules.changeLimit') : t('rules.changeOf', { rule: t(`rules.name.${r.code}`) })}
+                        onClick={() => setEditing(r.code)}
+                      >
                         {t('rules.change')}
                       </Button>
                     )}
@@ -134,7 +192,8 @@ export function Rules({ fleetId, rule, from }: { fleetId: string; rule: string; 
         </Alert>
       )}
       <p className="text-subtle-foreground">{t('rules.footer', { date: longDate(model.closing) })}</p>
-      <LimitDialog fleetId={fleet.id} open={editing} onClose={() => setEditing(false)} />
+      <LimitDialog fleetId={fleet.id} open={editing === 'card-limit'} onClose={() => setEditing(null)} />
+      <RuleDialog code={editing === 'card-limit' ? null : editing} fleet={fleet} onClose={() => setEditing(null)} />
     </Layout>
   )
 }

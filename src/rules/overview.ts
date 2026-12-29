@@ -5,6 +5,16 @@ import { type Action, actionOf, numericRule, policiesOn } from './policies'
 
 export type RuleCode = Exclude<FindingCode, 'no-request' | 'late-request'> | 'price' | 'tank-tolerance'
 
+/** The names, in the files, of the rules that can be edited. Stations have their own form. */
+export const EDITABLE: Partial<Record<RuleCode, string[]>> = {
+  'fillups-per-day': ['max_fillups_per_day'],
+  'tank-liters': ['max_liters_pct_of_tank'],
+  distance: ['max_station_distance_km'],
+  'hours-between': ['min_hours_between_fillups'],
+  'high-amount': ['manager_approval_above_brl'],
+  efficiency: ['km_per_l_min_pct', 'km_per_l_max_pct'],
+}
+
 export interface RuleRow {
   code: RuleCode
   action: Action

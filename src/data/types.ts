@@ -4,6 +4,8 @@ export interface Fleet {
   id: string
   name: string
   legalEntity: string
+  /** Where its expenses are booked */
+  costCenter: string
 }
 
 export interface Vehicle {
@@ -55,6 +57,8 @@ export interface Site {
   city: string
   lat: number | null
   lon: number | null
+  /** For the company's own tanks: what was in them when the data starts */
+  openingLiters: number | null
   prices: FuelPrice[]
 }
 

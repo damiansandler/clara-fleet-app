@@ -1,6 +1,8 @@
 import type { Model } from '../data/model'
 import { inForceOn } from './assignments'
 import { type Decision, decide, type Previous } from './decide'
+import { canPay, type Reason } from './exception'
+import { numericRule } from './policies'
 
 /** A request made in the app. The decision is stored with the values it was made with. */
 export interface NewRequest {
@@ -15,9 +17,15 @@ export interface NewRequest {
   odometer: number | null
   fuel: string
   decision: Decision
+  /** There is a distance rule, but no recent location to check it with */
+  noLocation?: boolean
+  /** The driver asked for an authorization */
+  asked?: { reason: Reason; at: string }
+  /** What the Admin answered. It's for this request only. */
+  answer?: { granted: boolean; reason: Reason; at: string }
 }
 
-export type RequestForm = Omit<NewRequest, 'id' | 'at' | 'decision'>
+export type RequestForm = Omit<NewRequest, 'id' | 'at' | 'decision' | 'noLocation' | 'asked' | 'answer'>
 
 export function submitRequest(
   model: Model,
@@ -26,6 +34,7 @@ export function submitRequest(
   limits: Record<string, number>,
 ): NewRequest {
   const at = model.closing
+  const position = model.positions.lastKnown(form.vehicleId, at)
   const decision = decide(
     model.look,
     {
@@ -38,20 +47,24 @@ export function submitRequest(
     {
       limits,
       previous: knownPurchases(model, form.vehicleId, earlier),
-      position: model.positions.lastKnown(form.vehicleId, at),
+      position,
     },
   )
-  return { ...form, id: `${NEW}${earlier.length + 1}`, at, decision }
+  const fleetId = model.look.cards.get(form.cardId)?.fleetId ?? ''
+  const rule = (name: string) => numericRule(model.look.data.policies, fleetId, name, at.slice(0, 10))?.value
+  const minutes = position ? (Date.parse(at) - Date.parse(position.at)) / 6e4 : Infinity
+  const noLocation = rule('max_station_distance_km') != null && (!position || minutes > (rule('max_signal_age_min') ?? Infinity))
+  return { ...form, id: `${NEW}${earlier.length + 1}`, at, decision, noLocation }
 }
 
 const NEW = 'NUEVO-'
 
-/** History first, then the approved requests of the demo. A rejected request never became a purchase. */
+/** History first, then the requests of the demo that could be paid. A rejected one never became a purchase. */
 function knownPurchases(model: Model, vehicleId: string, earlier: NewRequest[]): Previous[] {
   return [
     ...model.log.before(vehicleId, model.closing),
     ...earlier
-      .filter((r) => r.vehicleId === vehicleId && r.decision.outcome !== 'rejected')
+      .filter((r) => r.vehicleId === vehicleId && canPay(r))
       .map((r) => ({ at: r.at, odometer: r.odometer, cancelled: false })),
   ]
 }

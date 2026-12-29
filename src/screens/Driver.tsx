@@ -4,14 +4,17 @@ import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
 import { rejectDo, rejectWhy } from '@/components/finding-text'
 import { usePeople } from '@/components/people'
+import { ReasonPicker, reasonText, useReason } from '@/components/ReasonPicker'
+import { StateBadge } from '@/components/state-badge'
 import { Alert, Badge, Button, Field, LinkButton, Option, Plate, Select, Simulated } from '@/components/ui'
 import type { Site } from '@/data/types'
 import { cn } from '@/lib/cn'
 import { day, hour, longDate, money, number, parseNumber, word } from '@/lib/format'
-import { go } from '@/lib/router'
+import { go, href } from '@/lib/router'
 import { findDemoCases } from '@/rules/demo-cases'
-import { drivers, lastOdometer, type RequestForm, stationsFor } from '@/rules/new-request'
-import { actionOf, policiesOn } from '@/rules/policies'
+import { admitsException, canPay, stageOf } from '@/rules/exception'
+import { drivers, lastOdometer, type NewRequest, type RequestForm, stationsFor } from '@/rules/new-request'
+import { actionOf, numericRule, policiesOn } from '@/rules/policies'
 import { priceOn } from '@/rules/prices'
 
 export function Driver({ driverId, requestId }: { driverId: string; requestId?: string }) {
@@ -77,13 +80,18 @@ const Phone = ({ name, aside, children }: { name: string; aside?: ReactNode; chi
 
 function Guide({ driverId, onPick }: { driverId: string; onPick: (form: RequestForm) => void }) {
   const { t } = useTranslation()
-  const { model } = useApp()
+  // The examples are looked for with the rules of the files, so they don't vanish when the Admin changes one.
+  const { model: now, original: model } = useApp()
   const people = usePeople()
   // A case can take the app to a driver who is not offered. The list then goes back to the first one who is.
   const mainId = people.some((p) => p.id === driverId) ? driverId : people[0]?.id
   const cases = useMemo(() => findDemoCases(model, mainId), [model, mainId])
   const own = cases.filter((c) => c.form.driverId === mainId)
   const others = cases.filter((c) => c.form.driverId !== mainId)
+  const usual = own.find((c) => c.code === 'approved')
+  const perDay =
+    usual &&
+    numericRule(now.data.policies, now.look.cards.get(usual.form.cardId)?.fleetId ?? '', 'max_fillups_per_day', now.closing.slice(0, 10))
   const list = (some: typeof cases) => (
     <ul>
       {some.map((c) => (
@@ -105,6 +113,9 @@ function Guide({ driverId, onPick }: { driverId: string; onPick: (form: RequestF
             <p className="text-subtle-foreground">{t('driver.guideText')}</p>
           </div>
           {list(own)}
+          {perDay?.action === 'reject' && (
+            <p className="text-[13px] text-subtle-foreground">{t('driver.guideRepeat', { n: number(perDay.value + 1) })}</p>
+          )}
           {others.length > 0 && (
             <div className="grid gap-2">
               <h3 className="font-semibold">{t('driver.guideOthers')}</h3>
@@ -226,6 +237,7 @@ function Form({ driver, start }: { driver: ReturnType<typeof drivers>[number]; s
           <h1 tabIndex={-1}>{t('driver.title')}</h1>
           <p className="text-subtle-foreground">{t('driver.intro')}</p>
         </div>
+        <MyRequests driverId={driver.id} />
 
         {driver.options.length > 1 && (
           <Select
@@ -334,7 +346,7 @@ function Answer(props: {
   onAgain: () => void
 }) {
   const { t } = useTranslation()
-  const { model, work } = useApp()
+  const { work } = useApp()
   const request = work.requests.find((r) => r.id === props.requestId && r.driverId === props.driverId)
   if (!request) {
     return (
@@ -347,60 +359,138 @@ function Answer(props: {
     )
   }
 
+  return <Result key={request.id} request={request} onFix={props.onFix} onAgain={props.onAgain} />
+}
+
+const SHOWN = 3
+
+/** The latest requests, to come back to an answer that was pending. */
+function MyRequests({ driverId }: { driverId: string }) {
+  const { t } = useTranslation()
+  const { work } = useApp()
+  const mine = work.requests.filter((r) => r.driverId === driverId).slice(-SHOWN).reverse()
+  if (!mine.length) return null
+  return (
+    <section className="grid gap-1 rounded-lg border px-4 py-3">
+      <h2 className="text-[13px] font-semibold">{t('driver.mine')}</h2>
+      <ul>
+        {mine.map((r) => (
+          <li key={r.id}>
+            <a
+              href={href(`conductor/${encodeURIComponent(driverId)}/${r.id}`)}
+              className="flex min-h-11 items-center justify-between gap-3 border-t"
+            >
+              <span className="font-semibold text-link underline underline-offset-3 tabular-nums">{money(r.amount)}</span>
+              <StateBadge state={stageOf(r)} />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+const HEAD = {
+  approved: { icon: Check, tone: 'bg-success-bg text-success' },
+  granted: { icon: Check, tone: 'bg-success-bg text-success' },
+  asked: { icon: Clock, tone: 'bg-warning-bg text-warning' },
+  rejected: { icon: Ban, tone: 'bg-destructive-bg text-destructive' },
+  denied: { icon: Ban, tone: 'bg-destructive-bg text-destructive' },
+}
+
+function Result({ request, onFix, onAgain }: { request: NewRequest; onFix: (form: RequestForm) => void; onAgain: () => void }) {
+  const { t } = useTranslation()
+  const { model, ask } = useApp()
+  const [asking, setAsking] = useState(false)
+  const reason = useReason()
+  const stage = stageOf(request)
   const reasons = request.decision.findings.filter((f) => f.action === 'reject')
-  const ok = request.decision.outcome !== 'rejected'
   const advice = [...new Set(reasons.map((f) => rejectDo(t, f)))]
-  const { id: _id, at: _at, decision: _decision, ...form } = request
+  const site = model.look.sites.get(request.siteId)?.name ?? request.siteId
+  const { cardId, vehicleId, driverId, siteId, liters, amount, odometer, fuel } = request
+  const fix = () => onFix({ cardId, vehicleId, driverId, siteId, liters, amount, odometer, fuel })
   const row = (label: string, value: string) => (
     <>
       <dt className="text-muted-foreground">{label}</dt>
       <dd className="text-right font-medium">{value}</dd>
     </>
   )
-  const Icon = ok ? Check : Ban
+  const { icon: Icon, tone } = HEAD[stage]
+  const send = () => {
+    const why = reason.read()
+    if (why) ask(request.id, why)
+  }
   return (
     <>
       <div className="grid flex-1 content-start gap-5 px-4 py-5">
         <div className="grid gap-3" role="status">
-          <span
-            className={cn('grid size-14 place-items-center rounded-xl', ok ? 'bg-success-bg text-success' : 'bg-destructive-bg text-destructive')}
-          >
+          <span className={cn('grid size-14 place-items-center rounded-xl', tone)}>
             <Icon className="size-7" aria-hidden />
           </span>
           <h1 tabIndex={-1} className="text-[28px]/[34px] font-bold">
-            {t(ok ? 'driver.approved' : 'driver.rejected')}
+            {t(`driver.${stage}`)}
           </h1>
-          <p className="text-base">
-            {ok ? t('driver.approvedText', { amount: money(request.amount) }) : t('driver.rejectedText')}
-          </p>
+          <p className="text-base">{t(`driver.${stage}Text`, { amount: money(amount), site })}</p>
+          {stage === 'granted' && <p>{t('driver.grantedOnce', { date: day(request.at) })}</p>}
         </div>
-        {!ok && (
-          <>
-            <Alert tone="destructive" title={t('driver.why', { count: reasons.length })}>
-              {reasons.map((f) => (
-                <p key={f.code}>{rejectWhy(t, f)}</p>
-              ))}
-            </Alert>
-            <Alert tone="info" title={t('driver.what')}>
-              {advice.map((a) => (
-                <p key={a}>{a}</p>
-              ))}
-            </Alert>
-          </>
+        {request.answer && (
+          <Alert tone={request.answer.granted ? 'success' : 'info'} title={t('driver.managerSaid')}>
+            <p>{reasonText(t, request.answer.reason)}</p>
+          </Alert>
+        )}
+        {request.asked && !request.answer && (
+          <Alert tone="info" title={t('driver.youAsked')}>
+            <p>{reasonText(t, request.asked.reason)}</p>
+          </Alert>
+        )}
+        {asking && stage === 'rejected' ? (
+          <section className="grid gap-3">
+            <h2>{t('driver.askTitle')}</h2>
+            <ReasonPicker id="ask-why" phone options={['longer-trip', 'only-station', 'route']} reason={reason} />
+          </section>
+        ) : (
+          reasons.length > 0 &&
+          stage !== 'granted' && (
+            <>
+              <Alert tone="destructive" title={t('driver.why', { count: reasons.length })}>
+                {reasons.map((f) => (
+                  <p key={f.code}>{rejectWhy(t, f)}</p>
+                ))}
+              </Alert>
+              {stage !== 'asked' && (
+                <Alert tone="info" title={t('driver.what')}>
+                  {advice.map((a) => (
+                    <p key={a}>{a}</p>
+                  ))}
+                </Alert>
+              )}
+            </>
+          )
         )}
         <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 tabular-nums">
           {row(t('driver.request'), request.id)}
-          {row(t('driver.station'), model.look.sites.get(request.siteId)?.name ?? request.siteId)}
-          {row(t('driver.liters'), number(request.liters))}
-          {row(t('purchases.amount'), money(request.amount))}
+          {row(t('driver.station'), site)}
+          {row(t('driver.liters'), number(liters))}
+          {row(t('purchases.amount'), money(amount))}
         </dl>
-        {ok && <Simulated>{t('driver.simulated')}</Simulated>}
+        {canPay(request) && <Simulated>{t('driver.simulated')}</Simulated>}
+        {stage === 'asked' && <Simulated>{t('driver.askedDemo')}</Simulated>}
       </div>
       <PhoneFooter>
-        {ok ? (
-          <Button size="phone" onClick={props.onAgain}>{t('driver.again')}</Button>
+        {stage !== 'rejected' ? (
+          <Button size="phone" onClick={onAgain}>{t('driver.again')}</Button>
+        ) : asking ? (
+          <>
+            <Button size="phone" onClick={send}>{t('driver.askSend')}</Button>
+            <Button size="phone" variant="secondary" onClick={() => setAsking(false)}>{t('app.cancel')}</Button>
+          </>
+        ) : admitsException(request.decision) ? (
+          <>
+            <Button size="phone" onClick={() => setAsking(true)}>{t('driver.ask')}</Button>
+            <Button size="phone" variant="secondary" onClick={fix}>{t('driver.fix')}</Button>
+          </>
         ) : (
-          <Button size="phone" onClick={() => props.onFix(form)}>{t('driver.fix')}</Button>
+          <Button size="phone" onClick={fix}>{t('driver.fix')}</Button>
         )}
       </PhoneFooter>
     </>

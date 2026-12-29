@@ -1,4 +1,3 @@
-import type { Labels } from '../closing/labels'
 import { type Operation, dayOf, netCharge, round2 } from '../data/operations'
 import type { Dataset } from '../data/types'
 import { fuelItems, fuelOf } from '../rules/prices'
@@ -40,14 +39,15 @@ export interface Slice {
 export function spending(
   data: Dataset,
   operations: Operation[],
-  labels: Map<string, Labels>,
+  /** The vehicle each purchase goes to, if known */
+  vehicleOf: Map<string, string | null>,
   period: Period,
   fleetId = '',
 ): Spending {
   const all = operations.filter((op) => inPeriod(op.at, period) && (!fleetId || op.fleetId === fleetId))
   const charged = all.flatMap((op) => {
     const amount = netCharge(op)
-    return amount == null ? [] : [{ op, amount, vehicleId: labels.get(op.id)?.vehicleId ?? '' }]
+    return amount == null ? [] : [{ op, amount, vehicleId: vehicleOf.get(op.id) ?? '' }]
   })
   const total = round2(charged.reduce((s, c) => s + c.amount, 0))
 
@@ -106,7 +106,7 @@ export function spending(
 }
 
 /** Vehicles that only use the company's own tank: they never had a card. */
-function yardVehicles(data: Dataset): Set<string> {
+export function yardVehicles(data: Dataset): Set<string> {
   const withCard = new Set(data.assignments.map((a) => a.vehicleId))
   return new Set(
     data.events

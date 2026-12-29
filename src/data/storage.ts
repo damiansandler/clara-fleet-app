@@ -1,4 +1,6 @@
 import { type IDBPDatabase, openDB } from 'idb'
+import type { Resolution } from '../closing/resolve'
+import type { RuleChanges } from '../rules/changes'
 import type { NewRequest } from '../rules/new-request'
 import type { Dataset } from './types'
 
@@ -6,6 +8,12 @@ import type { Dataset } from './types'
 export interface Work {
   limits: Record<string, number>
   requests: NewRequest[]
+  /** Rules the Admin changed. They apply to new requests only. */
+  rules: RuleChanges
+  /** What the Admin answered about purchases to review */
+  resolutions: Resolution[]
+  /** Purchases marked as reviewed. It doesn't change their labels. */
+  reviewed: string[]
 }
 
 export interface Saved {
@@ -14,12 +22,19 @@ export interface Saved {
   work: Work
 }
 
-export const emptyWork = (): Work => ({ limits: {}, requests: [] })
+export const emptyWork = (): Work => ({
+  limits: {},
+  requests: [],
+  rules: { values: {}, sites: {} },
+  resolutions: [],
+  reviewed: [],
+})
 
 const STORE = 'state'
+// Its own name: the first version can be open in the same browser, with data of another shape.
 let db: Promise<IDBPDatabase> | null = null
 const open = () =>
-  (db ??= openDB('clara-fleet', 1, {
+  (db ??= openDB('clara-fleet-v2', 1, {
     upgrade: (d) => void d.createObjectStore(STORE),
   }))
 
@@ -28,7 +43,7 @@ export async function load(): Promise<Saved & { persistent: boolean }> {
   try {
     const d = await open()
     const [dataset, work] = await Promise.all([d.get(STORE, 'dataset'), d.get(STORE, 'work')])
-    return { dataset: dataset ?? null, work: work ?? emptyWork(), persistent: true }
+    return { dataset: dataset ?? null, work: { ...emptyWork(), ...work }, persistent: true }
   } catch {
     return { dataset: null, work: emptyWork(), persistent: false }
   }

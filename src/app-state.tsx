@@ -1,10 +1,13 @@
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react'
-import { buildModel, type Model } from './data/model'
+import { type Answer, invoiceTakenBy, type Question, withoutResolution, withResolution } from './closing/resolve'
+import { buildModel, type Model, withWork } from './data/model'
 import { readFiles } from './data/read-files'
 import { loadSample } from './data/sample'
 import { emptyWork, load, replaceAll, saveWork, type Work } from './data/storage'
 import type { Dataset } from './data/types'
 import type { Period } from './metrics/spending'
+import { changeSites, changeValues } from './rules/changes'
+import { answerException, askException, type Reason } from './rules/exception'
 import { type NewRequest, type RequestForm, submitRequest } from './rules/new-request'
 
 /** What the Admin has chosen to look at. It survives going into a purchase and back. */
@@ -18,7 +21,10 @@ export interface View {
 }
 
 interface AppState {
+  /** The data with what the Admin did on top */
   model: Model
+  /** The data as it came in the files */
+  original: Model
   isSample: boolean
   /** False when the browser doesn't let the app save */
   persistent: boolean
@@ -28,6 +34,17 @@ interface AppState {
   send: (form: RequestForm) => NewRequest
   setLimit: (cardId: string, limit: number) => void
   resetLimits: (cardIds: string[]) => void
+  /** New values for some rules, in the fleets given */
+  setRules: (fleetIds: string[], values: Record<string, number>) => void
+  /** Blocks (true) or allows (false) stations, in the fleets given */
+  setStations: (fleetIds: string[], blocked: Record<string, boolean>) => void
+  resolve: (purchaseId: string, answer: Answer, reason: Reason) => void
+  reopen: (purchaseId: string, question: Question) => void
+  setReviewed: (purchaseId: string, reviewed: boolean) => void
+  /** The driver asks for an authorization */
+  ask: (requestId: string, reason: Reason) => void
+  /** The Admin authorizes it, or doesn't, for that request only */
+  answer: (requestId: string, granted: boolean, reason: Reason) => void
   /** Null goes back to the example */
   replaceData: (dataset: Dataset | null) => Promise<void>
 }
@@ -78,15 +95,26 @@ export function AppProvider(props: { children: ReactNode; loading: ReactNode; fa
     }
   }, [attempt])
 
+  const model = useMemo(
+    () => loaded && withWork(loaded.model, work.resolutions, work.rules),
+    [loaded, work.resolutions, work.rules],
+  )
+
   const state = useMemo<AppState | null>(() => {
-    if (!loaded || !view) return null
-    const { model } = loaded
+    if (!loaded || !view || !model) return null
+    const original = loaded.model
+    const today = original.closing.slice(0, 10)
     const update = (next: Work) => {
       setWork(next)
       if (persistent) saveWork(next).catch(() => setPersistent(false))
     }
+    const change = (requestId: string, how: (r: NewRequest) => NewRequest) =>
+      update({ ...work, requests: work.requests.map((r) => (r.id === requestId ? how(r) : r)) })
+    const files = original.data.policies
     return {
-      ...loaded,
+      model,
+      original,
+      isSample: loaded.isSample,
       persistent,
       work,
       view,
@@ -107,6 +135,29 @@ export function AppProvider(props: { children: ReactNode; loading: ReactNode; fa
           ...work,
           limits: Object.fromEntries(Object.entries(work.limits).filter(([id]) => !cardIds.includes(id))),
         }),
+      setRules: (fleetIds, values) =>
+        update({ ...work, rules: changeValues(work.rules, files, today, fleetIds, values) }),
+      setStations: (fleetIds, blocked) =>
+        update({ ...work, rules: changeSites(work.rules, files, today, fleetIds, blocked) }),
+      resolve: (purchaseId, answer, reason) => {
+        const { labels } = original.byId.get(purchaseId)!
+        // An invoice is confirmed in one purchase only.
+        const mine = answer.question === 'repeated-invoice' && answer.choice === 'mine'
+        if (mine && invoiceTakenBy(labels, work.resolutions)) return
+        const before = answer.question === 'vehicle' ? labels.vehicleReasons : labels.papersReasons
+        const next = { ...answer, purchaseId, reason, at: original.closing, before }
+        update({ ...work, resolutions: withResolution(work.resolutions, next) })
+      },
+      reopen: (purchaseId, question) =>
+        update({ ...work, resolutions: withoutResolution(work.resolutions, purchaseId, question) }),
+      setReviewed: (purchaseId, reviewed) =>
+        update({
+          ...work,
+          reviewed: [...work.reviewed.filter((id) => id !== purchaseId), ...(reviewed ? [purchaseId] : [])],
+        }),
+      ask: (requestId, reason) => change(requestId, (r) => askException(r, reason, original.closing)),
+      answer: (requestId, granted, reason) =>
+        change(requestId, (r) => answerException(r, granted, reason, original.closing)),
       replaceData: async (dataset) => {
         const next = buildModel(dataset ?? (await sample()))
         if (persistent) await replaceAll(dataset).catch(() => setPersistent(false))
@@ -115,7 +166,7 @@ export function AppProvider(props: { children: ReactNode; loading: ReactNode; fa
         setViewState(firstView(next))
       },
     }
-  }, [loaded, view, work, persistent])
+  }, [loaded, model, view, work, persistent])
 
   if (failed) {
     return props.failed(() => {

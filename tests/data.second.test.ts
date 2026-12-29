@@ -1,7 +1,10 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
-import { buildModel } from '../src/data/model'
+import { buildModel, vehiclesOf } from '../src/data/model'
+import { entries } from '../src/closing/entries'
+import { round2 } from '../src/data/operations'
 import { spending } from '../src/metrics/spending'
+import { tanks } from '../src/metrics/tanks'
 import { read } from './helpers'
 
 /**
@@ -52,9 +55,17 @@ test('labels and spending of that folder', () => {
   expect(model.byId.get('B5')!.labels.vehicleId).toBe('TRK1')
   expect(model.byId.get('B3')!.labels.difference).toBe(50)
   expect(model.byId.get('A3')!.overcharge!.amount).toBe(22.5)
-  const labels = new Map(model.purchases.map((p) => [p.op.id, p.labels]))
-  const s = spending(model.data, model.purchases.map((p) => p.op), labels, model.period)
+  const s = spending(model.data, model.purchases.map((p) => p.op), vehiclesOf(model.purchases), model.period)
   // 705 in NORTE and 10,400 in SUR-9. The declined purchase isn't spending.
   expect(s).toMatchObject({ total: 11105, charged: 12, vehiclesWithPurchases: 4, vehiclesInUse: 4, noVehicle: 0 })
   expect(s.byFleet.map((f) => [f.id, f.amount])).toEqual([['SUR-9', 10400], ['NORTE', 705]])
+})
+
+test('the closing works with that folder: every entry adds up to zero, and it has no tanks', () => {
+  const lines = entries(model, model.period)
+  const ids = new Set(lines.map((l) => l.purchaseId))
+  expect(ids).toEqual(new Set(model.purchases.filter((p) => p.state === 'ready').map((p) => p.op.id)))
+  for (const id of ids) expect(round2(lines.filter((l) => l.purchaseId === id).reduce((s, l) => s + l.amount, 0)) + 0, id).toBe(0)
+  expect(lines[0]).toMatchObject({ costCenter: 'CC-1' })
+  expect(tanks(model.data)).toEqual([])
 })

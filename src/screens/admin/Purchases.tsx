@@ -3,12 +3,14 @@ import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp, type View } from '@/app-state'
 import { findingTitle } from '@/components/finding-text'
-import { DecisionBadge, StateBadge } from '@/components/state-badge'
+import { RequestBadges, StateBadge } from '@/components/state-badge'
 import { Badge, Button, Card, linkStyle, LinkButton, Plate, Select } from '@/components/ui'
 import type { Purchase } from '@/data/model'
 import { cn } from '@/lib/cn'
 import { day, dayHour, money, number } from '@/lib/format'
 import { go, href } from '@/lib/router'
+import type { Question } from '@/closing/resolve'
+import { stageOf } from '@/rules/exception'
 import { inPeriod } from '@/metrics/spending'
 import { Layout } from './Layout'
 import { PeriodPicker } from './PeriodPicker'
@@ -17,10 +19,22 @@ const PAGE = 100
 const FILTERS = ['all', 'review', 'waiting', 'ready'] as const
 
 /** Why it has to be reviewed. The prefix tells apart papers and vehicle. */
-const reasonsOf = (p: Purchase): string[] => [
-  ...(p.labels.papers === 'mismatch' ? p.labels.papersReasons : []),
-  ...p.labels.vehicleReasons,
-]
+const reasonsOf = (p: Purchase): string[] => {
+  const { open } = p.settled
+  // An answered question no longer counts as a reason.
+  const papers = p.labels.papers === 'mismatch' ? p.labels.papersReasons.filter((r) => open.includes(r as Question)) : []
+  // The invoice was confirmed and its amount doesn't match: a new question, not one of the data.
+  const later = open.includes('amount') && !papers.includes('amount') ? ['amount'] : []
+  return [...papers, ...later, ...(open.includes('vehicle') ? p.labels.vehicleReasons : [])]
+}
+
+/** What the list says under the state. */
+export const noteOf = (p: Purchase): string[] =>
+  p.state === 'review'
+    ? reasonsOf(p)
+    : p.state === 'waiting'
+      ? p.labels.papers === 'waiting' ? p.labels.papersReasons : ['no-documents']
+      : []
 
 export function Purchases() {
   const { t } = useTranslation()
@@ -35,6 +49,8 @@ export function Purchases() {
   // Pending purchases are always in sight, whatever the dates.
   const visible = useMemo(() => inFleet.filter((p) => pending(p) || inPeriod(p.op.at, period)), [inFleet, period])
   const requests = work.requests.filter((r) => !fleetId || model.look.cards.get(r.cardId)?.fleetId === fleetId).reverse()
+  // Someone is standing at the station: those go first.
+  requests.sort((a, b) => Number(stageOf(b) === 'asked') - Number(stageOf(a) === 'asked'))
 
   const reasons = new Map<string, number>()
   for (const p of visible) if (p.state === 'review') for (const r of reasonsOf(p)) reasons.set(r, (reasons.get(r) ?? 0) + 1)
@@ -117,13 +133,13 @@ export function Purchases() {
                 driver={driverName(model.data.assignments, r.driverId)}
                 station={model.look.sites.get(r.siteId)?.name ?? r.siteId}
                 amount={r.amount}
-                badge={<DecisionBadge rejected={r.decision.outcome === 'rejected'} />}
+                badge={<RequestBadges request={r} />}
                 note={r.decision.findings.filter((f) => f.action === 'reject').map((f) => findingTitle(t, f)).join('. ')}
               />
             ))}
             {shown.slice(0, limit).map((p) => {
               const { op } = p
-              const vehicle = p.labels.vehicleId ? model.look.vehicles.get(p.labels.vehicleId) : null
+              const vehicle = p.settled.vehicleId ? model.look.vehicles.get(p.settled.vehicleId) : null
               return (
                 <Row
                   key={op.id}
@@ -134,9 +150,11 @@ export function Purchases() {
                   station={model.look.sites.get(op.siteId)?.name ?? op.siteId}
                   amount={p.amount}
                   badge={<StateBadge state={p.state} />}
-                  note={[...(p.labels.papers === 'match' ? [] : p.labels.papersReasons), ...(p.state === 'void' ? [] : p.labels.vehicleReasons)]
-                    .map((r) => t(`reason.${r}`))
-                    .join('. ')}
+                  note={[
+                    ...noteOf(p).map((r) => t(`reason.${r}`)),
+                    ...(p.state === 'ready' && p.settled.answers.length ? [t('detail.resolved')] : []),
+                    ...(work.reviewed.includes(op.id) ? [t('detail.reviewed')] : []),
+                  ].join('. ')}
                 />
               )
             })}

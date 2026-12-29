@@ -8,7 +8,7 @@ import { cn } from '@/lib/cn'
 import { number } from '@/lib/format'
 import { ChoiceMenu } from './ChoiceMenu'
 import { useDriverName, type User } from './people'
-import { DecisionBadge, StateBadge } from './state-badge'
+import { StateBadge } from './state-badge'
 import { Dialog } from './ui'
 
 /** The only one with its texts written is Spanish. */
@@ -124,8 +124,9 @@ function Help() {
           <h3 className="font-semibold">{t('help.states')}</h3>
           <p className="text-[13px] text-subtle-foreground">{t('help.before')}</p>
           <dl className="grid gap-3">
-            {state(<DecisionBadge rejected={false} />, t('help.approved'))}
-            {state(<DecisionBadge rejected />, t('help.rejected'))}
+            {(['approved', 'rejected', 'asked', 'granted', 'denied'] as const).map((s) => (
+              <div key={s}>{state(<StateBadge state={s} />, t(`help.${s}`))}</div>
+            ))}
           </dl>
           <p className="text-[13px] text-subtle-foreground">{t('help.after')}</p>
           <dl className="grid gap-3">
