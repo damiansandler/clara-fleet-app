@@ -87,7 +87,7 @@ All of them, with the options we turned down: [Appendix A of the PRD](https://cl
 |---|---|
 | Prototype | [Open the app](https://clara-fleet-app.up.railway.app/?lang=en), or [run it on your computer](#run-it-on-your-computer) |
 | Website that presents it | [clara-fleet.up.railway.app](https://clara-fleet.up.railway.app) |
-| Prompts, including the ones that failed | [prompts/](prompts/README.md) (in Spanish) |
+| Prompts for the app and the rest of the case, including the ones that failed | [prompts/](prompts/README.md) (in Spanish) |
 | PRD with release plan and product decisions | [Read it on the website](https://clara-fleet.up.railway.app/case/prd/), or [in this repo](docs/04_PRD_MVP_Clara_Fleet.md) (in Spanish) |
 | Design guide and current colors | [docs/05](docs/05_Guia_de_diseno_Clara.md) and [docs/06](docs/06_Estilo_azul_variables.md) (in Spanish) |
 
