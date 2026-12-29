@@ -6,7 +6,7 @@ The prompts for the market research are in [05-deep-research.md](05-deep-researc
 Asks for the structure and a first draft, based on [Deep Research 1](05-deep-research.md#deep-research-1-why-would-a-customer-switch-and-why-not): the market, the customers and the competitors.
 
 **Prompt:** (excerpt)
-> […] anda pensando el formato, estructura de la ppt, y comenzalo con lo que tengas […]
+> […] andá pensando el formato, estructura de la PPT, y comenzalo con lo que tengas […]
 >
 > Uno de los entregables es una propuesta de Go-to-Market de máximo 10 slides que debe responder seis preguntas: […]
 >
@@ -31,7 +31,7 @@ Asks for the structure and a first draft, based on [Deep Research 1](05-deep-res
 Shares [Deep Research 2](05-deep-research.md#deep-research-2-what-the-first-one-couldnt-answer) to complete the draft. With both in, asks for a review of the content, the structure and the questions it has to answer.
 
 **Prompt:**
-> revisa nuevamente la ppt que hiciste, revisa el contenido, la estructura, que responda las preguntas planeadas, pero que tenga un hilo conductor ejecutivo, como el de un go to market profesional ok?
+> Revisá nuevamente la PPT que hiciste, revisá el contenido, la estructura, que responda las preguntas planeadas, pero que tenga un hilo conductor ejecutivo, como el de un go to market profesional, ¿ok?
 
 **What changed:** the slides were put in a new order, to tell one story and still answer the six questions.
 **Result:** the [presentation](https://clara-fleet.up.railway.app/case/go-to-market/).
@@ -81,8 +81,8 @@ From the same brief. It sets how to treat each piece of evidence, and what to do
 Limits what to take from a generic ten-slide structure, and turns down two titles.
 
 **Prompts:**
-> aca tengo una estructura, pero solo como guia, toma lo que sirva, la prioridad es responder lo que la consigna dice, esto es solo una guia, ok? […]
+> Acá tengo una estructura, pero solo como guía, tomá lo que sirva, la prioridad es responder lo que la consigna dice, esto es solo una guía, ¿ok? […]
 
-> […] que los titulos sean mas ejecutivos: "Que cobramos, cuanto queda..", "A quien le vendemos primero y a quien despues" no son titulos ejecutivos de una presentacion de Go to Market
+> […] que los títulos sean más ejecutivos: "Qué cobramos, cuánto queda...", "A quién le vendemos primero y a quién después" no son títulos ejecutivos de una presentación de Go to Market
 
 **What changed:** the titles were rewritten to tell the story, and only the one-sentence bet, the risks and the conditions to move forward came from the guide.

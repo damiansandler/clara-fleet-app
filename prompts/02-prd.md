@@ -4,7 +4,7 @@
 Asks for a recommendation from four sources: the data analysis, my conclusions, the brief and an MVP proposed by another agent. The full proposal followed. Then asks for the PRD to explain the case and show what the data says.
 
 **Prompts:**
-> En base a todo lo que vos has analizado, en base a esas conclusiones, en base a la consigna de Clara (lo que me pidieron) y en base a esta propuesta de MVP que me sugirio otro agente, que me sugeris vos? […]
+> En base a todo lo que vos has analizado, en base a esas conclusiones, en base a la consigna de Clara (lo que me pidieron) y en base a esta propuesta de MVP que me sugirió otro agente, ¿qué me sugerís vos? […]
 
 > […]
 
@@ -15,7 +15,7 @@ Asks for a recommendation from four sources: the data analysis, my conclusions, 
 Proposes Admin and Driver, and asks whether Finance needs its own role.
 
 **Prompt:**
-> me parece que debemos tener 2 Roles de usuarios: Admin que es el Gerente de la Flota y Conductor. Lo que me queda duda es si no deberiamos tener un Rol: Finanzas tmb?
+> Me parece que debemos tener 2 Roles de usuarios: Admin, que es el Gerente de la Flota, y Conductor. Lo que me queda duda es si no deberíamos tener un Rol: Finanzas también
 
 **Decision:** two roles, and what Finance needs became a section for the Admin, called "Closing".
 
@@ -23,7 +23,7 @@ Proposes Admin and Driver, and asks whether Finance needs its own role.
 The PRD had been presented as complete. Asks to check it against the brief. The mockup waited until this was solved.
 
 **Prompt:**
-> chequeaste que el PRD cubra todo lo que pide la consigna de Clara?
+> ¿Chequeaste que el PRD cubra todo lo que pide la consigna de Clara?
 
 **What happened:** compared line by line, only three of the nine points in the brief were fully covered.
 **What changed:** six changes went into the PRD before any screen was made.
@@ -45,11 +45,11 @@ I asked another agent to review the PRD and brought its feedback here. It separa
 Asks for a first version and a plan to build on it. Then questions where the proposed features came from, and whether the rules should come earlier.
 
 **Prompts:**
-> actualiza el PRD, suma el recorrido, tmb propone una primera version […], se te ocurre un plan incremental?
+> Actualizá el PRD, sumá el recorrido, también proponé una primera versión […], ¿se te ocurre un plan incremental?
 
-> esas funciones que sumarias de donde las ascaste?
+> Esas funciones que sumarías, ¿de dónde las sacaste?
 
-> podriamos sumar todas las reglas en v2? o no tiene sentido?
+> ¿Podríamos sumar todas las reglas en V2? ¿O no tiene sentido?
 
 **What happened:** the features came from Clara's public demos, and stayed because each one helped with a point the brief does ask for.
 **What changed:** editing the rules moved up from V4 to V2, and the accountant role and the export of fill-ups moved to V3 to make room.
@@ -58,7 +58,7 @@ Asks for a first version and a plan to build on it. Then questions where the pro
 Says what is wrong with the PRD, compares two versions with one, and proposes a structure.
 
 **Prompt:** (excerpt)
-> es un monton, tiene muchas secciones demasiado detallado, como el historial de cambios, el recorrido de las pantallas, entregas de la consigna. Es un PRD para un agente de AI creo pero no para un humano. Estaba pensando en hacer dos versiones una mas amigable reducida y otra mas larga, pero tal vez para no mabejar dos versiones, podemos tener una sola, y todo lo relevante primero, y en Apendice todo lo que sobra
+> Es un montón, tiene muchas secciones, demasiado detallado, como el historial de cambios, el recorrido de las pantallas, entregas de la consigna. Es un PRD para un agente de AI creo, pero no para un humano. Estaba pensando en hacer dos versiones, una más amigable reducida y otra más larga, pero tal vez para no manejar dos versiones, podemos tener una sola, y todo lo relevante primero, y en Apéndice todo lo que sobra
 
 **Why it mattered:** the long version was useful to build from, but hard for a person to read.
 **What I decided:** a single PRD, with seven sections to read and the detail in appendices.

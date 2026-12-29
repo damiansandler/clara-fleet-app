@@ -6,13 +6,13 @@ The prompts that changed what the [card flow](https://clara-fleet.up.railway.app
 Questions a title that didn't say what the page was, and two charts that seemed unrelated to it.
 
 **Prompt:** (excerpt)
-> […] el titulo es raro: "Authorization is the only moment Clara can say no"
+> […] el título es raro: "Authorization is the only moment Clara can say no"
 >
-> El titulo deberia ser lo que es: el flujo de autorizacion de tarjetas para los fill ups de clara fleet no?
+> El título debería ser lo que es: el flujo de autorización de tarjetas para los fill ups de Clara Fleet, ¿no?
 >
-> […]
+> Después, ¿cuál es la conexión de eso con esto de la imagen?
 >
-> Si es relevante, hace como un enganche, una intro para conectarlo
+> Si es relevante, hacé como un enganche, una intro para conectarlo
 
 **What changed:** the title says what the page shows, and a short introduction links each chart to a step of the flow.
 **Result:** the [card flow](https://clara-fleet.up.railway.app/case/card-diagram/), built from a research note on how card payments work, the data of the case and public sources.

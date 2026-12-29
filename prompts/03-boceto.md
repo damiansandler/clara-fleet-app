@@ -4,7 +4,7 @@
 Asks whether a visual prototype is worth the effort before building. The app didn't start until the mockup was approved.
 
 **Prompt:**
-> vale la pena hacer un prototipo visual antes que empieces a construir? o es el mism oesfuerzo?
+> ¿Vale la pena hacer un prototipo visual antes que empieces a construir? ¿O es el mismo esfuerzo?
 
 This is the brief to build it from the PRD, the design guide and the case data. I approved its five screens first: sign-in, the driver's request, the answer, the Admin's list and one fill-up in detail. Prepared with Claude.
 
@@ -25,7 +25,7 @@ La página tiene que decir que es un boceto con casos preparados: no calcula, no
 With the mockup done, this one compares it with what the PRD has for V1.
 
 **Prompt:**
-> y que mas falta de lo que iria en V1 en el boceot?
+> ¿Y qué más falta de lo que iría en V1 en el boceto?
 
 **What changed:** two screens of V1 were missing, changing a card's limit and loading other data, and they were added to the mockup.
 **Why it mattered:** almost every screen change was made on the mockup, without touching the app's code.
@@ -34,9 +34,9 @@ With the mockup done, this one compares it with what the PRD has for V1.
 Follows the flow as a driver at the station would, and finds a missing step.
 
 **Prompts:**
-> pero si se le bloqueo, deberia autorizar el Admin? o solo deberia las que quedan en Revision?
+> Pero si se le bloqueó, ¿debería autorizar el Admin? ¿O solo debería las que quedan en Revisión?
 
-> y el flujo seria, […] llama por telefono al Admin y le pide que la autorice?
+> Y el flujo sería, ¿[…] llama por teléfono al Admin y le pide que la autorice?
 
 **What happened:** the mockup only told the driver to talk to the manager.
 **What changed:** the driver can ask for authorization in the app, and the Admin can authorize three kinds of rejection, such as a fill-up over the card's limit.
@@ -45,9 +45,9 @@ Follows the flow as a driver at the station would, and finds a missing step.
 Questions two names on the screen that didn't match what had happened.
 
 **Prompts:**
-> Bloqueda deberia ser rechazada no?
+> Bloqueada debería ser rechazada, ¿no?
 
-> el pago fue autorizado pero el vehiculo retirado que signifca eso? esta bien?
+> El pago fue autorizado pero el vehículo retirado, ¿qué significa eso? ¿Está bien?
 
 **What happened:** the list mixed each fill-up's state with what this app would have decided, and a second row of filters made it worse.
 **What changed:** each fill-up has one state, only a card or a station is "blocked", and next to a problem the screen says that it was paid anyway.
@@ -56,9 +56,9 @@ Questions two names on the screen that didn't match what had happened.
 Asks where the rules are set, and whether they apply to one fleet or to all of them.
 
 **Prompts:**
-> donde se configuran las reglas de que se puede autorizar, que se puede rechazar?
+> ¿Dónde se configuran las reglas de qué se puede autorizar, qué se puede rechazar?
 
-> Las reglas del a flota, se aplican por flota? a todas? como pensanste eso?
+> Las reglas de la flota, ¿se aplican por flota? ¿A todas? ¿Cómo pensaste eso?
 
 **What happened:** the mockup rejected fill-ups with rules that no screen showed.
 **What changed:** "Rules" became its own section, where an Admin can change a fleet's rule and apply it to other fleets.
@@ -67,11 +67,11 @@ Asks where the rules are set, and whether they apply to one fleet or to all of t
 Two of nine points I raised after going through the Dashboard.
 
 **Prompt:** (excerpt)
-> 4. Que tengo para resolver se centra todo en "Cargas" no en "Vehiculos" ni otra cosa. Tiene sentido eso? […]
+> 4. "Qué tengo para resolver" se centra todo en "Cargas", no en "Vehículos" ni otra cosa. ¿Tiene sentido eso? […]
 >
 > […]
 >
-> 6. El problema del "Tanque de Joiville" si suben datos que no tienen esos problemas, apareceria ese card? esta medio raro no?
+> 6. El problema del "Tanque de Joinville", si suben datos que no tienen esos problemas, ¿aparecería ese card? Está medio raro, ¿no?
 
 **Why it mattered:** the screen had been designed around the sample data, and the app has to work with other fleets.
 **What changed:** the tanks only appear if the data includes them.
