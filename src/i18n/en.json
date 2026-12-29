@@ -88,7 +88,7 @@
     "loadedSample": "Data loaded: the case example",
     "loadedOwn": "Data loaded: the files you uploaded",
     "upload": "Upload data",
-    "uploadText": "Try the app with another folder that has the same files. In real life the data would arrive by itself.",
+    "uploadText": "Try it with another folder that has the same files.",
     "back": "Erase what I did and go back to the example",
     "backTitle": "Go back to the sample data?",
     "backText": "This erases the requests, the fill-ups you resolved, the limits and rules you changed, and any data you uploaded.",
@@ -103,7 +103,7 @@
   },
   "upload": {
     "title": "Upload data",
-    "intro": "Choose the folder or the eight files together. They need the same files and columns as the example.",
+    "intro": "Choose the folder or the eight files together. They need the same files and columns as the example. In real life the data would arrive by itself.",
     "files": "Files the app looks for",
     "private": "The files don't leave your computer and aren't modified.",
     "folder": "Choose the folder",

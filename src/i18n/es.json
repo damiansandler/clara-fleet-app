@@ -88,7 +88,7 @@
     "loadedSample": "Datos cargados: ejemplo del caso",
     "loadedOwn": "Datos cargados: los que subiste",
     "upload": "Subir datos",
-    "uploadText": "Prueba la app con otra carpeta que tenga los mismos archivos. En la vida real los datos llegarían solos.",
+    "uploadText": "Prueba con otra carpeta que tenga los mismos archivos.",
     "back": "Borrar lo hecho y volver al ejemplo",
     "backTitle": "¿Volver a los datos de ejemplo?",
     "backText": "Se borran los pedidos, las cargas que resolviste, los límites y las reglas que cambiaste, y los datos que hayas subido.",
@@ -103,7 +103,7 @@
   },
   "upload": {
     "title": "Subir datos",
-    "intro": "Elige la carpeta o los ocho archivos juntos. Tienen que traer los mismos archivos y columnas que el ejemplo.",
+    "intro": "Elige la carpeta o los ocho archivos juntos. Tienen que traer los mismos archivos y columnas que el ejemplo. En la vida real los datos llegarían solos.",
     "files": "Archivos que busca la app",
     "private": "Los archivos no salen de tu computadora y no se modifican.",
     "folder": "Elegir la carpeta",

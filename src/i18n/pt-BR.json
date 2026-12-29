@@ -88,7 +88,7 @@
     "loadedSample": "Dados carregados: exemplo do caso",
     "loadedOwn": "Dados carregados: os que você enviou",
     "upload": "Enviar dados",
-    "uploadText": "Teste o app com outra pasta que tenha os mesmos arquivos. Na vida real os dados chegariam sozinhos.",
+    "uploadText": "Teste com outra pasta que tenha os mesmos arquivos.",
     "back": "Apagar o que fiz e voltar ao exemplo",
     "backTitle": "Voltar aos dados de exemplo?",
     "backText": "Serão apagados os pedidos, os abastecimentos que você resolveu, os limites e as regras que mudou, e os dados que tiver enviado.",
@@ -103,7 +103,7 @@
   },
   "upload": {
     "title": "Enviar dados",
-    "intro": "Escolha a pasta ou os oito arquivos juntos. Eles precisam ter os mesmos arquivos e colunas do exemplo.",
+    "intro": "Escolha a pasta ou os oito arquivos juntos. Eles precisam ter os mesmos arquivos e colunas do exemplo. Na vida real os dados chegariam sozinhos.",
     "files": "Arquivos que o app procura",
     "private": "Os arquivos não saem do seu computador e não são modificados.",
     "folder": "Escolher a pasta",

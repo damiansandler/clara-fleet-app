@@ -256,7 +256,8 @@ El motivo de cada una está en la [sección 3](#3-las-decisiones-clave).
 | Una ayuda explica cobro, recibo y factura, con su nombre en Brasil | Cambiar los nombres | Son tres comprobantes que se confunden fácil |
 | El estilo es el azul de la demo en español de Clara Fleet | El verde de la demo de Mobility | [Esa demo](https://www.clara.com/es-mx/fleet/demo/mobility/vehicles) dice "Así se verá la sección de flotas de Clara". No hay fechas que confirmen cuál es más nueva. |
 | Los gráficos van en el verde de Mobility | El mismo azul del resto de la app | Elección de diseño |
-| La portada tiene fondo azul, el título "Explora Clara Fleet" y tres tarjetas | La pantalla de ingreso simple que había antes | Elección de diseño, a partir de la portada de la demo de Clara |
+| La portada tiene fondo azul y el título "Explora Clara Fleet" | La pantalla de ingreso simple que había antes | Elección de diseño, a partir de la portada de la demo de Clara |
+| En la portada, entrar como Admin va primero y subir datos, al final | Tres tarjetas iguales, con subir datos primero | El Admin es el usuario principal. Subir archivos es parte de la demo. |
 | La portada aclara que es un prototipo y no un producto oficial | No aclararlo | La pantalla usa el logo de Clara |
 | El logo completo va solo en la portada. Adentro va el símbolo. | El logo completo en toda la app | Elección de diseño |
 | El menú lateral se puede plegar | Un menú fijo | Elección de diseño |
@@ -323,7 +324,7 @@ Un pedido nuevo llega hasta el paso 3. Como no tiene cobro, no llega a los asien
 
 ### Portada e ingreso
 
-- Tres tarjetas: **Subir datos**, **Entrar como Admin** y **Entrar como Conductor**. El conductor elige además quién es. El Contador se suma en la V3.
+- Primero y más grande, **Entrar como Admin**, que es el usuario principal. Después, **Entrar como Conductor**, donde se elige además quién es. Al final, un link para **Subir datos**. El Contador se suma en la V3.
 - Arriba, el logo completo y la etiqueta que aclara que es un prototipo y no un producto oficial. Adentro de la app va solo el símbolo.
 - No pide contraseña.
 - Un botón borra lo hecho y vuelve a los datos de ejemplo.
