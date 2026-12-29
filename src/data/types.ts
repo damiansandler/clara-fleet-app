@@ -1,0 +1,94 @@
+/** Shapes of the uploaded files, once read. Times are kept as the ISO text that came in the file. */
+
+export interface Fleet {
+  id: string
+  name: string
+  legalEntity: string
+}
+
+export interface Vehicle {
+  id: string
+  fleetId: string
+  plate: string
+  model: string
+  fuel: string
+  tankLiters: number | null
+  expectedKmPerL: number | null
+  openingOdometer: number | null
+  status: string
+  /** First day out of service */
+  retiredOn: string | null
+}
+
+export interface Card {
+  id: string
+  fleetId: string
+  status: string
+  blockedAt: string | null
+  limit: number | null
+  allowedCategories: string[]
+}
+
+export interface Assignment {
+  id: string
+  cardId: string
+  vehicleId: string
+  driverId: string
+  driverName: string
+  shift: string
+  validFrom: string
+  validTo: string | null
+}
+
+export interface FuelPrice {
+  fuel: string
+  list: number | null
+  agreed: number | null
+  agreedFrom: string | null
+  agreedTo: string | null
+}
+
+export interface Site {
+  id: string
+  name: string
+  type: string
+  city: string
+  lat: number | null
+  lon: number | null
+  prices: FuelPrice[]
+}
+
+export interface Policy {
+  id: string
+  fleetId: string
+  rule: string
+  value: string
+  action: string
+  validFrom: string
+  validTo: string | null
+}
+
+export interface FleetEvent {
+  id: string
+  source: string
+  type: string
+  operationId: string
+  fleetId: string
+  vehicleId: string
+  driverId: string
+  cardId: string
+  siteId: string
+  occurredAt: string
+  availableAt: string
+  data: Record<string, unknown>
+}
+
+export interface Dataset {
+  fleets: Fleet[]
+  vehicles: Vehicle[]
+  cards: Card[]
+  assignments: Assignment[]
+  sites: Site[]
+  policies: Policy[]
+  events: FleetEvent[]
+}
