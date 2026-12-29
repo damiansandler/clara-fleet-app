@@ -1,0 +1,76 @@
+// Serves the built app and asks for a password. It doesn't read or keep any data:
+// the files a person uploads never leave their browser.
+import { createHash, timingSafeEqual } from 'node:crypto'
+import { createReadStream } from 'node:fs'
+import { stat } from 'node:fs/promises'
+import { createServer } from 'node:http'
+import { extname, join, normalize, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.csv': 'text/csv; charset=utf-8',
+  '.jsonl': 'text/plain; charset=utf-8',
+  '.md': 'text/plain; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2',
+}
+
+const hash = (text) => createHash('sha256').update(text).digest()
+
+/** Any user name works. Only the password counts. */
+function knowsPassword(request, password) {
+  const [scheme, value = ''] = (request.headers.authorization ?? '').split(' ')
+  if (scheme.toLowerCase() !== 'basic') return false
+  const sent = Buffer.from(value, 'base64').toString('utf8')
+  return timingSafeEqual(hash(sent.slice(sent.indexOf(':') + 1)), hash(password))
+}
+
+export function createApp({ dir, password }) {
+  return createServer(async (request, response) => {
+    const send = (status, text, headers = {}) =>
+      response.writeHead(status, { 'content-type': 'text/plain; charset=utf-8', ...headers }).end(text)
+
+    let path
+    try {
+      path = decodeURIComponent(new URL(request.url, 'http://localhost').pathname)
+    } catch {
+      return send(400, 'Bad request')
+    }
+    if (path === '/health') return send(200, 'ok')
+    if (request.method !== 'GET' && request.method !== 'HEAD') return send(405, 'Method not allowed')
+    if (password && !knowsPassword(request, password))
+      return send(401, 'Password required', { 'www-authenticate': 'Basic realm="Clara Fleet demo", charset="UTF-8"' })
+
+    const file = normalize(join(dir, path.endsWith('/') ? `${path}index.html` : path))
+    const info = file.startsWith(normalize(dir) + sep) && !path.includes('\0') && (await stat(file).catch(() => null))
+    if (!info || !info.isFile()) return send(404, 'Not found')
+
+    response.writeHead(200, {
+      'content-type': TYPES[extname(file)] ?? 'application/octet-stream',
+      'content-length': info.size,
+      // Files in assets/ carry a code in their name that changes with their content.
+      'cache-control': path.startsWith('/assets/') ? 'private, max-age=31536000, immutable' : 'no-cache',
+      'x-content-type-options': 'nosniff',
+      'x-robots-tag': 'noindex',
+      'referrer-policy': 'no-referrer',
+    })
+    if (request.method === 'HEAD') return response.end()
+    createReadStream(file).on('error', () => response.destroy()).pipe(response)
+  })
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const password = process.env.DEMO_PASSWORD
+  const port = Number(process.env.PORT ?? 3000)
+  // On a server, a missing password would leave the demo open to anyone.
+  if (!password && process.env.PORT) {
+    console.error('DEMO_PASSWORD is missing. The app is not published without it.')
+    process.exit(1)
+  }
+  createApp({ dir: fileURLToPath(new URL('../dist', import.meta.url)), password }).listen(port, () =>
+    console.log(`Clara Fleet on port ${port}, ${password ? 'with' : 'without'} password`),
+  )
+}
