@@ -1,0 +1,13 @@
+fleet_id,fleet_name,legal_entity,tax_id,cost_center,segment,signed_on,eligible_vehicles,credit_limit_brl,guarantee
+F01,Campinas heavy 1,Serra Alta Transportes Ltda,00.000.001/0001-00,CC-0010,heavy,2025-11-02,180,900000,bank guarantee
+F02,Contagem light 1,Serra Alta Distribuição Ltda,00.000.002/0001-00,CC-0020,light,2025-11-06,60,250000,none
+F03,Joinville heavy 1,Serra Alta Serviços Ltda,00.000.003/0001-00,CC-0030,heavy,2025-11-10,140,900000,bank guarantee
+F04,Anápolis light 1,Serra Alta Transportes Ltda,00.000.001/0001-00,CC-0040,light,2025-11-14,45,250000,none
+F05,Feira de Santana heavy 1,Serra Alta Distribuição Ltda,00.000.002/0001-00,CC-0050,heavy,2025-11-18,90,900000,bank guarantee
+F06,Campinas light 2,Serra Alta Serviços Ltda,00.000.003/0001-00,CC-0060,light,2025-11-22,38,250000,none
+F07,Contagem heavy 2,Serra Alta Transportes Ltda,00.000.001/0001-00,CC-0070,heavy,2025-11-26,75,900000,bank guarantee
+F08,Joinville light 2,Serra Alta Distribuição Ltda,00.000.002/0001-00,CC-0080,light,2025-11-30,52,250000,none
+F09,Anápolis heavy 2,Serra Alta Serviços Ltda,00.000.003/0001-00,CC-0090,heavy,2025-12-04,110,900000,bank guarantee
+F10,Feira de Santana light 2,Serra Alta Transportes Ltda,00.000.001/0001-00,CC-0100,light,2025-12-08,40,250000,none
+F11,Campinas heavy 3,Serra Alta Distribuição Ltda,00.000.002/0001-00,CC-0110,heavy,2025-12-12,66,900000,bank guarantee
+F12,Contagem light 3,Serra Alta Serviços Ltda,00.000.003/0001-00,CC-0120,light,2025-12-16,58,250000,none
