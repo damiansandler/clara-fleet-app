@@ -8,7 +8,7 @@ The fleet manager sets the rules of each fleet. Drivers know whether they can fu
 
 ![Dashboard: what needs attention first, spending second](docs/images/dashboard.png)
 
-The app is in Spanish, English and Portuguese. It opens in Spanish and remembers the language you choose. Every text lives outside the screens, in [src/i18n/](src/i18n/). The translations were written by Claude and haven't been read by a native speaker.
+The app is in Spanish, English and Portuguese. It opens in Spanish and remembers the language you choose. A link can choose it too: add `?lang=en`, `?lang=es` or `?lang=pt-BR`. Every text lives outside the screens, in [src/i18n/](src/i18n/). The translations were written by Claude and haven't been read by a native speaker.
 
 ## Try it in five minutes
 
@@ -83,7 +83,7 @@ npm test                # runs the tests
 npm run build:one-file  # makes dist-single/clara-fleet.html, which opens with a double click
 ```
 
-To publish it: `npm run build`, then `npm start` with a password in `DEMO_PASSWORD`. Without one, it doesn't start on a server.
+To publish it: `npm run build`, then `npm start` on any server with Node. [railway.json](railway.json) already has this for Railway. It is open to anyone with the link, unless you set a password in `DEMO_PASSWORD`. Search engines are asked not to list it.
 
 ## How it is checked
 

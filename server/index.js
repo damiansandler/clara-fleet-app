@@ -1,4 +1,4 @@
-// Serves the built app and asks for a password. It doesn't read or keep any data:
+// Serves the built app. It asks for a password only if DEMO_PASSWORD has one. It doesn't read or keep any data:
 // the files a person uploads never leave their browser.
 import { createHash, timingSafeEqual } from 'node:crypto'
 import { createReadStream } from 'node:fs'
@@ -66,11 +66,6 @@ export function createApp({ dir, password }) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const password = process.env.DEMO_PASSWORD
   const port = Number(process.env.PORT ?? 3000)
-  // On a server, a missing password would leave the demo open to anyone.
-  if (!password && process.env.PORT) {
-    console.error('DEMO_PASSWORD is missing. The app is not published without it.')
-    process.exit(1)
-  }
   createApp({ dir: fileURLToPath(new URL('../dist', import.meta.url)), password }).listen(port, () =>
     console.log(`Clara Fleet on port ${port}, ${password ? 'with' : 'without'} password`),
   )
