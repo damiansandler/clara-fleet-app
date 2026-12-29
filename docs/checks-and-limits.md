@@ -4,6 +4,7 @@
 
 - The 322 fill-ups of the case give the results worked out in the [PRD](04_PRD_MVP_Clara_Fleet.md#apéndice-f-criterios-de-aceptación): 269 approved, 35 with an alert and 18 rejected.
 - Answering every fill-up in doubt leaves 311 ready, 9 waiting for a document and 2 cancelled. The entries of each one add up to zero and match what was charged.
+- The transactions file has one row per fill-up, 322 in all, and adds up to the spending on the Dashboard: R$ 277,165.74.
 - A second folder, with other fleets, dates, rules and time offset, gives results worked out by hand. No fleet, date or fill-up of the case is written into the code.
 - With six times the data (546 vehicles and 36,954 events), it reads and calculates everything in about half a second on the machine where it was built.
 
@@ -16,7 +17,8 @@ The tests run on every push, in [ci.yml](../.github/workflows/ci.yml).
 - An alert is a sign to look closer, not proof of fraud. Fuel efficiency is an estimate: the files don't say whether the tank was filled each time.
 - New requests carry the date and time the data ends, not today's, so they are decided with the rules in force at that point.
 - The clock of the demo doesn't move, so an authorization says it ends with the day but you can't see it expire.
-- The invoice key has 44 digits. A spreadsheet that opens the entries by double click can round it. Import that column as text.
+- Asking the driver for a receipt is simulated: the app remembers it was asked, but the receipt never arrives.
+- The invoice key has 44 digits. A spreadsheet that opens a file by double click can round it. Import that column as text.
 - The app only knows the rules in the case files. If a folder brings another one, it says so and doesn't apply it.
 
 ## Languages
@@ -31,4 +33,4 @@ The tests run on every push, in [ci.yml](../.github/workflows/ci.yml).
 
 ## Versions
 
-The first version is commit [defc003](https://github.com/damiansandler/clara-fleet-app/commit/defc003ce0fcd742063c0d9348b298b584a3eb69). The second one is the current code. The plan for the next ones is in section 6 of the [PRD](04_PRD_MVP_Clara_Fleet.md#6-plan-por-versiones).
+The first version is commit [defc003](https://github.com/damiansandler/clara-fleet-app/commit/defc003ce0fcd742063c0d9348b298b584a3eb69). The second one is commit [0ed3004](https://github.com/damiansandler/clara-fleet-app/commit/0ed300437cf3741c8b90bad7428c0e4c6c7d63af). The current code adds the first part of the third one. The plan for the next ones is in section 6 of the [PRD](04_PRD_MVP_Clara_Fleet.md#6-plan-por-versiones).
