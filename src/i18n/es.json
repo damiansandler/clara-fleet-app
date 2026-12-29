@@ -53,7 +53,7 @@
     "ready": "Los papeles coinciden y el vehículo está confirmado.",
     "void": "Se canceló y no hay nada para pagar."
   },
-  "nav": { "dashboard": "Dashboard", "purchases": "Cargas", "rules": "Reglas" },
+  "nav": { "dashboard": "Dashboard", "purchases": "Cargas", "rules": "Reglas", "fold": "Plegar el menú", "unfold": "Abrir el menú" },
   "units": {
     "liters": "{{n}} litros",
     "km": "{{n}} km",
