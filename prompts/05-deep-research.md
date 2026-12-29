@@ -2,8 +2,8 @@
 
 Two research projects for the go-to-market plan, not for the app.
 
-### Deep Research 1: Market and competitive landscape
-Asks for customers, competitors, Clara's opportunity, and how Mexico and Brazil differ.
+### Deep Research 1: Why would a customer switch, and why not?
+Asks for customers, competitors, and how Mexico and Brazil differ. It also asks to question whether Clara can compete at all.
 
 **Prompt:**
 
@@ -78,14 +78,24 @@ El objetivo es obtener evidencia para construir posteriormente
 nuestra propia estrategia de Go-to-Market.
 ````
 
-**Result:** worked in part.
-**What happened:** when the sources were checked for the presentation, some facts were wrong. For example, two competitors already offered features the report said they lacked.
+**Why it mattered:** the method asks to keep facts, inferences and hypotheses apart, and not to assume that a feature is missing because nothing was found about it.
+
+**What happened:** even so, when the sources were checked for the presentation, some facts were wrong. Two competitors already offered features the report said they lacked.
 **What changed:** they were corrected, and what couldn't be verified was left out.
 
 [Read the research](https://clara-fleet.up.railway.app/case/research/market-and-competitors.pdf) (PDF, in Spanish).
 
-### Deep Research 2: Business model and unit economics
-Asks to start the second research. The prompt is short because the topic had already been agreed in the conversation.
+### Deep Research 2: What the first one couldn't answer
+The first research was good on customers and competitors, and weak on numbers. This is how I described the gap when I asked for the presentation:
+
+**Prompt:** (excerpt)
+> Aunque proporciona una buena base cualitativa y competitiva, todavía no tiene suficiente profundidad cuantitativa, financiera y comercial para construir una propuesta de negocio completa.
+>
+> […]
+>
+> Un aspecto especialmente importante es determinar si Clara puede ofrecer financiación competitiva sin destruir el margen del negocio.
+
+And this is the prompt that started the second research. It is short because the topic had already been agreed in that conversation.
 
 **Prompt:**
 
@@ -93,18 +103,6 @@ Asks to start the second research. The prompt is short because the topic had alr
 […]
 ````
 
-**Result:** worked. It was the basis for the price and the cost calculation in the presentation, which keeps facts apart from assumptions.
-
-What it covered, for Mexico and Brazil:
-- Fuel spending and the size of the market.
-- How Clara could charge, and what it can earn on each payment.
-- Income and costs for a fleet of 500 vehicles, with the assumptions in view.
-- What a customer gains or loses by switching provider.
-- How to sell it, from the signed contract to the first fill-up.
-- Options for the product and the first 90 days.
-
-Two criteria guided it:
-- The research should give evidence to decide with, not make the decisions.
-- Some of Clara's figures aren't public, such as its cost of funding or of winning a customer. Those needed explicit assumptions and a range of values, not to be shown as facts.
+**Result:** it covered pricing, income and costs for a fleet of 500 vehicles, the cost of switching provider, and the first 90 days. It was the basis for the price in the presentation, where some of its figures were corrected.
 
 [Read the research](https://clara-fleet.up.railway.app/case/research/business-model-and-unit-economics.pdf) (PDF, in Spanish).

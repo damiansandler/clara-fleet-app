@@ -1,37 +1,49 @@
 # 4. Building the app
 
-The app was built from the [PRD](https://clara-fleet.up.railway.app/case/prd/) and the mockup, following the [plan by versions](../docs/04_PRD_MVP_Clara_Fleet.md#6-plan-por-versiones). Each version was ready only when its results matched the control numbers in the PRD: 322 fill-ups, 27 to review, 7 waiting, 286 ready and 2 cancelled.
+The app was built from the [PRD](https://clara-fleet.up.railway.app/case/prd/) and the mockup, following the [plan by versions](../docs/04_PRD_MVP_Clara_Fleet.md#6-plan-por-versiones). These are the prompts that set how.
 
-### What testing found in the first version
-The tests were written with the results expected by the PRD and, for the second set of data, with results worked out by hand.
+### Does it work with data nobody has seen?
+Asks for a way to load other fleets without touching the code.
 
-| What failed | Why | What changed |
-|---|---|---|
-| Two fill-ups with a repeated invoice showed as "Waiting" | They have no invoice of their own, and that was checked first | The repeated invoice is checked before the missing document |
-| A driver saw stations from two cities | The app listed those of the whole fleet | First the cities where that card was already used, then the rest of the fleet's |
-| Changing driver from a test case cleared the request already filled in | The screen was built again | The case is kept when the driver changes |
+**Prompts:**
+> Este prototipo admite subir la data de las flotas no? y que si me pasan otra data, se pueda subir tmb?
 
-The third one wasn't found by a test, but by going through the screens.
+> la idea seria tener un boton de upload y ahi subis los datos
 
-### What testing found in the second version
+**Why it mattered:** an app that only works with the sample would prove very little.
+**What changed:** no fleet, date or fill-up is written into the code. It is tested with a second set of data, with results worked out by hand.
 
-| What happened | What changed |
-|---|---|
-| Confirming a repeated invoice on a fill-up with a different amount left a difference nobody asked about | The app asks a second question about that difference |
-| "Ask again" deleted every answer of the fill-up | It deletes only that answer and what depended on it |
-| Back as the Driver, the Admin's answer was hard to find | "Your requests", above the form |
-| If the Admin changed a rule, some cases disappeared from "What to try here" | The cases are found with the original rules |
+### Is a database too much for this scope?
+Says where the app will be hosted, and asks whether a database is needed or goes beyond the scope.
 
-### Three languages
-Asks for English, Spanish and Portuguese.
+**Prompt:**
+> yo voy a querer hostear esto en un railway, preciamos armar una base de datos tmb? o no hace falta y es demasiado para el scope?
+
+**What I decided:** no database. The data stays in the browser. The cost is that two people can't see the same data on two devices, and a real product would need a server.
+
+[…]
+
+**Prompts:**
+> […]
+
+[…]
+**What I decided:** only Claude, with a short `CLAUDE.md`. The first rule in it is that the PRD is in charge.
+
+### Where are the product decisions written down?
+Asks for the repo to explain the decisions, and not only hold the code.
 
 **Prompt:**
 > […]
 
-**Result:** V2 is in three languages, and V1 stayed in Spanish to compare.
+**Result:** [Appendix A of the PRD](../docs/04_PRD_MVP_Clara_Fleet.md#apéndice-a-decisiones-de-producto) shows each decision, the other option there was, and the reason.
 
-| What testing found | What changed |
+### What testing found
+Each version was ready only when its results matched the control numbers in the PRD: 322 fill-ups, 27 to review, 7 waiting, 286 ready and 2 cancelled.
+
+| What failed | What changed |
 |---|---|
-| "Clear what I did" didn't show on the start screen after only resolving fill-ups or changing rules | It shows after any change |
-| A number typed in Spanish changes value when read in English: 123.456 becomes 123,456 | When the language changes, the app rewrites the number so it keeps its value |
-| In English, 9/3 can be March or September | The date is written "Mar 9" |
+| Two fill-ups with a repeated invoice showed as "Waiting" | The repeated invoice is checked before the missing document |
+| A driver saw stations from two cities | First the cities where that card was already used, then the rest of the fleet's |
+| Confirming a repeated invoice for a different amount left a difference nobody asked about | The app asks a second question about that difference |
+| "Ask again" deleted every answer of the fill-up | It deletes only that answer and what depended on it |
+| A number typed in Spanish changed value when read in English: 123.456 became 123,456 | When the language changes, the app rewrites the number so it keeps its value |

@@ -1,55 +1,35 @@
 # 2. Defining the product
 
-### Narrow down another agent's proposal
-Asks for a recommendation based on the analysis, the brief and an MVP proposed by another agent. The full proposal followed.
+### Is a panel for Clara out of scope?
+The first proposal for the product included an internal panel for Clara. This prompt questions it.
 
 **Prompt:**
-> En base a todo lo que vos has analizado, en base a esas conclusiones, en base a la consigna de Clara (lo que me pidieron) y en base a esta propuesta de MVP que me sugirio otro agente, que me sugeris vos?
-
-**Result:** worked. The focus stayed, following one fill-up from start to finish, with a smaller scope.
-**What changed:** one question took the internal panel for Clara out of scope:
 > […]
 
-### Two roles
-Proposes two roles, Admin and Driver, and asks whether Finance needs its own.
+**Why it mattered:** the case asks for an app that the company with the fleet would choose. A panel for Clara would have taken effort away from the nine points in the brief.
+**Decision:** it stayed out of the product.
+
+### Two roles, or three?
+Proposes Admin and Driver, and asks whether Finance needs its own role.
 
 **Prompt:**
 > me parece que debemos tener 2 Roles de usuarios: Admin que es el Gerente de la Flota y Conductor. Lo que me queda duda es si no deberiamos tener un Rol: Finanzas tmb?
 
-**Result:** worked. Admin and Driver stayed. Finance became a section for the Admin, to be built later.
+**Decision:** two roles. What Finance needs became a section for the Admin, called "Closing".
 
-### Check the PRD against the brief
-Asks whether the PRD covers everything the case asks for.
-
-**Prompt:**
-> chequeaste que el PRD cubra todo lo que pide la consigna de Clara?
-
-**Result:** failed. The previous work had gaps.
-**What happened:** the PRD had been called complete. Compared line by line, only three of the nine points in the brief were fully covered.
-**What changed:** six changes were added.
-
-### Change the data without touching the code
-Asks to upload fleet data with a button, including data nobody had seen yet.
+### Does the PRD cover everything the case asks for?
+The PRD had been presented as complete. Asks to check it against the brief, and to wait before building.
 
 **Prompts:**
-> Este prototipo admite subir la data de las flotas no? y que si me pasan otra data, se pueda subir tmb?
+> chequeaste que el PRD cubra todo lo que pide la consigna de Clara?
 
-> la idea seria tener un boton de upload y ahi subis los datos
-
-**Result:** worked. This is why no fleet, date or fill-up is written into the code.
-
-### What to work with
-[…]
-
-**Prompt:**
 > […]
 
-**Result:** it changed the recommendation.
-[…]
-**What changed:** only Claude, with a short `CLAUDE.md`.
+**What happened:** compared line by line, only three of the nine points in the brief were fully covered.
+**What changed:** six changes went into the PRD before any screen was made.
 
-### A second opinion on the PRD
-Feedback from another agent: keep "do the documents match?" apart from "do we know which vehicle it was?", and check the count of 292 ready fill-ups.
+### Is a fill-up ready if we don't know which vehicle it was?
+I asked another agent to review the PRD and brought its feedback here. It separates two questions, "do the documents match?" and "do we know the vehicle?", and asks to recalculate a number.
 
 **Prompt:** (excerpt)
 > Una carga puede tener importes coincidentes y aun así quedar pendiente de imputación. Definí dos estados independientes:
@@ -58,24 +38,14 @@ Feedback from another agent: keep "do the documents match?" apart from "do we kn
 >
 > Revisá la cifra de 292 cargas listas para contabilizar con este criterio. Hasta recalcularla, marcala como pendiente de verificación.
 
-**Result:** it found two mistakes in the PRD.
-**What happened:** the PRD counted 6 fill-ups as ready when the vehicle was in doubt. It also didn't separate a request saved without signal from a payment the network had already decided.
-**What changed:** each fill-up now has two labels, papers and vehicle, and the ready ones went from 292 to 286.
+**What happened:** the PRD counted 6 fill-ups as ready when the vehicle was in doubt.
+**What changed:** each fill-up has two labels, papers and vehicle, and the ready ones went from 292 to 286.
 
-### A plan by versions
-Asks for a first version, and a plan to build on it step by step.
-
-**Prompt:**
-> actualiza el PRD, suma el recorrido, tmb propone una primera version […], se te ocurre un plan incremental?
-
-**Result:** worked. The first version is small but complete: upload data, request a fill-up and understand the decision.
-
-### A PRD that was too long
-Says the PRD reads as if it were written for an AI agent, and asks for a single version with the essentials first and the rest in appendices.
+### Is this PRD for a person or for an AI agent?
+Says what is wrong with the PRD, compares two versions with one, and proposes a structure.
 
 **Prompt:** (excerpt)
 > es un monton, tiene muchas secciones demasiado detallado, como el historial de cambios, el recorrido de las pantallas, entregas de la consigna. Es un PRD para un agente de AI creo pero no para un humano. Estaba pensando en hacer dos versiones una mas amigable reducida y otra mas larga, pero tal vez para no mabejar dos versiones, podemos tener una sola, y todo lo relevante primero, y en Apendice todo lo que sobra
 
-**Result:** failed. The long version had to be rewritten.
-**What happened:** it was useful to build from, but nobody was going to read all of it.
-**What changed:** seven sections to read, and the detail in appendices. The product decisions, which were in another file, became the first one. Later came a summary of the case and a table showing where each point is solved.
+**Why it mattered:** the long version was useful to build from, but hard for a person to read.
+**What I decided:** a single PRD, with seven sections to read and the detail in appendices.

@@ -1,67 +1,64 @@
 # 3. Clickable mockup
 
-### A mockup before building
-Asks whether a visual prototype is worth it before writing code.
+### Design first, code later
+Asks whether a visual prototype is worth the effort before building, and then sets a limit.
 
-**Prompt:**
+**Prompts:**
 > vale la pena hacer un prototipo visual antes que empieces a construir? o es el mism oesfuerzo?
 
-**Result:** worked. Almost every screen change was made on the mockup, without touching the app's code.
+> […]
 
-### A gap in the flow
-Asks whether a rejected driver would have to phone the Admin.
+**Decision:** a mockup of the main screens, without calculations.
+**Why it mattered:** almost every screen change was made on the mockup, without touching the app's code.
 
-**Prompt:**
+### Who can authorize a rejected fill-up?
+Follows the flow as a driver at the station would, and finds a missing step.
+
+**Prompts:**
+> pero si se le bloqueo, deberia autorizar el Admin? o solo deberia las que quedan en Revision?
+
 > y el flujo seria, […] llama por telefono al Admin y le pide que la autorice?
 
-**Result:** it showed that a step was missing. "Ask for authorization" was planned for the second version.
+> […]
 
-### The confusing list of fill-ups
-Asks what one of the statuses means, and whether a filter is missing.
+**What happened:** the mockup only told the driver to talk to the manager.
+**What changed:** the driver can ask for authorization in the app. The Admin can authorize three kinds of rejection, such as a fill-up over the card's limit. The other four need the problem fixed first.
+
+### Do these statuses say what really happened?
+Questions the names on the screen, one by one.
 
 **Prompts:**
 > […]
 
-> no falta entonces un filtro de "Aprobadas"?
-
-**Result:** failed twice.
-**What happened:** the list mixed the state of each fill-up with what this app would have decided. First the names changed. Then came another row of filters, which made it worse.
-**What changed:** one row of filters and one state per fill-up. The comparison with the current system left the app, because it helps whoever evaluates the product, not the manager.
-
-### Rejected, not blocked
-Asks whether "blocked" should be "rejected".
-
-**Prompt:**
 > Bloqueda deberia ser rechazada no?
 
-**Result:** worked. A fill-up is rejected. Only a card or a station is blocked.
-
-### Nine things that felt off
-Asks about details of the Dashboard that weren't clear.
-
-**Prompt:** (excerpt)
-> 4. Que tengo para resolver se centra todo en "Cargas" no en "Vehiculos" ni otra cosa. Tiene sentido eso?
-> 6. El problema del "Tanque de Joiville" si suben datos que no tienen esos problemas, apareceria ese card? esta medio raro no?
 > […]
 
-**Result:** worked. The Dashboard ended up with two groups: what needs attention and how spending is going.
-
-### "Payment authorized" next to a problem
-Asks what it means that a payment was authorized for a retired vehicle, and what has to be resolved.
-
-**Prompts:**
 > el pago fue autorizado pero el vehiculo retirado que signifca eso? esta bien?
 
-> […]
+**What happened:** the list mixed the state of each fill-up with what this app would have decided. A new row of filters made it worse. Another screen showed "Payment authorized" with a green tick next to a retired vehicle.
+**What changed:** one state per fill-up and one row of filters. A fill-up is rejected, and only a card or a station is blocked. Next to the problem, the screen says that it was paid anyway.
 
-**Result:** failed.
-**What happened:** the data was right, but the screen showed "Payment authorized" with a green tick next to the problem.
-**What changed:** it now says what happened: it was paid anyway, and the vehicle had been retired since March 10.
-
-### Charge, receipt and invoice
-Asks how a receipt differs from an invoice, and for a tooltip that explains each one in Brazil.
+### Where does the company set its own rules?
+Asks where the rules are set, and whether they apply to one fleet or to all of them.
 
 **Prompts:**
-> […]
+> donde se configuran las reglas de que se puede autorizar, que se puede rechazar?
 
-**Result:** worked. The card is always there, with help next to each word.
+> Las reglas del a flota, se aplican por flota? a todas? como pensanste eso?
+
+**What happened:** the mockup rejected fill-ups with rules that no screen showed.
+**What changed:** "Rules" became its own section, by fleet. An Admin can change a value and apply it to other fleets.
+
+### Would this screen make sense with other data?
+Two of nine points I raised after going through the Dashboard.
+
+**Prompt:** (excerpt)
+> 4. Que tengo para resolver se centra todo en "Cargas" no en "Vehiculos" ni otra cosa. Tiene sentido eso? […]
+>
+> […]
+>
+> 6. El problema del "Tanque de Joiville" si suben datos que no tienen esos problemas, apareceria ese card? esta medio raro no?
+
+**Why it mattered:** the screen had been designed around the sample data, and the app has to work with other fleets.
+**What changed:** the tanks only appear if the data includes them. The Dashboard was left with two groups: what needs attention, and how spending is going.

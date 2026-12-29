@@ -1,7 +1,7 @@
 # 0. First look at the data, with ChatGPT
 
-### Choose which questions to investigate
-Asks for a discovery based only on the case files, with evidence, open questions and opportunities.
+### Which questions could change a decision?
+Sets the limits of the first analysis: only the case files, a reason for each question, and a source for each number.
 
 **Prompt:**
 
@@ -21,16 +21,12 @@ Cuando presentes una cifra, indicá su fuente, período y denominador cuando cor
 Cerrá con tu juicio provisional sobre qué oportunidad o pregunta investigaría primero y qué evidencia te haría cambiar de opinión. El entregable de esta etapa es el discovery basado en los datos. La investigación externa, la definición del MVP, la construcción y las slides quedan para las etapas siguientes.
 ````
 
-**Result:** worked. Among other things, the report found that the current system had approved every fill-up, three of them at stations the fleet had blocked. That led to the [dashboard to explore the files](01-discovery.md).
+**Why it mattered:** the report had to say which decision each question could change, what would contradict it, and what evidence would change its mind.
 
-### Make it easier to read
-Asks for a clearer structure, and whether a section on problems and opportunities would repeat what was already there.
+**Result:** it found that the current system had approved every fill-up, three of them at stations the fleet had blocked. That led to the [dashboard to explore the files](01-discovery.md).
 
-**Prompts:**
-> […]
-
-### Separate what helps Clara from what helps the fleet
-Asks to split each opportunity between Clara and the company that owns the fleet.
+### Who does each opportunity help, Clara or the fleet?
+Asks to split each opportunity between Clara and the company that owns the fleet, and to keep the findings as they were.
 
 **Prompt:**
 > Reenfocá el análisis para distinguir **las oportunidades para Clara**, como dueña de la plataforma, de **las oportunidades para la empresa cliente**, como dueña de la flota. Para cada hallazgo, explicá a quién afecta y qué podría mejorar para cada parte.
@@ -41,4 +37,4 @@ Asks to split each opportunity between Clara and the company that owns the fleet
 >
 > Mantene el contenido del informe que hiciste, o sea los hallazgos e insights, conclusiones, etc. Solamente re-enfoca esto un poco
 
-**Result:** worked. The app focuses on the opportunities for the fleet.
+**Decision:** the app focuses on the opportunities for the fleet. The internal tools for Clara stayed out.
