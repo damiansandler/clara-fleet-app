@@ -10,14 +10,7 @@ Asks for the structure and a first draft with the first research, and to finish 
 >
 > […]
 >
-> Uno de los entregables es una propuesta de Go-to-Market de máximo 10 slides que debe responder seis preguntas:
->
-> 1. Who you sell to first in each country, and who you leave for later.
-> 2. What they use today, and why they would switch.
-> 3. What is the same in both countries, and what is not.
-> 4. What you charge, what it costs, and what is left.
-> 5. How you sell it, and how you get from a signed contract to vehicles filling up.
-> 6. What you launch in the first 90 days, and the one number you would answer for.
+> Uno de los entregables es una propuesta de Go-to-Market de máximo 10 slides que debe responder seis preguntas: […]
 
 **Prompt:**
 > te paso […] la 2da investigacion para la ppt de go to market asi la terminas?

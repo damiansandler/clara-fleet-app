@@ -3,12 +3,10 @@
 The prompts that started the card flow, and the ones that changed what the [card flow](https://clara-fleet.up.railway.app/case/card-diagram/) and the [case page](https://clara-fleet.up.railway.app/case/) say.
 
 ### Draw the card flow of a fill-up
-Shares what the case asks for, and asks whether an interactive page would explain it better than a still diagram.
+The case asks for the path of a fill-up through the card, from authorization to repayment. Asks for the diagram, and whether an interactive page would explain it better than a still diagram.
 
 **Prompts:**
 > y te pido algo mas, me piden esto:
->
-> Add one diagram of the card core: how a fill-up moves through authorization, clearing, settlement and the repayment of the credit line, and what you can and cannot control at each step.
 >
 > […] vos podrias hacer ese diagrama?
 
