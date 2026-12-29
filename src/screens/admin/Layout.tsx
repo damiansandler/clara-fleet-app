@@ -81,17 +81,20 @@ export function Layout({ section, children }: { section: Section; children: Reac
 }
 
 /** The name of an icon, with the mouse or the keyboard, while the menu is folded. */
-const Name = ({ show, name, children }: { show: boolean; name: string; children: ReactElement }) => (
-  <Tooltip.Root open={show ? undefined : false}>
-    <Tooltip.Trigger asChild>{children}</Tooltip.Trigger>
-    <Tooltip.Portal>
-      <Tooltip.Content
-        side="right"
-        sideOffset={10}
-        className="z-50 rounded-md bg-foreground px-2.5 py-1.5 text-[13px] font-medium text-white shadow-menu max-lg:hidden"
-      >
-        {name}
-      </Tooltip.Content>
-    </Tooltip.Portal>
-  </Tooltip.Root>
-)
+const Name = ({ show, name, children }: { show: boolean; name: string; children: ReactElement }) => {
+  const [open, setOpen] = useState(false)
+  return (
+    <Tooltip.Root open={show && open} onOpenChange={setOpen}>
+      <Tooltip.Trigger asChild>{children}</Tooltip.Trigger>
+      <Tooltip.Portal>
+        <Tooltip.Content
+          side="right"
+          sideOffset={10}
+          className="z-50 rounded-md bg-foreground px-2.5 py-1.5 text-[13px] font-medium text-white shadow-menu max-lg:hidden"
+        >
+          {name}
+        </Tooltip.Content>
+      </Tooltip.Portal>
+    </Tooltip.Root>
+  )
+}
