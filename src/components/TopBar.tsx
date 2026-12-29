@@ -29,7 +29,7 @@ export const Logo = () => {
 const action =
   'flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-md px-2.5 hover:bg-accent data-[state=open]:bg-accent max-lg:w-11 max-lg:px-0 max-lg:hover:bg-white/12 max-lg:data-[state=open]:bg-white/12'
 const icon = { className: 'size-[18px] shrink-0', strokeWidth: 1.5, 'aria-hidden': true }
-const floating = 'z-50 rounded-lg border border-border-strong bg-popover text-popover-foreground shadow-card'
+const floating = 'z-50 rounded-lg border border-border-strong bg-popover text-popover-foreground shadow-menu'
 
 /** `beside`: on a computer the logo is already in the menu on the left. */
 export function TopBar({ user, beside }: { user?: User; beside?: boolean }) {
@@ -38,7 +38,7 @@ export function TopBar({ user, beside }: { user?: User; beside?: boolean }) {
     <header
       aria-label={t('bar.label')}
       className={cn(
-        'flex h-13 items-center gap-3 border-b bg-sidebar px-3 text-white max-lg:[&>*>:focus-visible]:outline-white lg:bg-background lg:pr-6 lg:pl-0 lg:text-foreground',
+        'flex h-13 items-center gap-3 border-b bg-sidebar px-3 text-white max-lg:border-sidebar-border max-lg:[&>*>:focus-visible]:outline-white lg:bg-card lg:pr-6 lg:pl-0 lg:text-foreground',
         beside && 'lg:col-start-2',
       )}
     >

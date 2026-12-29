@@ -58,7 +58,7 @@ export function Rules({ fleetId, rule, from }: { fleetId: string; rule: string; 
                   id={`rule-${r.code}`}
                   className={cn(
                     'max-md:grid max-md:gap-2 max-md:rounded-xl max-md:border max-md:px-4 max-md:py-3.5 md:border-b md:[&>td]:px-3 md:[&>td]:py-3',
-                    r.code === rule && 'bg-accent md:[&>td:first-child]:shadow-[inset_4px_0_#00adb1]',
+                    r.code === rule && 'bg-accent md:[&>td:first-child]:shadow-[inset_4px_0_#0853b6]',
                   )}
                 >
                   <td>

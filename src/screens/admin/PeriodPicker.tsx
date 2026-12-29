@@ -5,7 +5,7 @@ import { Button } from '@/components/ui'
 import { dateRange } from '@/lib/format'
 
 const input =
-  'h-10 rounded-md border border-input bg-background px-3 text-foreground aria-invalid:border-destructive max-md:h-11 max-md:w-full max-md:text-base'
+  'h-10 rounded-md border border-input bg-card px-3 text-foreground aria-invalid:border-destructive max-md:h-11 max-md:w-full max-md:text-base'
 
 export function PeriodPicker() {
   const { t } = useTranslation()
