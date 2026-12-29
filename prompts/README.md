@@ -10,6 +10,7 @@ Los pedidos que le dieron forma a la app, con su resultado. Es una selección, n
 | Definir el producto | [02-prd.md](02-prd.md) |
 | Boceto navegable | [03-boceto.md](03-boceto.md) |
 | Primera versión de la app | [04-v1.md](04-v1.md) |
+| Segunda versión de la app | [05-v2.md](05-v2.md) |
 
 ## Los que fallaron y qué enseñaron
 

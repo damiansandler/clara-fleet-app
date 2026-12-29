@@ -2,7 +2,7 @@
 
 An app to control every fuel purchase in a fleet, from the driver's request to the invoice.
 
-The fleet manager sets how much each card can spend. Drivers know whether they can fuel before they pay. Purchases arrive already compared with their receipt and invoice, or with the exact difference to look at.
+The fleet manager sets the rules of each fleet. Drivers know whether they can fuel before they pay, and can ask for an exception. Purchases arrive already compared with their receipt and invoice, or with one question to answer. What is settled goes out as accounting entries.
 
 > **This is a prototype for an interview case. It is not an official Clara product.** It uses the made-up data from the case. The rules and calculations are real. The card network is simulated.
 
@@ -10,13 +10,15 @@ The fleet manager sets how much each card can spend. Drivers know whether they c
 
 The app is in Spanish. Portuguese and English are planned, and every text already lives outside the screens, in [src/i18n/](src/i18n/).
 
-## Try it in three minutes
+## Try it in five minutes
 
-1. **Sign in as Driver** (tap a name under "Entrar como Conductor"). Under "Qué probar acá", choose "Supera el límite de la tarjeta" and send the request. The app rejects it and says why.
-2. **Switch to Admin** with "Rol", in the strip at the top. The request is in "Cargas", with the rule that was applied.
-3. **Raise that card's limit** from the request ("Cambiar el límite") and choose the same case again as Driver. It is decided with the new limit, and the earlier decision doesn't change.
-4. **Open the Dashboard** to see what needs attention and how spending is going.
-5. **Upload other data** ("Subir datos") from the sign-in screen. It needs the same files and columns. There is a second, invented folder in [tests/fixtures/second-data/](tests/fixtures/second-data/).
+1. **Sign in as Driver** (tap a name under "Entrar como Conductor"). Under "Qué probar acá", choose "Una estación bloqueada" and send the request. The app rejects it and says why. Tap "Pedir autorización" and choose a reason.
+2. **Switch to Admin** with "Rol", in the strip at the top. The request comes first on the Dashboard. Authorize it, or don't, with a reason.
+3. **Go back to the same driver.** The answer is under "Tus pedidos". Send the same case again: it is rejected again, because the authorization was for one request.
+4. **Resolve a purchase.** As Admin, open OP010250 in "Cargas" and answer the question about its vehicle.
+5. **Close the month.** In "Cierre", download the entries. OP010250 is now in the file, and every purchase adds up to zero.
+6. **Change a rule** in "Reglas", for one fleet or several. New requests use the new value and earlier decisions don't change.
+7. **Upload other data** ("Subir datos") from the sign-in screen. It needs the same files and columns. There is a second, invented folder in [tests/fixtures/second-data/](tests/fixtures/second-data/).
 
 What you do stays in your browser. Nobody else sees it.
 
@@ -33,6 +35,7 @@ The current system approved all 322 fuel purchases in the sample. These rules wo
 | Control before payment | After payment, all that's left is to dispute it |
 | Reject only for something the company already set up | A driver shouldn't be left without fuel because of a rule nobody asked for |
 | Two labels per purchase, papers and vehicle | The amounts can match and still leave the wrong vehicle paying |
+| An exception is for one request | The limit and the rules stay the same, so the next request is checked again |
 | The main screen says what needs to be done | Pending work first, spending second |
 | No database | The case doesn't ask for one. Uploaded data never leaves the browser |
 
@@ -42,21 +45,24 @@ All of them, with the options we turned down: [Product decisions (in Spanish)](d
 
 | Real | Simulated | Not in this version |
 |---|---|---|
-| The decision on each request, with the rules in the files | The card network's response | Approving an exception and editing the other rules |
-| Matching the charge, the receipt and the invoice | Signing in, which has no password | Closing a purchase and exporting it to the ERP |
-| Spending, prices and vehicles, by date and fleet | | Costs, fuel tanks, voice and message requests, offline use |
-| Reading any folder with the same files | | Portuguese and English |
+| The decision on each request, with the rules in the files | The card network's response | Cost per vehicle and driver, and the fuel tanks section |
+| Matching the charge, the receipt and the invoice | Signing in, which has no password | Accountant role and exporting the list of purchases |
+| Spending, prices and vehicles, by date and fleet | The connection to the accounting system. The file is real and its account codes are samples | Voice and message requests, offline use |
+| Resolving purchases, accounting entries, changing rules, authorizing once | The manager's phone alert. In the demo you switch roles | Portuguese and English |
+| Reading any folder with the same files | | |
 
 The plan for the next versions is in section 10 of the [product requirements](docs/04_PRD_MVP_Clara_Fleet.md).
+
+The first version is tagged `v1` and the second one `v2`.
 
 ## Where everything is
 
 | What | Where |
 |---|---|
 | Rules: approve, alert or reject | [src/rules/](src/rules/) |
-| Papers and vehicle labels | [src/closing/](src/closing/) |
+| Papers and vehicle labels, answers to purchases in doubt, accounting entries | [src/closing/](src/closing/) |
 | Reading and checking the files | [src/data/](src/data/) |
-| Spending and prices | [src/metrics/](src/metrics/) |
+| Spending, prices and fuel tanks | [src/metrics/](src/metrics/) |
 | Screens | [src/screens/](src/screens/) |
 | Tests | [tests/](tests/) |
 | Prompts, including the ones that failed (in Spanish) | [prompts/](prompts/README.md) |
@@ -80,6 +86,7 @@ To publish it: `npm run build`, then `npm start` with a password in `DEMO_PASSWO
 ## How it is checked
 
 - The 322 purchases of the case give the results worked out in the product requirements: 269 approved, 35 with an alert and 18 rejected.
+- Answering every purchase in doubt leaves 311 ready, 9 waiting for a document and 2 cancelled. The entries of each one add up to zero and match what was charged.
 - A second folder, with other fleets, dates, rules and time offset, gives results worked out by hand. No fleet, date or purchase of the case is written into the code.
 - With six times the data (546 vehicles and 36,954 events), it reads and calculates everything in about half a second on the machine where it was built.
 
@@ -89,4 +96,6 @@ To publish it: `npm run build`, then `npm start` with a password in `DEMO_PASSWO
 - The vehicle and driver of a purchase are the ones the driver declares.
 - An alert is a sign to look closer, not proof of fraud. Fuel efficiency is an estimate: the files don't say whether the tank was filled each time.
 - New requests carry the date and time the data ends, not today's, so they are decided with the rules in force at that point.
+- The clock of the demo doesn't move, so an authorization says it ends with the day but you can't see it expire.
+- The invoice key has 44 digits. A spreadsheet that opens the entries by double click can round it. Import that column as text.
 - The app only knows the rules in the case files. If a folder brings another one, it says so and doesn't apply it.
