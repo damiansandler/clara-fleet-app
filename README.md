@@ -13,7 +13,7 @@ The app is in Spanish. Portuguese and English are planned, and every text alread
 ## Try it in three minutes
 
 1. **Sign in as Driver** ("Entrar como Conductor"). Under "Qué probar acá", choose "Supera el límite de la tarjeta" and send the request. The app rejects it and says why.
-2. **Switch roles** ("Cambiar de rol") **and sign in as Admin.** The request is in "Cargas", with the rule that was applied.
+2. **Tap the user, at the top right, and switch to Admin.** The request is in "Cargas", with the rule that was applied.
 3. **Raise that card's limit** from the request ("Cambiar el límite") and send a new one as Driver. It is decided with the new limit, and the earlier decision doesn't change.
 4. **Open the Dashboard** to see what needs attention and how spending is going.
 5. **Upload other data** ("Subir datos") from the sign-in screen. It needs the same files and columns. There is a second, invented folder in [tests/fixtures/second-data/](tests/fixtures/second-data/).
