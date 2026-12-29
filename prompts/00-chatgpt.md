@@ -43,9 +43,10 @@ Cerrá con tu juicio provisional sobre qué oportunidad o pregunta investigaría
 
 ## La investigación de mercado
 
-Es para la propuesta comercial, no para la app. Hubo dos investigaciones. Acá está el pedido de la primera. Falta el de la segunda, sobre precio, costos y lanzamiento.
+Es para la propuesta comercial, no para la app. Hubo dos investigaciones, las dos con Deep Research.
 
-**Pedido, con Deep Research:**
+### Primera: clientes, competidores y los dos países
+**Pedido:**
 
 ````text
 # Deep Research — Clara Fleet | Go-to-Market Discovery
@@ -121,3 +122,17 @@ nuestra propia estrategia de Go-to-Market.
 **Resultado:** sirvió en parte.
 **Qué pasó:** al revisar las fuentes para armar la presentación, algunos datos no eran correctos. Por ejemplo, dos competidores ya ofrecían funciones que el informe no les reconocía.
 **Qué cambiamos:** se corrigieron, y lo que no se pudo verificar quedó afuera.
+
+### Segunda: precio, costos y lanzamiento
+Salió de un ida y vuelta. Damian hizo una pregunta sobre lo que faltaba y ChatGPT recomendó cerrar la primera etapa y hacer otra investigación, sobre el modelo de negocio. También aclaró dos cosas:
+
+- La investigación tenía que dar evidencia para decidir, no tomar las decisiones.
+- Algunos datos de Clara no son públicos, como lo que le cuesta el dinero que presta o conseguir un cliente. Ahí había que trabajar con supuestos a la vista y probar distintos valores, sin presentarlos como hechos.
+
+**Pedido final de Damian,** con el nombre que había propuesto ChatGPT:
+
+````text
+[…]
+````
+
+**Resultado:** sirvió. Fue la base del precio y de la cuenta de costos de la presentación, que separa los hechos de los supuestos.
