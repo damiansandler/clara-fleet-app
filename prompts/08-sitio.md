@@ -1,52 +1,63 @@
-# 8. El sitio y la página del caso
+# 8. Website and case page
 
-Los pedidos a Claude para armar el [sitio](https://clara-fleet.up.railway.app) que presenta la app y la [página del caso](https://clara-fleet.up.railway.app/case/). "[…]" marca lo que se sacó.
+The prompts for Claude to build the [website](https://clara-fleet.up.railway.app) that presents the app, and the [case page](https://clara-fleet.up.railway.app/case/).
 
-## El sitio
+## The website
 
-### Una página que lleve a la app
-**Pedido:** (con una captura)
+### A page that leads to the app
+Asks for a page with the structure of Clara Fleet's and the look of clara.com, where "See demo" opens our app. It came with a screenshot.
+
+**Prompt:**
 > […]
 
-**Resultado:** sirvió. Los textos y los dibujos se hicieron desde cero, y la página dice que es un prototipo y no un producto oficial. Lo que la app no tiene para México figura como próximo paso.
+**Result:** worked. Texts and drawings were made from scratch, and the page says it's a prototype and not an official product. What the app doesn't have for Mexico is shown as a next step.
 
-### Idiomas, sin clave y con movimiento
-**Pedidos:**
+### Languages, no password and some movement
+Asks for Spanish and English, no password, no "Prototype" bar at the top and an animation like Clara's. Then, for Portuguese.
+
+**Prompts:**
 > […]
 
-**Resultado:** sirvió. El sitio está en tres idiomas y "See demo" abre la app en el que la persona estaba leyendo. El aviso de prototipo pasó al pie.
+**Result:** worked. The site is in three languages, and "See demo" opens the app in the one the person was reading. The prototype notice moved to the footer.
 
-### Dos errores en el camino
-| Qué falló | Qué cambiamos |
+### Two mistakes along the way
+
+| What failed | What we changed |
 |---|---|
-| Claude subió el sitio y la app juntos a un repositorio que era solo para el sitio | Se separaron en dos, y se reemplazó lo que se había subido |
-| El sitio decía 5 flotas y 85 vehículos, y la portada de la app, 12 y 91 | Se corrigió el sitio en los tres idiomas |
+| Claude pushed the site and the app together to a repository meant only for the site | We split them in two and replaced what had been pushed |
+| The site said 5 fleets and 85 vehicles, and the app's start screen, 12 and 91 | The site was corrected in the three languages |
 
-## La página del caso
+## The case page
 
-### Todo en un solo lugar
-**Pedido:** (extracto)
+### Everything in one place
+Asks for an opinion on a very simple page with every deliverable, the goal, the problem and the solution.
+
+**Prompt:** (excerpt)
 > […]
 >
 > […]
 
-**Resultado:** sirvió. "Try the app" lleva primero al sitio y no directo a la app, por pedido de Damian.
+**Result:** worked. At my request, "Try the app" leads to the site first, and not straight to the app.
 
-### Más vida, y después menos detalle
-**Pedidos:**
+### More life, then less detail
+Asks for color and movement. After the preview, asks for a more general problem and solution.
+
+**Prompts:**
 > […]
 
-**Resultado:** falló la primera propuesta.
-**Qué pasó:** para sumar vida, Claude dibujó las 322 cargas como puntos y tres pedidos con su respuesta. Era demasiado detalle para una página que se lee de un vistazo.
-**Qué cambiamos:** el problema y la solución quedaron en un solo bloque, para cualquier empresa con flotas. Debajo del título va una imagen de la app.
+**Result:** failed on the first proposal.
+**What happened:** to add life, Claude drew the 322 fill-ups as dots, and three requests with their answers. It was too much detail for a page people skim.
+**What we changed:** the problem and the solution became a single block, for any company with a fleet. Under the title there is an image of the app.
 
-### Contar cómo se construyó
-**Pedido:** (extracto)
+### Tell how it was built
+Asks to add the story of how the case was built, checking first that we had the information and the links.
+
+**Prompt:** (excerpt)
 > […]
 >
 > […]
 
-**Después de ver la primera versión:** (extracto)
+After the first version, it asks to set each finding apart from what was done:
 > […]
 
-**Resultado:** sirvió en la segunda vuelta. La primera mezclaba en el mismo párrafo lo que se hizo con lo que se aprendió. Ahora cada aprendizaje va en un bloque aparte.
+**Result:** worked the second time. The first version mixed what was done with what was learned in the same paragraph. Now each lesson has its own block.

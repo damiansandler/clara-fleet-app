@@ -1,7 +1,9 @@
-# 1. Entender los datos
+# 1. Understanding the data
 
-### Un tablero para explorar los archivos
-**Pedido:**
+### A dashboard to explore the files
+Asks for a dashboard to see how the files connect, browse the raw data, view charts and ask questions in plain language.
+
+**Prompt:**
 > me gustaria hacer un artifact/dashboard para poder entender la data que se presenta y poder analizarla. Se me ocurren estas secciones:
 > * Entender los archivos que se presentan y como estan conectados
 > * Ver la data cruda facilmente, las tablas y sus valores
@@ -10,19 +12,22 @@
 >
 > […]
 
-**Resultado:** sirvió en parte.
-**Qué pasó:** el tablero salió, pero sin las tarjetas: la subida de `credentials.csv` se frenó por el nombre del archivo.
-**Qué cambiamos:** los mismos datos se guardaron con otro nombre, con permiso explícito. Los originales no se tocaron.
+**Result:** worked in part.
+**What happened:** the dashboard came out without the cards, because the upload of `credentials.csv` was stopped by its file name.
+**What we changed:** the same data was saved under another name, with explicit permission. The original files weren't touched.
 
-### Hallazgos, preguntando antes de hacer
-**Pedido:**
+### Findings, asking before building
+Asks whether a findings section makes sense, and for a plan before building it.
+
+**Prompt:**
 > […]
 
-**Resultado:** sirvió.
-**Qué pasó:** propuso seis hallazgos y separar lo que muestran los datos de lo que es hipótesis. Recién después se construyó.
+**Result:** worked. Claude proposed six findings and kept what the data shows apart from hypotheses. Only then was it built.
 
-### Un glosario para entender el negocio
-**Pedido:**
+### A glossary to understand the business
+Asks what each term means and who pays or earns each amount.
+
+**Prompt:**
 > Neceisto una seccion con mini glosario de definiciones y conceptos, para entender el contexto y negocio: por ejemplo:
 > […]
 > * Contribucion por flota: que es? revenue por flota? cual es la fuente de revenue? fee que cobra Clara por uso? pagos procesados de las tarjetas?
@@ -31,27 +36,33 @@
 > […]
 > * Precio pagado vs acordado? esto es lo que acordo la empresa de la flota con la estacion de servicio?
 
-**Resultado:** sirvió. De acá salieron las dudas del punto que sigue.
+**Result:** worked. It raised the doubts behind the next prompt.
 
-### El hallazgo que mezclaba ingresos y costos
-**Pedido:**
+### A finding that mixed revenue and costs
+Asks whether a finding was mixing Clara's revenue with the fleet's costs.
+
+**Prompt:**
 > […]
 
-**Resultado:** falló la primera versión.
-**Qué pasó:** un hallazgo restaba costos a un ingreso y concluía que alguien perdía plata. La cuenta estaba bien, pero ningún archivo dice quién cobra ese ingreso ni quién paga esos costos. Ante la primera pregunta, Claude defendió el hallazgo. Lo reconoció recién con la segunda, después de comparar con el análisis de otro agente.
-**Qué cambiamos:** la conclusión pasó a tres escenarios, según quién paga, con la advertencia arriba:
+**Result:** failed at first.
+**What happened:** the finding subtracted costs from a revenue and concluded that someone was losing money. The math was right, but no file says who earns that revenue or who pays those costs. Claude defended the finding at first, and only admitted the problem after comparing it with another agent's analysis.
+**What we changed:** the conclusion became three scenarios, depending on who pays, with a warning at the top. The prompt that asked for it:
 > ok podes poner el hallazgo, con distintos escenarios, y poner como la advertencia que no está claro?
 
-### ¿Quién dijo que había que bloquear?
-**Pedido:**
+### Who said it should be blocked?
+Asks why the system approved fill-ups that had a reason to be blocked.
+
+**Prompt:**
 > esto como se analizo? se sabe si es un error del sistema de clara? o que la politica no estaba bien configurada? por que se da esta casuistica que el sistema aprueba cargas que tenian motivo de bloqueo?
 
-**Resultado:** falló la primera versión.
-**Qué pasó:** el hallazgo juntaba 22 cargas "con motivo de bloqueo". Solo 7 rompían una regla escrita por la empresa. Las otras 15 eran controles nuestros.
-**Qué cambiamos:** se separaron. Esa diferencia terminó siendo una regla del producto: rechazar solo por algo que la empresa ya configuró.
+**Result:** failed at first.
+**What happened:** the finding put together 22 fill-ups "with a reason to block". Only 7 broke a rule written by the company. The other 15 were checks of our own.
+**What we changed:** we separated them. That difference became a rule of the product: reject only for something the company already set up.
 
-### Oportunidades sin forzar
-**Pedido:**
+### Opportunities, without forcing them
+Asks to add a product opportunity to each finding, only where there is one.
+
+**Prompt:**
 > te voy a pedir algo, para cada hallazgo/insight, cuando lo amerite, no fuerzes nada por favor, agrega como una Oportunidad para el producto. Puede ser para: Administrador de flota, Conductor, Finanzas de la empresa, Equipo interno de Clara.
 
-**Resultado:** sirvió. Cuatro de los seis hallazgos tuvieron una oportunidad y dos quedaron sin nada, con el motivo.
+**Result:** worked. Four of the six findings got an opportunity. The other two didn't, and the dashboard says why.

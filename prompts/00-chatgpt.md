@@ -1,11 +1,11 @@
-# Lo que se hizo con ChatGPT
+# 0. Data analysis and market research, with ChatGPT
 
-El primer análisis de los datos y la investigación de mercado. "[…]" marca lo que se sacó.
+## First look at the data
 
-## El primer análisis de los datos
+### Choose which questions to investigate
+Asks for a discovery based only on the case files, with evidence, open questions and opportunities.
 
-### Elegir qué preguntas investigar
-**Pedido:**
+**Prompt:**
 
 ````text
 […]
@@ -23,14 +23,18 @@ Cuando presentes una cifra, indicá su fuente, período y denominador cuando cor
 Cerrá con tu juicio provisional sobre qué oportunidad o pregunta investigaría primero y qué evidencia te haría cambiar de opinión. El entregable de esta etapa es el discovery basado en los datos. La investigación externa, la definición del MVP, la construcción y las slides quedan para las etapas siguientes.
 ````
 
-**Resultado:** sirvió. El informe encontró, entre otras cosas, que el sistema actual había aprobado todas las cargas, tres de ellas en estaciones que la flota tenía bloqueadas. De ahí se pasó al [tablero para explorar los archivos](01-discovery.md).
+**Result:** worked. Among other things, the report found that the current system had approved every fill-up, three of them at stations the fleet had blocked. That led to the [dashboard to explore the files](01-discovery.md).
 
-### Que se lea más fácil
-**Pedidos:**
+### Make it easier to read
+Asks for a clearer structure, and whether a section on problems and opportunities would repeat what was already there.
+
+**Prompts:**
 > […]
 
-### Separar lo que le sirve a Clara de lo que le sirve a la flota
-**Pedido:**
+### Separate what helps Clara from what helps the fleet
+Asks to split each opportunity between Clara and the company that owns the fleet.
+
+**Prompt:**
 > Reenfocá el análisis para distinguir **las oportunidades para Clara**, como dueña de la plataforma, de **las oportunidades para la empresa cliente**, como dueña de la flota. Para cada hallazgo, explicá a quién afecta y qué podría mejorar para cada parte.
 >
 > A partir de las oportunidades que identifiques para la flota, proponé ideas que Clara podría incorporar en dos ámbitos:
@@ -39,14 +43,16 @@ Cerrá con tu juicio provisional sobre qué oportunidad o pregunta investigaría
 >
 > Mantene el contenido del informe que hiciste, o sea los hallazgos e insights, conclusiones, etc. Solamente re-enfoca esto un poco
 
-**Resultado:** sirvió. Las oportunidades quedaron separadas entre la empresa dueña de la flota y Clara. La app se ocupa de las primeras.
+**Result:** worked. The app focuses on the opportunities for the fleet.
 
-## La investigación de mercado
+## Market research
 
-Es para la propuesta comercial, no para la app. Hubo dos investigaciones, las dos con Deep Research.
+For the go-to-market proposal, not for the app. Both were done with Deep Research.
 
-### Primera: clientes, competidores y los dos países
-**Pedido:**
+### First: customers, competitors and the two countries
+Asks for customers, competitors, Clara's opportunity, and how Mexico and Brazil differ.
+
+**Prompt:**
 
 ````text
 # Deep Research — Clara Fleet | Go-to-Market Discovery
@@ -119,20 +125,22 @@ El objetivo es obtener evidencia para construir posteriormente
 nuestra propia estrategia de Go-to-Market.
 ````
 
-**Resultado:** sirvió en parte.
-**Qué pasó:** al revisar las fuentes para armar la presentación, algunos datos no eran correctos. Por ejemplo, dos competidores ya ofrecían funciones que el informe no les reconocía.
-**Qué cambiamos:** se corrigieron, y lo que no se pudo verificar quedó afuera.
+**Result:** worked in part.
+**What happened:** when we checked the sources for the presentation, some facts were wrong. For example, two competitors already offered features the report said they lacked.
+**What we changed:** we corrected them, and left out what we couldn't verify.
 
-### Segunda: precio, costos y lanzamiento
-Salió de un ida y vuelta. A partir de una pregunta de Damian, ChatGPT recomendó cerrar la primera etapa y hacer otra investigación, sobre el modelo de negocio. También aclaró dos cosas:
+### Second: pricing, costs and launch
+This one came out of a conversation. After a question of mine, ChatGPT suggested closing the first stage and running a second research on the business model. It also made two points:
 
-- La investigación tenía que dar evidencia para decidir, no tomar las decisiones.
-- Algunos datos de Clara no son públicos, como lo que le cuesta el dinero que presta o conseguir un cliente. Ahí había que trabajar con supuestos a la vista y probar distintos valores, sin presentarlos como hechos.
+- The research should give evidence to decide with, not make the decisions.
+- Some of Clara's figures aren't public, such as its cost of funding or of winning a customer. Those needed explicit assumptions and a range of values, not to be shown as facts.
 
-**Pedido final de Damian,** con el nombre que había propuesto ChatGPT:
+My final prompt asks to start that second research, using the name ChatGPT had suggested.
+
+**Prompt:**
 
 ````text
 […]
 ````
 
-**Resultado:** sirvió. Fue la base del precio y de la cuenta de costos de la presentación, que separa los hechos de los supuestos.
+**Result:** worked. It was the basis for the price and the cost calculation in the presentation, which keeps facts apart from assumptions.

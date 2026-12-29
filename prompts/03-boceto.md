@@ -1,70 +1,88 @@
-# 3. Boceto navegable
+# 3. Clickable mockup
 
-### Aprender el estilo de la demo pública de Clara
-**Pedido:**
+### Learn the style of Clara's public demo
+Asks to go through Clara's demo portal and learn its style, for a design guide.
+
+**Prompt:**
 > […]
 
-**Resultado:** sirvió en parte.
-**Qué pasó:** no pudo usar el navegador ya abierto, así que recorrió la demo pública en otro. Muchas pantallas eran capturas fijas.
-**Qué cambiamos:** la [guía de diseño](../docs/05_Guia_de_diseno_Clara.md) dice qué se vio, qué se vio a medias y qué no. Se usan los valores del estilo, con componentes propios. No se copió código, textos ni ilustraciones.
+**Result:** worked in part.
+**What happened:** Claude couldn't use the browser that was already open, so it went through the public demo in another one. Many screens were still images.
+**What we changed:** the [design guide](../docs/05_Guia_de_diseno_Clara.md) says what was seen, what was partly seen and what wasn't. The app uses the style values with its own components. No code, texts or illustrations were copied.
 
-### Un boceto antes de construir
-**Pedido:**
+### A mockup before building
+Asks whether a visual prototype is worth it before writing code.
+
+**Prompt:**
 > vale la pena hacer un prototipo visual antes que empieces a construir? o es el mism oesfuerzo?
 
-**Resultado:** sirvió. Casi todos los cambios de pantalla se hicieron sobre el boceto, sin tocar código de la app.
+**Result:** worked. Almost every screen change was made on the mockup, without touching the app's code.
 
-### Un hueco en el recorrido
-**Pedido:**
+### A gap in the flow
+Asks whether a rejected driver would have to phone the Admin.
+
+**Prompt:**
 > […]
 
-**Resultado:** mostró que faltaba un paso. "Pedir autorización" quedó para la segunda versión.
+**Result:** it showed that a step was missing. "Ask for authorization" was planned for the second version.
 
-### La lista de cargas que mareaba
-**Pedidos:**
+### The confusing list of fill-ups
+Three questions about what the statuses mean and what they are for.
+
+**Prompts:**
 > […]
 
 > no falta entonces un filtro de "Aprobadas"?
 
 > […]
 
-**Resultado:** falló dos veces.
-**Qué pasó:** la lista mezclaba el estado de cada carga con lo que hubiera decidido esta app. Primero se cambiaron los nombres. Después se sumó otra fila de filtros, y fue peor.
-**Qué cambiamos:** una sola fila de filtros y un solo estado por carga. La comparación con el sistema actual salió de la app, porque le sirve a quien evalúa y no al gerente.
+**Result:** failed twice.
+**What happened:** the list mixed the state of each fill-up with what this app would have decided. First we changed the names. Then we added another row of filters, which made it worse.
+**What we changed:** one row of filters and one state per fill-up. The comparison with the current system left the app, because it helps whoever evaluates the product, not the manager.
 
-### Rechazada, no bloqueada
-**Pedido:**
+### Rejected, not blocked
+Asks whether "blocked" should be "rejected".
+
+**Prompt:**
 > Bloqueda deberia ser rechazada no?
 
-**Resultado:** sirvió. Una carga se rechaza. Bloqueada es solo una tarjeta o una estación.
+**Result:** worked. A fill-up is rejected. Only a card or a station is blocked.
 
-### Nueve cosas que hacían ruido
-**Pedido:** (extracto)
+### Nine things that felt off
+Asks about details of the Dashboard that weren't clear.
+
+**Prompt:** (excerpt)
 > 4. Que tengo para resolver se centra todo en "Cargas" no en "Vehiculos" ni otra cosa. Tiene sentido eso?
 > 6. El problema del "Tanque de Joiville" si suben datos que no tienen esos problemas, apareceria ese card? esta medio raro no?
 > […]
 
-**Resultado:** sirvió. El Dashboard quedó con dos grupos: qué hay que resolver y cómo viene el gasto.
+**Result:** worked. The Dashboard ended up with two groups: what needs attention and how spending is going.
 
-### Tarjetas muy chicas y después muy grandes
-**Pedidos:**
+### Cards too small, then too big
+Says the text on the cards is too small, and then that it went to the other extreme.
+
+**Prompts:**
 > […]
 
-**Resultado:** falló dos veces.
-**Qué cambiamos:** el tamaño se tomó de las métricas de al lado, con las tarjetas en una sola fila.
+**Result:** failed twice.
+**What we changed:** the size was taken from the metrics next to them, with the cards in a single row.
 
-### Pago autorizado junto a un problema
-**Pedidos:**
+### "Payment authorized" next to a problem
+Asks what it means that a payment was authorized for a retired vehicle, and what has to be resolved.
+
+**Prompts:**
 > el pago fue autorizado pero el vehiculo retirado que signifca eso? esta bien?
 
 > […]
 
-**Resultado:** falló.
-**Qué pasó:** el dato estaba bien, pero la pantalla mostraba "Pago autorizado" con una tilde verde al lado del problema.
-**Qué cambiamos:** ahora cuenta qué pasó: "Se pagó igual. El vehículo estaba retirado desde el 10/3".
+**Result:** failed.
+**What happened:** the data was right, but the screen showed "Payment authorized" with a green tick next to the problem.
+**What we changed:** it now says what happened: it was paid anyway, and the vehicle had been retired since March 10.
 
-### Cobro, recibo y factura
-**Pedidos:**
+### Charge, receipt and invoice
+Asks how a receipt differs from an invoice, and for a tooltip that explains each one in Brazil.
+
+**Prompts:**
 > […]
 
-**Resultado:** sirvió. Claude quería esconder esa tarjeta cuando todo coincidía. Se quedó, con una ayuda en cada palabra.
+**Result:** worked. Claude wanted to hide that card when everything matched. It stayed, with help next to each word.
