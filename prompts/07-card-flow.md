@@ -1,6 +1,7 @@
-# 7. Card flow and case page
+# 7. Card flow
 
-The prompts that changed what the [card flow](https://clara-fleet.up.railway.app/case/card-diagram/) and the [case page](https://clara-fleet.up.railway.app/case/) say.
+**Input:** a research note on card payments, the case data and the PRD's rules, not the presentation.
+**Output:** the [card flow](https://clara-fleet.up.railway.app/case/card-diagram/), showing what Clara can control at each step.
 
 ### Does this page explain the card flow?
 Questions a title that didn't say what the page was, and two charts that seemed unrelated to it.
@@ -15,7 +16,6 @@ Questions a title that didn't say what the page was, and two charts that seemed 
 > Si es relevante, hacé como un enganche, una intro para conectarlo
 
 **What changed:** the title says what the page shows, and a short introduction linked each chart to a step of the flow.
-**Result:** the [card flow](https://clara-fleet.up.railway.app/case/card-diagram/), built from a research note on how card payments work, the data of the case and public sources.
 
 ### What is proven, and what is assumed?
 A review of the card flow, run once it was already published. It sets the sources and five criteria, and asks for the findings before any change. Prepared with Claude.
@@ -31,13 +31,16 @@ A review of the card flow, run once it was already published. It sets the source
 >
 > Antes de cambiar nada, dime qué falta, qué sobra y qué está mal.
 
-**What happened:** it found three errors: the flow said that Clara sets the card limits, when the company does; it showed a paid fill-up as declined; and it counted 5 repeated charges instead of 3.
+**What happened:** it found two errors: the flow said that Clara sets the card limits, when the company does, and it showed a paid fill-up as declined. It also mixed two kinds of repeated charges in one count.
 **What changed:** I approved the fixes, and each step now says who decides and with what data, with what can be stopped at authorization next to what is only detected later.
 
-### The problem comes before the detail
-Asks to explain the problem and the solution for any company with a fleet, and not through the sample data.
+### Do all the deliverables say the same?
+The same data feeds the PRD, the app, the presentation and the card flow, and one count had been made in two ways.
 
-**Prompt:** (excerpt)
-> […] no me gustó tanto detalle en la solución y en el problema. Creo que el problema debe ser más genérico, cuál es el problema que la app resuelve para las empresas con flotas y cuál es la solución
+**Proposed, not used:** written afterwards with Claude. It is the check I would add before sharing the case.
 
-**What changed:** the figures and the examples from the sample came out, and two short texts were left.
+> Compara las cifras del PRD, la app, la presentación y el flujo de la tarjeta.
+>
+> Haz una tabla con cada cifra que aparece en más de un entregable: qué mide, de qué archivo sale, qué período cubre y qué valor tiene en cada uno.
+>
+> Cuando no coincidan, di si es un error o si se está contando distinto. No corrijas nada: propón una sola definición para usar en todos, y yo la apruebo.

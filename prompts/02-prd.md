@@ -1,12 +1,13 @@
 # 2. Defining the product
 
+**Input:** the data analysis, [my conclusions](https://clara-fleet.up.railway.app/case/discovery/), the brief and an MVP proposed by another agent.
+**Output:** the [PRD](https://clara-fleet.up.railway.app/case/prd/), with rules, control numbers and a plan by versions.
+
 ### Turn the discovery into a PRD
-Asks for a recommendation from four sources: the data analysis, my conclusions, the brief and an MVP proposed by another agent. The full proposal followed. Then asks for the PRD to explain the case and show what the data says.
+Asks for a recommendation from those four sources. The full proposal followed.
 
-**Prompts:**
+**Prompt:**
 > En base a todo lo que vos has analizado, en base a esas conclusiones, en base a la consigna de Clara (lo que me pidieron) y en base a esta propuesta de MVP que me sugirió otro agente, ¿qué me sugerís vos? […]
-
-> Espera, pero por ejemplo, ¿una intro de para qué es esto, de la consigna original, un apéndice con los hallazgos del análisis de datos? ¿Ese tipo de cosas?
 
 **What happened:** Claude raised the open questions and I settled them one at a time, such as who the main user is and what gets rejected.
 **Result:** the [PRD](https://clara-fleet.up.railway.app/case/prd/), with a summary of the case at the start and the findings in an appendix.
@@ -17,7 +18,7 @@ Proposes Admin and Driver, and asks whether Finance needs its own role.
 **Prompt:**
 > Me parece que debemos tener 2 Roles de usuarios: Admin, que es el Gerente de la Flota, y Conductor. Lo que me queda duda es si no deberíamos tener un Rol: Finanzas también
 
-**Decision:** two roles, and what Finance needs became a section for the Admin, called "Closing".
+**Decision:** two roles to start, with a section for the Admin called "Closing". A read-only accountant role is planned for V3.
 
 ### Does the PRD cover everything the case asks for?
 The PRD had been presented as complete. Asks to check it against the brief. The mockup waited until this was solved.
@@ -28,10 +29,23 @@ The PRD had been presented as complete. Asks to check it against the brief. The 
 **What happened:** compared line by line, only three of the nine points in the brief were fully covered.
 **What changed:** six changes went into the PRD before any screen was made.
 
-### Is a fill-up ready if we don't know which vehicle it was?
-I asked another agent to review the PRD and brought its feedback here. It separates two questions, "do the documents match?" and "do we know the vehicle?", and asks to recalculate a number.
+**Refined version:** written afterwards with Claude, to show how I would ask it now.
 
-**Prompt:** (excerpt)
+> Compara el PRD con la consigna, punto por punto. No me digas si está completo: muéstrame dónde está cada cosa.
+>
+> Para cada punto de la consigna:
+> - qué pide;
+> - en qué sección del PRD se resuelve;
+> - si está cubierto, cubierto en parte o falta.
+>
+> Marca "en parte" todo lo que el PRD menciona sin decir qué ve o qué hace el usuario. No agregues funciones que la consigna no pide. Si algo conviene dejarlo afuera, dilo con el motivo.
+>
+> Antes de editar, dame la tabla y los cambios que propones, del más al menos importante. Yo decido cuáles entran.
+
+### Is a fill-up ready if we don't know which vehicle it was?
+I brought in a review of the PRD by another agent, and used it as a second opinion. It separates two questions, "do the documents match?" and "do we know the vehicle?", and asks to recalculate a number.
+
+**Feedback I brought in:** (excerpt, written by another agent)
 > Una carga puede tener importes coincidentes y aun así quedar pendiente de imputación. Definí dos estados independientes:
 > - Estado documental: ¿el cargo neto, el recibo y la factura coinciden?
 > - Estado de imputación: ¿hay evidencia suficiente para asignar el gasto al vehículo correcto?

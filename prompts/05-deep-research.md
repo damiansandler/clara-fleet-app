@@ -1,6 +1,9 @@
 # 5. Deep Research for go-to-market, with ChatGPT
 
-Two research projects for the go-to-market plan, not for the app.
+**Input:** the brief.
+**Output:** two reports. The first left gaps in price and costs, the second covered them, and both fed the [presentation](06-go-to-market.md).
+
+Both were for the go-to-market plan, and did not shape the app.
 
 ### Deep Research 1: Why would a customer switch, and why not?
 Asks for customers, competitors, and how Mexico and Brazil differ. It also asks to question whether Clara can compete at all.
@@ -84,15 +87,30 @@ nuestra propia estrategia de Go-to-Market.
 [Read the research](https://clara-fleet.up.railway.app/case/research/market-and-competitors.pdf) (PDF, in Spanish).
 
 ### Deep Research 2: What the first one couldn't answer
-The first research was good on customers and competitors, and weak on numbers. The second one started in the same ChatGPT conversation. It covered pricing, income and costs for a fleet of 500 vehicles, the cost of switching provider, and the first 90 days. This is the gap, as set out in the brief for the presentation:
+The first research was good on customers and competitors, and weak on numbers. The prompt that started the second one only named the topic, which had already been agreed in the same ChatGPT conversation. The gap was set out in the brief for the presentation.
 
-**Prompt:** (excerpt)
+**From the presentation brief:** (excerpt)
 > Aunque proporciona una buena base cualitativa y competitiva, todavía no tiene suficiente profundidad cuantitativa, financiera y comercial para construir una propuesta de negocio completa.
 >
 > […]
 >
 > Un aspecto especialmente importante es determinar si Clara puede ofrecer financiación competitiva sin destruir el margen del negocio.
 
-**Result:** it was the basis for the price in the presentation, where some of its figures were corrected.
+**What happened:** the report assumed that Clara earns 1.7% on each payment in Brazil, and the case data shows 1.1%.
+**What changed:** the presentation uses the case data, and the break-even price went from R$ 6 to R$ 23 per vehicle a month.
+
+**Refined version:** written afterwards with Claude, to show how I would ask it now.
+
+> Con la primera investigación terminada, investiga lo que falta para decidir el precio y el lanzamiento: una flota de 500 vehículos en México y otra en Brasil.
+>
+> 1. Cuánto gasta en combustible por mes.
+> 2. Qué cobran los competidores, y cómo.
+> 3. Cuánto ingresaría Clara por vehículo, cuánto le costaría y qué queda.
+> 4. Cómo cambia ese margen con el plazo de pago del cliente.
+> 5. Cuánto le cuesta al cliente cambiar de proveedor, y qué pasos hay entre el contrato y la primera carga.
+>
+> Para cada cifra, da la fuente, el país y la fecha, y di si es un dato, una estimación o un supuesto. Lo que Clara no publica, como su costo de fondeo, va como un rango.
+>
+> No recomiendes una estrategia. Muéstrame qué supuestos cambian más el resultado, para saber cuáles tengo que confirmar primero.
 
 [Read the research](https://clara-fleet.up.railway.app/case/research/business-model-and-unit-economics.pdf) (PDF, in Spanish).
