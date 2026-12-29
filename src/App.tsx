@@ -11,6 +11,8 @@ import { Dashboard } from './screens/admin/Dashboard'
 import { Detail } from './screens/admin/Detail'
 import { Fleet } from './screens/admin/Fleet'
 import { Purchases } from './screens/admin/Purchases'
+import { Vehicle } from './screens/admin/Vehicle'
+import { Reports } from './screens/admin/Reports'
 import { Rules } from './screens/admin/Rules'
 import { Driver } from './screens/Driver'
 import { Entry } from './screens/Entry'
@@ -42,6 +44,14 @@ export function App() {
   )
 }
 
+const TABLES: Record<string, 'vehicles' | 'drivers' | 'cards' | 'stations'> = {
+  vehiculos: 'vehicles',
+  conductores: 'drivers',
+  tarjetas: 'cards',
+  estaciones: 'stations',
+  flota: 'vehicles',
+}
+
 function Screens() {
   const { parts, query } = useRoute()
   const [area, section, id] = parts
@@ -66,8 +76,12 @@ function Screens() {
   const screen = () => {
     if (user.role === 'admin') {
       if (section === 'cargas') return id ? <Detail key={id} id={id} /> : <Purchases />
-      if (section === 'cierre') return <Closing />
-      if (section === 'flota') return <Fleet show={query.get('ver') ?? ''} fleetId={query.get('flota') ?? ''} />
+      // 'cierre' and 'flota' are the addresses of the version before: links to them still work.
+      if (section === 'contabilidad' || section === 'cierre') return <Closing />
+      if (section === 'reportes') return <Reports />
+      if (section === 'vehiculos' && id) return <Vehicle id={id} tab={query.get('ver') ?? ''} />
+      const table = section && TABLES[section]
+      if (table) return <Fleet key={table} tab={table} fleetId={query.get('flota') ?? ''} driverId={query.get('conductor') ?? ''} />
       if (section === 'reglas') {
         return <Rules fleetId={query.get('flota') ?? ''} rule={query.get('regla') ?? ''} from={query.get('carga') ?? ''} />
       }

@@ -42,7 +42,7 @@
       "En “Rol”, en la franja de arriba, pasa a Admin. El pedido está en Cargas.",
       "Ábrelo, cambia el límite de la tarjeta y vuelve a pedir como Conductor.",
       "Si el rechazo admite una excepción, el Conductor puede pedir autorización. Al Admin le aparece primero en el Dashboard.",
-      "En Cargas, abre una para revisar y contesta la pregunta. Queda lista y entra en los asientos, en Cierre."
+      "En Cargas, abre una para revisar y contesta la pregunta. Queda lista y entra en los asientos, en Contabilidad."
     ],
     "states": "Qué significa cada estado",
     "before": "Pedidos nuevos, antes de pagar",
@@ -57,7 +57,12 @@
     "ready": "Los papeles coinciden y el vehículo está confirmado.",
     "void": "Se canceló y no hay nada para pagar."
   },
-  "nav": { "dashboard": "Dashboard", "purchases": "Cargas", "closing": "Cierre", "fleet": "Flota", "rules": "Reglas", "fold": "Plegar el menú", "unfold": "Abrir el menú" },
+  "nav": {
+    "dashboard": "Dashboard", "purchases": "Cargas", "vehicles": "Vehículos", "drivers": "Conductores", "cards": "Tarjetas",
+    "stations": "Estaciones y precios", "closing": "Contabilidad", "reports": "Reportes", "rules": "Reglas",
+    "groupFleet": "Flota", "groupFuel": "Combustible", "groupFinance": "Finanzas", "groupSetup": "Configuración",
+    "pending": "{{n}} por resolver", "open": "Abrir el menú", "fold": "Plegar el menú", "unfold": "Abrir el menú"
+  },
   "units": {
     "liters": "{{n}} litros",
     "km": "{{n}} km",
@@ -248,7 +253,6 @@
     "todoInfo": "Son cargas que todavía no se pueden contabilizar, y pedidos o tanques que te necesitan. El importe no es una pérdida. Se ven siempre, aunque cambies las fechas del Resumen.",
     "review": "Para revisar",
     "reviewText": "Papeles o vehículo dudosos",
-    "waiting": "Esperando cobro o documentos",
     "waitingNone": "Ninguna",
     "asked": "Esperan autorización",
     "askedNote": "Hay un conductor parado en la estación",
@@ -266,8 +270,6 @@
     "tankExpected": "Debería quedar",
     "tankMeasured": "Se midió el {{date}}",
     "tankTolerance": "La regla acepta hasta {{n}} litros de diferencia.",
-    "noCharge": "{{n}} sin cobro",
-    "noDocuments": "{{n}} sin recibo o factura",
     "summary": "Resumen",
     "empty": "No hay cargas en estas fechas",
     "emptyText": "Elige otras o toca \"Ver todo\".",
@@ -308,14 +310,31 @@
     "others_one": "Hay {{n}} vehículo más.",
     "others_other": "Hay {{n}} vehículos más.",
     "otherFleets_one": "Hay {{n}} flota más.",
-    "otherFleets_other": "Hay {{n}} flotas más."
+    "otherFleets_other": "Hay {{n}} flotas más.",
+    "documents": "Esperando documentos",
+    "documentsText": "Falta el recibo o la factura",
+    "alsoCharge_one": "Y {{n}} espera el cobro, que llega solo",
+    "alsoCharge_other": "Y {{n}} esperan el cobro, que llega solo",
+    "urgent": "Las más urgentes",
+    "urgentText": "Primero quien espera en la estación; después, las más antiguas.",
+    "urgentAll_one": "Ver la {{n}} para revisar",
+    "urgentAll_other": "Ver las {{n}} para revisar",
+    "atStation": "Espera ahora",
+    "ago_one": "Hace {{n}} día",
+    "ago_other": "Hace {{n}} días",
+    "kind": { "authorize": "Autorización", "papers": "Papeles", "vehicle": "Vehículo" },
+    "authorize": "Autorizar",
+    "check": "Revisar",
+    "authorizeOf": "Autorizar o no {{id}}",
+    "checkOf": "Revisar {{id}}",
+    "readyTitle": "Listas para contabilizar",
+    "readyGo": "Ir a descargar los asientos"
   },
   "state": { "review": "Para revisar", "waiting": "Esperando", "ready": "Lista para contabilizar", "void": "Anulada", "approved": "Aprobada", "rejected": "Rechazada", "asked": "Espera autorización", "granted": "Autorizada esta vez", "denied": "No autorizada" },
   "purchases": {
     "title": "Cargas",
     "all": "Todas",
     "review": "Para revisar",
-    "waiting": "Esperando",
     "ready": "Listas",
     "filters": "Filtrar por estado",
     "always": "Lo que está para revisar o esperando se ve siempre, aunque sea de otras fechas.",
@@ -328,7 +347,17 @@
     "state": "Estado",
     "new": "Nuevo",
     "newId": "NUEVO-{{n}}",
-    "none": "No hay cargas con estos filtros."
+    "none": "No hay cargas con estos filtros.",
+    "documents": "Esperando documentos",
+    "charge": "Esperando cobro",
+    "next": {
+      "documents": "Falta el recibo o la factura.",
+      "documentsText": "Pídele el recibo al conductor. La factura llega sola.",
+      "charge": "No tienes que hacer nada.",
+      "chargeText": "La compra se autorizó y el cobro de la tarjeta llega solo.",
+      "ready": "Están completas.",
+      "readyText": "Se descargan todas juntas, como asientos."
+    }
   },
   "reason": {
     "amount": "Importe distinto",
@@ -432,7 +461,10 @@
     "resolved": "Resuelta por ti",
     "next_one": "Ver la que queda para revisar",
     "next_other": "Ver la siguiente de {{count}} para revisar",
-    "changeLimit": "Cambiar el límite"
+    "changeLimit": "Cambiar el límite",
+    "backDashboard": "Volver al Dashboard",
+    "backVehicle": "Volver al vehículo",
+    "backDriver": "Volver al conductor"
   },
   "rules": {
     "intro": "Cada flota tiene las suyas. Con ellas la app decide qué hacer con cada pedido. Son de la empresa, salvo las que dicen \"La suma la app\".",
@@ -638,7 +670,7 @@
     "same": "Ya está así"
   },
   "closing": {
-    "intro": "Qué falta para cerrar y qué ya se puede contabilizar.",
+    "intro": "Qué cargas ya se pueden contabilizar y cuáles faltan.",
     "ready": "Listas para contabilizar",
     "readyText": "Los papeles coinciden y el vehículo está confirmado, o tú lo resolviste.",
     "readyNone": "No hay cargas listas en estas fechas.",
@@ -660,7 +692,6 @@
     "copied": "Copiado",
     "notCopied": "No se pudo copiar. Selecciona el texto y cópialo a mano.",
     "reviewText": "Contesta la pregunta de cada una y pasa a estar lista.",
-    "waitingText": "No hay nada para resolver. Cambian solas cuando llega lo que falta.",
     "always": "Se ven todas, aunque cambies las fechas.",
     "none": "Ninguna.",
     "days_one": "{{n}} día",
@@ -678,15 +709,12 @@
       "claim": "Diferencia a reclamar",
       "driver": "A cobrar al conductor",
       "credit": "Deuda con la línea de crédito"
-    }
+    },
+    "charge": "Esperando cobro",
+    "chargeText": "No hay nada que hacer: el cobro de la tarjeta llega solo.",
+    "documentsText": "Falta el recibo o la factura. Puedes pedirle el recibo al conductor."
   },
   "fleet": {
-    "intro": "Lo que hay en cada flota, al {{date}}.",
-    "tabs": "Qué ver",
-    "vehicles": "Vehículos",
-    "drivers": "Conductores",
-    "cards": "Tarjetas",
-    "stations": "Estaciones",
     "vehicle": "Vehículo",
     "driver": "Conductor",
     "card": "Tarjeta",
@@ -720,6 +748,86 @@
     "stationsText": "Para bloquear o permitir una estación, ve a",
     "limitBefore": "Antes: {{amount}}",
     "changeLimitOf": "Cambiar el límite de {{card}}",
-    "none": "Nada para mostrar en esta flota."
+    "none": "Nada para mostrar en esta flota.",
+    "vehiclesIntro": "Qué vehículos hay, quién los usa y con qué tarjeta, al {{date}}.",
+    "driversIntro": "Quién maneja qué y con qué tarjeta, al {{date}}.",
+    "cardsIntro": "De quién es cada tarjeta, cuánto se gastó con ella y hasta cuánto permite por carga, al {{date}}.",
+    "stationsIntro": "Dónde se puede cargar y a qué precio, al {{date}}.",
+    "type": "Tipo",
+    "form": { "physical": "Física", "virtual": "Virtual" },
+    "cardSpent": "Gasto del período",
+    "unknown": "Sin dato"
+  },
+  "reports": {
+    "intro": "Todas las compras, una por fila, para compararlas o llevarlas a otro sistema.",
+    "title": "Exportar transacciones",
+    "text": "Entran todas las cargas del período: listas, con problemas y rechazadas. Los asientos se descargan en Contabilidad.",
+    "count_one": "{{n}} transacción",
+    "count_other": "{{n}} transacciones",
+    "charged": "{{amount}} cobrados",
+    "rejected_one": "{{n}} sin permiso para pagar",
+    "rejected_other": "{{n}} sin permiso para pagar",
+    "export": "Exportar a CSV",
+    "notSaved": "No se pudo descargar. Prueba de nuevo y acepta la descarga.",
+    "none": "No hay transacciones con estos filtros.",
+    "preview": "Vista previa",
+    "previewText": "Las {{n}} más nuevas de {{total}}, con las {{columns}} columnas del archivo.",
+    "file": "transacciones",
+    "match": "Coinciden",
+    "solved": "Resuelta por el Admin",
+    "noPapers": "No corresponde",
+    "columns": {
+      "day": "Fecha",
+      "hour": "Hora",
+      "id": "Carga",
+      "plate": "Placa",
+      "vehicle": "Vehículo",
+      "driver": "Conductor",
+      "card": "Tarjeta",
+      "station": "Estación",
+      "city": "Ciudad",
+      "fuel": "Combustible",
+      "liters": "Litros",
+      "odometer": "Odómetro (km)",
+      "amount": "Importe (R$)",
+      "charged": "Cobrado (R$)",
+      "decision": "Decisión",
+      "papers": "Comprobantes",
+      "fleet": "Flota",
+      "costCenter": "Centro de costos",
+      "invoice": "Clave de la factura"
+    }
+  },
+  "receipt": { "ask": "Pedir el recibo", "askOf": "Pedir el recibo de {{id}}", "asked": "Pedido a {{driver}} (envío simulado)" },
+  "vehicle": {
+    "back": "Volver a Vehículos",
+    "missing": "Este vehículo no está en los datos.",
+    "tabs": "Qué ver del vehículo",
+    "general": "General",
+    "data": "Datos del vehículo",
+    "summary": "Resumen",
+    "inPeriod": "En el período",
+    "pending": "Por resolver",
+    "pendingText": "Para revisar o esperando",
+    "people": "Tarjetas y conductores",
+    "ended": "Terminó",
+    "from": "desde el {{from}}",
+    "fromTo": "del {{from}} al {{to}}",
+    "uses": "Usa",
+    "expected": "Rendimiento esperado",
+    "kmPerLiter": "{{n}} km por litro",
+    "identity": "Identificación",
+    "plate": "Placa",
+    "model": "Modelo",
+    "company": "Razón social",
+    "costCenter": "Centro de costos",
+    "retiredText": "Los pedidos de un vehículo retirado se rechazan."
+  },
+  "person": {
+    "period": "En el período",
+    "recent": "Transacciones recientes",
+    "noMovements": "Sin cargas en el período.",
+    "withCard": "Gastó con ella",
+    "shared": "Compartida con {{names}}. En total se gastaron {{total}}."
   }
 }

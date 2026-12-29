@@ -16,7 +16,7 @@ export interface View {
   /** Fleet of the Summary. The list has its own, so a pending purchase never goes missing. */
   summaryFleet: string
   fleetId: string
-  state: 'all' | 'review' | 'waiting' | 'ready'
+  state: 'all' | 'review' | 'documents' | 'charge' | 'ready'
   reason: string
 }
 
@@ -41,6 +41,8 @@ interface AppState {
   resolve: (purchaseId: string, answer: Answer, reason: Reason) => void
   reopen: (purchaseId: string, question: Question) => void
   setReviewed: (purchaseId: string, reviewed: boolean) => void
+  /** The Admin asks the driver for the receipt of a purchase */
+  askReceipt: (purchaseId: string) => void
   /** The driver asks for an authorization */
   ask: (requestId: string, reason: Reason) => void
   /** The Admin authorizes it, or doesn't, for that request only */
@@ -155,6 +157,8 @@ export function AppProvider(props: { children: ReactNode; loading: ReactNode; fa
           ...work,
           reviewed: [...work.reviewed.filter((id) => id !== purchaseId), ...(reviewed ? [purchaseId] : [])],
         }),
+      askReceipt: (purchaseId) =>
+        update({ ...work, receiptAsks: [...work.receiptAsks.filter((id) => id !== purchaseId), purchaseId] }),
       ask: (requestId, reason) => change(requestId, (r) => askException(r, reason, original.closing)),
       answer: (requestId, granted, reason) =>
         change(requestId, (r) => answerException(r, granted, reason, original.closing)),

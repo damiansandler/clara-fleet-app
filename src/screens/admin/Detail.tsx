@@ -12,7 +12,7 @@ import type { Purchase } from '@/data/model'
 import { netCharge } from '@/data/operations'
 import { cn } from '@/lib/cn'
 import { day, dayHour, list, money, number, requestName, word } from '@/lib/format'
-import { href } from '@/lib/router'
+import { href, useRoute } from '@/lib/router'
 import type { Finding } from '@/rules/decide'
 import { admitsException, canPay, stageOf } from '@/rules/exception'
 import type { NewRequest } from '@/rules/new-request'
@@ -20,17 +20,25 @@ import { Layout } from './Layout'
 import { LimitDialog } from './LimitDialog'
 import { RequestBadges, StateBadge } from '@/components/state-badge'
 import { driverName } from './Purchases'
+import { AskReceipt } from './AskReceipt'
 import { Resolve } from './Resolve'
 
 export function Detail({ id }: { id: string }) {
   const { t } = useTranslation()
   const { model, work } = useApp()
+  const { query } = useRoute()
+  const of = encodeURIComponent(query.get('de') ?? '')
+  const [back, name] = {
+    dashboard: ['admin', 'detail.backDashboard'],
+    vehiculo: [`admin/vehiculos/${of}`, 'detail.backVehicle'],
+    conductor: [`admin/conductores?conductor=${of}`, 'detail.backDriver'],
+  }[query.get('desde') ?? ''] ?? ['admin/cargas', 'detail.back']
   const request = work.requests.find((r) => r.id === id)
   const purchase = model.byId.get(id)
   return (
     <Layout section="purchases">
-      <a href={href('admin/cargas')} className={cn(linkStyle, 'justify-self-start')}>
-        {t('detail.back')}
+      <a href={href(back)} className={cn(linkStyle, 'justify-self-start')}>
+        {t(name)}
       </a>
       {request ? <NewDetail request={request} /> : purchase ? <HistoryDetail purchase={purchase} /> : <p>{t('detail.missing')}</p>}
     </Layout>
@@ -248,6 +256,7 @@ function HistoryDetail({ purchase }: { purchase: Purchase }) {
                 {solved(PAPERS) ? <Solved /> : <PapersBadge papers={labels.papers} />}
               </div>
               <PapersText purchase={purchase} />
+              <div className="empty:hidden"><AskReceipt purchase={purchase} /></div>
               <Resolve purchase={purchase} questions={PAPERS} />
             </div>
             <div className="grid gap-2 pt-4">
@@ -287,11 +296,12 @@ function Solved() {
 function NextToReview({ purchase }: { purchase: Purchase }) {
   const { t } = useTranslation()
   const { model } = useApp()
+  const from = useRoute().query.get('desde') === 'dashboard' ? '?desde=dashboard' : ''
   const pending = model.purchases.filter((p) => p.state === 'review')
   if (!purchase.settled.answers.length || purchase.state === 'review' || !pending.length) return null
   const next = pending.find((p) => p.op.at > purchase.op.at) ?? pending[0]
   return (
-    <a href={href(`admin/cargas/${encodeURIComponent(next.op.id)}`)} className={cn(linkStyle, '-mt-3 justify-self-start')}>
+    <a href={href(`admin/cargas/${encodeURIComponent(next.op.id)}${from}`)} className={cn(linkStyle, '-mt-3 justify-self-start')}>
       {t('detail.next', { count: pending.length })}
     </a>
   )

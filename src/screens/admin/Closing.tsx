@@ -1,9 +1,9 @@
 import { Check, Download } from 'lucide-react'
 import { type ReactNode, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useApp } from '@/app-state'
+import { useApp, type View } from '@/app-state'
 import { type Account, ACCOUNTS, entries, entriesCsv, type EntryLine } from '@/closing/entries'
-import { closingLists, daysWaiting } from '@/closing/pending'
+import { closingLists, daysWaiting, notesOf, waitsFor } from '@/closing/pending'
 import { Actions, Alert, Button, Card, Dialog, InfoTip, linkStyle, LinkButton, Plate, Simulated } from '@/components/ui'
 import type { Purchase } from '@/data/model'
 import { round2 } from '@/data/operations'
@@ -11,11 +11,11 @@ import { cn } from '@/lib/cn'
 import { day, longDate, money, number } from '@/lib/format'
 import { go, href } from '@/lib/router'
 import { saveFile } from '@/lib/save-file'
+import { AskReceipt } from './AskReceipt'
 import { Layout } from './Layout'
 import { PeriodPicker } from './PeriodPicker'
-import { noteOf } from './Purchases'
 
-const FIRST = 8
+const FIRST = 5
 const total = (list: { amount: number }[]) => round2(list.reduce((s, x) => s + x.amount, 0))
 
 export function Closing() {
@@ -32,8 +32,9 @@ export function Closing() {
         <PeriodPicker />
       </div>
       <Ready purchases={lists.ready} outside={lists.readyOutside} />
-      <Pending title={t('dashboard.review')} text={t('closing.reviewText')} purchases={lists.review} />
-      <Pending title={t('dashboard.waiting')} text={t('closing.waitingText')} purchases={lists.waiting} />
+      <Pending title={t('dashboard.review')} text={t('closing.reviewText')} purchases={lists.review} filter="review" />
+      <Pending title={t('dashboard.documents')} text={t('closing.documentsText')} purchases={lists.waiting.filter((p) => waitsFor(p) === 'documents')} filter="documents" />
+      <Pending title={t('closing.charge')} text={t('closing.chargeText')} purchases={lists.waiting.filter((p) => waitsFor(p) === 'charge')} filter="charge" />
     </Layout>
   )
 }
@@ -148,11 +149,10 @@ function Preview({ text, lines }: { text: string; lines: number }) {
 }
 
 /** What stops the closing, with the oldest first. The period doesn't hide any of it. */
-function Pending({ title, text, purchases }: { title: string; text: ReactNode; purchases: Purchase[] }) {
+function Pending({ title, text, purchases, filter }: { title: string; text: ReactNode; purchases: Purchase[]; filter: View['state'] }) {
   const { t } = useTranslation()
-  const { model } = useApp()
-  const [all, setAll] = useState(false)
-  const shown = all ? purchases : purchases.slice(0, FIRST)
+  const { model, setView } = useApp()
+  const shown = purchases.slice(0, FIRST)
   const cell = 'md:px-3 md:py-2.5'
   return (
     <section className="grid gap-3">
@@ -203,7 +203,10 @@ function Pending({ title, text, purchases }: { title: string; text: ReactNode; p
                   <td className={cn(cell, 'max-md:order-3')}>
                     {vehicle ? <Plate>{vehicle.plate}</Plate> : <span className="text-subtle-foreground">{t('detail.noVehicle')}</span>}
                   </td>
-                  <td className={cn(cell, 'max-md:order-5 max-md:col-span-2')}>{noteOf(p).map((r) => t(`reason.${r}`)).join('. ')}</td>
+                  <td className={cn(cell, 'max-md:order-5 max-md:col-span-2')}>
+                    {notesOf(p).map((r) => t(`reason.${r}`)).join('. ')}
+                    {filter === 'documents' && <div className="mt-1.5"><AskReceipt purchase={p} /></div>}
+                  </td>
                   <td className={cn(cell, 'whitespace-nowrap tabular-nums max-md:order-4 max-md:text-right')}>
                     {days ? t('closing.days', { count: days, n: number(days) }) : t('closing.today')}
                   </td>
@@ -215,7 +218,12 @@ function Pending({ title, text, purchases }: { title: string; text: ReactNode; p
         </table>
       )}
       {purchases.length > shown.length && (
-        <LinkButton className="justify-self-start" onClick={() => setAll(true)}>
+        <LinkButton className="justify-self-start" 
+          onClick={() => {
+            setView({ state: filter, reason: '', fleetId: '' })
+            go('admin/cargas')
+          }}
+        >
           {t('closing.seeAll', { n: number(purchases.length) })}
         </LinkButton>
       )}

@@ -1,0 +1,147 @@
+import { Check, Download } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useApp } from '@/app-state'
+import {
+  cellsOf, type Column, COLUMNS, NUMBERS, type Transaction, transactions, transactionsCsv, type Words,
+} from '@/closing/transactions'
+import { Alert, Button, Card, linkStyle, Select } from '@/components/ui'
+import { round2 } from '@/data/operations'
+import { cn } from '@/lib/cn'
+import { capital, day, money, number, requestName, word } from '@/lib/format'
+import { href } from '@/lib/router'
+import { saveFile } from '@/lib/save-file'
+import { Layout } from './Layout'
+import { PeriodPicker } from './PeriodPicker'
+
+const SHOWN = 10
+
+/** One row per purchase, also the ones that were rejected and never paid. */
+export function Reports() {
+  const { t } = useTranslation()
+  const { model, work, view, setView } = useApp()
+  const { fleetId, period } = view
+  const [saved, setSaved] = useState<{ ok: boolean; file: string } | null>(null)
+  const list = useMemo(() => transactions(model, work.requests, period, fleetId), [model, work.requests, period, fleetId])
+  const words: Words = {
+    column: (c) => t(`reports.columns.${c}`),
+    id: requestName,
+    fuel: (code) => capital(word('fuel', code)),
+    decision: (d) => t(`state.${d}`),
+    papers: (p) =>
+      Array.isArray(p)
+        ? p.map((r) => t(`reason.${r}`)).join('. ')
+        : t({ match: 'reports.match', solved: 'reports.solved', none: 'reports.noPapers' }[p]),
+  }
+
+  const fleets = model.data.fleets.filter((f) => model.purchases.some((p) => p.op.fleetId === f.id))
+  const charged = round2(list.reduce((s, x) => s + (x.charged ?? 0), 0))
+  const rejected = list.filter((x) => !x.paid).length
+  const file = `${t('reports.file')}_${period.from}_${period.to}.csv`
+  const download = async () => setSaved({ ok: await saveFile(file, transactionsCsv(list, words)), file })
+  const shown = (x: Transaction, c: Column, value: string | number | null) => {
+    if (value == null || value === '') return <span className="text-subtle-foreground">—</span>
+    if (c === 'day') return day(x.at)
+    if (c === 'amount' || c === 'charged') return money(Number(value))
+    if (typeof value === 'number') return number(value)
+    if (c !== 'id') return value
+    return <a className={linkStyle} href={href(`admin/cargas/${encodeURIComponent(x.id)}`)}>{value}</a>
+  }
+
+  return (
+    <Layout section="reports">
+      <div>
+        <h1 tabIndex={-1}>{t('nav.reports')}</h1>
+        <p className="text-subtle-foreground">{t('reports.intro')}</p>
+      </div>
+      <Card className="grid gap-5 shadow-card">
+        <div>
+          <h2>{t('reports.title')}</h2>
+          <p className="text-subtle-foreground">{t('reports.text')}</p>
+        </div>
+        <div className="flex flex-wrap items-start gap-x-4 gap-y-3">
+          <PeriodPicker />
+          <Select
+            id="report-fleet"
+            label={t('period.fleet')}
+            className="max-md:w-full"
+            value={fleetId}
+            onChange={(e) => setView({ fleetId: e.target.value })}
+          >
+            <option value="">{t('period.allFleets')}</option>
+            {fleets.map((f) => (
+              <option key={f.id} value={f.id}>{f.name}</option>
+            ))}
+          </Select>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t pt-4">
+          <p className="tabular-nums">
+            <b className="text-base font-semibold">{t('reports.count', { count: list.length, n: number(list.length) })}</b>
+            {' · '}
+            {t('reports.charged', { amount: money(charged) })}
+            {rejected > 0 && ` · ${t('reports.rejected', { count: rejected, n: number(rejected) })}`}
+          </p>
+          <Button disabled={!list.length} onClick={download} className="max-md:w-full">
+            <Download className="size-[18px]" strokeWidth={1.5} aria-hidden />
+            {t('reports.export')}
+          </Button>
+        </div>
+        <div role="status" className="empty:hidden">
+          {saved?.ok && (
+            <p className="flex items-center gap-1.5 text-success">
+              <Check className="size-4" aria-hidden />
+              {t('closing.saved', { file: saved.file })}
+            </p>
+          )}
+          {saved && !saved.ok && <Alert tone="warning" title={t('reports.notSaved')} />}
+        </div>
+      </Card>
+      {list.length === 0 ? (
+        <p>{t('reports.none')}</p>
+      ) : (
+        <section className="grid min-w-0 gap-3">
+          <div>
+            <h2>{t('reports.preview')}</h2>
+            <p className="text-subtle-foreground">
+              {t('reports.previewText', { n: Math.min(SHOWN, list.length), total: number(list.length), columns: COLUMNS.length })}
+            </p>
+          </div>
+          <div tabIndex={0} role="region" aria-label={t('reports.preview')} className="overflow-x-auto rounded-xl border bg-card">
+            <table className="w-max border-collapse">
+              <thead>
+                <tr className="border-b text-left text-xs text-muted-foreground">
+                  {COLUMNS.map((c) => (
+                    <th key={c} className={cn('p-3 font-semibold whitespace-nowrap', NUMBERS.includes(c) && 'text-right')}>
+                      {words.column(c)}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {list.slice(0, SHOWN).map((x) => {
+                  const cells = cellsOf(x, words)
+                  return (
+                    <tr key={x.id} className="border-b last:border-b-0">
+                      {COLUMNS.map((c) => (
+                        <td
+                          key={c}
+                          className={cn(
+                            'px-3 py-2.5 whitespace-nowrap tabular-nums',
+                            NUMBERS.includes(c) && 'text-right',
+                            c === 'decision' && !x.paid && 'font-semibold text-destructive',
+                          )}
+                        >
+                          {shown(x, c, cells[c])}
+                        </td>
+                      ))}
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+    </Layout>
+  )
+}

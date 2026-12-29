@@ -1,16 +1,19 @@
 import { type ReactNode, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp, type View } from '@/app-state'
-import { Card, Dialog, InfoTip, Select } from '@/components/ui'
+import { findingTitle } from '@/components/finding-text'
+import { daysWaiting, mostUrgent, notesOf, type Urgent, waitsFor } from '@/closing/pending'
+import { Button, Card, Dialog, InfoTip, LinkButton, Plate, Select } from '@/components/ui'
 import { vehiclesOf } from '@/data/model'
 import { round2 } from '@/data/operations'
 import { cn } from '@/lib/cn'
-import { capital, dayHour, money, number, word } from '@/lib/format'
-import { go } from '@/lib/router'
+import { capital, dayHour, money, number, requestName, word } from '@/lib/format'
+import { go, href } from '@/lib/router'
 import { spending } from '@/metrics/spending'
 import { type Tank, tanks } from '@/metrics/tanks'
 import { stageOf } from '@/rules/exception'
 import { Layout } from './Layout'
+import { driverName } from './Purchases'
 import { PeriodPicker } from './PeriodPicker'
 import { SpendingByFleet } from './SpendingByFleet'
 import { SpendingOverTime } from './SpendingOverTime'
@@ -40,13 +43,10 @@ function ToDo() {
   const asked = work.requests.filter((r) => stageOf(r) === 'asked')
   const of = (state: string) => model.purchases.filter((p) => p.state === state)
   const review = of('review')
-  const waiting = of('waiting')
+  const waiting = model.purchases.filter((p) => waitsFor(p) === 'documents')
+  const charge = model.purchases.filter((p) => waitsFor(p) === 'charge')
+  const ready = of('ready')
   const total = (list: typeof review) => money(round2(list.reduce((s, p) => s + p.amount, 0)))
-  const noCharge = waiting.filter((p) => p.labels.papersReasons.includes('no-charge')).length
-  const missing = [
-    noCharge && t('dashboard.noCharge', { n: number(noCharge) }),
-    waiting.length - noCharge && t('dashboard.noDocuments', { n: number(waiting.length - noCharge) }),
-  ].filter(Boolean)
   const open = (state: View['state']) => {
     setView({ state, reason: '', fleetId: '' })
     go('admin/cargas')
@@ -85,11 +85,11 @@ function ToDo() {
         )}
         {tile(t('dashboard.review'), number(review.length), total(review), t('dashboard.reviewText'), () => open('review'))}
         {tile(
-          t('dashboard.waiting'),
+          t('dashboard.documents'),
           number(waiting.length),
           total(waiting),
-          missing.join(` ${t('app.and')} `) || t('dashboard.waitingNone'),
-          () => open('waiting'),
+          charge.length ? t('dashboard.alsoCharge', { count: charge.length, n: number(charge.length) }) : t(waiting.length ? 'dashboard.documentsText' : 'dashboard.waitingNone'),
+          () => open('documents'),
         )}
         {all.length > 0 &&
           tile(
@@ -100,6 +100,15 @@ function ToDo() {
             () => setShowTanks(true),
           )}
       </div>
+      <MostUrgent onAll={() => open('review')} />
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-xl border bg-card px-4 py-2 tabular-nums">
+        <p className="flex flex-wrap items-baseline gap-x-3">
+          <span className="font-semibold">{t('dashboard.readyTitle')}</span>
+          <span className="text-xl font-bold">{number(ready.length)}</span>
+          <b className="text-[15px] font-semibold">{total(ready)}</b>
+        </p>
+        <Button variant="secondary" size="small" onClick={() => go('admin/contabilidad')}>{t('dashboard.readyGo')}</Button>
+      </div>
       <Dialog open={showTanks} onClose={() => setShowTanks(false)} title={t('dashboard.tanks')} closable>
         <p className="text-subtle-foreground">{t('dashboard.tanksText')}</p>
         {(wrong.length ? wrong : all).map((x) => (
@@ -107,6 +116,89 @@ function ToDo() {
         ))}
       </Dialog>
     </section>
+  )
+}
+
+const URGENT = 5
+
+const KIND: Record<Urgent['kind'], string> = {
+  authorize: 'bg-warning text-white',
+  papers: 'bg-info-bg text-info',
+  vehicle: 'bg-neutral-bg text-neutral',
+}
+
+/** The first ones to solve: whoever is waiting at a station and then the oldest purchases to review. */
+function MostUrgent({ onAll }: { onAll: () => void }) {
+  const { t } = useTranslation()
+  const { model, work } = useApp()
+  const { vehicles } = model.look
+  const reviewing = model.purchases.filter((p) => p.state === 'review').length
+  const list = mostUrgent(model, work.requests, URGENT).map((x) => {
+    if (x.kind === 'authorize') {
+      const r = x.request
+      return {
+        id: r.id,
+        kind: x.kind,
+        why: r.decision.findings.filter((f) => f.action === 'reject').map((f) => findingTitle(t, f)).join('. '),
+        since: t('dashboard.atStation'),
+        plate: vehicles.get(r.vehicleId)?.plate,
+        driver: driverName(model.data.assignments, r.driverId),
+        amount: r.amount,
+      }
+    }
+    const { op, settled, amount } = x.purchase
+    const days = daysWaiting(op.at, model.closing)
+    return {
+      id: op.id,
+      kind: x.kind,
+      why: notesOf(x.purchase).map((r) => t(`reason.${r}`)).join('. '),
+      since: days ? t('dashboard.ago', { count: days, n: number(days) }) : t('closing.today'),
+      plate: settled.vehicleId ? vehicles.get(settled.vehicleId)?.plate : undefined,
+      driver: op.request ? driverName(model.data.assignments, op.request.driverId) : t('driver.card', { id: op.cardId }),
+      amount,
+    }
+  })
+  if (!list.length) return null
+  const sub = 'text-[13px] text-subtle-foreground'
+  return (
+    <div className="rounded-xl border bg-card tabular-nums">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 px-4 pt-2.5 pb-1">
+        <h3 className="font-semibold">
+          {t('dashboard.urgent')} <span className={cn(sub, 'font-normal')}>{t('dashboard.urgentText')}</span>
+        </h3>
+        {reviewing > 0 && <LinkButton onClick={onAll}>{t('dashboard.urgentAll', { count: reviewing, n: number(reviewing) })}</LinkButton>}
+      </div>
+      <ul>
+        {list.map((x) => (
+          <li
+            key={x.id}
+            className={cn(
+              'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-0.5 border-t px-4 py-1 last:rounded-b-xl max-lg:py-2.5 lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1.2fr)_90px_90px_84px]',
+              x.kind === 'authorize' && 'bg-warning-bg',
+            )}
+          >
+            <span className="font-medium">
+              <span className={cn('mr-2 inline-block rounded-full px-2 py-0.5 text-xs font-semibold lg:w-24 lg:text-center', KIND[x.kind])}>
+                {t(`dashboard.kind.${x.kind}`)}
+              </span>
+              {x.why} <span className={cn(sub, 'font-normal whitespace-nowrap')}>{requestName(x.id)}</span>
+            </span>
+            <span className={cn(sub, 'flex items-center gap-2 max-lg:col-start-1 max-lg:row-start-2')}>
+              {x.plate && <Plate>{x.plate}</Plate>} {x.driver}
+            </span>
+            <span className={cn(sub, 'max-lg:col-start-1 max-lg:row-start-3', x.kind === 'authorize' && 'font-semibold text-warning')}>{x.since}</span>
+            <span className="text-right font-semibold whitespace-nowrap max-lg:col-start-2 max-lg:row-start-1">{money(x.amount)}</span>
+            <a
+              href={href(`admin/cargas/${encodeURIComponent(x.id)}?desde=dashboard`)}
+              aria-label={t(x.kind === 'authorize' ? 'dashboard.authorizeOf' : 'dashboard.checkOf', { id: requestName(x.id) })}
+              className="inline-flex min-h-8 items-center justify-center rounded-md border border-link bg-secondary px-3 text-[13px] font-semibold text-secondary-foreground hover:bg-accent max-lg:col-start-2 max-lg:row-span-2 max-lg:row-start-2 max-lg:min-h-11 max-lg:justify-self-end"
+            >
+              {t(x.kind === 'authorize' ? 'dashboard.authorize' : 'dashboard.check')}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 
