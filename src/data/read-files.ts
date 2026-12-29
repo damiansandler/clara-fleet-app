@@ -148,6 +148,7 @@ export function readFiles(files: NamedText[]): ReadResult {
   const cards = build('credentials.csv', (r) => ({
     id: r.id('credential_id'),
     fleetId: r.id('fleet_id'),
+    form: r.text('form').toLowerCase(),
     status: r.text('status').toLowerCase(),
     blockedAt: r.date('blocked_at'),
     limit: r.number('limit_per_fillup_brl'),

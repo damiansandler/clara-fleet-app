@@ -1,6 +1,9 @@
 import type { Model, Purchase } from '../data/model'
 import { dayOf } from '../data/operations'
 import { inPeriod, type Period } from '../metrics/spending'
+import { stageOf } from '../rules/exception'
+import type { NewRequest } from '../rules/new-request'
+import type { Question } from './resolve'
 
 /** Whole days between two dates, by the calendar of the files. */
 export const daysWaiting = (at: string, closing: string) =>
@@ -12,4 +15,40 @@ export function closingLists(model: Model, period: Period) {
   const ready = of('ready')
   const inside = ready.filter((p) => inPeriod(p.op.at, period))
   return { review: of('review'), waiting: of('waiting'), ready: inside, readyOutside: ready.length - inside.length }
+}
+
+/** What a purchase that isn't complete is waiting for. The charge comes by itself; a receipt can be asked for. */
+export const waitsFor = (p: Purchase): 'charge' | 'documents' | null =>
+  p.state !== 'waiting' ? null : p.labels.papersReasons.includes('no-charge') ? 'charge' : 'documents'
+
+/** Why it has to be reviewed. An answered question no longer counts as a reason. */
+export function reasonsOf(p: Purchase): string[] {
+  const { open } = p.settled
+  const papers = p.labels.papers === 'mismatch' ? p.labels.papersReasons.filter((r) => open.includes(r as Question)) : []
+  // The invoice was confirmed and its amount doesn't match: a new question, not one of the data.
+  const later = open.includes('amount') && !papers.includes('amount') ? ['amount'] : []
+  return [...papers, ...later, ...(open.includes('vehicle') ? p.labels.vehicleReasons : [])]
+}
+
+/** What is said under the state: why it needs a review, or what it waits for. */
+export const notesOf = (p: Purchase): string[] =>
+  p.state === 'review'
+    ? reasonsOf(p)
+    : p.state === 'waiting'
+      ? p.labels.papers === 'waiting' ? p.labels.papersReasons : ['no-documents']
+      : []
+
+export type Urgent = { kind: 'authorize'; request: NewRequest } | { kind: 'papers' | 'vehicle'; purchase: Purchase }
+
+/** What to solve first: whoever is waiting at a station and then the oldest purchases to review. */
+export function mostUrgent(model: Model, requests: NewRequest[], howMany: number): Urgent[] {
+  const asked = requests.filter((r) => stageOf(r) === 'asked').map((request) => ({ kind: 'authorize' as const, request }))
+  const review = model.purchases
+    .filter((p) => p.state === 'review')
+    .sort((a, b) => Date.parse(a.op.at) - Date.parse(b.op.at))
+    .map((purchase) => ({
+      kind: purchase.settled.open.some((q) => q !== 'vehicle') ? ('papers' as const) : ('vehicle' as const),
+      purchase,
+    }))
+  return [...asked, ...review].slice(0, howMany)
 }

@@ -29,6 +29,8 @@ export interface Card {
   blockedAt: string | null
   limit: number | null
   allowedCategories: string[]
+  /** physical or virtual, if the file says so */
+  form?: string
 }
 
 export interface Assignment {

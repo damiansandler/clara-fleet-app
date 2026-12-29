@@ -14,6 +14,8 @@ export interface Work {
   resolutions: Resolution[]
   /** Purchases marked as reviewed. It doesn't change their labels. */
   reviewed: string[]
+  /** Purchases whose receipt was asked to the driver. The message is simulated. */
+  receiptAsks: string[]
 }
 
 export interface Saved {
@@ -28,11 +30,12 @@ export const emptyWork = (): Work => ({
   rules: { values: {}, sites: {} },
   resolutions: [],
   reviewed: [],
+  receiptAsks: [],
 })
 
 /** Whether there is anything to erase */
 export const hasWork = (w: Work) =>
-  [w.requests, w.resolutions, w.reviewed].some((list) => list.length > 0) ||
+  [w.requests, w.resolutions, w.reviewed, w.receiptAsks].some((list) => list.length > 0) ||
   [w.limits, w.rules.values, w.rules.sites].some((changes) => Object.keys(changes).length > 0)
 
 const STORE = 'state'
