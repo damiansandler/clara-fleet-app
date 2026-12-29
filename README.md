@@ -26,6 +26,29 @@ The app is in Spanish, English and Portuguese. It opens in Spanish and remembers
 
 What you do stays in your browser. Nobody else sees it.
 
+## How we got to the product
+
+Before the app, we built a [data explorer](https://claude.ai/artifact/MPTYr3kC13ef9SgnCNgJQh) to understand the case. It is a working tool from discovery, not part of the product. It opens in Spanish and can be switched to English. In its findings, what the data show is kept apart from our hypotheses. We used it to:
+
+- **Understand the data we were given:** the eight files, how they connect, and every table.
+- **Understand the product and the business:** what each user needs, what the terms mean, and what the files don't say.
+- **Look for product opportunities** for the fleet manager, the driver, the company's finance team and Clara's internal team.
+
+![Data explorer: how the files connect](docs/images/discovery-map.png)
+
+What we saw there, and where it went:
+
+| What the data showed | What we did with it |
+|---|---|
+| All 322 purchases were approved, and 22 had a reason to be stopped. Only 7 of those broke a rule the company had marked as "block" | The app decides before payment. It rejects only for something the company already set up, and alerts on the rest |
+| 200 of 310 purchases were made at stations with no negotiated price in force | The driver sees the negotiated price before paying |
+| 386.1 liters were missing from the company's own tank in Joinville, with a tolerance of 60 | The Dashboard warns about it, without calling it a theft: there is only one measurement |
+| 386 of 954 contracted vehicles didn't fuel in the latest week | Left out of the app. A view for Clara's internal team is a possible next step |
+
+![One finding, with the data, the hypothesis and the product opportunity](docs/images/discovery-finding.png)
+
+The requests behind it, including a finding that was wrong at first, are in [prompts/01-discovery.md](prompts/01-discovery.md) (in Spanish).
+
 ## What we found in the data
 
 The current system approved all 322 fuel purchases in the sample. These rules would have rejected 18 of them before payment, worth R$ 16,502.76. Seven broke rules the company itself had marked as "block".
@@ -64,6 +87,7 @@ The first version is commit [defc003](https://github.com/damiansandler/clara-fle
 | What | Where |
 |---|---|
 | Prototype | [clara-fleet-app.up.railway.app](https://clara-fleet-app.up.railway.app), or [run it on your computer](#run-it-on-your-computer) |
+| Data explorer from discovery | [Open it](https://claude.ai/artifact/MPTYr3kC13ef9SgnCNgJQh) |
 | Prompts, including the ones that failed (in Spanish) | [prompts/](prompts/README.md) |
 | Rules: approve, alert or reject | [src/rules/](src/rules/) |
 | Papers and vehicle labels, answers to purchases in doubt, accounting entries | [src/closing/](src/closing/) |
