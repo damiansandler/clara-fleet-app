@@ -61,13 +61,14 @@ The first version is tagged `v1` and the second one `v2`.
 
 | What | Where |
 |---|---|
+| Prototype | [Run it on your computer](#run-it-on-your-computer), below |
+| Prompts, including the ones that failed (in Spanish) | [prompts/](prompts/README.md) |
 | Rules: approve, alert or reject | [src/rules/](src/rules/) |
 | Papers and vehicle labels, answers to purchases in doubt, accounting entries | [src/closing/](src/closing/) |
 | Reading and checking the files | [src/data/](src/data/) |
 | Spending, prices and fuel tanks | [src/metrics/](src/metrics/) |
 | Screens | [src/screens/](src/screens/) |
 | Tests | [tests/](tests/) |
-| Prompts, including the ones that failed (in Spanish) | [prompts/](prompts/README.md) |
 | The files of the case, unmodified | [public/sample-data/](public/sample-data/) |
 
 Also, in Spanish: the [product requirements](docs/04_PRD_MVP_Clara_Fleet.md), the [product decisions](docs/07_Decisiones_de_producto.md) and the [design guide](docs/05_Guia_de_diseno_Clara.md) with its [current colors](docs/06_Estilo_azul_variables.md).
