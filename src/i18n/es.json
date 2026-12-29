@@ -5,7 +5,7 @@
     "loading": "Cargando los datos…",
     "loadError": "No se pudieron cargar los datos de ejemplo.",
     "retry": "Reintentar",
-    "changeRole": "Cambiar de rol",
+    "changeRole": "Volver al ingreso",
     "sections": "Secciones",
     "close": "Cerrar",
     "cancel": "Cancelar",
@@ -17,6 +17,43 @@
     "or": "o",
     "crashTitle": "Algo falló en la app",
     "crashText": "Tus datos siguen guardados en este navegador. Volvé a la pantalla de ingreso para seguir."
+  },
+  "bar": {
+    "logo": "Clara",
+    "label": "Empresa, idioma, ayuda y usuario",
+    "companies_one": "{{n}} empresa",
+    "companies_other": "{{n}} empresas",
+    "noCompany": "Empresa sin nombre",
+    "language": "Idioma",
+    "later": "más adelante",
+    "help": "Ayuda",
+    "demoUser": "Usuario demo",
+    "user": "Usuario: {{name}}",
+    "admin": "Admin",
+    "adminAbout": "Ve todas las flotas",
+    "use": "Usar la app como",
+    "drivers": "Conductores",
+    "exit": "Volver al ingreso",
+    "exitText": "Ahí también se suben otros datos."
+  },
+  "help": {
+    "title": "Ayuda",
+    "try": "Cómo probar la app",
+    "steps": [
+      "Entrá como Conductor y pedí una carga. En “Qué probar acá” hay pedidos ya completos.",
+      "Si se rechaza, la app te dice por qué y qué podés hacer.",
+      "Tocá tu usuario, arriba a la derecha, y pasá a Admin. El pedido está en Cargas.",
+      "Abrilo, cambiá el límite de la tarjeta y volvé a pedir como Conductor."
+    ],
+    "states": "Qué significa cada estado",
+    "before": "Pedidos nuevos, antes de pagar",
+    "after": "Cargas, después de pagar",
+    "approved": "El conductor puede pagar.",
+    "rejected": "Rompe una regla y no se puede pagar.",
+    "review": "Se pagó, pero algo no cierra en los papeles o en el vehículo.",
+    "waiting": "Falta el cobro, el recibo o la factura.",
+    "ready": "Los papeles coinciden y el vehículo está confirmado.",
+    "void": "Se canceló y no hay nada para pagar."
   },
   "nav": { "dashboard": "Dashboard", "purchases": "Cargas", "rules": "Reglas" },
   "units": {

@@ -1,6 +1,7 @@
-import { ArrowLeftRight, LayoutGrid, List, SlidersHorizontal } from 'lucide-react'
+import { LayoutGrid, List, SlidersHorizontal } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Logo, TopBar } from '@/components/TopBar'
 import { cn } from '@/lib/cn'
 import { href } from '@/lib/router'
 
@@ -17,12 +18,15 @@ const item = 'flex min-h-9.5 items-center gap-3 rounded-md px-3 font-medium hove
 export function Layout({ section, children }: { section: Section; children: ReactNode }) {
   const { t } = useTranslation()
   return (
-    <div className="grid min-h-[calc(100dvh-36px)] lg:grid-cols-[240px_minmax(0,1fr)] max-lg:grid-rows-[auto_1fr]">
+    <div className="grid min-h-[calc(100dvh-36px)] grid-cols-[minmax(0,1fr)] grid-rows-[auto_auto_1fr] lg:grid-cols-[240px_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
+      <TopBar user={{ role: 'admin' }} beside />
       <nav
         aria-label={t('app.sections')}
-        className="on-dark flex gap-1 bg-sidebar p-2 text-white max-lg:items-center max-lg:overflow-x-auto lg:flex-col lg:px-3 lg:py-5"
+        className="on-dark flex gap-1 bg-sidebar p-2 text-white max-lg:items-center max-lg:overflow-x-auto lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:flex-col lg:px-3 lg:pt-0 lg:pb-5"
       >
-        <p className="px-3 pt-1 pb-5 text-base font-bold max-lg:hidden">{t('app.name')}</p>
+        <div className="mb-2 flex h-13 shrink-0 items-center px-3 max-lg:hidden">
+          <Logo />
+        </div>
         {SECTIONS.map(({ id, path, icon: Icon }) => (
           <a
             key={id}
@@ -37,10 +41,6 @@ export function Layout({ section, children }: { section: Section; children: Reac
             {t(`nav.${id}`)}
           </a>
         ))}
-        <a href={href('')} className={cn(item, 'whitespace-nowrap max-lg:ml-auto lg:mt-auto')}>
-          <ArrowLeftRight className="size-[18px] shrink-0" strokeWidth={1.5} aria-hidden />
-          {t('app.changeRole')}
-        </a>
       </nav>
       <main className="min-w-0 px-4 pt-5 pb-12 md:px-6 md:pt-7 md:pb-18">
         <div className="mx-auto grid max-w-[1120px] gap-6">{children}</div>
