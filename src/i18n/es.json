@@ -670,7 +670,9 @@
     "does": "Qué hace",
     "rejects": "Rechaza",
     "warns": "Avisa",
-    "notNeeded": "No hace falta"
+    "notNeeded": "No hace falta",
+    "count_one": "{{n}} regla",
+    "count_other": "{{n}} reglas"
   },
   "limit": {
     "title": "Cambiar el límite de una tarjeta",

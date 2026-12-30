@@ -670,7 +670,9 @@
     "does": "O que faz",
     "rejects": "Recusa",
     "warns": "Avisa",
-    "notNeeded": "Não precisa"
+    "notNeeded": "Não precisa",
+    "count_one": "{{n}} regra",
+    "count_other": "{{n}} regras"
   },
   "limit": {
     "title": "Mudar o limite de um cartão",
