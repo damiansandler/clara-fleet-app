@@ -117,6 +117,7 @@
     "diesel": "diesel",
     "diesel_s500": "diesel S500",
     "gnv": "GNV",
+    "flex": "flex",
     "cng": "natural gas",
     "gasoline": "gasoline",
     "ethanol": "ethanol"

@@ -2,6 +2,7 @@ import { dayOf, time } from '../data/operations'
 import type { Model } from '../data/model'
 import type { FindingCode } from './decide'
 import { EXCEPTIONS } from './exception'
+import { fuelsFor } from './fuels'
 import { drivers, lastOdometer, type NewRequest, type RequestForm, stationsFor, submitRequest } from './new-request'
 import { numericRule } from './policies'
 import { priceOn } from './prices'
@@ -94,8 +95,9 @@ function* tries(model: Model, code: CaseCode, who: Pick<RequestForm, 'cardId' | 
   // Without earlier purchases there is no odometer to compare with, so the app makes one first.
   const before = code === 'fillups-per-day' ? (perDay == null ? [] : [perDay]) : code === 'odometer' ? [0, 1] : [0]
 
-  for (const site of stationsFor(model, who.cardId, vehicle.fuel).near) {
-    const price = priceOn(site, vehicle.fuel, today)
+  const offers = fuelsFor(vehicle.fuel).flatMap((fuel) => stationsFor(model, who.cardId, fuel).near.map((site) => ({ site, fuel })))
+  for (const { site, fuel } of offers) {
+    const price = priceOn(site, fuel, today)
     const perLiter = price?.agreed ?? price?.list
     if (!perLiter || (code === 'expired-price') !== !!price?.expiredOn) continue
     const make = (share: number, trip: number): RequestForm => {
@@ -106,7 +108,7 @@ function* tries(model: Model, code: CaseCode, who: Pick<RequestForm, 'cardId' | 
         liters,
         amount: Math.round(liters * perLiter * 100) / 100,
         odometer: last == null ? null : Math.round(last + trip * tank * 0.5 * (vehicle.expectedKmPerL ?? 5)),
-        fuel: vehicle.fuel,
+        fuel,
       }
     }
     for (const count of before) {

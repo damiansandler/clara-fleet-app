@@ -1,6 +1,7 @@
 import { type Operation, dayOf, netCharge, round2 } from '../data/operations'
 import { isValidAt } from '../rules/assignments'
 import { isRetiredOn, type Lookup } from '../rules/decide'
+import { takes } from '../rules/fuels'
 import type { Positions } from '../rules/history'
 import { fuelItems, fuelOf } from '../rules/prices'
 import { type Suggestion, suggestVehicle } from './suggest'
@@ -135,9 +136,9 @@ function vehicle(op: Operation, look: Lookup, byPlate: Map<string, string>, sugg
   // The receipt weighs more than what was written in the request: it says what came out of the pump.
   const [line] = fuelItems(op)
   const poured = v?.fuel && line ? fuelOf(line.name, v.fuel) : ''
-  const askedOther = !!v?.fuel && !!fuel && v.fuel !== fuel
-  const confirmed = askedOther && poured === v.fuel && !!plate && plate === cleanPlate(v.plate)
-  if (poured && poured !== v?.fuel) reasons.push('receipt-fuel')
+  const askedOther = !!v?.fuel && !!fuel && !takes(v.fuel, fuel)
+  const confirmed = askedOther && !!poured && takes(v.fuel, poured) && !!plate && plate === cleanPlate(v.plate)
+  if (poured && !takes(v!.fuel, poured)) reasons.push('receipt-fuel')
   else if (askedOther && !confirmed) reasons.push('fuel')
   return {
     ...result(vehicleId || null, reasons),

@@ -1,4 +1,5 @@
 import Papa from 'papaparse'
+import { FLEX } from '../rules/fuels'
 import { KNOWN_RULES } from '../rules/policies'
 import { dateOrder, type DateOrder, isoDate, toNumber } from './cells'
 import type { Dataset, FleetEvent, Site } from './types'
@@ -171,7 +172,7 @@ export function readFiles(files: NamedText[]): ReadResult {
     // Without a plate, its code is what tells it apart on the screens.
     plate: r.text('plate') || r.text('vehicle_id'),
     model: r.text('model'),
-    fuel: r.code('fuel_type'),
+    fuel: r.code('fuel_type').replace(/^flex.*/, FLEX),
     tankLiters: r.number('tank_liters'),
     expectedKmPerL: r.number('expected_km_per_l'),
     openingOdometer: r.number('opening_odometer_km'),
