@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
 import { Actions, Alert, Button, Dialog } from '@/components/ui'
 import { buildModel, type Model } from '@/data/model'
+import { netCharge } from '@/data/operations'
 import { FILE_NAMES, readFiles, type SkippedRows, type ReadProblem, type ReadResult } from '@/data/read-files'
 import { readChosen } from '@/data/sample'
 import { dateRange, list, number } from '@/lib/format'
@@ -111,7 +112,7 @@ export function UploadDialog({ open, onClose }: { open: boolean; onClose: () => 
 
       {step.name === 'confirm' && (
         <>
-          <p>{t(step.result.skipped.length || step.result.emptyFiles.length ? 'upload.foundPartly' : 'upload.found')}</p>
+          <p>{t([step.result.skipped, step.result.clashes, step.result.unknownTypes, step.result.emptyFiles].some((x) => x.length) ? 'upload.foundPartly' : 'upload.found')}</p>
           <Found {...step} />
           <Alert tone="warning">
             <p>{t('upload.deletes')}</p>
@@ -160,14 +161,23 @@ function Found({ result, model }: { result: Good; model: Model }) {
       t('upload.skipped', { count, n: number(count), file }),
       first && t(first.column ? 'upload.skippedValue' : 'upload.skippedLine', { line: number(first.line), column: first.column, value: first.value || t('upload.blank') }),
     ].filter(Boolean).join(' ')
+  const few = (names: string[]) => list(names.slice(0, 5).map((n) => (n.length > 40 ? `${n.slice(0, 40)}…` : n)).concat(names.length > 5 ? ['…'] : []))
+  const below = model.purchases.filter((p) => (netCharge(p.op) ?? 0) < 0).length
+  const warnings = [
+    ...result.skipped.map(left),
+    ...result.clashes.map((x) => t(x.file === 'events.jsonl' ? 'upload.clashEvents' : 'upload.clash', { count: x.count, n: number(x.count), file: x.file })),
+    ...(result.unknownTypes.length ? [t('upload.unknownTypes', { types: few(result.unknownTypes) })] : []),
+    ...(below ? [t('upload.belowZero', { count: below, n: number(below) })] : []),
+    ...result.emptyFiles.map((file) => t('upload.emptyFile', { file })),
+  ]
   const notes = [
     ...result.repeated.map((x) => t('upload.repeated', { count: x.count, n: number(x.count), file: x.file })),
     ...(result.dateOrder ? [t(`upload.${result.dateOrder}`)] : []),
     ...result.unknownCodes.map((x) => t('upload.unknownCodes', { count: x.count, n: number(x.count), file: x.file })),
     ...result.missingOptional.map((file) => t('upload.optional', { file })),
-    ...(result.unknownRules.length ? [t('upload.unknownRules', { rules: result.unknownRules.join(', ') })] : []),
+    ...(result.unknownRules.length ? [t('upload.unknownRules', { rules: few(result.unknownRules) })] : []),
     ...(empty.length
-      ? [t('upload.emptyFleets', { count: empty.length, n: number(empty.length), list: list(empty.map((f) => f.name)) })]
+      ? [t('upload.emptyFleets', { count: empty.length, n: number(empty.length), list: few(empty.map((f) => f.name)) })]
       : []),
   ]
   return (
@@ -178,20 +188,17 @@ function Found({ result, model }: { result: Good; model: Model }) {
         {row(t('upload.purchases'), number(model.purchases.length))}
         {row(t('upload.dates'), dateRange(model.period.from, model.period.to))}
       </dl>
-      {result.skipped.length + result.emptyFiles.length > 0 && (
+      {warnings.length > 0 && (
         <Alert tone="warning">
           <ul className="grid gap-1 wrap-anywhere">
-            {result.skipped.map((s) => (
-              <li key={s.file}>{left(s)}</li>
-            ))}
-            {result.emptyFiles.map((file) => (
-              <li key={file}>{t('upload.emptyFile', { file })}</li>
+            {warnings.map((w) => (
+              <li key={w}>{w}</li>
             ))}
           </ul>
         </Alert>
       )}
       {notes.length > 0 && (
-        <ul className="grid gap-1 text-[13px] text-subtle-foreground">
+        <ul className="grid gap-1 text-[13px] text-subtle-foreground wrap-anywhere">
           {notes.map((n) => (
             <li key={n}>{n}</li>
           ))}
