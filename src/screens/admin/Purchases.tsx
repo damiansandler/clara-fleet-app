@@ -48,14 +48,15 @@ export function Purchases() {
   )
   const count = (f: View['state']) =>
     f === 'all' ? visible.length + requests.length : visible.filter((p) => groupOf(p) === f).length
-  const fleets = model.data.fleets.filter((f) => model.purchases.some((p) => p.op.fleetId === f.id))
+  const active = new Set([...model.purchases.map((p) => p.op.fleetId), ...work.requests.map((r) => model.look.cards.get(r.cardId)?.fleetId)])
+  const fleets = model.data.fleets.filter((f) => active.has(f.id))
   const outside = shown.some((p) => !inPeriod(p.op.at, period))
 
   const [limit, setLimit] = useState(PAGE)
   useEffect(() => setLimit(PAGE), [state, reason, fleetId, period])
   const news = state === 'all' ? requests : []
   // What is pending shows anyway, so the list may not be empty
-  const noneInside = (state === 'all' || state === 'ready') && !shown.some((p) => inPeriod(p.op.at, period))
+  const noneInside = (state === 'all' || state === 'ready') && ![...shown.map((p) => p.op), ...news].some((x) => inPeriod(x.at, period))
 
   return (
     <Layout section="purchases">
