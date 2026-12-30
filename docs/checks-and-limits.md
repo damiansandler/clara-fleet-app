@@ -25,6 +25,10 @@ The tests run on every push, in [ci.yml](../.github/workflows/ci.yml).
 - What happens after a new request is chosen by hand, among eight cases, and carries the date of the demo. A payment without a request, a retired vehicle and a repeated invoice can't come from an approved request: they show with the fill-ups in the files.
 - "Exported" means the file was downloaded. The app can't tell if it was loaded into an accounting system, so it never says "booked".
 - Asking the driver for a receipt or for the vehicle is simulated: the app remembers it was asked, but no answer arrives.
+- The voice has been tried with the sample, not with a real microphone. A browser without speech recognition says so and offers the sample or typing.
+- Without signal, the phone only knows what it had before. Its answer is a check, not an approval, and the final decision is made when the request is sent. Losing the signal and that payment are simulated.
+- The cost adds fuel, workshop and tolls. The fuel from the company's own tanks goes in liters, because the files don't bring its price. Workshop and tolls go to the driver assigned on that date, who may not have been driving.
+- The last location is named after the nearest station: the files bring coordinates, not addresses.
 - The suggested vehicle is an inference from location, shift, fuel or earlier requests. It says how sure it is, and nothing changes until someone accepts it.
 - The receipt is drawn from the data read from it. The files have no photos.
 - The app keeps the list of differences to claim, but it doesn't contact the station.
@@ -49,4 +53,4 @@ The tests run on every push, in [ci.yml](../.github/workflows/ci.yml).
 
 ## Versions
 
-The first version is commit [defc003](https://github.com/damiansandler/clara-fleet-app/commit/defc003ce0fcd742063c0d9348b298b584a3eb69). The second one is commit [0ed3004](https://github.com/damiansandler/clara-fleet-app/commit/0ed300437cf3741c8b90bad7428c0e4c6c7d63af). The current code adds the first part of the third one. The plan for the next ones is in section 3 of the [PRD](04_PRD_MVP_Clara_Fleet.md#3-plan-por-versiones).
+The first version is commit [defc003](https://github.com/damiansandler/clara-fleet-app/commit/defc003ce0fcd742063c0d9348b298b584a3eb69). The second one is commit [0ed3004](https://github.com/damiansandler/clara-fleet-app/commit/0ed300437cf3741c8b90bad7428c0e4c6c7d63af). The current code adds the third one, without the accountant role and the Excel files, and the fourth one. The plan for the next ones is in section 3 of the [PRD](04_PRD_MVP_Clara_Fleet.md#3-plan-por-versiones).
