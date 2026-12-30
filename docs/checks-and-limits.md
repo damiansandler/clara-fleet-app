@@ -49,4 +49,4 @@ The tests run on every push, in [ci.yml](../.github/workflows/ci.yml).
 
 ## Versions
 
-The first version is commit [defc003](https://github.com/damiansandler/clara-fleet-app/commit/defc003ce0fcd742063c0d9348b298b584a3eb69). The second one is commit [0ed3004](https://github.com/damiansandler/clara-fleet-app/commit/0ed300437cf3741c8b90bad7428c0e4c6c7d63af). The current code adds the first part of the third one. The plan for the next ones is in section 6 of the [PRD](04_PRD_MVP_Clara_Fleet.md#6-plan-por-versiones).
+The first version is commit [defc003](https://github.com/damiansandler/clara-fleet-app/commit/defc003ce0fcd742063c0d9348b298b584a3eb69). The second one is commit [0ed3004](https://github.com/damiansandler/clara-fleet-app/commit/0ed300437cf3741c8b90bad7428c0e4c6c7d63af). The current code adds the first part of the third one. The plan for the next ones is in section 3 of the [PRD](04_PRD_MVP_Clara_Fleet.md#3-plan-por-versiones).
