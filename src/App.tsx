@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { AppProvider } from './app-state'
 import { DemoControls, DemoDate, DemoStrip, type Role } from './components/DemoStrip'
 import { Button } from './components/ui'
+import { loadPart } from './lib/load-part'
 import { lastPlace } from './lib/last-place'
 import { restorePlace } from './lib/places'
 import { go, useRoute } from './lib/router'
@@ -21,7 +22,7 @@ import { Driver } from './screens/Driver'
 import { Entry } from './screens/Entry'
 
 /** Its texts and films are only downloaded when someone opens it. */
-const Guide = lazy(() => import('./guide/Guide'))
+const Guide = lazy(() => loadPart(() => import('./guide/Guide')))
 
 export function App() {
   const { t } = useTranslation()
