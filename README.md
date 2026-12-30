@@ -19,8 +19,9 @@ Drivers know whether they can fuel before they pay. The fleet manager sets the r
 5. **Resolve a fill-up in doubt.** As Admin, open "Fill-ups", then OP010250, and answer which vehicle it was, with a reason.
 6. **Close the month.** In "Accounting", tap "Export journal entries". OP010250 is in the file, and its fill-ups move to "Exported". If the file never gets loaded, "Put back on the list" returns them. For every transaction, ready or not, go to "Reports".
 7. **Follow a fill-up to the books.** As Driver, send "An ordinary request". Tap "See it as Admin", then "Simulate", and choose "Everything in order". It is now ready in Accounting and in Reports. The other seven choices show what happens when something is missing or doesn't match.
+8. **Use other fleets.** Download [an invented company](https://clara-fleet.up.railway.app/case/assets/test-files/another-company.zip), tap "Back to start" and choose the zip in "Upload data". Fleets, dates and rules now come from those files. [A second set](tests/fixtures/second-data/) has errors on purpose, to show what the app says about them.
 
-The other cases show what else gets approved or rejected, and what the driver sees without signal at the station. In an ordinary request, you can also type a message or use the sample voice instead of filling in the form. To go further, change a rule in "Rules", or tap "Upload data" on the start screen to use other fleets. There is a second, invented set of files in [tests/fixtures/second-data/](tests/fixtures/second-data/).
+The other cases show what else gets approved or rejected, and what the driver sees without signal. An ordinary request can also be typed as a message or said with the sample voice.
 
 Your requests, changes and files stay in your browser. The published app counts visits and which actions are used, without names or data: see the [tracking plan](docs/tracking-plan.md).
 
