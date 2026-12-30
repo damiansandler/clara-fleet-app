@@ -43,6 +43,19 @@ export const emptyWork = (): Work => ({
   fleet: noFleetChanges(),
 })
 
+/** Without what was answered or marked about some purchases. A new request can take the number of one that was erased. */
+export function withoutMarks(w: Work, ids: string[]): Work {
+  const keep = (list: string[]) => list.filter((id) => !ids.includes(id))
+  return {
+    ...w,
+    resolutions: w.resolutions.filter((r) => !ids.includes(r.purchaseId)),
+    reviewed: keep(w.reviewed),
+    receiptAsks: keep(w.receiptAsks),
+    driverAsks: keep(w.driverAsks),
+    refunds: keep(w.refunds),
+  }
+}
+
 /** Whether there is anything to erase */
 export const hasWork = (w: Work) =>
   [w.requests, w.resolutions, w.reviewed, w.receiptAsks, w.driverAsks, w.refunds].some((list) => list.length > 0) ||

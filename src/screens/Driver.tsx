@@ -443,8 +443,8 @@ function Result({ request, note, again, onNext, onFix, onAgain }: {
           <h1 tabIndex={-1} className="text-[28px]/[34px] font-bold">
             {t(`driver.${stage}`)}
           </h1>
-          <p className="text-base">{t(`driver.${stage}Text`, { amount: money(amount), site })}</p>
-          {stage === 'granted' && <p>{t('driver.grantedOnce', { date: day(request.at) })}</p>}
+          <p className="text-base">{t(request.paid ? 'driver.paidText' : `driver.${stage}Text`, { amount: money(amount), site })}</p>
+          {stage === 'granted' && !request.paid && <p>{t('driver.grantedOnce', { date: day(request.at) })}</p>}
         </div>
         {request.answer && (
           <Alert tone={request.answer.granted ? 'success' : 'info'} title={t('driver.managerSaid')}>
@@ -490,7 +490,7 @@ function Result({ request, note, again, onNext, onFix, onAgain }: {
           {t('driver.seeAsAdmin')}
         </a>
         {note}
-        {canPay(request) && <Simulated>{t('driver.simulated')}</Simulated>}
+        {canPay(request) && <Simulated>{t(request.paid ? 'driver.paidSimulated' : 'driver.simulated')}</Simulated>}
         {stage === 'asked' && <Simulated>{t('driver.askedDemo')}</Simulated>}
       </div>
       <PhoneFooter>

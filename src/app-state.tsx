@@ -3,7 +3,7 @@ import { type Answer, type Question, withInvoiceOwner, withoutResolution, withRe
 import { buildModel, type Model, withWork } from './data/model'
 import { readFiles } from './data/read-files'
 import { loadSample } from './data/sample'
-import { emptyWork, load, replaceAll, saveWork, type Work } from './data/storage'
+import { emptyWork, load, replaceAll, saveWork, withoutMarks, type Work } from './data/storage'
 import type { Dataset } from './data/types'
 import type { Period } from './metrics/spending'
 import { changeSites, changeValues } from './rules/changes'
@@ -13,6 +13,7 @@ import { answerException, askException, type Reason } from './rules/exception'
 import { type FleetChanges, type PriceChange, withPrice } from './rules/fleet-changes'
 import { type NewRequest, type RequestForm, submitRequest } from './rules/new-request'
 import { markNotices } from './rules/notices'
+import { withPayment } from './rules/payment'
 
 /** What the Admin has chosen to look at. It survives going into a purchase and back. */
 export interface View {
@@ -68,6 +69,8 @@ interface AppState {
   ask: (requestId: string, reason: Reason) => void
   /** The Admin authorizes it, or doesn't, for that request only */
   answer: (requestId: string, granted: boolean, reason: Reason) => void
+  /** The charge, the receipt and the invoice of a request arrive, or (false) they are taken back */
+  simulatePayment: (requestId: string, paid: boolean) => void
   /** Notices the Admin read, and the ones that already popped up, by request */
   markRead: (seen: string[], told: string[]) => void
   /** Null goes back to the example */
@@ -132,8 +135,8 @@ export function AppProvider(props: { children: ReactNode; loading: ReactNode; fa
   }, [])
 
   const model = useMemo(
-    () => loaded && withWork(loaded.model, work.resolutions, work.rules, work.fleet),
-    [loaded, work.resolutions, work.rules, work.fleet],
+    () => loaded && withWork(loaded.model, work.resolutions, work.rules, work.fleet, work.requests),
+    [loaded, work.resolutions, work.rules, work.fleet, work.requests],
   )
 
   const state = useMemo<AppState | null>(() => {
@@ -171,11 +174,12 @@ export function AppProvider(props: { children: ReactNode; loading: ReactNode; fa
         const others = work.requests.filter((r) => r.test !== test.code)
         const { made, request } = runCase(model, { form, earlier: test.earlier }, others, work.limits)
         const sent = { ...request, test: test.code }
-        update({ ...work, requests: [...others, ...made.map((r) => ({ ...r, test: test.code, setup: true })), sent] })
+        const gone = work.requests.filter((r) => r.test === test.code).map((r) => r.id)
+        update({ ...withoutMarks(work, gone), requests: [...others, ...made.map((r) => ({ ...r, test: test.code, setup: true })), sent] })
         showAll()
         return sent
       },
-      forgetRequests: () => update({ ...work, requests: [] }),
+      forgetRequests: () => update({ ...withoutMarks(work, work.requests.map((r) => r.id)), requests: [] }),
       setLimit: (cardId, limit) => {
         const limits = { ...work.limits, [cardId]: limit }
         // Back to the original value: it no longer counts as a change.
@@ -192,7 +196,7 @@ export function AppProvider(props: { children: ReactNode; loading: ReactNode; fa
       setStations: (fleetIds, blocked) =>
         update({ ...work, rules: changeSites(work.rules, files, today, fleetIds, blocked) }),
       resolve: (purchaseId, answer, reason) => {
-        const { labels } = original.byId.get(purchaseId)!
+        const { labels } = model.byId.get(purchaseId)!
         const before = answer.question === 'vehicle' ? labels.vehicleReasons : answer.question === 'card' ? ['assignment'] : labels.papersReasons
         const next = { ...answer, purchaseId, reason, at: original.closing, before }
         const back = answer.question === 'vehicle' && answer.stillInUse
@@ -205,13 +209,13 @@ export function AppProvider(props: { children: ReactNode; loading: ReactNode; fa
         })
       },
       resolveInvoice: (purchaseId, ownerId, reason) => {
-        const { labels } = original.byId.get(purchaseId)!
+        const { labels } = model.byId.get(purchaseId)!
         const record = { reason, at: original.closing, before: labels.papersReasons }
         update({ ...work, resolutions: withInvoiceOwner(work.resolutions, [purchaseId, ...labels.sharedWith], ownerId, record) })
       },
       reopen: (purchaseId, question) => {
         // The answer about an invoice was for all the purchases that show it.
-        const group = question === 'repeated-invoice' ? [purchaseId, ...original.byId.get(purchaseId)!.labels.sharedWith] : [purchaseId]
+        const group = question === 'repeated-invoice' ? [purchaseId, ...model.byId.get(purchaseId)!.labels.sharedWith] : [purchaseId]
         const vehicles = Object.entries(work.fleet.vehicles).filter(([, c]) => question !== 'vehicle' || c.from !== purchaseId)
         update({
           ...work,
@@ -253,6 +257,11 @@ export function AppProvider(props: { children: ReactNode; loading: ReactNode; fa
       ask: (requestId, reason) => change(requestId, (r) => askException(r, reason, original.closing)),
       answer: (requestId, granted, reason) =>
         change(requestId, (r) => answerException(r, granted, reason, original.closing)),
+      simulatePayment: (requestId, paid) => {
+        if (paid) return change(requestId, (r) => withPayment(model, r))
+        const requests = work.requests.map((r) => (r.id === requestId ? { ...r, paid: undefined } : r))
+        update({ ...withoutMarks(work, [requestId]), requests })
+      },
       markRead: (seen, told) => {
         const requests = markNotices(work.requests, seen, told)
         if (requests !== work.requests) update({ ...work, requests })

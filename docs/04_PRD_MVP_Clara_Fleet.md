@@ -53,7 +53,7 @@ El objetivo es que una empresa con 500 vehículos la elija en lugar de lo que us
 - **Contabilidad recibe un archivo** solo con lo que está bien o lo que resolvió una persona. Otro archivo, en Reportes, trae todas las transacciones.
 - **Funciona con otros datos.** Se puede subir otra carpeta con los mismos archivos.
 
-**Qué se simula:** la red de tarjetas, el aviso al celular del gerente, el envío de un pedido de recibo o de una pregunta al conductor, la conexión con el sistema contable y el ingreso, que no pide contraseña. Las reglas y los cálculos son reales.
+**Qué se simula:** la red de tarjetas, el pago de un pedido nuevo, el aviso al celular del gerente, el envío de un pedido de recibo o de una pregunta al conductor, la conexión con el sistema contable y el ingreso, que no pide contraseña. Las reglas y los cálculos son reales.
 
 **Qué queda afuera:**
 
@@ -365,7 +365,7 @@ Lo que lleva una versión entre paréntesis todavía no está en la app.
 | 8. Revisar | Si algo no cierra, la app avisa al Admin | Real |
 | 9. Contabilizar | Con las dos etiquetas bien, el gasto pasa al sistema contable | Archivo real, conexión simulada |
 
-Un pedido nuevo llega hasta el paso 3. Como no tiene cobro, no llega a los asientos. Los pasos 4 a 9 se muestran con las cargas de los archivos.
+Un pedido nuevo llega hasta el paso 3. Para verlo seguir hasta los asientos está **Simular el pago**. Los problemas de los pasos 4 a 9 se muestran con las cargas de los archivos.
 
 ### Portada e ingreso
 
@@ -383,6 +383,7 @@ Un pedido nuevo llega hasta el paso 3. Como no tiene cobro, no llega a los asien
   - Al pasar a Admin, o si el pedido llega mientras la app está abierta, aparece un aviso chico que se cierra solo o con una cruz.
   - Leer una notificación no contesta nada: el pedido sigue en "Esperan autorización".
   - Un pedido aprobado no le pide nada al Admin, así que no ocupa lugar en el Dashboard. Se ve en Cargas y no suma al gasto, porque todavía no tiene cobro.
+- **Simular el pago:** un botón adentro de un pedido aprobado o autorizado. Le agrega el cobro, el recibo y la factura por lo mismo que se pidió, marcados como "Simulado". Es la misma carga, con el mismo código: queda lista para contabilizar y suma en Dashboard, Contabilidad y Reportes. Se puede quitar. Es solo de la demo: en un producto real, eso llega solo.
 - **Menú lateral:** se puede plegar, y la app recuerda cómo quedó. En el celular se abre con un botón. Cargas lleva el número de pedidos y cargas que hay que resolver.
 
 | Grupo | Qué tiene |
@@ -537,6 +538,7 @@ Se presenta como una pantalla más de la app de Clara que ya usa, no como una ap
 ### Reportes
 
 - **Es un archivo CSV con una fila por transacción,** de la más nueva a la más vieja: 322 con los datos de ejemplo, por R$ 277.165,74.
+- **Cada fila es una carga completa,** y se va completando: un pedido aprobado sale sin cobro y, cuando se paga, es la misma fila con el importe cobrado. La pantalla lo explica y avisa que la tabla sigue hacia la derecha.
 - **Entra todo:** lo que está listo, lo que tiene problemas y los pedidos nuevos, también los rechazados. En los datos de ejemplo no hay compras rechazadas, porque el sistema actual aprobó todas.
 - **Respeta la flota y el período** elegidos.
 - **Trae 19 columnas:** fecha, hora, carga, placa, vehículo, conductor, tarjeta, estación, ciudad, combustible, litros, odómetro, importe, cobrado, decisión, comprobantes, flota, centro de costos y clave de la factura.

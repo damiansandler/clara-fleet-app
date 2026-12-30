@@ -178,6 +178,8 @@
   "driver": {
     "nextCase": "Probar otro caso",
     "seeAsAdmin": "Verlo como Admin",
+    "paidText": "Pagaste {{amount}}. Ya están el cobro, el recibo y la factura.",
+    "paidSimulated": "Simulado: el Admin simuló el pago de esta carga.",
     "replaces": "Al enviarlo, reemplaza el pedido {{id}} de este caso.",
     "title": "Pedir una carga",
     "intro": "Pídela antes de pagar y te decimos si puedes.",
@@ -309,7 +311,7 @@
   "price": { "title": "Se cobró más que el precio negociado", "text": "Se pagaron {{paid}} por litro y el precio negociado era {{agreed}}. Son {{amount}} de más." },
   "period": {
     "onlyRequests": "Todavía no hay cargas pagadas",
-    "onlyRequestsText": "Los pedidos nuevos suman aquí cuando llega el cobro, que viene en los archivos.",
+    "onlyRequestsText": "Los pedidos aprobados suman aquí cuando se pagan. Para probarlo, abre uno en Cargas y toca “Simular el pago”.",
     "noPurchases": "Todavía no hay cargas",
     "noPurchasesText": "Estos datos no traen ninguna. Entra como Conductor y pide una.",
     "from": "Desde",
@@ -526,7 +528,6 @@
     "alertsText": "El conductor puede pagar. Quedan anotados para que los mires.",
     "rejectReason": "Motivo del rechazo",
     "docs": "Cobro, recibo y factura",
-    "docsNew": "Simulado: un pedido de la demo no llega a cobrarse.",
     "nothing": "Nada para hacer",
     "nothingText": "La app aprobó el pedido con las reglas de la flota.",
     "odometer": "odómetro {{n}} km",
@@ -917,6 +918,9 @@
     "preview": "Vista previa",
     "previewText": "Las {{n}} más nuevas de {{total}}, con las {{columns}} columnas del archivo.",
     "previewAll": "Están todas, con las {{columns}} columnas del archivo.",
+    "rowText": "Cada fila es una carga completa. También están las que esperan el cobro y los pagos sin pedido.",
+    "moreColumns": "Ver más columnas",
+    "firstColumns": "Volver a las primeras",
     "file": "transacciones",
     "match": "Coinciden",
     "solved": "Resuelta por el Admin",
@@ -978,7 +982,16 @@
     "answer": "Contestar",
     "see": "Ver"
   },
+  "payment": {
+    "simulate": "Simular el pago",
+    "about": "Solo en la demo: el cobro, el recibo y la factura llegan juntos y por lo mismo que se pidió. En un producto real llegan solos.",
+    "done": "Simulado: el cobro, el recibo y la factura los creó la demo. La carga suma en el Dashboard, en Contabilidad y en Reportes.",
+    "undo": "Quitar el pago simulado",
+    "tag": "Pago simulado",
+    "mark": "Simulado"
+  },
   "ticket": {
+    "noteDemo": "Recibo simulado para la demo, con los datos del pedido.",
     "see": "Ver el recibo",
     "title": "Datos leídos del recibo",
     "plate": "Placa {{plate}}",

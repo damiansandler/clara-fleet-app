@@ -1,5 +1,5 @@
-import { Check, Download } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { ArrowLeft, ArrowRight, Check, Download } from 'lucide-react'
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
 import {
@@ -104,11 +104,12 @@ export function Reports() {
         <section className="grid min-w-0 gap-3">
           <div>
             <h2>{t('reports.preview')}</h2>
+            <p>{t('reports.rowText')}</p>
             <p className="text-subtle-foreground">
               {t(list.length > SHOWN ? 'reports.previewText' : 'reports.previewAll', { n: Math.min(SHOWN, list.length), total: number(list.length), columns: COLUMNS.length })}
             </p>
           </div>
-          <div tabIndex={0} role="region" aria-label={t('reports.preview')} className="overflow-x-auto rounded-xl border bg-card">
+          <Sideways label={t('reports.preview')}>
             <table className="w-max border-collapse">
               <thead>
                 <tr className="border-b text-left text-xs text-muted-foreground">
@@ -141,9 +142,53 @@ export function Reports() {
                 })}
               </tbody>
             </table>
-          </div>
+          </Sideways>
         </section>
       )}
     </Layout>
+  )
+}
+
+/** A table wider than the screen: its edge fades where it goes on, and a button moves it. */
+function Sideways({ label, children }: { label: string; children: ReactNode }) {
+  const { t } = useTranslation()
+  const box = useRef<HTMLDivElement>(null)
+  const [side, setSide] = useState<'fits' | 'more' | 'end'>('fits')
+  useEffect(() => {
+    const el = box.current!
+    const look = () => {
+      const left = el.scrollWidth - el.clientWidth
+      setSide(left < 2 ? 'fits' : el.scrollLeft < left - 2 ? 'more' : 'end')
+    }
+    look()
+    const size = new ResizeObserver(look)
+    size.observe(el)
+    size.observe(el.firstElementChild!)
+    el.addEventListener('scroll', look, { passive: true })
+    return () => {
+      size.disconnect()
+      el.removeEventListener('scroll', look)
+    }
+  }, [])
+  const Arrow = side === 'end' ? ArrowLeft : ArrowRight
+  const move = () => box.current!.scrollTo({ left: side === 'end' ? 0 : box.current!.scrollLeft + box.current!.clientWidth * 0.8, behavior: 'smooth' })
+  return (
+    <div className="grid min-w-0 gap-2">
+      {side !== 'fits' && (
+        <Button variant="secondary" size="small" className="justify-self-end" onClick={move}>
+          {side === 'end' && <Arrow className="size-4" aria-hidden />}
+          {t(side === 'end' ? 'reports.firstColumns' : 'reports.moreColumns')}
+          {side === 'more' && <Arrow className="size-4" aria-hidden />}
+        </Button>
+      )}
+      <div className="relative min-w-0">
+        <div ref={box} tabIndex={0} role="region" aria-label={label} className="overflow-x-auto rounded-xl border bg-card">
+          {children}
+        </div>
+        {side === 'more' && (
+          <div aria-hidden className="pointer-events-none absolute inset-y-px right-px w-14 rounded-r-xl bg-linear-to-r from-transparent to-foreground/15" />
+        )}
+      </div>
+    </div>
   )
 }

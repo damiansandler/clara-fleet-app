@@ -24,6 +24,7 @@ Drivers know whether they can fuel before they pay. The fleet manager sets the r
 4. **See the answer.** Go back to Driver with "Role". You are in the same case, with the answer. If you tap "Try again" and send it, it is rejected again: the authorization was for one request.
 5. **Resolve a fill-up in doubt.** As Admin, open "Fill-ups", then OP010250, and answer which vehicle it was.
 6. **Close the month.** In "Accounting", tap "Download the journal entries". OP010250 is now in the file. For every transaction, ready or not, go to "Reports".
+7. **Follow a fill-up to the books.** As Driver, send "An ordinary request". Tap "See it as Admin" and then "Simulate the payment". It is now ready in Accounting and in Reports.
 
 The other eight cases show what else gets approved or rejected, each with a different driver. To go further, change a rule in "Rules", or tap "Upload data" on the start screen to use other fleets. There is a second, invented set of files in [tests/fixtures/second-data/](tests/fixtures/second-data/).
 
@@ -127,7 +128,7 @@ flowchart TB
 - **After paying,** each fill-up gets two labels. Papers: do the charge, the receipt and the invoice say the same? Vehicle: is it clear which one fueled?
 - **To the books** goes only what matches or what a person resolved. The entries of each fill-up add up to zero.
 
-New requests stop at the answer, because the card network is simulated. What comes after paying is shown with the 322 fill-ups of the case.
+New requests stop at the answer, because the card network is simulated. In an approved one, "Simulate the payment" adds the charge, the receipt and the invoice, marked as simulated, and the same fill-up goes on to Accounting and Reports. What can go wrong after paying is shown with the 322 fill-ups of the case.
 
 ## Run it on your computer
 

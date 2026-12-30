@@ -44,7 +44,7 @@ export function Detail({ id }: { id: string }) {
   return (
     <Layout section="purchases">
       <BackLink path={back} name={t(name)} />
-      {request ? <NewDetail request={request} /> : purchase ? <HistoryDetail purchase={purchase} /> : <p>{t('detail.missing')}</p>}
+      {purchase ? <HistoryDetail purchase={purchase} request={request} /> : request ? <NewDetail request={request} /> : <p>{t('detail.missing')}</p>}
     </Layout>
   )
 }
@@ -142,9 +142,10 @@ function Findings(props: { findings: Finding[]; tone: Tone; fleetId: string; fro
   )
 }
 
-function HistoryDetail({ purchase }: { purchase: Purchase }) {
+/** `request`: if it was made in the demo, with what the app and the Admin answered. Its charge and papers are simulated. */
+function HistoryDetail({ purchase, request: made }: { purchase: Purchase; request?: NewRequest }) {
   const { t } = useTranslation()
-  const { model } = useApp()
+  const { model, simulatePayment } = useApp()
   const [ticket, setTicket] = useState(false)
   const { op, labels, overcharge } = purchase
   const { settled } = purchase
@@ -154,7 +155,7 @@ function HistoryDetail({ purchase }: { purchase: Purchase }) {
   const late = request && op.authorization && Date.parse(request.availableAt) > Date.parse(op.authorization.at)
 
   // Whether there was a request is already said in its own step.
-  const facts = purchase.review.findings.filter((f) => f.code !== 'no-request' && f.code !== 'late-request')
+  const facts = made ? [] : purchase.review.findings.filter((f) => f.code !== 'no-request' && f.code !== 'late-request')
   const lead = op.reversal ? t('detail.cancelledAfter') : op.clearing ? t('detail.paidAnyway') : t('detail.approvedAnyway')
   const declined = op.authorization && !op.authorization.approved
   const solved = (questions: Question[]) =>
@@ -171,6 +172,7 @@ function HistoryDetail({ purchase }: { purchase: Purchase }) {
         dayHour(request.at),
         word('channel', request.channel),
         t('detail.requestText', { liters: number(request.liters), fuel: word('fuel', request.fuel) }),
+        made?.odometer != null && t('detail.odometer', { n: number(made.odometer, 0) }),
       ]
         .filter(Boolean)
         .join(' · ')}
@@ -202,6 +204,8 @@ function HistoryDetail({ purchase }: { purchase: Purchase }) {
   const pendingStep = (name: 'charge' | 'receipt' | 'invoice') => (
     <Step key={name} tone="neutral" icon={Clock} title={<Term name={name} />} text={t('detail.pending')} />
   )
+  /** What was simulated says so in its own line */
+  const when = (at: string) => (made ? `${t('payment.mark')} · ${dayHour(at)}` : dayHour(at))
   const receiptStep = () =>
     op.receipt ? (
       <Step
@@ -211,7 +215,7 @@ function HistoryDetail({ purchase }: { purchase: Purchase }) {
         title={<Term name="receipt" />}
         amount={op.receipt.amount}
         text={[
-          dayHour(op.receipt.at),
+          when(op.receipt.at),
           op.receipt.availableAt !== op.receipt.at && t('detail.arrived', { date: dayHour(op.receipt.availableAt) }),
           t('units.liters', { n: number(op.receipt.liters) }),
           op.receipt.plate ? t('detail.plate', { plate: op.receipt.plate }) : t('detail.noPlate'),
@@ -238,7 +242,7 @@ function HistoryDetail({ purchase }: { purchase: Purchase }) {
     )
   const step = (s: PathStep, i: number) => {
     if (s.kind === 'request') return requestStep
-    if (s.kind === 'authorization') return authorizationStep
+    if (s.kind === 'authorization') return made ? <DecisionSteps key="decision" request={made} /> : authorizationStep
     if (s.kind === 'reversal') return <Step key="reversal" tone="neutral" icon={Minus} title={t('detail.cancelled')} text={dayHour(s.at!)} />
     if (s.kind === 'receipt') return receiptStep()
     if (s.kind === 'adjustment') {
@@ -246,7 +250,7 @@ function HistoryDetail({ purchase }: { purchase: Purchase }) {
     }
     if (s.kind === 'invoice') {
       if (!op.invoice) return pendingStep('invoice')
-      return <Step key="invoice" tone="info" icon={FileText} title={<Term name="invoice" />} amount={op.invoice.amount} text={dayHour(op.invoice.at)} />
+      return <Step key="invoice" tone="info" icon={FileText} title={<Term name="invoice" />} amount={op.invoice.amount} text={when(op.invoice.at)} />
     }
     if (!op.clearing) return pendingStep('charge')
     return (
@@ -256,7 +260,7 @@ function HistoryDetail({ purchase }: { purchase: Purchase }) {
         icon={CreditCard}
         title={<Term name="charge" />}
         amount={op.clearing.amount}
-        text={[dayHour(op.clearing.at), op.clearing.deliveries > 1 && t('detail.twice')].filter(Boolean).join(' · ')}
+        text={[when(op.clearing.at), op.clearing.deliveries > 1 && t('detail.twice')].filter(Boolean).join(' · ')}
       />
     )
   }
@@ -281,6 +285,13 @@ function HistoryDetail({ purchase }: { purchase: Purchase }) {
           <ol>
             {pathOf(op).map(step)}
           </ol>
+          {made && (
+            <div className="mt-4 grid justify-items-start gap-2 border-t pt-4">
+              {made.noLocation && <p className="text-[13px] text-subtle-foreground">{t('detail.noLocation')}</p>}
+              <Simulated>{t('payment.done')}</Simulated>
+              <LinkButton onClick={() => simulatePayment(op.id, false)}>{t('payment.undo')}</LinkButton>
+            </div>
+          )}
         </Card>
 
         <div className="grid gap-4">
@@ -327,6 +338,7 @@ function HistoryDetail({ purchase }: { purchase: Purchase }) {
             )}
           </Card>
           {purchase.state !== 'void' && <Compare purchase={purchase} />}
+          {made && <RequestAlerts request={made} />}
         </div>
       </div>
       <Dialog open={ticket} onClose={() => setTicket(false)} title={t('ticket.title')} closable>
@@ -518,9 +530,59 @@ function VehicleText({ purchase: { op, labels } }: { purchase: Purchase }) {
   })
 }
 
+/** What the app answered on its own and, if there was one, what the Admin did after. */
+function DecisionSteps({ request }: { request: NewRequest }) {
+  const { t } = useTranslation()
+  const of = (action: 'reject' | 'warn') => request.decision.findings.filter((f) => f.action === action)
+  const [reasons, alerts] = [of('reject'), of('warn')]
+  const rejected = reasons.length > 0
+  return (
+    <>
+      <Step
+        tone={rejected ? 'destructive' : 'success'}
+        icon={rejected ? Ban : Check}
+        title={t(rejected ? 'detail.rejectedBefore' : 'detail.approvedBefore')}
+        text={(rejected ? reasons : alerts).map((f) => findingTitle(t, f)).join('. ') || t('detail.allGood')}
+      />
+      {request.asked && (
+        <Step
+          tone="info"
+          icon={Hand}
+          title={t('detail.asked')}
+          text={[dayHour(request.asked.at), reasonText(t, request.asked.reason)].join(' · ')}
+        />
+      )}
+      {request.answer && (
+        <Step
+          tone={request.answer.granted ? 'success' : 'destructive'}
+          icon={request.answer.granted ? Check : Ban}
+          title={t(request.answer.granted ? 'exception.granted' : 'exception.denied')}
+          text={[t('bar.admin'), dayHour(request.answer.at), reasonText(t, request.answer.reason)].join(' · ')}
+        />
+      )}
+    </>
+  )
+}
+
+function RequestAlerts({ request }: { request: NewRequest }) {
+  const { t } = useTranslation()
+  const { model } = useApp()
+  const alerts = request.decision.findings.filter((f) => f.action === 'warn')
+  if (!alerts.length) return null
+  return (
+    <Card className="grid gap-3 shadow-card">
+      <div>
+        <h2>{t('detail.alerts')}</h2>
+        {request.decision.outcome !== 'rejected' && <p className="text-subtle-foreground">{t('detail.alertsText')}</p>}
+      </div>
+      <Findings findings={alerts} tone="warning" fleetId={model.look.cards.get(request.cardId)?.fleetId ?? ''} from={request.id} />
+    </Card>
+  )
+}
+
 function NewDetail({ request }: { request: NewRequest }) {
   const { t } = useTranslation()
-  const { model, work } = useApp()
+  const { model, work, simulatePayment } = useApp()
   const [editing, setEditing] = useState(false)
   const card = model.look.cards.get(request.cardId)
   const vehicle = model.look.vehicles.get(request.vehicleId)
@@ -566,31 +628,21 @@ function NewDetail({ request }: { request: NewRequest }) {
                 .filter(Boolean)
                 .join(' · ')}
             />
-            <Step
-              tone={rejected ? 'destructive' : 'success'}
-              icon={rejected ? Ban : Check}
-              title={t(rejected ? 'detail.rejectedBefore' : 'detail.approvedBefore')}
-              text={(rejected ? reasons : alerts).map((f) => findingTitle(t, f)).join('. ') || t('detail.allGood')}
-            />
-            {request.asked && (
-              <Step
-                tone="info"
-                icon={Hand}
-                title={t('detail.asked')}
-                text={[dayHour(request.asked.at), reasonText(t, request.asked.reason)].join(' · ')}
-              />
-            )}
-            {request.answer && (
-              <Step
-                tone={request.answer.granted ? 'success' : 'destructive'}
-                icon={request.answer.granted ? Check : Ban}
-                title={t(request.answer.granted ? 'exception.granted' : 'exception.denied')}
-                text={[t('bar.admin'), dayHour(request.answer.at), reasonText(t, request.answer.reason)].join(' · ')}
-              />
-            )}
+            <DecisionSteps request={request} />
             {payable && (
-              <Step tone="neutral" icon={Clock} title={t('detail.docs')}>
-                <Simulated>{t('detail.docsNew')}</Simulated>
+              <Step tone="neutral" icon={Clock} title={t('detail.docs')} text={t('detail.pending')}>
+                <div className="grid justify-items-start gap-2">
+                  <Button
+                    onClick={() => {
+                      simulatePayment(request.id, true)
+                      // The button goes away, so the title takes its place for the keyboard.
+                      document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true })
+                    }}
+                  >
+                    {t('payment.simulate')}
+                  </Button>
+                  <Simulated>{t('payment.about')}</Simulated>
+                </div>
               </Step>
             )}
           </ol>
@@ -613,15 +665,7 @@ function NewDetail({ request }: { request: NewRequest }) {
               )}
             </Card>
           )}
-          {alerts.length > 0 && (
-            <Card className="grid gap-3 shadow-card">
-              <div>
-                <h2>{t('detail.alerts')}</h2>
-                {!rejected && <p className="text-subtle-foreground">{t('detail.alertsText')}</p>}
-              </div>
-              <Findings findings={alerts} tone="warning" fleetId={fleetId} from={request.id} />
-            </Card>
-          )}
+          <RequestAlerts request={request} />
           {!rejected && !alerts.length && (
             <Card className="shadow-card">
               <h2>{t('detail.nothing')}</h2>

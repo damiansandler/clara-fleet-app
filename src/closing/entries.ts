@@ -70,9 +70,9 @@ export const entries = (model: Model, period: Period): EntryLine[] =>
   model.purchases.filter((p) => inPeriod(p.op.at, period)).flatMap((p) => entriesOf(model, p))
 
 /** The file, with the column and account names given. Amounts use a dot, like the files of the case. */
-export function entriesCsv(lines: EntryLine[], words: { columns: string[]; account: (l: EntryLine) => string }): string {
+export function entriesCsv(lines: EntryLine[], words: { columns: string[]; account: (l: EntryLine) => string; id?: (id: string) => string }): string {
   const rows = lines.map((l) => [
-    l.day, l.legalEntity, l.costCenter, l.purchaseId, l.plate, ACCOUNTS[l.account], words.account(l),
+    l.day, l.legalEntity, l.costCenter, words.id?.(l.purchaseId) ?? l.purchaseId, l.plate, ACCOUNTS[l.account], words.account(l),
     l.amount.toFixed(2), l.invoiceKey, l.vehicleEntity,
   ])
   // Text that a spreadsheet would run as a formula is neutralized. Amounts are not text of the files.

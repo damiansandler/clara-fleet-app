@@ -14,7 +14,7 @@ import { UploadDialog } from './UploadDialog'
 
 export function Entry() {
   const { t } = useTranslation()
-  const { model, isSample, work, persistent, replaceData } = useApp()
+  const { model, original, isSample, work, persistent, replaceData } = useApp()
   const anyDriver = drivers(model).length > 0
   const [dialog, setDialog] = useState<'upload' | 'back' | null>(null)
   const { data } = model
@@ -23,7 +23,7 @@ export function Entry() {
   const counts = [
     t('units.fleets', { count: data.fleets.length, n: number(data.fleets.length) }),
     t('units.vehicles', { count: data.vehicles.length, n: number(data.vehicles.length) }),
-    t('units.purchases', { count: model.purchases.length, n: number(model.purchases.length) }),
+    t('units.purchases', { count: original.purchases.length, n: number(original.purchases.length) }),
     dateRange(model.period.from, model.period.to),
   ]
 
