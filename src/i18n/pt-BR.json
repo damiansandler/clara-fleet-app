@@ -20,6 +20,9 @@
     "back": "Voltar"
   },
   "demo": {
+    "date": "Data da demo: {{date}}",
+    "dateWhat": "a data da demo",
+    "dateInfo": "O app considera como hoje o último momento dos dados carregados: {{date}}, {{time}}. Assim, compara cada pedido com os abastecimentos, os preços e os cartões desses dias. Em um produto real, o pedido teria a data e a hora do momento.",
     "role": "Perfil",
     "adminAbout": "Vê todas as frotas",
     "driverAbout": "Pede abastecimentos e testa casos"

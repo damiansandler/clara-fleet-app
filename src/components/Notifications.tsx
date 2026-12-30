@@ -155,7 +155,7 @@ function PopUp({ notices, onClose, onOpen }: { notices: Notice[]; onClose: () =>
     return () => clearTimeout(timer)
   }, [showing, held])
   return createPortal(
-    <div role="status" className="pointer-events-none fixed top-26 right-3 z-40 w-[min(380px,calc(100vw-24px))] max-lg:top-36 lg:right-6">
+    <div role="status" className="pointer-events-none fixed top-26 right-3 z-40 w-[min(380px,calc(100vw-24px))] max-lg:top-42 lg:right-6">
       {notices.length > 0 && (
         <div
           className="pointer-events-auto flex items-start gap-1 rounded-lg border border-border-strong bg-popover p-1.5 text-popover-foreground shadow-menu"

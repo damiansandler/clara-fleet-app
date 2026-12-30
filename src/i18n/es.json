@@ -20,6 +20,9 @@
     "back": "Volver"
   },
   "demo": {
+    "date": "Fecha de la demo: {{date}}",
+    "dateWhat": "la fecha de la demo",
+    "dateInfo": "La app toma como hoy el último momento de los datos cargados: {{date}}, {{time}}. Así compara cada pedido con las cargas, los precios y las tarjetas de esos días. En un producto real, el pedido llevaría la fecha y la hora del momento.",
     "role": "Rol",
     "adminAbout": "Ve todas las flotas",
     "driverAbout": "Pide cargas y prueba distintos casos"
