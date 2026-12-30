@@ -145,6 +145,9 @@
     "noDrivers": "Estes dados não trazem motoristas com um cartão e um veículo atribuídos."
   },
   "upload": {
+    "go": "Continuar",
+    "check": "Atenção: revise estes dados",
+    "deletesTitle": "Os dados atuais serão substituídos",
     "other-currency": "Os valores de {{file}} vêm em {{currency}}. Por enquanto o app só trabalha com reais.",
     "title": "Enviar dados",
     "intro": "Escolha a pasta ou os oito arquivos juntos. Eles precisam ter os mesmos arquivos e colunas do exemplo. Na vida real os dados chegariam sozinhos.",
@@ -170,8 +173,7 @@
     "stay": "Continuar com os dados atuais",
     "replaceTitle": "Substituir os dados atuais?",
     "found": "Os arquivos novos foram lidos:",
-    "deletes": "Se continuar, serão apagados os dados atuais, os pedidos que você fez, os abastecimentos que resolveu, e os limites, regras, veículos, cartões e preços que mudou. Os dados novos não se misturam com os anteriores.",
-    "replace": "Substituir",
+    "deletes": "Serão apagados os pedidos que você fez, os abastecimentos que resolveu e o que mudou em limites, regras, veículos, cartões e preços.",
     "okTitle": "Dados carregados",
     "fleets": "Frotas",
     "vehicles": "Veículos",
@@ -197,8 +199,11 @@
     "memory": "Este navegador não permite salvar: se você fechar ou recarregar a página, volta o exemplo."
   },
   "unknown": {
-    "title": "O app ainda não conhece isto",
-    "text": "Você pode continuar assim mesmo. Isto é o que acontece com cada coisa se você ignorar:",
+    "left": "O app não usa o que não conhece. Se quiser que use, copie o pedido de mudança.",
+    "then": "O que acontece se você ignorar",
+    "what": "O que os arquivos trazem",
+    "title": "Atenção: o app ainda não conhece isto",
+    "text": "Você pode continuar assim mesmo, mas o app não vai usar o que não conhece.",
     "ignore": "Ignorar e continuar",
     "copy": "Copiar pedido de mudança",
     "copyTip": "É um prompt: um texto pronto para colar no Claude, ou em outra IA que programe, e pedir que isto seja incluído no app. Diz o que apareceu, o que acontece hoje e o que perguntar antes de mudar algo. Copiar não muda o app.",

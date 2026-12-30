@@ -1,3 +1,4 @@
+import { Database, TriangleAlert } from 'lucide-react'
 import { type ReactNode, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
@@ -8,6 +9,7 @@ import { netCharge } from '@/data/operations'
 import { baseName, FILE_NAMES, readFiles, type SkippedRows, type ReadProblem, type ReadResult } from '@/data/read-files'
 import { readChosen } from '@/data/sample'
 import { extraFiles, type Unknown } from '@/data/unknown'
+import { cn } from '@/lib/cn'
 import { dateRange, list, number } from '@/lib/format'
 
 type Good = Extract<ReadResult, { ok: true }>
@@ -69,7 +71,7 @@ export function UploadDialog({ open, onClose }: { open: boolean; onClose: () => 
   )
 
   return (
-    <Dialog open={open} onClose={close} title={t(titles[step.name])}>
+    <Dialog open={open} onClose={close} title={t(titles[step.name])} closable wide>
       {picker}
       {step.name === 'choose' && (
         <>
@@ -116,30 +118,44 @@ export function UploadDialog({ open, onClose }: { open: boolean; onClose: () => 
 
       {step.name === 'confirm' && (
         <>
-          <p>{t([step.result.skipped, step.result.clashes, step.result.unknown, step.result.emptyFiles].some((x) => x.length) ? 'upload.foundPartly' : 'upload.found')}</p>
+          <p>{t([step.result.skipped, step.result.clashes, step.result.emptyFiles].some((x) => x.length) ? 'upload.foundPartly' : 'upload.found')}</p>
           <Found {...step} />
-          <Alert tone="warning">
-            <p>{t('upload.deletes')}</p>
-          </Alert>
-          <Actions>
-            <Button variant="secondary" onClick={close}>
-              {t('app.cancel')}
-            </Button>
-            <Button
-              onClick={async () => {
-                await replaceData(step.result.dataset)
-                setStep({ ...step, name: 'done' })
-              }}
-            >
-              {t(step.result.unknown.length ? 'unknown.ignore' : 'upload.replace')}
-            </Button>
-          </Actions>
+          {step.result.unknown.length > 0 && <NotKnown items={step.result.unknown} />}
+          <div className="flex gap-3 rounded-lg bg-muted px-4 py-3.5">
+            <Database className="mt-0.5 size-5 shrink-0 text-link" strokeWidth={1.5} aria-hidden />
+            <div>
+              <b className="font-semibold">{t('upload.deletesTitle')}</b>
+              <p className="text-muted-foreground">{t('upload.deletes')}</p>
+            </div>
+          </div>
+          {/* Always in sight: with a long list, the buttons would be below the fold. */}
+          <div className="sticky -bottom-6 -mx-6 -mb-6 border-t bg-popover px-6 py-4 md:-bottom-8 md:-mx-8 md:-mb-8 md:px-8">
+            <Actions>
+              <Button variant="secondary" onClick={close}>
+                {t('app.cancel')}
+              </Button>
+              <Button
+                onClick={async () => {
+                  await replaceData(step.result.dataset)
+                  setStep({ ...step, name: 'done' })
+                }}
+              >
+                {t(step.result.unknown.length ? 'unknown.ignore' : 'upload.go')}
+              </Button>
+            </Actions>
+          </div>
         </>
       )}
 
       {step.name === 'done' && (
         <>
           <Found {...step} />
+          {step.result.unknown.length > 0 && (
+            <div className="grid gap-3">
+              <p>{t('unknown.left')}</p>
+              <CopyRequest items={step.result.unknown} />
+            </div>
+          )}
           <Actions>
             <Button onClick={close}>{t('app.done')}</Button>
           </Actions>
@@ -154,10 +170,10 @@ function Found({ result, model }: { result: Good; model: Model }) {
   const { fleets, vehicles } = result.dataset
   const used = new Set([...vehicles.map((v) => v.fleetId), ...model.purchases.map((p) => p.op.fleetId)])
   const empty = fleets.filter((f) => !used.has(f.id))
-  const row = (label: string, value: ReactNode) => (
-    <div className="flex justify-between gap-4">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="text-right font-medium">{value}</dd>
+  const fact = (label: string, value: ReactNode) => (
+    <div className="grid content-start gap-0.5 rounded-lg bg-accent px-4 py-3">
+      <dt className="text-[13px] text-muted-foreground">{label}</dt>
+      <dd className="font-semibold">{value}</dd>
     </div>
   )
   const left = ({ file, count, first }: SkippedRows) =>
@@ -166,8 +182,6 @@ function Found({ result, model }: { result: Good; model: Model }) {
       first && t(first.column ? 'upload.skippedValue' : 'upload.skippedLine', { line: number(first.line), column: first.column, value: first.value || t('upload.blank') }),
     ].filter(Boolean).join(' ')
   const few = (names: string[]) => list(names.slice(0, 5).map((n) => (n.length > 40 ? `${n.slice(0, 40)}…` : n)).concat(names.length > 5 ? ['…'] : []))
-  const kinds = [...new Set(result.unknown.map((x) => x.kind))]
-  const named = (kind: Unknown['kind']) => few([...new Set(result.unknown.filter((x) => x.kind === kind).map((x) => x.name))])
   const below = model.purchases.filter((p) => (netCharge(p.op) ?? 0) < 0).length
   const warnings = [
     ...result.skipped.map(left),
@@ -186,37 +200,20 @@ function Found({ result, model }: { result: Good; model: Model }) {
   ]
   return (
     <>
-      <dl className="grid gap-2 tabular-nums">
-        {row(t('upload.fleets'), number(fleets.length))}
-        {row(t('upload.vehicles'), number(vehicles.length))}
-        {row(t('upload.purchases'), number(model.purchases.length))}
-        {row(t('upload.dates'), dateRange(model.period.from, model.period.to))}
+      <dl className="grid grid-cols-2 gap-2 tabular-nums md:grid-cols-[1fr_1fr_1fr_2fr]">
+        {fact(t('upload.fleets'), number(fleets.length))}
+        {fact(t('upload.vehicles'), number(vehicles.length))}
+        {fact(t('upload.purchases'), number(model.purchases.length))}
+        {fact(t('upload.dates'), dateRange(model.period.from, model.period.to))}
       </dl>
       {warnings.length > 0 && (
-        <Alert tone="warning">
+        <Alert tone="warning" title={t('upload.check')}>
           <ul className="grid gap-1 wrap-anywhere">
             {warnings.map((w) => (
               <li key={w}>{w}</li>
             ))}
           </ul>
         </Alert>
-      )}
-      {kinds.length > 0 && (
-        <section className="grid gap-3 rounded-lg border px-4 py-3.5">
-          <div>
-            <h3 className="font-semibold">{t('unknown.title')}</h3>
-            <p className="text-[13px] text-subtle-foreground">{t('unknown.text')}</p>
-          </div>
-          <ul className="grid gap-2.5 wrap-anywhere">
-            {kinds.map((kind) => (
-              <li key={kind}>
-                <b className="font-semibold">{t(`unknown.${kind}.label`)}:</b> {named(kind)}
-                <div className="text-[13px] text-subtle-foreground">{t(`unknown.${kind}.effect`)}</div>
-              </li>
-            ))}
-          </ul>
-          <CopyRequest items={result.unknown} />
-        </section>
       )}
       {notes.length > 0 && (
         <ul className="grid gap-1 text-[13px] text-subtle-foreground wrap-anywhere">
@@ -226,5 +223,54 @@ function Found({ result, model }: { result: Good; model: Model }) {
         </ul>
       )}
     </>
+  )
+}
+
+/** The most names of each kind that are shown. The rest is counted. */
+const NAMES = 5
+
+/** What the files bring and the app doesn't know, with what happens to each thing if the person goes on. */
+function NotKnown({ items }: { items: Unknown[] }) {
+  const { t } = useTranslation()
+  const kinds = [...new Set(items.map((x) => x.kind))]
+  const columns = 'grid gap-x-6 gap-y-1 px-4 md:grid-cols-[1fr_1fr]'
+  return (
+    <section className="overflow-hidden rounded-xl border border-warning/30">
+      <div className="flex gap-3 bg-warning-bg px-4 py-3.5 text-warning">
+        <TriangleAlert className="mt-0.5 size-5 shrink-0" strokeWidth={2} aria-hidden />
+        <div>
+          <h3 className="font-semibold">{t('unknown.title')}</h3>
+          <p>{t('unknown.text')}</p>
+        </div>
+      </div>
+      <div aria-hidden className={cn(columns, 'border-b py-2.5 text-[13px] font-semibold text-muted-foreground max-md:hidden')}>
+        <span>{t('unknown.what')}</span>
+        <span>{t('unknown.then')}</span>
+      </div>
+      <ul className="divide-y">
+        {kinds.map((kind) => {
+          const names = [...new Set(items.filter((x) => x.kind === kind).map((x) => x.name))]
+          return (
+            <li key={kind} className={cn(columns, 'py-3 wrap-anywhere')}>
+              <div className="grid content-start gap-1.5">
+                <b className="font-semibold">{t(`unknown.${kind}.label`)}</b>
+                <div className="flex flex-wrap gap-1.5">
+                  {names.slice(0, NAMES).map((name) => (
+                    <span key={name} className="rounded-sm bg-neutral-bg px-2 py-0.5 text-[13px] text-neutral">
+                      {name.length > 40 ? `${name.slice(0, 40)}…` : name}
+                    </span>
+                  ))}
+                  {names.length > NAMES && <span className="py-0.5 text-[13px]">{t('request.more', { n: number(names.length - NAMES) })}</span>}
+                </div>
+              </div>
+              <p className="text-muted-foreground">{t(`unknown.${kind}.effect`)}</p>
+            </li>
+          )
+        })}
+      </ul>
+      <div className="border-t bg-muted px-4 py-3.5">
+        <CopyRequest items={items} />
+      </div>
+    </section>
   )
 }

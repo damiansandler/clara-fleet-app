@@ -145,6 +145,9 @@
     "noDrivers": "This data has no drivers with a card and a vehicle assigned."
   },
   "upload": {
+    "go": "Continue",
+    "check": "Warning: check this data",
+    "deletesTitle": "The current data will be replaced",
     "other-currency": "The amounts in {{file}} are in {{currency}}. For now the app only works with reais.",
     "title": "Upload data",
     "intro": "Choose the folder or the eight files together. They need the same files and columns as the example. In real life the data would arrive by itself.",
@@ -170,8 +173,7 @@
     "stay": "Keep the current data",
     "replaceTitle": "Replace the current data?",
     "found": "The new files were read:",
-    "deletes": "If you continue, this erases the current data, the requests you made, the fill-ups you resolved, and the limits, rules, vehicles, cards and prices you changed. The new data isn't mixed with the old.",
-    "replace": "Replace",
+    "deletes": "The requests you made, the fill-ups you resolved and your changes to limits, rules, vehicles, cards and prices will be deleted.",
     "okTitle": "Data loaded",
     "fleets": "Fleets",
     "vehicles": "Vehicles",
@@ -197,8 +199,11 @@
     "memory": "This browser doesn't allow saving: if you close or reload the page, the example comes back."
   },
   "unknown": {
-    "title": "The app doesn't know these yet",
-    "text": "You can go on anyway. This is what happens with each one if you ignore it:",
+    "left": "The app doesn't use what it doesn't know. If you want it to, copy the change request.",
+    "then": "What happens if you ignore it",
+    "what": "What the files bring",
+    "title": "Warning: the app doesn't know this yet",
+    "text": "You can go on anyway, but the app won't use what it doesn't know.",
     "ignore": "Ignore and continue",
     "copy": "Copy change request",
     "copyTip": "It's a prompt: a text ready to paste into Claude, or another AI that codes, to ask for this to be added to the app. It says what came, what happens today and what to ask before changing anything. Copying it doesn't change the app.",
