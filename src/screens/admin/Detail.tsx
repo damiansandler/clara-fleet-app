@@ -17,6 +17,7 @@ import { day, dayHour, list, money, number, requestName, word } from '@/lib/form
 import { href, useRoute, withReturn } from '@/lib/router'
 import type { Finding } from '@/rules/decide'
 import { fuelItems } from '@/rules/prices'
+import { type PathStep, pathOf } from '@/closing/path'
 import { admitsException, canPay, stageOf } from '@/rules/exception'
 import type { NewRequest } from '@/rules/new-request'
 import { Layout } from './Layout'
@@ -198,6 +199,68 @@ function HistoryDetail({ purchase }: { purchase: Purchase }) {
     </Step>
   )
 
+  const pendingStep = (name: 'charge' | 'receipt' | 'invoice') => (
+    <Step key={name} tone="neutral" icon={Clock} title={<Term name={name} />} text={t('detail.pending')} />
+  )
+  const receiptStep = () =>
+    op.receipt ? (
+      <Step
+        key="receipt"
+        tone="info"
+        icon={FileText}
+        title={<Term name="receipt" />}
+        amount={op.receipt.amount}
+        text={[
+          dayHour(op.receipt.at),
+          op.receipt.availableAt !== op.receipt.at && t('detail.arrived', { date: dayHour(op.receipt.availableAt) }),
+          t('units.liters', { n: number(op.receipt.liters) }),
+          op.receipt.plate ? t('detail.plate', { plate: op.receipt.plate }) : t('detail.noPlate'),
+        ]
+          .filter(Boolean)
+          .join(' · ')}
+      >
+        <LinkButton onClick={() => setTicket(true)}>{t('ticket.see')}</LinkButton>
+        {overcharge && (
+          <Alert tone="warning" title={t('price.title')}>
+            <p>
+              {t('price.text', {
+                paid: money(overcharge.paid),
+                agreed: money(overcharge.agreed),
+                amount: money(overcharge.amount),
+              })}
+            </p>
+            <RuleLink code="price" fleetId={op.fleetId} from={op.id} />
+          </Alert>
+        )}
+      </Step>
+    ) : (
+      pendingStep('receipt')
+    )
+  const step = (s: PathStep, i: number) => {
+    if (s.kind === 'request') return requestStep
+    if (s.kind === 'authorization') return authorizationStep
+    if (s.kind === 'reversal') return <Step key="reversal" tone="neutral" icon={Minus} title={t('detail.cancelled')} text={dayHour(s.at!)} />
+    if (s.kind === 'receipt') return receiptStep()
+    if (s.kind === 'adjustment') {
+      return <Step key={`adjustment-${i}`} tone="info" icon={CreditCard} title={t('detail.adjustment')} amount={s.amount} text={dayHour(s.at)} />
+    }
+    if (s.kind === 'invoice') {
+      if (!op.invoice) return pendingStep('invoice')
+      return <Step key="invoice" tone="info" icon={FileText} title={<Term name="invoice" />} amount={op.invoice.amount} text={dayHour(op.invoice.at)} />
+    }
+    if (!op.clearing) return pendingStep('charge')
+    return (
+      <Step
+        key="charge"
+        tone="info"
+        icon={CreditCard}
+        title={<Term name="charge" />}
+        amount={op.clearing.amount}
+        text={[dayHour(op.clearing.at), op.clearing.deliveries > 1 && t('detail.twice')].filter(Boolean).join(' · ')}
+      />
+    )
+  }
+
   return (
     <>
       <Heading
@@ -216,59 +279,7 @@ function HistoryDetail({ purchase }: { purchase: Purchase }) {
         <Card className="shadow-card">
           <h2 className="mb-4">{t('detail.path')}</h2>
           <ol>
-            {late ? [authorizationStep, requestStep] : [requestStep, authorizationStep]}
-            {op.reversal && <Step tone="neutral" icon={Minus} title={t('detail.cancelled')} text={dayHour(op.reversal.at)} />}
-            {op.clearing ? (
-              <Step
-                tone="info"
-                icon={CreditCard}
-                title={<Term name="charge" />}
-                amount={op.clearing.amount}
-                text={[dayHour(op.clearing.at), op.clearing.deliveries > 1 && t('detail.twice')].filter(Boolean).join(' · ')}
-              />
-            ) : (
-              !op.reversal && !declined && <Step tone="neutral" icon={Clock} title={<Term name="charge" />} text={t('detail.pending')} />
-            )}
-            {op.adjustments.map((a) => (
-              <Step key={a.at + a.amount} tone="info" icon={CreditCard} title={t('detail.adjustment')} amount={a.amount} text={dayHour(a.at)} />
-            ))}
-            {op.receipt ? (
-              <Step
-                tone="info"
-                icon={FileText}
-                title={<Term name="receipt" />}
-                amount={op.receipt.amount}
-                text={[
-                  dayHour(op.receipt.at),
-                  op.receipt.availableAt !== op.receipt.at && t('detail.arrived', { date: dayHour(op.receipt.availableAt) }),
-                  t('units.liters', { n: number(op.receipt.liters) }),
-                  op.receipt.plate ? t('detail.plate', { plate: op.receipt.plate }) : t('detail.noPlate'),
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
-              >
-                <LinkButton onClick={() => setTicket(true)}>{t('ticket.see')}</LinkButton>
-                {overcharge && (
-                  <Alert tone="warning" title={t('price.title')}>
-                    <p>
-                      {t('price.text', {
-                        paid: money(overcharge.paid),
-                        agreed: money(overcharge.agreed),
-                        amount: money(overcharge.amount),
-                      })}
-                    </p>
-                    <RuleLink code="price" fleetId={op.fleetId} from={op.id} />
-                  </Alert>
-                )}
-              </Step>
-            ) : (
-              !declined && <Step tone="neutral" icon={Clock} title={<Term name="receipt" />} text={t('detail.pending')} />
-            )}
-            {op.invoice ? (
-              <Step tone="info" icon={FileText} title={<Term name="invoice" />} amount={op.invoice.amount} text={dayHour(op.invoice.at)} />
-            ) : (
-              !declined && <Step tone="neutral" icon={Clock} title={<Term name="invoice" />} text={t('detail.pending')} />
-            )}
+            {pathOf(op).map(step)}
           </ol>
         </Card>
 
