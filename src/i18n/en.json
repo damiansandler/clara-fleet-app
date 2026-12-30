@@ -898,6 +898,7 @@
     "notSaved": "The download didn't work. Try again and accept the download.",
     "preview": "Preview",
     "previewText": "The {{n}} newest of {{total}}, with the {{columns}} columns of the file.",
+    "previewAll": "All of them, with the {{columns}} columns of the file.",
     "file": "transactions",
     "match": "They match",
     "solved": "Resolved by the Admin",

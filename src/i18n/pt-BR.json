@@ -898,6 +898,7 @@
     "notSaved": "Não foi possível baixar. Tente de novo e aceite o download.",
     "preview": "Prévia",
     "previewText": "As {{n}} mais recentes de {{total}}, com as {{columns}} colunas do arquivo.",
+    "previewAll": "Estão todas, com as {{columns}} colunas do arquivo.",
     "file": "transacoes",
     "match": "Batem",
     "solved": "Resolvido pelo Admin",
