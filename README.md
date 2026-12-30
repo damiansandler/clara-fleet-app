@@ -57,7 +57,7 @@ The data is made up. It shows what to look at, not how much a real customer woul
 
 | What the data showed | What I did with it |
 |---|---|
-| 200 of 310 fill-ups were made at stations with no negotiated price in force | The driver sees the negotiated price before paying |
+| 200 of 310 fill-ups were made at stations with no negotiated price in force (the other 12 can't be compared) | The driver sees the negotiated price before paying |
 | The current system approved all 322 fill-ups, and 18 of them went against something the company had already set up: 7 broke a rule marked as "block", and 11 a limit or a status, such as a blocked card | The app checks each request before payment and says why it is rejected. The manager can authorize some exceptions. The files don't say whether someone had approved these |
 | 386.1 liters were missing from the company's own tank in Joinville, with a tolerance of 60 | The Dashboard warns about it, without calling it a theft: there is only one measurement. In Own tanks, movements and new measurements can be added |
 | 386 of 954 contracted vehicles didn't fuel in the latest week | Left out of the app. A view for Clara's internal team is a possible next step |
@@ -114,6 +114,8 @@ Many of the changes in the last two came from [testing the published app](docs/t
 | The files, in the data explorer | One finding, with its hypothesis and opportunity |
 |:---:|:---:|
 | <img src="docs/images/discovery-map.png" width="420" alt="Map of how the eight files connect"> | <img src="docs/images/discovery-finding.png" width="420" alt="Finding: the current system approved fill-ups that had reasons to be stopped"> |
+
+The explorer counted 22 fill-ups with a reason to be stopped: the app rejects 18 and only alerts on the other 4.
 
 ## Where everything is
 
