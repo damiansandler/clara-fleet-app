@@ -7,7 +7,7 @@ export function Frame(props: { id?: string; title?: ReactNode; text?: ReactNode;
       {(props.title || props.aside) && (
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 border-b px-4 py-3.5">
           <div className="flex-[1_1_280px]">
-            <h2>{props.title}</h2>
+            <h2 tabIndex={-1}>{props.title}</h2>
             {props.text && <p className="text-subtle-foreground">{props.text}</p>}
           </div>
           {props.aside}

@@ -3,6 +3,7 @@ import { Ban, Bell } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
+import { Frame, HEAD, ROW, TABLE, TH } from '@/components/Frame'
 import { Alert, Badge, Button, LinkButton, linkStyle, Select } from '@/components/ui'
 import type { Model } from '@/data/model'
 import { cn } from '@/lib/cn'
@@ -71,21 +72,20 @@ export function Rules({ fleetId, rule, from }: { fleetId: string; rule: string; 
   const table = (group: RuleGroup) => {
     const own = rows.filter((r) => GROUPS[group].includes(r.code))
     return own.length > 0 && (
-    <section key={group}>
-      <h2>{t(`rules.group.${group}`)}</h2>
-      <table className="mt-1 w-full border-collapse max-md:mt-3 max-md:block">
+    <Frame key={group} id={`group-${group}`} title={t(`rules.group.${group}`)} aside={<span className="text-[13px] text-subtle-foreground tabular-nums">{t('rules.count', { count: own.length, n: number(own.length) })}</span>}>
+      <table className={cn(TABLE, 'table-fixed')}>
         <thead className="max-md:hidden">
-          <tr className="border-b text-left text-xs text-muted-foreground">
-            <th className="w-[26%] p-3 font-semibold">{t('rules.rule')}</th>
-            <th className="p-3 font-semibold">{t('rules.what')}</th>
-            <th className="w-32 p-3 font-semibold">{t('rules.does')}</th>
-            <th className="w-36 p-3 font-semibold">{t('rules.exception')}</th>
-            <th className="w-32 p-3">
+          <tr className={HEAD}>
+            <th className={cn(TH, 'w-[24%]')}>{t('rules.rule')}</th>
+            <th className={TH}>{t('rules.what')}</th>
+            <th className={cn(TH, 'w-32')}>{t('rules.does')}</th>
+            <th className={cn(TH, 'w-44 whitespace-normal')}>{t('rules.exception')}</th>
+            <th className={cn(TH, 'w-32')}>
               <span className="sr-only">{t('rules.change')}</span>
             </th>
           </tr>
         </thead>
-        <tbody className="max-md:grid max-md:gap-2">
+        <tbody className="max-md:block">
           {own.map((r) => {
               const { what, note, link } = describe(t, r, model, fleet.id, work.limits)
               const edited = before(r.code)
@@ -95,7 +95,7 @@ export function Rules({ fleetId, rule, from }: { fleetId: string; rule: string; 
                   key={r.code}
                   id={`rule-${r.code}`}
                   className={cn(
-                    'max-md:grid max-md:gap-2 max-md:rounded-xl max-md:border max-md:px-4 max-md:py-3.5 md:border-b md:[&>td]:px-3 md:[&>td]:py-3',
+                    ROW, 'max-md:gap-2 md:[&>td]:px-4 md:[&>td]:py-3',
                     r.code === rule && 'bg-accent md:[&>td:first-child]:shadow-[inset_4px_0_#0853b6]',
                   )}
                 >
@@ -151,7 +151,7 @@ export function Rules({ fleetId, rule, from }: { fleetId: string; rule: string; 
             })}
         </tbody>
       </table>
-    </section>
+    </Frame>
     )
   }
 

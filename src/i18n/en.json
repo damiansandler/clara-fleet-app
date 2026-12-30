@@ -670,7 +670,9 @@
     "does": "What it does",
     "rejects": "Rejects",
     "warns": "Alerts",
-    "notNeeded": "Not needed"
+    "notNeeded": "Not needed",
+    "count_one": "{{n}} rule",
+    "count_other": "{{n}} rules"
   },
   "limit": {
     "title": "Change a card's limit",
