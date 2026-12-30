@@ -84,7 +84,7 @@ The data is made up. It shows what to look at, not how much a real customer woul
 | **Upload data** | A zip with the same files, or the files on their own. It says if something is missing | Real |
 | **Sign in** | Choose the manager or a driver | Simulated, without a password |
 
-**Not in this version:** an accountant role, Excel files and reading a photo of the receipt. The [proposed plan](https://clara-fleet.up.railway.app/case/prd/#3-plan-por-versiones) is in section 3 of the PRD.
+**Not built yet:** an accountant role, Excel files (downloads are CSV) and reading a photo of the receipt, which is version 5 of the [proposed plan](https://clara-fleet.up.railway.app/case/prd/#3-plan-por-versiones) (PRD, in Spanish). **Left out on purpose:** a database, creating vehicles, drivers, cards or new rules (they come in the files), sending the claim to the station, a live map, a panel for Clara's internal team, and tax rules for Brazil or Mexico.
 
 ## Decisions worth reading
 
