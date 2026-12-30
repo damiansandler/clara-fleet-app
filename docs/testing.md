@@ -4,9 +4,9 @@ I tested the first part of V3 as a fleet manager and as a driver, on the publish
 
 | Points reviewed | Changes done | Planned for later | Worked as expected |
 |---|---|---|---|
-| 25 | 23 | 1 | 1 |
+| 26 | 24 | 1 | 1 |
 
-The 23 changes are already in the [app](https://clara-fleet.up.railway.app/). I still have to test them again: see [what is left to test](#what-is-left-to-test).
+The 24 changes are already in the [app](https://clara-fleet.up.railway.app/). I still have to test them again: see [what is left to test](#what-is-left-to-test).
 
 ## The three findings that changed the app most
 
@@ -64,6 +64,7 @@ The app had the information to resolve each case, but the screen did not show it
 | 16 | A driver’s request | It looked as if the authorization had not been sent | Nothing. The request was already approved, so there was nothing to authorize | No change |
 | 17 | The driver’s page, after the request | The new request was not there | New requests show at the top of the driver’s page and the vehicle’s page | Done |
 | 18 | A request at a blocked station, as the manager | The button said “Authorize” before I could read the reason | The button says “Review”, and the driver’s reason is in view | Done |
+| 26 | The different cases, as a driver | The app suggested cases of other drivers, I had to choose who to enter as first, and the phone showed too many stations | One button to enter as a driver. Nine cases next to the phone set the driver, the vehicle and the card, and fill in the request. One station is already chosen | Done |
 
 ### Vehicles, drivers, cards and stations
 
@@ -84,7 +85,7 @@ The app had the information to resolve each case, but the screen did not show it
 
 ## What is left to test
 
-- The 23 changes, on the new version
+- The 24 changes, on the new version
 - Answering a driver’s request, yes and no, and what the driver sees
 - Changing a limit and checking that it rejects a request above it
 - Asking a driver for a missing receipt
