@@ -371,12 +371,12 @@
       "title": "Renovar um preço negociado",
       "intro": "O preço de tabela é do posto. O negociado é você quem define, e é o que o motorista vê ao pedir.",
       "steps": [
-        "Em [[nav.stations]], escolha um combustível, filtre por preço [[filters.vencido]] e abra um posto.",
+        "Em [[nav.stations]], filtre por preço [[filters.vencido]] e abra um posto.",
         "Toque em [[station.renew]] no combustível que venceu.",
         "Coloque o preço e até que data vale, e salve."
       ],
       "more": [
-        "**A lista compara um combustível por vez.** Diz quanto você paga hoje, quanto economiza em relação ao preço de tabela e qual é o posto mais barato e o mais caro de cada cidade.",
+        "**Com [[prices.all]] você vê cada posto com o preço de todos os seus combustíveis.** A seta verde marca o mais barato da cidade, e a laranja, o mais caro. Se escolher um combustível, a lista soma o preço de tabela e quanto você economiza.",
         "**O posto mostra se cobrou a mais.** Compara o preço do comprovante com o negociado que valia naquele dia.",
         "**Se o preço está vencido,** o motorista vê e paga o de tabela. O abastecimento não é recusado por isso.",
         "**[[station.addFuel]] e [[station.remove]]** mudam quais combustíveis o posto oferece aos seus motoristas.",

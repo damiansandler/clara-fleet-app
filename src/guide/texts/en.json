@@ -371,12 +371,12 @@
       "title": "Renew a negotiated price",
       "intro": "The station sets the list price. You set the negotiated one, and it's what the driver sees when requesting.",
       "steps": [
-        "In [[nav.stations]], choose a fuel, filter by price [[filters.vencido]] and open a station.",
+        "In [[nav.stations]], filter by price [[filters.vencido]] and open a station.",
         "Tap [[station.renew]] on the fuel that expired.",
         "Set the price and until when it's valid, and save."
       ],
       "more": [
-        "**The list compares one fuel at a time.** It says what you pay today, what you save against the list price, and which station is the cheapest and the most expensive in each city.",
+        "**With [[prices.all]] you see each station with the price of all its fuels.** The green arrow marks the cheapest in its city, and the orange one, the most expensive. If you choose a fuel, the list adds the list price and what you save.",
         "**The station shows if it overcharged.** It compares the price on the receipt with the negotiated one valid that day.",
         "**If the price has expired,** the driver sees it and pays the list price. The fill-up isn't rejected for that.",
         "**[[station.addFuel]] and [[station.remove]]** change which fuels the station offers your drivers.",

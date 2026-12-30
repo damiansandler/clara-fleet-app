@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
 import { BackLink } from '@/components/BackLink'
 import { CELL, Frame, HEAD, ROW, TABLE, TH } from '@/components/Frame'
-import { Alert, Badge, Button, Card, InfoTip, LinkButton, linkStyle } from '@/components/ui'
+import { Legend, Named } from '@/components/Tip'
+import { Alert, Badge, Button, Card, LinkButton, linkStyle } from '@/components/ui'
 import { netCharge, round2 } from '@/data/operations'
 import { cn } from '@/lib/cn'
 import { capital, dateRange, longDate, money, number, word } from '@/lib/format'
@@ -35,6 +36,12 @@ export function Station({ id }: { id: string }) {
   const over = overcharged(purchases)
   const spent = round2(purchases.reduce((s, p) => s + (netCharge(p.op) ?? 0), 0))
   const fuels = fuelsOf(site)
+  const columns = [
+    { name: t('prices.pays'), tip: 'pays' },
+    { name: t('prices.list'), tip: 'listPrice' },
+    { name: t('prices.savingName'), tip: 'saving' },
+    { name: t('prices.place'), tip: 'compared' },
+  ] as const
   const stations = model.data.sites.filter((s) => s.type !== 'tank')
   return (
     <Layout section="stations">
@@ -54,9 +61,9 @@ export function Station({ id }: { id: string }) {
       <section className="grid gap-3">
         <h2>{t('vehicle.summary')} <span className="font-normal text-subtle-foreground">{dateRange(model.period.from, model.period.to)}</span></h2>
         <div className="grid rounded-xl border bg-card max-md:divide-y md:grid-cols-3 md:divide-x md:py-2">
-          <Metric name={t('nav.purchases')} main={number(purchases.length)} note={t('vehicle.inPeriod')} />
-          <Metric name={t('driver.liters')} main={number(litersOf(purchases), 0)} note={t('station.litersNote')} />
-          <Metric name={t('dashboard.spend')} main={money(spent)} note={t('station.spentNote')} />
+          <Metric name={<Named name={t('nav.purchases')} tip="stationPurchases" />} main={number(purchases.length)} note={t('vehicle.inPeriod')} />
+          <Metric name={<Named name={t('driver.liters')} tip="liters" />} main={number(litersOf(purchases), 0)} note={t('station.litersNote')} />
+          <Metric name={<Named name={t('dashboard.spend')} tip="spend" />} main={money(spent)} note={t('station.spentNote')} />
         </div>
         {over.count > 0 ? (
           <Alert tone="warning" title={t('station.over', { count: over.count, n: number(over.count), amount: money(over.amount) })}>
@@ -79,18 +86,13 @@ export function Station({ id }: { id: string }) {
       >
         {fuels.length === 0 && <p className="px-4 py-3">{t('station.noFuels')}</p>}
         {fuels.length > 0 && (
+          <>
+          <Legend of={columns} />
           <table className={TABLE}>
             <thead className="max-md:hidden">
               <tr className={HEAD}>
                 <th className={TH}>{t('fleet.fuel')}</th>
-                {(['pays', 'list', 'savingName', 'place'] as const).map((c) => (
-                  <th key={c} className={TH}>
-                    <span className="flex items-center">
-                      {t(`prices.${c}`)}
-                      {c !== 'pays' && <InfoTip what={t(`prices.${c}`)}>{t(`prices.${c === 'savingName' ? 'savingInfo' : `${c}Info`}`)}</InfoTip>}
-                    </span>
-                  </th>
-                ))}
+                {columns.map((c) => <th key={c.tip} className={TH}><Named {...c} /></th>)}
                 <th className={TH}><span className="sr-only">{t('exports.actions')}</span></th>
               </tr>
             </thead>
@@ -130,6 +132,7 @@ export function Station({ id }: { id: string }) {
               })}
             </tbody>
           </table>
+          </>
         )}
       </Frame>
 
@@ -139,7 +142,7 @@ export function Station({ id }: { id: string }) {
           <Movements purchases={purchases} />
         </Card>
         <Card className="grid gap-3 shadow-card">
-          <h2>{t('station.blockedTitle')}</h2>
+          <h2><Named name={t('station.blockedTitle')} tip="blocking" /></h2>
           {blocked.length === 0 ? (
             <p className="text-subtle-foreground">{t('station.blockedNone')}</p>
           ) : (
