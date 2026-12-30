@@ -14,6 +14,7 @@ import { unpaid } from '@/rules/payment'
 import { inPeriod } from '@/metrics/spending'
 import { notesOf, reasonsOf, waitsFor } from '@/closing/pending'
 import { AskReceipt } from './AskReceipt'
+import { SectionTitle } from './Kind'
 import { Layout } from './Layout'
 import { NoData } from './NoData'
 import { PeriodPicker } from './PeriodPicker'
@@ -64,7 +65,7 @@ export function Purchases() {
   return (
     <Layout section="purchases">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <h1 tabIndex={-1}>{t('purchases.title')}</h1>
+        <SectionTitle of="purchases" />
         <PeriodPicker />
       </div>
       <div className="flex flex-wrap items-center gap-2">

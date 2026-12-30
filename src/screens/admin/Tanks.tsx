@@ -8,6 +8,7 @@ import { day, dayHour, number, parseNumber, percent } from '@/lib/format'
 import { href, withReturn } from '@/lib/router'
 import { yardVehicles } from '@/metrics/spending'
 import { allTanks, isNote, type Tank, tankMoves, type Unmeasured } from '@/metrics/tanks'
+import { SectionTitle } from './Kind'
 import { Layout } from './Layout'
 import { TankCount } from './TankCount'
 
@@ -23,7 +24,7 @@ export function Tanks() {
   return (
     <Layout section="tanks">
       <div>
-        <h1 tabIndex={-1}>{t('nav.tanks')}</h1>
+        <SectionTitle of="tanks" />
         <p className="text-subtle-foreground">{t('tanks.intro')}</p>
       </div>
       <p role="status" className="flex items-center gap-1.5 text-success empty:hidden">

@@ -13,6 +13,7 @@ import { go, href, replace, useRoute, withReturn } from '@/lib/router'
 import { saveFile } from '@/lib/save-file'
 import { COST_COLUMNS, COST_NUMBERS, type CostColumn, type CostRow, costRows, costsCsv } from '@/metrics/costs'
 import { byAmount, CostOrder, type Order, orderOf } from './CostOrder'
+import { SectionTitle } from './Kind'
 import { Layout } from './Layout'
 import { NoData } from './NoData'
 import { PeriodPicker } from './PeriodPicker'
@@ -30,7 +31,7 @@ export function Reports() {
   return (
     <Layout section="reports">
       <div>
-        <h1 tabIndex={-1}>{t('nav.reports')}</h1>
+        <SectionTitle of="reports" />
         <p className="text-subtle-foreground">{t('reports.intro')}</p>
       </div>
       <nav aria-label={t('cost.what')} className="flex gap-6 border-b">

@@ -18,6 +18,7 @@ import { CostSummary } from './Cost'
 import { byAmount, CostOrder, orderOf } from './CostOrder'
 import { DriverPanel } from './DriverPanel'
 import { openVehicle } from './Vehicle'
+import { SectionTitle } from './Kind'
 import { Layout } from './Layout'
 import { rememberList } from './list-path'
 import { PeriodPicker } from './PeriodPicker'
@@ -82,7 +83,7 @@ export function Fleet({ tab, fleetId, driverId }: { tab: Tab; fleetId: string; d
     <Layout section={tab}>
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div>
-          <h1 tabIndex={-1}>{t(`nav.${tab}`)}</h1>
+          <SectionTitle of={tab} />
           <p className="text-subtle-foreground">{t(`fleet.${tab}Intro`, { date: longDate(model.closing) })}</p>
         </div>
         {tab === 'vehicles' && <PeriodPicker />}
