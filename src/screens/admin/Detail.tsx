@@ -219,7 +219,7 @@ function HistoryDetail({ purchase, request: made }: { purchase: Purchase; reques
         text={[
           when(op.receipt.at),
           op.receipt.availableAt !== op.receipt.at && t('detail.arrived', { date: dayHour(op.receipt.availableAt) }),
-          t('units.liters', { n: number(op.receipt.liters) }),
+          op.receipt.liters != null && t('units.liters', { n: number(op.receipt.liters) }),
           op.receipt.plate ? t('detail.plate', { plate: op.receipt.plate }) : t('detail.noPlate'),
         ]
           .filter(Boolean)
@@ -423,9 +423,9 @@ function Compare({ purchase }: { purchase: Purchase }) {
           op.receipt?.amount,
           op.receipt
             ? [
-                t('units.liters', { n: number(op.receipt.liters) }),
+                op.receipt.liters != null && t('units.liters', { n: number(op.receipt.liters) }),
                 op.receipt.plate ? t('detail.plate', { plate: op.receipt.plate }) : t('detail.noPlate'),
-              ].join(' · ')
+              ].filter(Boolean).join(' · ')
             : '',
         )}
         {row(t('detail.invoice'), op.invoice?.amount, '')}
