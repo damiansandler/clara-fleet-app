@@ -276,7 +276,7 @@ export function readFiles(files: NamedText[]): ReadResult {
   for (const { line, value } of lines!.rows) {
     // Reais and dollars can't be added up: an amount in another currency stays out, and it says so.
     const type = cleanText(String(value.type ?? '')).toLowerCase()
-    const currency = 'amount_brl' in (DATA_FIELDS[type] ?? {}) ? otherCurrency(value) : null
+    const currency = Object.keys(DATA_FIELDS[type] ?? {}).some((f) => f.endsWith('_brl')) ? otherCurrency(value) : null
     if (currency) {
       unknown.add('currency', currency, EVENTS, value)
       others.add(currency)

@@ -6,8 +6,8 @@ import { number } from './format'
 const WHERE: Record<UnknownKind, string[]> = {
   rule: ['src/rules/policies.ts', 'src/rules/decide.ts', 'src/rules/overview.ts', 'src/screens/admin/Rules.tsx'],
   action: ['src/rules/policies.ts', 'src/rules/decide.ts', 'src/screens/admin/Rules.tsx'],
-  event: ['src/data/read-files.ts', 'src/data/operations.ts', 'src/metrics/spending.ts'],
-  currency: ['src/data/read-files.ts', 'src/metrics/spending.ts', 'src/closing/entries.ts', 'src/lib/format.ts'],
+  event: ['src/data/read-files.ts', 'src/data/operations.ts', 'src/metrics/spending.ts', 'src/metrics/costs.ts'],
+  currency: ['src/data/read-files.ts', 'src/metrics/spending.ts', 'src/metrics/costs.ts', 'src/closing/entries.ts', 'src/lib/format.ts'],
   amounts: ['src/data/read-files.ts', 'src/rules/decide.ts', 'src/lib/format.ts'],
   'vehicle-status': ['src/data/unknown.ts', 'src/rules/decide.ts', 'src/metrics/spending.ts', 'src/screens/admin'],
   'card-status': ['src/data/unknown.ts', 'src/rules/decide.ts', 'src/screens/admin'],

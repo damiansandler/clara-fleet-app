@@ -74,6 +74,13 @@ test('an amount in another currency stays out of the total', () => {
   expect(total(reais)).toBe(total(files))
 })
 
+test('a workshop bill in another currency stays out too', () => {
+  const bill = lines.find((e) => e.type === 'maintenance')!
+  const input = events(lines.map((e) => (e === bill ? { ...e, data: { ...e.data, currency: 'USD' } } : e)))
+  expect(found(input)).toEqual([['currency', 'USD', 1]])
+  expect(read(input).dataset.events.some((e) => e.id === bill.event_id)).toBe(false)
+})
+
 test('with every amount in another currency there is nothing to show, and it says why', () => {
   const pesos = events(lines.map((e) => ({ ...e, currency: 'MXN' })))
   expect(readFiles(pesos)).toEqual({ ok: false, problems: [{ kind: 'other-currency', file: 'events.jsonl', currency: 'MXN' }] })

@@ -31,8 +31,6 @@ const UNUSED_DATA: Record<string, string[]> = {
   reversal: ['amount_brl', 'network_ref'],
   adjustment: ['reason'],
   fiscal_doc: ['liters', 'status'],
-  toll: ['amount_brl', 'plaza'],
-  maintenance: ['kind', 'labor_brl', 'parts_brl'],
 }
 
 /** The words the app understands, where another one would change what it does. */
