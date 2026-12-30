@@ -2,6 +2,7 @@ import { Check } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Area, Bar, CartesianGrid, ComposedChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Named } from '@/components/Tip'
 import { Card } from '@/components/ui'
 import { cn } from '@/lib/cn'
 import { capital, dateRange, day, longMonth, money, number, shortMonth } from '@/lib/format'
@@ -24,7 +25,7 @@ export function SpendingOverTime({ data, period }: { data: Spending; period: Per
   return (
     <Card className="grid content-start gap-3">
       <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <h3 className="text-base font-semibold">{t('dashboard.overTime')}</h3>
+        <h3 className="text-base font-semibold"><Named name={t('dashboard.overTime')} tip="overTime" /></h3>
         <div role="group" aria-label={t('dashboard.how')} className="flex rounded-md border border-border-strong bg-accent p-0.5">
           {(['daily', 'accumulated'] as const).map((m) => (
             <button

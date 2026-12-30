@@ -2,6 +2,7 @@ import { Construction, Eye, Fuel, type LucideIcon, TriangleAlert, Wallet, Wrench
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
+import { Named, type Tip } from '@/components/Tip'
 import { Badge, Button, Card, InfoTip, LinkButton, linkStyle } from '@/components/ui'
 import { cn } from '@/lib/cn'
 import { dateRange, dayHour, money, number, percent, requestName } from '@/lib/format'
@@ -14,6 +15,7 @@ import { PeriodPicker } from './PeriodPicker'
 
 const FIRST = 5
 const KINDS: CostKind[] = ['fuel', 'shop', 'toll']
+const KIND_TIP: Record<CostKind, Tip> = { fuel: 'costFuel', shop: 'costShop', toll: 'costToll' }
 
 /** What all the vehicles of the list cost, and what has no vehicle yet. */
 export function CostSummary({ fleetId }: { fleetId: string }) {
@@ -37,7 +39,7 @@ export function CostSummary({ fleetId }: { fleetId: string }) {
           note={t('cost.totalNote')}
         />
         {KINDS.map((k) => (
-          <CostCard key={k} icon={KIND_ICON[k]} name={t(`cost.${k}`)} amount={cost[k]} note={t('cost.share', { share: percent(cost.total ? cost[k] / cost.total : 0) })} />
+          <CostCard key={k} icon={KIND_ICON[k]} name={t(`cost.${k}`)} about={t(`tips.${KIND_TIP[k]}`)} amount={cost[k]} note={t('cost.share', { share: percent(cost.total ? cost[k] / cost.total : 0) })} />
         ))}
       </div>
       {none.length > 0 && (
@@ -45,7 +47,7 @@ export function CostSummary({ fleetId }: { fleetId: string }) {
           <div className="flex min-w-0 flex-[1_1_300px] items-start gap-3">
             <TriangleAlert className="mt-0.5 size-5 shrink-0 text-warning" strokeWidth={1.75} aria-hidden />
             <div>
-              <h2 className="text-[15px] font-semibold text-warning">{t(what, { count: none.length, n: number(none.length), amount })}</h2>
+              <h2 className="text-[15px] font-semibold text-warning"><Named name={t(what, { count: none.length, n: number(none.length), amount })} tip="noVehicle" /></h2>
               <p>{t('cost.noVehicleText', { count: none.length })}</p>
             </div>
           </div>
@@ -76,14 +78,14 @@ const IconTile = ({ icon: Icon, small }: { icon: LucideIcon; small?: boolean }) 
   </span>
 )
 
-function CostCard(props: { icon: LucideIcon; name: string; about?: string; amount: number; note: string }) {
+function CostCard(props: { icon: LucideIcon; name: string; about: string; amount: number; note: string }) {
   return (
     <div className="grid min-w-0 content-start gap-2 rounded-xl border bg-card p-4 tabular-nums">
-      <div className="flex items-center gap-2.5">
+      <div className="flex items-center gap-2.5 max-md:flex-col max-md:items-start max-md:gap-1.5">
         <IconTile icon={props.icon} />
         <span className="flex min-w-0 items-center text-[13px] font-medium text-muted-foreground">
           {props.name}
-          {props.about && <InfoTip what={props.name}>{props.about}</InfoTip>}
+          <InfoTip what={props.name}>{props.about}</InfoTip>
         </span>
       </div>
       <b className="text-xl font-bold md:text-2xl">{money(props.amount)}</b>
@@ -121,7 +123,7 @@ export function VehicleCost({ id }: { id: string }) {
         <>
           <div className="grid rounded-xl border max-md:divide-y md:grid-cols-3 md:divide-x">
             {KINDS.map((k) => (
-              <Metric key={k} name={<span className="flex items-center gap-2.5"><IconTile icon={KIND_ICON[k]} small />{t(`cost.${k}`)}</span>} main={money(cost[k])} note={t(`cost.${k}Note`, { count: count(k), n: number(count(k)) })} />
+              <Metric key={k} name={<span className="flex items-center gap-2.5"><IconTile icon={KIND_ICON[k]} small /><Named name={t(`cost.${k}`)} tip={KIND_TIP[k]} /></span>} main={money(cost[k])} note={t(`cost.${k}Note`, { count: count(k), n: number(count(k)) })} />
             ))}
           </div>
           <Expenses list={list} />

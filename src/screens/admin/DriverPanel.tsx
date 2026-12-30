@@ -3,6 +3,7 @@ import { Dialog } from 'radix-ui'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
+import { Named } from '@/components/Tip'
 import { Badge, linkStyle, Plate } from '@/components/ui'
 import { cn } from '@/lib/cn'
 import { dateRange, list, money, number } from '@/lib/format'
@@ -60,21 +61,21 @@ export function DriverPanel({ id, onClose }: { id: string; onClose: () => void }
             <h3 className={h3}>{t('person.period')} <span className="font-normal text-subtle-foreground">{dateRange(model.period.from, model.period.to)}</span></h3>
             <div className="grid grid-cols-2 gap-3">
               <div className={box}>
-                <span className={small}>{t('nav.purchases')}</span>
+                <span className={small}><Named name={t('nav.purchases')} tip="driverPurchases" /></span>
                 <b className="text-xl font-bold">{number(purchases.length)}</b>
               </div>
               <div className={box}>
-                <span className={small}>{t('fleet.fuel')}</span>
+                <span className={small}><Named name={t('fleet.fuel')} tip="liters" /></span>
                 <b className="text-xl font-bold">{t('units.liters', { n: number(litersOf(purchases), 0) })}</b>
               </div>
               <div className={cn(box, 'col-span-2')}>
-                <span className={small}>{t('cost.asked')}</span>
+                <span className={small}><Named name={t('cost.asked')} tip="driverAsked" /></span>
                 <b className="text-xl font-bold">{money(cost.fuel)}</b>
                 <span className={small}>{t('cost.askedNote')}</span>
               </div>
               {rest.total > 0 && (
                 <div className={cn(box, 'col-span-2')}>
-                  <span className={small}>{t('cost.ofVehicle')}</span>
+                  <span className={small}><Named name={t('cost.ofVehicle')} tip="ofVehicle" /></span>
                   <b className="text-base font-semibold">{money(rest.total)}</b>
                   <span>{[rest.shop && `${t('cost.shop')}: ${money(rest.shop)}`, rest.toll && `${t('cost.toll')}: ${money(rest.toll)}`].filter(Boolean).join(' · ')}</span>
                   <span className={small}>{t('cost.ofVehicleNote')}</span>
@@ -101,8 +102,8 @@ export function DriverPanel({ id, onClose }: { id: string; onClose: () => void }
                       <Badge tone="destructive" icon={Ban}>{t('fleet.cardBlocked')}</Badge>
                     )}
                   </div>
-                  <span>{t('fleet.limit')}: {limit == null ? t('limit.none') : money(limit)}</span>
-                  <span>{t('person.withCard')}: {money(mine.get(c) ?? 0)}</span>
+                  <span><Named name={t('fleet.limit')} tip="limit" />: {limit == null ? t('limit.none') : money(limit)}</span>
+                  <span><Named name={t('person.withCard')} tip="withCard" />: {money(mine.get(c) ?? 0)}</span>
                   {others(c).length > 0 && (
                     <span className={small}>{t('person.shared', { names: list(others(c)), total: money(byCard.get(c) ?? 0) })}</span>
                   )}

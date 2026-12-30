@@ -4,6 +4,7 @@ import { useApp, type View } from '@/app-state'
 import { findingTitle } from '@/components/finding-text'
 import { reasonText } from '@/components/ReasonPicker'
 import { daysWaiting, mostUrgent, notesOf, type Urgent, waitsFor } from '@/closing/pending'
+import { Named, PressCard, type Tip } from '@/components/Tip'
 import { Button, Dialog, InfoTip, LinkButton, linkStyle, Plate, Select } from '@/components/ui'
 import { vehiclesOf } from '@/data/model'
 import { round2 } from '@/data/operations'
@@ -57,20 +58,12 @@ function ToDo() {
   }
   // With a single request there is nothing to choose: it opens straight away.
   const openAsked = () => (asked.length === 1 ? go(withReturn(`admin/cargas/${encodeURIComponent(asked[0].id)}`)) : open('all'))
-  const tile = (name: string, count: string, amount: string, note: string, onClick: () => void, urgent = false) => (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(
-        'grid content-start gap-1 rounded-xl border bg-card p-4 text-left tabular-nums transition-colors hover:border-input',
-        urgent && 'border-warning bg-warning-bg',
-      )}
-    >
-      <span className="font-semibold">{name}</span>
+  const tile = (name: string, tip: Tip, count: string, amount: string, note: string, onClick: () => void, urgent = false) => (
+    <PressCard name={name} tip={tip} onClick={onClick} className={cn('grid content-start gap-1 p-4 font-semibold', urgent && 'border-warning bg-warning-bg')}>
       <span className="text-[28px]/[34px] font-bold">{count}</span>
       {amount && <b className="text-[15px] font-semibold">{amount}</b>}
-      <span className="text-[13px] text-subtle-foreground">{note}</span>
-    </button>
+      <span className="text-[13px] font-normal text-subtle-foreground">{note}</span>
+    </PressCard>
   )
   return (
     <section className={group}>
@@ -81,15 +74,17 @@ function ToDo() {
       <div className={cn('grid gap-3 sm:grid-cols-2', all.length ? 'lg:grid-cols-4' : 'lg:grid-cols-3')}>
         {tile(
           t('dashboard.asked'),
+          'asked',
           number(asked.length),
           asked.length ? money(round2(asked.reduce((s, r) => s + r.amount, 0))) : '',
           t(asked.length ? 'dashboard.askedNote' : 'dashboard.askedNone'),
           openAsked,
           asked.length > 0,
         )}
-        {tile(t('dashboard.review'), number(review.length), total(review), t('dashboard.reviewText'), () => open('review'))}
+        {tile(t('dashboard.review'), 'review', number(review.length), total(review), t('dashboard.reviewText'), () => open('review'))}
         {tile(
           t('dashboard.documents'),
+          'documents',
           number(waiting.length),
           total(waiting),
           charge.length ? t('dashboard.alsoCharge', { count: charge.length, n: number(charge.length) }) : t(waiting.length ? 'dashboard.documentsText' : 'dashboard.waitingNone'),
@@ -98,6 +93,7 @@ function ToDo() {
         {all.length > 0 &&
           tile(
             t('dashboard.tanks'),
+            'tanks',
             wrong.length ? number(wrong.length) : t('dashboard.tanksNone'),
             '',
             t(wrong.length ? 'dashboard.tanksSee' : 'dashboard.tanksOk'),
@@ -107,7 +103,7 @@ function ToDo() {
       <MostUrgent onAll={() => open('review')} />
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-xl border bg-card px-4 py-2 tabular-nums">
         <p className="flex flex-wrap items-baseline gap-x-3">
-          <span className="font-semibold">{t('dashboard.readyTitle')}</span>
+          <span className="font-semibold"><Named name={t('dashboard.readyTitle')} tip="ready" /></span>
           <span className="text-xl font-bold">{number(ready.length)}</span>
           <b className="text-[15px] font-semibold">{total(ready)}</b>
         </p>
@@ -172,7 +168,7 @@ function MostUrgent({ onAll }: { onAll: () => void }) {
     <div className="rounded-xl border bg-card tabular-nums">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 px-4 pt-2.5 pb-1">
         <h3 className="font-semibold">
-          {t('dashboard.urgent')} <span className={cn(sub, 'font-normal')}>{t('dashboard.urgentText')}</span>
+          <Named name={t('dashboard.urgent')} tip="urgent" /> <span className={cn(sub, 'font-normal')}>{t('dashboard.urgentText')}</span>
         </h3>
         {reviewing > 0 && <LinkButton onClick={onAll}>{t('dashboard.urgentAll', { count: reviewing, n: number(reviewing) })}</LinkButton>}
       </div>

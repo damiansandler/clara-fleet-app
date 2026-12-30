@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { Named, type Tip } from '@/components/Tip'
 import { cn } from '@/lib/cn'
 import { dayHour, number } from '@/lib/format'
 import type { Tank, Unmeasured } from '@/metrics/tanks'
@@ -6,9 +7,9 @@ import type { Tank, Unmeasured } from '@/metrics/tanks'
 /** The count of one tank, from what it had to what was measured. */
 export function TankCount({ tank, unnamed }: { tank: Tank | Unmeasured; /** Its name is already on the screen */ unnamed?: boolean }) {
   const { t } = useTranslation()
-  const row = (name: string, value: number, strong = false) => (
-    <div className={cn('flex justify-between gap-4 border-t py-2', strong && 'font-semibold')}>
-      <dt>{name}</dt>
+  const row = (name: string, value: number, tip?: Tip) => (
+    <div className={cn('flex justify-between gap-4 border-t py-2', tip && 'font-semibold')}>
+      <dt>{tip ? <Named name={name} tip={tip} /> : name}</dt>
       <dd>{t('units.liters', { n: number(value) })}</dd>
     </div>
   )
@@ -19,11 +20,11 @@ export function TankCount({ tank, unnamed }: { tank: Tank | Unmeasured; /** Its 
         {row(t('dashboard.tankHad'), tank.had)}
         {row(t('dashboard.tankIn'), tank.in)}
         {row(t('dashboard.tankOut'), tank.out)}
-        {row(t('dashboard.tankExpected'), tank.expected, true)}
+        {row(t('dashboard.tankExpected'), tank.expected, 'tankExpected')}
         {tank.measured != null && (
           <>
-            {row(t('dashboard.tankMeasured', { date: dayHour(tank.readingAt) }), tank.measured, true)}
-            {row(t(tank.missing >= 0 ? 'dashboard.tankMissing' : 'dashboard.tankExtra'), Math.abs(tank.missing), true)}
+            {row(t('dashboard.tankMeasured', { date: dayHour(tank.readingAt) }), tank.measured, 'tankMeasured')}
+            {row(t(tank.missing >= 0 ? 'dashboard.tankMissing' : 'dashboard.tankExtra'), Math.abs(tank.missing), 'tankGap')}
           </>
         )}
       </dl>

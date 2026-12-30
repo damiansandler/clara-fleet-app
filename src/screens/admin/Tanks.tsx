@@ -2,6 +2,7 @@ import { Check, Minus, Sparkles, TriangleAlert } from 'lucide-react'
 import { type FormEvent, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
+import { Named } from '@/components/Tip'
 import { Actions, Badge, Button, Card, Dialog, Field, InfoTip, LinkButton, linkStyle, Option, Plate, Select } from '@/components/ui'
 import { cn } from '@/lib/cn'
 import { day, dayHour, number, parseNumber, percent } from '@/lib/format'
@@ -76,7 +77,7 @@ function TankCard({ tank, onSaved }: { tank: AnyTank; onSaved: () => void }) {
         )}
       </div>
       <div className="grid gap-1.5 tabular-nums">
-        <span className="text-[13px] font-medium text-muted-foreground">{t('tanks.now')}</span>
+        <span className="text-[13px] font-medium text-muted-foreground"><Named name={t('tanks.now')} tip="tankNow" /></span>
         <span className="text-2xl font-bold">{t('units.liters', { n: number(tank.current) })}</span>
         {share != null && (
           <>
@@ -226,7 +227,7 @@ function Moves({ tanks }: { tanks: AnyTank[] }) {
   return (
     <section className="grid gap-3">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h2>{t('tanks.moves')}</h2>
+        <h2><Named name={t('tanks.moves')} tip="moves" /></h2>
         {tanks.length > 1 && (
           <Select id="moves-tank" label={t('tanks.tank')} className="max-md:w-full" value={siteId} onChange={(e) => setSiteId(e.target.value)}>
             <option value="">{t('tanks.all')}</option>

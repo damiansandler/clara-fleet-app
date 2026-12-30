@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next'
 import { useApp, type View } from '@/app-state'
 import { findingTitle } from '@/components/finding-text'
 import { RequestBadges, StateBadge } from '@/components/state-badge'
-import { Badge, Button, Card, linkStyle, LinkButton, Plate, Select } from '@/components/ui'
+import { Named } from '@/components/Tip'
+import { Badge, Button, Card, InfoTip, linkStyle, LinkButton, Plate, Select } from '@/components/ui'
 import type { Purchase } from '@/data/model'
 import { cn } from '@/lib/cn'
 import { day, dayHour, money, number, requestName } from '@/lib/format'
@@ -85,6 +86,7 @@ export function Purchases() {
               {t(`purchases.${f}`)} <b>{number(count(f))}</b>
             </button>
           ))}
+          <span className="grid place-items-center"><InfoTip what={t('purchases.state')}>{t('tips.states')}</InfoTip></span>
         </div>
         <Select
           id="list-fleet"
@@ -129,7 +131,7 @@ export function Purchases() {
               <th className={TH}>{t('purchases.purchase')}</th>
               <th className={TH}>{t('purchases.vehicle')}</th>
               <th className={cn(TH, 'text-right')}>{t('purchases.amount')}</th>
-              <th className={cn(TH, 'w-[34%]')}>{t('purchases.state')}</th>
+              <th className={cn(TH, 'w-[34%]')}><Named name={t('purchases.state')} tip="state" /></th>
             </tr>
           </thead>
           <tbody className="max-md:block">
@@ -236,7 +238,7 @@ function Reasons(props: { reasons: Map<string, number>; chosen: string; onChoose
   return (
     <Card className="grid gap-2 px-5 py-4">
       <div className="flex flex-wrap items-center justify-between gap-x-4">
-        <h2>{t('purchases.why')}</h2>
+        <h2><Named name={t('purchases.why')} tip="whyReview" /></h2>
         {props.chosen ? (
           <LinkButton onClick={() => props.onChoose('')}>{t('purchases.whyAll')}</LinkButton>
         ) : (

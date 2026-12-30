@@ -207,7 +207,7 @@ export const FILMS = {
     await visit('admin/cargas')
     const look = async (name) => {
       film.step()
-      const title = page.getByRole('heading', { name: say(name), exact: true })
+      const title = page.getByRole('heading', { name: starts(say(name)) }).first()
       // Without getting closer: its label is at the other end of the line.
       await film.content(title)
       await film.point(title, 0.9)
