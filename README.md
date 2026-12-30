@@ -2,11 +2,11 @@
 
 An app to control every fuel purchase in a fleet, from the driver's request to the invoice.
 
-Drivers know whether they can fuel before they pay. The fleet manager sets the rules and decides the exceptions. Finance gets fill-ups already compared with their receipt and invoice, or with one question to answer.
+Drivers know whether they can fuel before they pay. The fleet manager sets the rules and decides the exceptions. Finance gets fill-ups already compared with their receipt and invoice, and the manager gets one question when they don't match.
 
 **[Open the app →](https://clara-fleet-app.up.railway.app/?lang=en)** No password needed.
 
-> **This is a prototype for an interview case. It is not an official Clara product.** It uses the made-up data from the case. The rules and calculations are real. The card network is simulated.
+> **This is a prototype for an interview case, by Damian Sandler. It is not an official Clara product.** It uses the made-up data from the case. The rules and calculations are real. The card network is simulated.
 
 ![Dashboard: what needs attention first, spending second](docs/images/dashboard.png)
 
@@ -17,7 +17,7 @@ Drivers know whether they can fuel before they pay. The fleet manager sets the r
 3. **Answer as the manager.** Switch to Admin with "Role", at the top. The request is the first one under "Most urgent", on the Dashboard. Tap "Review", then "Authorize", and choose a reason.
 4. **See the answer.** Go back to Driver with "Role". You are in the same case, with the answer. If you tap "Try again" and send it, it is rejected again: the authorization was for one request.
 5. **Resolve a fill-up in doubt.** As Admin, open "Fill-ups", then OP010250, and answer which vehicle it was, with a reason.
-6. **Close the month.** In "Accounting", tap "Export journal entries". OP010250 is in the file, and its fill-ups move to "Exported". If the file never gets loaded, "Put back on the list" returns them. For every transaction, ready or not, go to "Reports".
+6. **Close the month.** In "Accounting", tap "Export journal entries". OP010250 is in the file, and the fill-ups in the file move to "Exported". If the file never gets loaded, "Put back on the list" returns them. For every transaction, ready or not, go to "Reports".
 7. **Follow a fill-up to the books.** As Driver, send "An ordinary request". Tap "See it as Admin", then "Simulate", and choose "Everything in order". It is now ready in Accounting and in Reports. The other seven choices show what happens when something is missing or doesn't match.
 8. **Use other fleets.** Download [an invented company](https://clara-fleet.up.railway.app/case/assets/test-files/another-company.zip), tap "Back to start" and choose the zip in "Upload data". Fleets, dates and rules now come from those files. [A second set](tests/fixtures/second-data/) has errors on purpose, to show what the app says about them.
 
@@ -44,13 +44,13 @@ flowchart TB
 
 - **Before paying,** the request is compared with the card, the vehicle, the station and the fleet's rules in force at that moment. An alert doesn't stop the driver.
 - **After paying,** each fill-up gets two labels. Papers: do the charge, the receipt and the invoice say the same? Vehicle: is it clear which one fueled?
-- **To the books** goes only what matches or what a person resolved. The entries of each fill-up add up to zero.
+- **To the books,** the app sends only what matches or what a person resolved. The entries of each fill-up add up to zero.
 
 | A fill-up in doubt: the app suggests the vehicle and says why | Accounting: what is ready, and what is missing |
 |:---:|:---:|
 | <img src="docs/images/fill-up-suggestion.png" width="420" alt="A fill-up with no request and no plate. The app suggests a vehicle because GPS places it 471 meters from the station, and the manager confirms it"> | <img src="docs/images/accounting.png" width="420" alt="Accounting: 288 fill-ups ready to book, 25 to review, and the journal entries that add up to zero"> |
 
-New requests stop at the answer, because the card network is simulated. In an approved one, "Simulate" offers eight things that can happen next, from everything in order to a cancelled payment, and the same fill-up goes on to where each one ends. The 322 fill-ups of the case show the same with the files as they came.
+New requests stop at the answer, because the card network is simulated: on an approved one, "Simulate" lets you choose what happens next. The 322 fill-ups in the case files show the same steps, with the data as it came.
 
 ## What the sample data suggested, and what I built from it
 
@@ -60,7 +60,7 @@ The data is made up. It shows what to look at, not how much a real customer woul
 |---|---|
 | 200 of 310 fill-ups were made at stations with no negotiated price in force (the other 12 can't be compared) | The driver sees the negotiated price before paying |
 | The current system approved all 322 fill-ups, and 18 of them went against something the company had already set up: 7 broke a rule marked as "block", and 11 a limit or a status, such as a blocked card | The app checks each request before payment and says why it is rejected. The manager can authorize some exceptions. The files don't say whether someone had approved these |
-| 386.1 liters were missing from the company's own tank in Joinville, with a tolerance of 60 | The Dashboard warns about it, without calling it a theft: there is only one measurement. In Own tanks, movements and new measurements can be added |
+| 386.1 liters were missing from the company's own tank in Joinville, with a tolerance of 60 | The Dashboard warns about it, without calling it theft: there is only one measurement. In Own tanks, movements and new measurements can be added |
 | 386 of 954 contracted vehicles didn't fuel in the latest week | Left out of the app. A view for Clara's internal team is a possible next step |
 
 ## Features
@@ -96,7 +96,7 @@ The data is made up. It shows what to look at, not how much a real customer woul
 | An exception is for one request | The limit and the rules stay the same, so the next request is checked again |
 | No database | The prototype doesn't need one. Uploaded data never leaves the browser |
 
-All of them, with the options we turned down: [Appendix A of the PRD](https://clara-fleet.up.railway.app/case/prd/#apéndice-a-decisiones-de-producto) (in Spanish).
+All of them, with the options I turned down: [Appendix A of the PRD](https://clara-fleet.up.railway.app/case/prd/#apéndice-a-decisiones-de-producto) (in Spanish).
 
 ## How it was built
 
@@ -151,7 +151,7 @@ Built with React, TypeScript, Vite and Tailwind CSS, and tested with Vitest. You
 
 ```bash
 npm install
-npm run dev             # starts the app
+npm run dev             # starts the app (?lang=en for English)
 npm test                # runs the tests
 npm run build:one-file  # makes dist-single/clara-fleet.html, which opens with a double click
 ```
