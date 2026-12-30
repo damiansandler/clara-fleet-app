@@ -20,6 +20,9 @@
     "back": "Back"
   },
   "demo": {
+    "date": "Demo date: {{date}}",
+    "dateWhat": "the demo date",
+    "dateInfo": "The app takes the last moment of the loaded data as today: {{date}}, {{time}}. That way it compares each request with the fill-ups, prices and cards of those days. In a real product, the request would carry the actual date and time.",
     "role": "Role",
     "adminAbout": "Sees every fleet",
     "driverAbout": "Requests fill-ups and tries different cases"

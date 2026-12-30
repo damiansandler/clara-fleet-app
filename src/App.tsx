@@ -1,7 +1,7 @@
 import { Component, type ReactNode, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AppProvider } from './app-state'
-import { DemoControls, DemoStrip, type Role } from './components/DemoStrip'
+import { DemoControls, DemoDate, DemoStrip, type Role } from './components/DemoStrip'
 import { Button } from './components/ui'
 import { go, useRoute } from './lib/router'
 import { CardPage } from './screens/admin/CardPage'
@@ -95,6 +95,7 @@ function Screens() {
   return (
     <>
       <DemoStrip>
+        <DemoDate />
         <DemoControls role={role} />
       </DemoStrip>
       {screen()}

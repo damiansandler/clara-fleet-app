@@ -376,7 +376,7 @@ Un pedido nuevo llega hasta el paso 3. Como no tiene cobro, no llega a los asien
 
 ### Franja de demo, barra y menú
 
-- **Franja de demo:** tiene lo que solo existe porque es una demo. El botón **Rol** cambia entre Admin y Conductor, y **Volver al ingreso** lleva a la portada. Al volver a Conductor se sigue en el mismo caso, con la respuesta a la vista.
+- **Franja de demo:** tiene lo que solo existe porque es una demo. El botón **Rol** cambia entre Admin y Conductor, y **Volver al ingreso** lleva a la portada. Al volver a Conductor se sigue en el mismo caso, con la respuesta a la vista. **Fecha de la demo** dice qué día toma la app como hoy, que es el último de los datos cargados, y explica por qué.
 - **Barra de arriba:** empresa, idioma, notificaciones (solo el Admin), ayuda y quién usa la app: "Admin", o el nombre del conductor que está en el celular. La empresa son las palabras con las que empiezan todas las razones sociales, si son dos o más. Si no, dice cuántas empresas hay.
 - **Notificaciones:** la campanita del Admin, con el número de las que no leyó. Hay una por cada pedido nuevo: "Necesita tu respuesta", "Aprobada automáticamente" o "Rechazada automáticamente", con conductor, importe, estación y motivo.
   - Primero va quien espera una respuesta; después, lo más nuevo. Tocar una abre el pedido y la deja leída. También se pueden marcar todas.
