@@ -906,7 +906,6 @@
     "tank": "Tanque",
     "state": "Status",
     "limit": "Limite por abastecimento",
-    "price": "Preço por litro",
     "shift": "Turno",
     "active": "Em uso",
     "retired": "Desativado",
@@ -921,11 +920,6 @@
     "day": "Dia",
     "night": "Noite",
     "any": "Qualquer um",
-    "listPrice": "{{price}} de tabela",
-    "agreed": "{{price}} negociado",
-    "until": "até {{date}}",
-    "expired": "O negociado venceu em {{date}}",
-    "notAgreed": "Sem preço negociado",
     "blockedIn": "Bloqueado em {{fleets}}",
     "allowed": "Permitido",
     "stationsText": "Para bloquear ou permitir um posto, vá para",
@@ -1172,7 +1166,6 @@
     "expired": "Vencido",
     "none": "Sem negociar",
     "next": "Desde {{date}}: {{price}}",
-    "noList": "Sem preço de tabela nos dados",
     "edit": "Editar",
     "renew": "Renovar",
     "add": "Adicionar preço negociado",
@@ -1421,5 +1414,6 @@
     "dropped": "Apagamos o pedido",
     "droppedText": "Você não abasteceu, então nada é enviado. Você pode fazer outro."
   },
-  "track": { "title": "Hodômetro e localização", "about": "O hodômetro vem dos pedidos e a localização, do último sinal do veículo. Cada abastecimento tem a comparação completa no momento do pagamento.", "odometer": "Último hodômetro", "odometerNote": "Em {{date}}, em {{id}}", "noOdometer": "Nenhum pedido trouxe o hodômetro", "driven": "Rodado no período", "drivenNote": "Desde {{n}} km, no início dos dados", "drivenFirst": "Desde {{n}} km, no primeiro abastecimento", "noDriven": "É preciso mais de um hodômetro para calcular", "back": "O último hodômetro é menor que o do início", "place": "Última localização", "placeNote": "A {{km}} km de {{site}}. Sinal de {{date}}", "placeAlone": "Sinal de {{date}}", "near": "Perto de {{city}}", "noPlace": "O veículo não enviou nenhum sinal", "unknown": "Sem dados", "none": "Nenhum abastecimento tem avisos de localização, hodômetro ou preço.", "alerts_one": "{{n}} abastecimento com avisos", "alerts_other": "{{n}} abastecimentos com avisos", "far": "Longe do posto", "goesBack": "Hodômetro menor que o anterior", "over": "Pagou acima do negociado", "away": "A {{km}} km de {{city}}" }
+  "track": { "title": "Hodômetro e localização", "about": "O hodômetro vem dos pedidos e a localização, do último sinal do veículo. Cada abastecimento tem a comparação completa no momento do pagamento.", "odometer": "Último hodômetro", "odometerNote": "Em {{date}}, em {{id}}", "noOdometer": "Nenhum pedido trouxe o hodômetro", "driven": "Rodado no período", "drivenNote": "Desde {{n}} km, no início dos dados", "drivenFirst": "Desde {{n}} km, no primeiro abastecimento", "noDriven": "É preciso mais de um hodômetro para calcular", "back": "O último hodômetro é menor que o do início", "place": "Última localização", "placeNote": "A {{km}} km de {{site}}. Sinal de {{date}}", "placeAlone": "Sinal de {{date}}", "near": "Perto de {{city}}", "noPlace": "O veículo não enviou nenhum sinal", "unknown": "Sem dados", "none": "Nenhum abastecimento tem avisos de localização, hodômetro ou preço.", "alerts_one": "{{n}} abastecimento com avisos", "alerts_other": "{{n}} abastecimentos com avisos", "far": "Longe do posto", "goesBack": "Hodômetro menor que o anterior", "over": "Pagou acima do negociado", "away": "A {{km}} km de {{city}}" },
+  "prices": { "pays": "Você paga hoje, por litro", "list": "Preço de tabela", "listInfo": "É o preço ao público, o que o posto cobra de qualquer pessoa. Você paga esse preço quando não há um negociado valendo hoje.", "savingName": "Economia", "savingInfo": "A diferença entre o preço de tabela e o negociado.", "place": "Em comparação com a cidade", "placeInfo": "Compara o que você paga hoje em cada posto da mesma cidade, para o mesmo combustível.", "agreed": "Preço negociado", "agreedUntil": "Negociado até {{date}}", "expired": "O negociado venceu em {{date}}", "none": "Sem preço negociado", "unknown": "Sem preço nos dados", "noSaving": "Sem economia", "saving": "{{amount}} por litro", "more": "{{amount}} a mais que o mais barato", "cheapest": "O mais barato de {{city}}", "dearest": "O mais caro de {{city}}", "same": "Igual aos demais de {{city}}", "only": "O único de {{city}}", "city": "Cidade", "sort": "Ordenar por", "byCity": "Cidade, o mais barato primeiro", "low": "Preço, do menor ao maior", "high": "Preço, do maior ao menor", "noFuel": "Não vende este combustível", "blocked": "Não se compara: está bloqueado" }
 }

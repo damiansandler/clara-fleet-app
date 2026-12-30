@@ -394,7 +394,7 @@ export const FILMS = {
     await film.click(row(page).first().getByRole('link').first())
     await film.hold(400)
     film.step()
-    const renew = page.getByRole('button', { name: starts(`${say('station.renew')}:`) })
+    const renew = page.getByRole('button', { name: starts(`${say('station.renew')}:`) }).first()
     await film.content(renew)
     await film.hold(700)
     await film.click(renew)

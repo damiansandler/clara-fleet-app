@@ -906,7 +906,6 @@
     "tank": "Tank",
     "state": "Status",
     "limit": "Limit per fill-up",
-    "price": "Price per liter",
     "shift": "Shift",
     "active": "In use",
     "retired": "Retired",
@@ -921,11 +920,6 @@
     "day": "Day",
     "night": "Night",
     "any": "Any",
-    "listPrice": "{{price}} list price",
-    "agreed": "{{price}} negotiated",
-    "until": "until {{date}}",
-    "expired": "The negotiated one expired on {{date}}",
-    "notAgreed": "No negotiated price",
     "blockedIn": "Blocked in {{fleets}}",
     "allowed": "Allowed",
     "stationsText": "To block or allow a station, go to",
@@ -1172,7 +1166,6 @@
     "expired": "Expired",
     "none": "Not negotiated",
     "next": "From {{date}}: {{price}}",
-    "noList": "No list price in the data",
     "edit": "Edit",
     "renew": "Renew",
     "add": "Add negotiated price",
@@ -1421,5 +1414,6 @@
     "dropped": "We deleted the request",
     "droppedText": "You didn't fill up, so nothing is sent. You can make another one."
   },
-  "track": { "title": "Odometer and location", "about": "The odometer comes from the requests, and the location from the vehicle's last signal. Each fill-up has the full comparison at the time of payment.", "odometer": "Last odometer", "odometerNote": "On {{date}}, in {{id}}", "noOdometer": "No request brought the odometer", "driven": "Driven in the period", "drivenNote": "From {{n}} km, at the start of the data", "drivenFirst": "From {{n}} km, at the first fill-up", "noDriven": "It takes more than one odometer to work it out", "back": "The last odometer is lower than the first one", "place": "Last location", "placeNote": "{{km}} km from {{site}}. Signal on {{date}}", "placeAlone": "Signal on {{date}}", "near": "Near {{city}}", "noPlace": "The vehicle sent no signal", "unknown": "No data", "none": "No fill-up has alerts for location, odometer or price.", "alerts_one": "{{n}} fill-up with alerts", "alerts_other": "{{n}} fill-ups with alerts", "far": "Far from the station", "goesBack": "Odometer lower than the last one", "over": "Paid above negotiated", "away": "{{km}} km from {{city}}" }
+  "track": { "title": "Odometer and location", "about": "The odometer comes from the requests, and the location from the vehicle's last signal. Each fill-up has the full comparison at the time of payment.", "odometer": "Last odometer", "odometerNote": "On {{date}}, in {{id}}", "noOdometer": "No request brought the odometer", "driven": "Driven in the period", "drivenNote": "From {{n}} km, at the start of the data", "drivenFirst": "From {{n}} km, at the first fill-up", "noDriven": "It takes more than one odometer to work it out", "back": "The last odometer is lower than the first one", "place": "Last location", "placeNote": "{{km}} km from {{site}}. Signal on {{date}}", "placeAlone": "Signal on {{date}}", "near": "Near {{city}}", "noPlace": "The vehicle sent no signal", "unknown": "No data", "none": "No fill-up has alerts for location, odometer or price.", "alerts_one": "{{n}} fill-up with alerts", "alerts_other": "{{n}} fill-ups with alerts", "far": "Far from the station", "goesBack": "Odometer lower than the last one", "over": "Paid above negotiated", "away": "{{km}} km from {{city}}" },
+  "prices": { "pays": "You pay today, per liter", "list": "List price", "listInfo": "It's the public price, the one the station charges anyone. You pay it when there is no negotiated price in force today.", "savingName": "Saving", "savingInfo": "The difference between the list price and the negotiated one.", "place": "Next to its city", "placeInfo": "It compares what you pay today at each station of the same city, for the same fuel.", "agreed": "Negotiated price", "agreedUntil": "Negotiated until {{date}}", "expired": "The negotiated one ended on {{date}}", "none": "No negotiated price", "unknown": "No price in the data", "noSaving": "No saving", "saving": "{{amount}} per liter", "more": "{{amount}} more than the cheapest", "cheapest": "Cheapest in {{city}}", "dearest": "Most expensive in {{city}}", "same": "Same as the others in {{city}}", "only": "The only one in {{city}}", "city": "City", "sort": "Sort by", "byCity": "City, cheapest first", "low": "Price, low to high", "high": "Price, high to low", "noFuel": "It doesn't sell this fuel", "blocked": "Not compared: it's blocked" }
 }
