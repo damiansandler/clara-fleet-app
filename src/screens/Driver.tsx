@@ -443,7 +443,7 @@ function Result({ request, note, again, onNext, onFix, onAgain }: {
           <h1 tabIndex={-1} className="text-[28px]/[34px] font-bold">
             {t(`driver.${stage}`)}
           </h1>
-          <p className="text-base">{t(request.paid ? 'driver.paidText' : `driver.${stage}Text`, { amount: money(amount), site })}</p>
+          <p className="text-base">{t(request.outcome === 'cancelled' ? 'driver.cancelledText' : request.paid ? 'driver.paidText' : `driver.${stage}Text`, { amount: money(amount), site })}</p>
           {stage === 'granted' && !request.paid && <p>{t('driver.grantedOnce', { date: day(request.at) })}</p>}
         </div>
         {request.answer && (

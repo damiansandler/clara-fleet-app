@@ -24,7 +24,7 @@ Drivers know whether they can fuel before they pay. The fleet manager sets the r
 4. **See the answer.** Go back to Driver with "Role". You are in the same case, with the answer. If you tap "Try again" and send it, it is rejected again: the authorization was for one request.
 5. **Resolve a fill-up in doubt.** As Admin, open "Fill-ups", then OP010250, and answer which vehicle it was.
 6. **Close the month.** In "Accounting", tap "Export journal entries". OP010250 is in the file, and its fill-ups move to "Exported". If the file never gets loaded, "Put back on the list" returns them. For every transaction, ready or not, go to "Reports".
-7. **Follow a fill-up to the books.** As Driver, send "An ordinary request". Tap "See it as Admin" and then "Simulate the payment". It is now ready in Accounting and in Reports.
+7. **Follow a fill-up to the books.** As Driver, send "An ordinary request". Tap "See it as Admin", then "Simulate", and choose "Everything in order". It is now ready in Accounting and in Reports. The other seven choices show what happens when something is missing or doesn't match.
 
 The other eight cases show what else gets approved or rejected, each with a different driver. To go further, change a rule in "Rules", or tap "Upload data" on the start screen to use other fleets. There is a second, invented set of files in [tests/fixtures/second-data/](tests/fixtures/second-data/).
 
@@ -128,7 +128,7 @@ flowchart TB
 - **After paying,** each fill-up gets two labels. Papers: do the charge, the receipt and the invoice say the same? Vehicle: is it clear which one fueled?
 - **To the books** goes only what matches or what a person resolved. The entries of each fill-up add up to zero.
 
-New requests stop at the answer, because the card network is simulated. In an approved one, "Simulate the payment" adds the charge, the receipt and the invoice, marked as simulated, and the same fill-up goes on to Accounting and Reports. What can go wrong after paying is shown with the 322 fill-ups of the case.
+New requests stop at the answer, because the card network is simulated. In an approved one, "Simulate" offers eight things that can happen next, from everything in order to a cancelled payment, and the same fill-up goes on to where each one ends. The 322 fill-ups of the case show the same with the files as they came.
 
 ## Run it on your computer
 

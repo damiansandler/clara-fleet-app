@@ -179,8 +179,9 @@
   "driver": {
     "nextCase": "Probar otro caso",
     "seeAsAdmin": "Verlo como Admin",
-    "paidText": "Pagaste {{amount}}. Ya están el cobro, el recibo y la factura.",
-    "paidSimulated": "Simulado: el Admin simuló el pago de esta carga.",
+    "paidText": "Pagaste {{amount}}. Tu gerente ya ve la carga.",
+    "cancelledText": "La estación anuló el pago de {{amount}}. No se cobra nada.",
+    "paidSimulated": "Simulado: el Admin eligió qué pasó después de aprobar.",
     "replaces": "Al enviarlo, reemplaza el pedido {{id}} de este caso.",
     "title": "Pedir una carga",
     "intro": "Pídela antes de pagar y te decimos si puedes.",
@@ -312,7 +313,7 @@
   "price": { "title": "Se cobró más que el precio negociado", "text": "Se pagaron {{paid}} por litro y el precio negociado era {{agreed}}. Son {{amount}} de más." },
   "period": {
     "onlyRequests": "Todavía no hay cargas pagadas",
-    "onlyRequestsText": "Los pedidos aprobados suman aquí cuando se pagan. Para probarlo, abre uno en Cargas y toca “Simular el pago”.",
+    "onlyRequestsText": "Los pedidos aprobados suman aquí cuando se pagan. Para probarlo, abre uno en Cargas y toca “Simular”.",
     "noPurchases": "Todavía no hay cargas",
     "noPurchasesText": "Estos datos no traen ninguna. Entra como Conductor y pide una.",
     "from": "Desde",
@@ -1019,15 +1020,37 @@
     "see": "Ver"
   },
   "payment": {
-    "simulate": "Simular el pago",
-    "about": "Solo en la demo: el cobro, el recibo y la factura llegan juntos y por lo mismo que se pidió. En un producto real llegan solos.",
-    "done": "Simulado: el cobro, el recibo y la factura los creó la demo. La carga suma en el Dashboard, en Contabilidad y en Reportes.",
-    "undo": "Quitar el pago simulado",
-    "tag": "Pago simulado",
-    "mark": "Simulado"
+    "simulate": "Simular",
+    "about": "Solo en la demo: elige qué pasó después. En un producto real, el cobro, el recibo y la factura llegan solos.",
+    "choose": "¿Qué pasó después de aprobar?",
+    "chooseText": "Elige un caso. La etiqueta dice dónde queda la carga.",
+    "done": "Simulado: {{what}}. Lo creó la demo.",
+    "arrive": "Simular que llegó lo que faltaba",
+    "undo": "Quitar la simulación",
+    "mark": "Simulado",
+    "outcome": {
+      "complete": "Todo en orden",
+      "no-charge": "Falta el cobro",
+      "no-documents": "Faltan los papeles",
+      "amount": "El importe no coincide",
+      "shop": "Hay una compra de tienda",
+      "plate": "La placa es de otro vehículo",
+      "twice": "El cobro llegó dos veces",
+      "cancelled": "Se anuló el pago"
+    },
+    "what": {
+      "complete": "Llegaron el cobro, el recibo y la factura, y coinciden.",
+      "no-charge": "Se pagó y están los papeles, pero el cobro no llegó.",
+      "no-documents": "Llegó el cobro, pero no el recibo ni la factura.",
+      "amount": "Se cobró más de lo que dicen el recibo y la factura.",
+      "shop": "El recibo trae algo que no es combustible.",
+      "plate": "El recibo muestra otra placa.",
+      "twice": "La app lo cuenta una sola vez.",
+      "cancelled": "Se autorizó, pero la estación lo canceló. No se debe nada."
+    }
   },
   "ticket": {
-    "noteDemo": "Recibo simulado para la demo, con los datos del pedido.",
+    "noteDemo": "Recibo simulado para la demo.",
     "see": "Ver el recibo",
     "title": "Datos leídos del recibo",
     "plate": "Placa {{plate}}",

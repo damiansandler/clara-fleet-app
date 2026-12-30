@@ -8,7 +8,7 @@ import { BackLink } from '@/components/BackLink'
 import { findingText, findingTitle } from '@/components/finding-text'
 import { ReasonPicker, reasonText, useReason } from '@/components/ReasonPicker'
 import { Ticket } from '@/components/Ticket'
-import { Alert, Badge, Button, Card, Dialog, InfoTip, linkStyle, LinkButton, Simulated, type Tone } from '@/components/ui'
+import { Alert, Badge, Button, Card, Dialog, InfoTip, linkStyle, LinkButton, type Tone } from '@/components/ui'
 import type { Question } from '@/closing/resolve'
 import type { Purchase } from '@/data/model'
 import { netCharge } from '@/data/operations'
@@ -26,6 +26,7 @@ import { RequestBadges, StateBadge } from '@/components/state-badge'
 import { driverName } from './Purchases'
 import { AskReceipt } from './AskReceipt'
 import { GiveBack } from './GiveBack'
+import { Simulate, SimulatedNow } from './Simulate'
 import { Resolve } from './Resolve'
 
 export function Detail({ id }: { id: string }) {
@@ -146,7 +147,7 @@ function Findings(props: { findings: Finding[]; tone: Tone; fleetId: string; fro
 /** `request`: if it was made in the demo, with what the app and the Admin answered. Its charge and papers are simulated. */
 function HistoryDetail({ purchase, request: made }: { purchase: Purchase; request?: NewRequest }) {
   const { t } = useTranslation()
-  const { model, simulatePayment } = useApp()
+  const { model } = useApp()
   const [ticket, setTicket] = useState(false)
   const { op, labels, overcharge } = purchase
   const { settled } = purchase
@@ -244,7 +245,7 @@ function HistoryDetail({ purchase, request: made }: { purchase: Purchase; reques
   const step = (s: PathStep, i: number) => {
     if (s.kind === 'request') return requestStep
     if (s.kind === 'authorization') return made ? <DecisionSteps key="decision" request={made} /> : authorizationStep
-    if (s.kind === 'reversal') return <Step key="reversal" tone="neutral" icon={Minus} title={t('detail.cancelled')} text={dayHour(s.at!)} />
+    if (s.kind === 'reversal') return <Step key="reversal" tone="neutral" icon={Minus} title={t('detail.cancelled')} text={when(s.at!)} />
     if (s.kind === 'receipt') return receiptStep()
     if (s.kind === 'adjustment') {
       return <Step key={`adjustment-${i}`} tone="info" icon={CreditCard} title={t('detail.adjustment')} amount={s.amount} text={dayHour(s.at)} />
@@ -290,10 +291,7 @@ function HistoryDetail({ purchase, request: made }: { purchase: Purchase; reques
           {made && (
             <div className="mt-4 grid justify-items-start gap-2 border-t pt-4">
               {made.noLocation && <p className="text-[13px] text-subtle-foreground">{t('detail.noLocation')}</p>}
-              <Simulated>{t('payment.done')}</Simulated>
-              {purchase.state !== 'exported' && (
-                <LinkButton onClick={() => simulatePayment(op.id, false)}>{t('payment.undo')}</LinkButton>
-              )}
+              <SimulatedNow purchase={purchase} request={made} />
             </div>
           )}
         </Card>
@@ -599,7 +597,7 @@ function RequestAlerts({ request }: { request: NewRequest }) {
 
 function NewDetail({ request }: { request: NewRequest }) {
   const { t } = useTranslation()
-  const { model, work, simulatePayment } = useApp()
+  const { model, work } = useApp()
   const [editing, setEditing] = useState(false)
   const card = model.look.cards.get(request.cardId)
   const vehicle = model.look.vehicles.get(request.vehicleId)
@@ -648,18 +646,7 @@ function NewDetail({ request }: { request: NewRequest }) {
             <DecisionSteps request={request} />
             {payable && (
               <Step tone="neutral" icon={Clock} title={t('detail.docs')} text={t('detail.pending')}>
-                <div className="grid justify-items-start gap-2">
-                  <Button
-                    onClick={() => {
-                      simulatePayment(request.id, true)
-                      // The button goes away, so the title takes its place for the keyboard.
-                      document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true })
-                    }}
-                  >
-                    {t('payment.simulate')}
-                  </Button>
-                  <Simulated>{t('payment.about')}</Simulated>
-                </div>
+                <Simulate request={request} />
               </Step>
             )}
           </ol>

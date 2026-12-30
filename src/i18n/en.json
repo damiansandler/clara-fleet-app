@@ -179,8 +179,9 @@
   "driver": {
     "nextCase": "Try another case",
     "seeAsAdmin": "See it as Admin",
-    "paidText": "You paid {{amount}}. The charge, the receipt and the invoice are in.",
-    "paidSimulated": "Simulated: the Admin simulated the payment of this fill-up.",
+    "paidText": "You paid {{amount}}. Your manager can already see the fill-up.",
+    "cancelledText": "The station cancelled the payment of {{amount}}. Nothing is charged.",
+    "paidSimulated": "Simulated: the Admin chose what happened after the approval.",
     "replaces": "When you send it, it replaces request {{id}} of this case.",
     "title": "Request a fill-up",
     "intro": "Request it before paying and we'll tell you if you can.",
@@ -312,7 +313,7 @@
   "price": { "title": "Charged more than the negotiated price", "text": "{{paid}} per liter was paid and the negotiated price was {{agreed}}. That's {{amount}} too much." },
   "period": {
     "onlyRequests": "There are no paid fill-ups yet",
-    "onlyRequestsText": "Approved requests add up here once they are paid. To try it, open one in Fill-ups and tap “Simulate the payment”.",
+    "onlyRequestsText": "Approved requests add up here once they are paid. To try it, open one in Fill-ups and tap “Simulate”.",
     "noPurchases": "There are no fill-ups yet",
     "noPurchasesText": "This data has none. Enter as Driver and request one.",
     "from": "From",
@@ -1019,15 +1020,37 @@
     "see": "See"
   },
   "payment": {
-    "simulate": "Simulate the payment",
-    "about": "Only in the demo: the charge, the receipt and the invoice arrive together and for what was requested. In a real product they arrive on their own.",
-    "done": "Simulated: the demo made the charge, the receipt and the invoice. The fill-up counts on the Dashboard, in Accounting and in Reports.",
-    "undo": "Remove the simulated payment",
-    "tag": "Simulated payment",
-    "mark": "Simulated"
+    "simulate": "Simulate",
+    "about": "Only in the demo: choose what happened next. In a real product, the charge, the receipt and the invoice arrive on their own.",
+    "choose": "What happened after the approval?",
+    "chooseText": "Choose a case. The tag says where the fill-up ends up.",
+    "done": "Simulated: {{what}}. The demo made it.",
+    "arrive": "Simulate that what was missing arrived",
+    "undo": "Remove the simulation",
+    "mark": "Simulated",
+    "outcome": {
+      "complete": "Everything in order",
+      "no-charge": "The charge is missing",
+      "no-documents": "The papers are missing",
+      "amount": "The amount doesn't match",
+      "shop": "There is a shop purchase",
+      "plate": "The plate is another vehicle's",
+      "twice": "The charge arrived twice",
+      "cancelled": "The payment was cancelled"
+    },
+    "what": {
+      "complete": "The charge, the receipt and the invoice arrived, and they match.",
+      "no-charge": "It was paid and the papers are in, but the charge didn't arrive.",
+      "no-documents": "The charge arrived, but not the receipt or the invoice.",
+      "amount": "More was charged than the receipt and the invoice say.",
+      "shop": "The receipt has something that isn't fuel.",
+      "plate": "The receipt shows another plate.",
+      "twice": "The app counts it only once.",
+      "cancelled": "It was authorized, but the station cancelled it. Nothing is owed."
+    }
   },
   "ticket": {
-    "noteDemo": "Receipt simulated for the demo, with the data of the request.",
+    "noteDemo": "Receipt simulated for the demo.",
     "see": "See the receipt",
     "title": "Data read from the receipt",
     "plate": "Plate {{plate}}",

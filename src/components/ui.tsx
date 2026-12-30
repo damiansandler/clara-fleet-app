@@ -123,7 +123,7 @@ export function Dialog(props: { open: boolean; onClose: () => void; title: strin
           aria-describedby={undefined}
           className="fixed top-1/2 left-1/2 z-40 grid max-h-[calc(100dvh-32px)] w-[min(500px,calc(100vw-32px))] -translate-1/2 gap-4 overflow-y-auto rounded-2xl bg-popover p-6 shadow-overlay"
         >
-          <RadixDialog.Title>{props.title}</RadixDialog.Title>
+          <RadixDialog.Title className={cn(props.closable && 'pr-8')}>{props.title}</RadixDialog.Title>
           {props.closable && (
             <RadixDialog.Close
               aria-label={t('app.close')}

@@ -15,7 +15,7 @@ import { answerException, askException, type Reason } from './rules/exception'
 import { type FleetChanges, type PriceChange, withPrice } from './rules/fleet-changes'
 import { type NewRequest, type RequestForm, submitRequest } from './rules/new-request'
 import { markNotices } from './rules/notices'
-import { withPayment } from './rules/payment'
+import { type Outcome, withPayment } from './rules/payment'
 
 /** What the Admin has chosen to look at. It survives going into a purchase and back. */
 export interface View {
@@ -71,8 +71,8 @@ interface AppState {
   ask: (requestId: string, reason: Reason) => void
   /** The Admin authorizes it, or doesn't, for that request only */
   answer: (requestId: string, granted: boolean, reason: Reason) => void
-  /** The charge, the receipt and the invoice of a request arrive, or (false) they are taken back */
-  simulatePayment: (requestId: string, paid: boolean) => void
+  /** What happens after a request is approved, or (null) it's taken back */
+  simulate: (requestId: string, outcome: Outcome | null) => void
   /** The journal entries of the period were downloaded: their purchases leave the list */
   addExport: (file: string, text: string) => void
   /** The file wasn't loaded: one of its purchases, or all, go back to the list */
@@ -263,9 +263,9 @@ export function AppProvider(props: { children: ReactNode; loading: ReactNode; fa
       ask: (requestId, reason) => change(requestId, (r) => askException(r, reason, original.closing)),
       answer: (requestId, granted, reason) =>
         change(requestId, (r) => answerException(r, granted, reason, original.closing)),
-      simulatePayment: (requestId, paid) => {
-        if (paid) return change(requestId, (r) => withPayment(model, r))
-        const requests = work.requests.map((r) => (r.id === requestId ? { ...r, paid: undefined } : r))
+      simulate: (requestId, outcome) => {
+        if (outcome) return change(requestId, (r) => withPayment(model, r, outcome))
+        const requests = work.requests.map((r) => (r.id === requestId ? { ...r, paid: undefined, outcome: undefined } : r))
         update({ ...withoutMarks(work, [requestId]), requests })
       },
       addExport: (file, text) => {
