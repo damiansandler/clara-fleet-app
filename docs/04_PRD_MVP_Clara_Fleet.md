@@ -369,7 +369,7 @@ Un pedido nuevo llega hasta el paso 3. Como no tiene cobro, no llega a los asien
 
 ### Portada e ingreso
 
-- Primero y más grande, **Entrar como Admin**, que es el usuario principal. Después, **Entrar como Conductor**. Al final, un link para **Subir datos**. El Contador se suma en la parte 2 de la V3.
+- Dos tarjetas iguales: primero **Entrar como Admin**, que es el usuario principal, y después **Entrar como Conductor**. Al final, un link para **Subir datos**. El Contador se suma en la parte 2 de la V3.
 - Arriba, el logo completo y la etiqueta que aclara que es un prototipo y no un producto oficial. Adentro de la app va solo el símbolo.
 - No pide contraseña.
 - Un botón borra lo hecho y vuelve a los datos de ejemplo.
