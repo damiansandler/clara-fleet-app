@@ -15,6 +15,8 @@ const TYPES = {
   '.jsonl': 'text/plain; charset=utf-8',
   '.md': 'text/plain; charset=utf-8',
   '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.mp4': 'video/mp4',
   '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2',
 }
@@ -27,6 +29,16 @@ function knowsPassword(request, password) {
   if (scheme.toLowerCase() !== 'basic') return false
   const sent = Buffer.from(value, 'base64').toString('utf8')
   return timingSafeEqual(hash(sent.slice(sent.indexOf(':') + 1)), hash(password))
+}
+
+/** The first and last byte asked for. Anything it doesn't understand, like several pieces at once, gets the whole file. */
+function pieceOf(header, size) {
+  const [, from, to] = /^bytes=(\d*)-(\d*)$/.exec(header ?? '') ?? []
+  if (!from && !to) return undefined
+  const start = from ? Number(from) : Math.max(0, size - Number(to))
+  const end = from && to ? Math.min(Number(to), size - 1) : size - 1
+  if (from && to && Number(to) < start) return undefined
+  return start < size ? { start, end } : 'outside'
 }
 
 export function createApp({ dir, password }) {
@@ -49,9 +61,15 @@ export function createApp({ dir, password }) {
     const info = file.startsWith(normalize(dir) + sep) && !path.includes('\0') && (await stat(file).catch(() => null))
     if (!info || !info.isFile()) return send(404, 'Not found')
 
-    response.writeHead(200, {
+    // Safari asks for the films in pieces and doesn't play them if it gets the whole file instead.
+    const piece = pieceOf(request.headers.range, info.size)
+    if (piece === 'outside') return send(416, 'Range not satisfiable', { 'content-range': `bytes */${info.size}` })
+
+    response.writeHead(piece ? 206 : 200, {
       'content-type': TYPES[extname(file)] ?? 'application/octet-stream',
-      'content-length': info.size,
+      'content-length': piece ? piece.end - piece.start + 1 : info.size,
+      'accept-ranges': 'bytes',
+      ...(piece && { 'content-range': `bytes ${piece.start}-${piece.end}/${info.size}` }),
       // Files in assets/ carry a code in their name that changes with their content.
       'cache-control': path.startsWith('/assets/') ? 'private, max-age=31536000, immutable' : 'no-cache',
       'x-content-type-options': 'nosniff',
@@ -59,7 +77,7 @@ export function createApp({ dir, password }) {
       'referrer-policy': 'no-referrer',
     })
     if (request.method === 'HEAD') return response.end()
-    createReadStream(file).on('error', () => response.destroy()).pipe(response)
+    createReadStream(file, piece || undefined).on('error', () => response.destroy()).pipe(response)
   })
 }
 
