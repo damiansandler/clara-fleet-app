@@ -54,4 +54,4 @@ The tests run on every push, in [ci.yml](../.github/workflows/ci.yml).
 
 ## Versions
 
-The first version is commit [defc003](https://github.com/damiansandler/clara-fleet-app/commit/defc003ce0fcd742063c0d9348b298b584a3eb69). The second one is commit [0ed3004](https://github.com/damiansandler/clara-fleet-app/commit/0ed300437cf3741c8b90bad7428c0e4c6c7d63af). The current code adds the third one, without the accountant role and the Excel files, and the fourth one. The plan for the next ones is in section 3 of the [PRD](04_PRD_MVP_Clara_Fleet.md#3-plan-por-versiones).
+The first version is commit [22ee244](https://github.com/damiansandler/clara-fleet-app/commit/22ee244a140e9a601f03f4ca7f0097259d5a7513). The second one is commit [1b112ba](https://github.com/damiansandler/clara-fleet-app/commit/1b112baaa3f6d31c1ae888977b53479643682e0b). The current code adds the third one, without the accountant role and the Excel files, and the fourth one. The plan for the next ones is in section 3 of the [PRD](04_PRD_MVP_Clara_Fleet.md#3-plan-por-versiones).
