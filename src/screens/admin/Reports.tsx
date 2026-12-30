@@ -92,7 +92,7 @@ export function Reports() {
           {saved?.ok && (
             <p className="flex items-center gap-1.5 text-success">
               <Check className="size-4" aria-hidden />
-              {t('closing.saved', { file: saved.file })}
+              {t('reports.saved', { file: saved.file })}
             </p>
           )}
           {saved && !saved.ok && <Alert tone="warning" title={t('reports.notSaved')} />}

@@ -951,6 +951,7 @@
     "rejected_one": "{{n}} sem permissão para pagar",
     "rejected_other": "{{n}} sem permissão para pagar",
     "export": "Exportar em CSV",
+    "saved": "Arquivo baixado: {{file}}.",
     "notSaved": "Não foi possível baixar. Tente de novo e aceite o download.",
     "preview": "Prévia",
     "previewText": "As {{n}} mais recentes de {{total}}, com as {{columns}} colunas do arquivo.",
