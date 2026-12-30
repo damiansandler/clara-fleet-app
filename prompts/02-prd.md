@@ -18,7 +18,7 @@ Proposes Admin and Driver, and asks whether Finance needs its own role.
 **Prompt:**
 > Me parece que debemos tener 2 Roles de usuarios: Admin, que es el Gerente de la Flota, y Conductor. Lo que me queda duda es si no deberíamos tener un Rol: Finanzas también
 
-**Decision:** two roles to start, with a section for the Admin called "Closing". A read-only accountant role is planned for V3.
+**Decision:** two roles to start, with a section for the Admin called "Closing". A read-only accountant role was planned for V3 and is still pending.
 
 ### Does the PRD cover everything the case asks for?
 The PRD had been presented as complete. Asks to check it against the brief. The mockup waited until this was solved.
@@ -75,4 +75,4 @@ Says what is wrong with the PRD, compares two versions with one, and proposes a 
 > Es un montón, tiene muchas secciones, demasiado detallado, como el historial de cambios, el recorrido de las pantallas, entregas de la consigna. Es un PRD para un agente de AI creo, pero no para un humano. Estaba pensando en hacer dos versiones, una más amigable reducida y otra más larga, pero tal vez para no manejar dos versiones, podemos tener una sola, y todo lo relevante primero, y en Apéndice todo lo que sobra
 
 **Why it mattered:** the long version was useful to build from, but hard for a person to read.
-**What I decided:** a single PRD, with seven sections to read and the detail in appendices.
+**What I decided:** a single PRD, with the main sections first and the detail in appendices.
