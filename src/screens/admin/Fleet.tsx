@@ -258,7 +258,7 @@ function useTables(fleet: string): Record<Tab, () => Table> {
                 {v.tankLiters != null && <Sub>{t('fleet.tank')}: {t('units.liters', { n: number(v.tankLiters) })}</Sub>}
               </>,
               lines(names(own), 'fleet.nobody'),
-              cards.length ? lines(cards, '') : <span className="text-subtle-foreground">{t(yard.has(v.id) ? 'fleet.ownTank' : 'fleet.noCard')}</span>,
+              cards.length ? <span className="whitespace-nowrap">{lines(cards, '')}</span> : <span className="text-subtle-foreground">{t(yard.has(v.id) ? 'fleet.ownTank' : 'fleet.noCard')}</span>,
               retired ? (
                 <Badge tone="neutral" icon={Minus}>
                   {v.retiredOn ? t('fleet.retiredSince', { date: day(v.retiredOn) }) : t('fleet.retired')}
@@ -409,7 +409,9 @@ function useTables(fleet: string): Record<Tab, () => Table> {
                   })}
                 </div>,
                 blocked.length ? (
-                  <Badge tone="destructive" icon={Ban}>{t('fleet.blockedIn', { fleets: blocked.map((f) => f.name).join(', ') })}</Badge>
+                  <Badge tone="destructive" icon={Ban}>
+                    <span className="min-w-0 whitespace-normal max-md:wrap-anywhere">{t('fleet.blockedIn', { fleets: blocked.map((f) => f.name).join(', ') })}</span>
+                  </Badge>
                 ) : (
                   <Badge tone="success" icon={Check}>{t('fleet.allowed')}</Badge>
                 ),
