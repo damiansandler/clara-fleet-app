@@ -35,6 +35,23 @@
     "user": "User:",
     "admin": "Admin"
   },
+  "notices": {
+    "title": "Notifications",
+    "unread_one": "{{n}} unread",
+    "unread_other": "{{n}} unread",
+    "readAll": "Mark all as read",
+    "new": "Unread",
+    "none": "None yet. When a driver requests a fill-up, it shows up here.",
+    "asked": "Needs your answer",
+    "approved": "Approved automatically",
+    "rejected": "Rejected automatically",
+    "granted": "You authorized it this time",
+    "denied": "You didn't authorize it",
+    "who": "{{driver}} requested {{amount}} at {{site}}.",
+    "withAlert": "With an alert for you to look at: {{what}}.",
+    "several": "{{n}} new notifications",
+    "see": "See the notifications"
+  },
   "help": {
     "title": "Help",
     "try": "How to try the app",
@@ -303,8 +320,6 @@
     "allFleets": "All fleets"
   },
   "dashboard": {
-    "newAll": "See all {{n}}",
-    "newText": "The ones the Driver made in this demo. They have no charge yet, so they don't count as spending.",
     "intro": "What you need to resolve and how spending is going.",
     "todo": "What I need to resolve",
     "todoInfo": "These are fill-ups that can't be booked yet, and requests or tanks that need you. The amount isn't a loss. They're always shown, even if you change the dates of the Summary.",
@@ -501,9 +516,9 @@
       "receipt-fuel": "The receipt says {{receipt}} and this vehicle uses {{uses}}. It can damage the engine, or another vehicle filled up."
     },
     "otherFleet": "The vehicle belongs to another fleet: {{fleet}}. The expense goes to the card's fleet.",
-    "approvedBefore": "Approved before paying",
-    "rejectedBefore": "Rejected before paying",
-    "allGood": "It doesn't break any of the fleet's rules.",
+    "approvedBefore": "Approved automatically",
+    "rejectedBefore": "Rejected automatically",
+    "allGood": "It meets all the fleet's rules.",
     "alerts": "Alerts",
     "alertsText": "The driver can pay. They're noted here for you to look at.",
     "rejectReason": "Reason for the rejection",

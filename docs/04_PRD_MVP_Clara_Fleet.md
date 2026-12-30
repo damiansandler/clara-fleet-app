@@ -377,7 +377,12 @@ Un pedido nuevo llega hasta el paso 3. Como no tiene cobro, no llega a los asien
 ### Franja de demo, barra y menú
 
 - **Franja de demo:** tiene lo que solo existe porque es una demo. El botón **Rol** cambia entre Admin y Conductor, y **Volver al ingreso** lleva a la portada. Al volver a Conductor se sigue en el mismo caso, con la respuesta a la vista.
-- **Barra de arriba:** empresa, idioma, ayuda y quién usa la app: "Admin", o el nombre del conductor que está en el celular. La empresa son las palabras con las que empiezan todas las razones sociales, si son dos o más. Si no, dice cuántas empresas hay.
+- **Barra de arriba:** empresa, idioma, notificaciones (solo el Admin), ayuda y quién usa la app: "Admin", o el nombre del conductor que está en el celular. La empresa son las palabras con las que empiezan todas las razones sociales, si son dos o más. Si no, dice cuántas empresas hay.
+- **Notificaciones:** la campanita del Admin, con el número de las que no leyó. Hay una por cada pedido nuevo: "Necesita tu respuesta", "Aprobada automáticamente" o "Rechazada automáticamente", con conductor, importe, estación y motivo.
+  - Primero va quien espera una respuesta; después, lo más nuevo. Tocar una abre el pedido y la deja leída. También se pueden marcar todas.
+  - Al pasar a Admin, o si el pedido llega mientras la app está abierta, aparece un aviso chico que se cierra solo o con una cruz.
+  - Leer una notificación no contesta nada: el pedido sigue en "Esperan autorización".
+  - Un pedido aprobado no le pide nada al Admin, así que no ocupa lugar en el Dashboard. Se ve en Cargas y no suma al gasto, porque todavía no tiene cobro.
 - **Menú lateral:** se puede plegar, y la app recuerda cómo quedó. En el celular se abre con un botón. Cargas lleva el número de pedidos y cargas que hay que resolver.
 
 | Grupo | Qué tiene |
@@ -453,7 +458,6 @@ Se presenta como una pantalla más de la app de Clara que ya usa, no como una ap
 
 | Tarjeta | Qué muestra | Con los datos de ejemplo | ¿Cambia con el período? |
 |---|---|---|---|
-| **Pedidos nuevos** | Los que pidió el Conductor en la demo, también los rechazados: quién, estación, importe y estado. Hasta cinco, con un link a todos. Todavía no tienen cobro, así que no suman al gasto. | Aparece cuando hay alguno | No |
 | **Qué tengo que resolver** | Pedidos que esperan autorización. Van primeros, porque hay alguien en la estación. | Solo hay si se piden en la demo | No |
 | | Para revisar | 25 cargas, R$ 25.974,54 | No |
 | | Esperando documentos | 4 cargas, R$ 4.629,37. Otras 3 esperan el cobro. | No |
