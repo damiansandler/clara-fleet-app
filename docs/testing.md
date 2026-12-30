@@ -2,11 +2,11 @@
 
 I tested the first part of V3 as a fleet manager and as a driver, on the published app with the data of the case. Claude guided me on what to test, screen by screen. For each point we wrote down what I tested, what I found and the change we agreed.
 
-| Points reviewed | Changes done | Planned for later | Worked as expected |
-|---|---|---|---|
-| 53 | 50 | 2 | 1 |
+| Points reviewed | Changes done | Next improvements | Planned for later | Worked as expected |
+|---|---|---|---|---|
+| 69 | 51 | 15 | 2 | 1 |
 
-The 50 changes are already in the [app](https://clara-fleet.up.railway.app/). I still have to test them again: see [what is left to test](#what-is-left-to-test).
+The 51 changes are already in the [app](https://clara-fleet.up.railway.app/). After them, I did the 24 high-priority tests of the test guide, and all of them worked. They left the [next improvements](#next-improvements). There is also a list of [what is left to test](#what-is-left-to-test).
 
 The [test guide](https://clara-fleet.up.railway.app/case/testing-guide/) has the tests step by step. You can do your own and see my results.
 
@@ -30,7 +30,7 @@ Two requests named the wrong fuel, but both receipts showed the right fuel and t
 
 ## Every point
 
-The numbers follow the order of the review. Points 39 to 53 come from a later round: costs, own tanks, stations and requests without signal, tested on a preview before publishing them.
+The numbers follow the order of the review. Points 39 to 53 come from a later round: costs, own tanks, stations and requests without signal, tested on a preview before publishing them. Points 54 to 61 come from starting with no fill-ups and following one from the request to Accounting. Every step worked, and these are the improvements. Points 62 to 69 come from the rest of the high-priority tests: resolving fill-ups, requests that need an answer, Reports, Accounting, costs, and requests by message or without signal. Everything worked there too.
 
 ### Fill-ups
 
@@ -53,6 +53,11 @@ The app had the information to resolve each case, but the screen did not show it
 | 34 | The steps of a fill-up with its charge, receipt and invoice | The charge was listed before the receipt and the invoice, although it came later | The steps are listed by date | Done |
 | 43 | The location, the odometer and the price of a fill-up | It was not clear if they belong to the fill-up or to the vehicle | They stay in the fill-up, because they compare what happened when it was paid. The vehicle’s page adds a summary: last odometer, last location, distance and its fill-ups with alerts | Done |
 | 50 | Resolving a fill-up from a list, and leaving it | It should go back to the same section, so I can go on with the rest. The same in the whole app | Leaving goes back to the same list, at the same place. It works this way in every section | Done |
+| 56 | A new fill-up in the list, as the manager | The vehicle and the driver share a column, and the station is not there | A column for each one, and filters by vehicle, driver and station | Next improvement |
+| 57 | A fill-up after simulating its payment | I wanted to go from the charge to its transaction | A link from the charge to its transaction in Reports | Next improvement |
+| 61 | A station that charged too much | It was not clear if claiming the difference sends a message or if I have to do it myself | The answer says what the app does and what is left for a person to do | Next improvement |
+| 62 | A fill-up with a shop purchase, choosing who pays | It worked, but I could not tell what happens with each answer, where the decision shows later, or if it changes the entry for the accounting system | Each answer explains what happens next and where to see it. The same in the other cases to review | Next improvement |
+| 68 | Finding one fill-up in the list | I had to choose “See more” several times to find it | Pages in the table, and a search by fill-up, driver or vehicle | Next improvement |
 
 ### Rules
 
@@ -79,6 +84,9 @@ The app had the information to resolve each case, but the screen did not show it
 | 38 | The documents, after paying | How do the receipt and the invoice arrive? | In the data, the receipt is a photo from the driver and the invoice comes from the tax authority. Next improvement: the driver sends the receipt from their screen after paying | Planned |
 | 45 | The answers on the phone | The icon should be centered, in a circle, and the request should be in a card | Every answer shows first what happened, with the icon centered, and then the request in a card | Done |
 | 46 | A request without signal | It was not clear what the driver has to do. It should also be one of the cases in the list | It is the tenth case. The phone checks with the last data it had and says “You can fill up” or “Don’t fill up here”, with the reason. It makes clear that this is not an approval. The lack of signal is simulated | Done |
+| 64 | A request that was not authorized, as the driver | It worked, but the message is split into three cards and could be simpler | A simpler message | Next improvement |
+| 67 | The notice “It is not an approval”, without signal | I did not understand “The network decides when you pay”. “Network” can be read as the signal of the phone | “The card is approved or rejected only when you pay” | Next improvement |
+| 69 | Asking for a fill-up with a message | It worked, but the odometer had to be filled in apart, in a field below | The message box says that the odometer can be written too. The app already understands it | Next improvement |
 
 ### Vehicles, drivers, cards and stations
 
@@ -102,6 +110,8 @@ The app had the information to resolve each case, but the screen did not show it
 | 31 | Going back to all the dates | The button was there even when nothing had changed | It shows only after changing the dates, and says “Back to all dates” | Done |
 | 32 | The card with the new requests on the Dashboard | It looked out of place. It should be a notification that can be closed, and say that the request was approved automatically | A bell with three kinds of notification: needs your answer, approved automatically and rejected automatically. The card is gone from the Dashboard. Reading a notification does not resolve the request | Done |
 | 33 | The date of a new fill-up | I made it today, but it had another date | The app takes the last moment of the file as today, so that requests are checked against its data. The strip at the top now shows the demo date and explains why | Done |
+| 59 | The fill-ups that are ready for accounting | They could stand out more | A green sign next to them on the Dashboard | Next improvement |
+| 60 | A fill-up whose charge has not arrived | It is under “Waiting for documents”, which can be misleading | It may get its own card | Next improvement |
 
 ### Accounting and Reports
 
@@ -110,6 +120,9 @@ The app had the information to resolve each case, but the screen did not show it
 | 35 | Reports, with one fill-up | I thought the row was only the payment. It was not clear what happens with a request that has no charge yet, or a payment with no request | A sentence says that each row is a whole fill-up, and that both of those cases are there too. “See more columns” shows that the table continues to the right | Done |
 | 36 | Accounting, the file with the entries | Downloading the file does not mean that it was loaded into the accounting system | “Export journal entries” downloads the file and moves its fill-ups to “Exported”, not “accounted for”. A history lets you download the same file again or return the fill-ups to “Ready”, with the note “Exported before”. An exported fill-up cannot be changed until it is returned | Done |
 | 49 | The lists in Accounting | They were hard to read. They could be tables, with the number and the money in cards | One card for each list, with how many and how much. Each list has its own table | Done |
+| 58 | The file with the entries, with one fill-up | It was not clear that one fill-up makes two lines, the expense and the debt | The app shows it before the download | Next improvement |
+| 63 | The table in Reports | It worked, but the decision is too far to the right, and the table is hard to go through | The status further to the left, filters, a choice of columns, pages and a better scroll | Next improvement |
+| 65 | Exporting the entries, and what comes next | Nothing shows which entries were already accounted for, so I could not tell which ones still have to be loaded into the accounting system | A button, “I loaded it into the ERP”, and two states: exported and still to load, and accounted for | Next improvement |
 
 ### Costs and own tanks
 
@@ -119,6 +132,14 @@ The app had the information to resolve each case, but the screen did not show it
 | 40 | The spending with “No vehicle yet” | I did not understand it. It could be a warning, with a button to fix it | A yellow notice says how many fill-ups have no vehicle and how much they add up to, with a button to assign one | Done |
 | 41 | The lists of costs | I should be able to open a vehicle from the table, and to sort by cost | The whole row can be opened. “Sort by” is in Vehicles and in both reports | Done |
 | 44 | The company’s own tanks | The text left the buttons out of line, and the name of the one for measurements was not clear | The explanation moved to a tooltip. The buttons are aligned and say “Record fuel in or out” and “Record measured liters” | Done |
+| 66 | Costs, when new files bring prices that are missing today | I asked if the app would use them. Claude checked: it says that it does not know them and the total does not change. If the price of an own tank comes in the file of stations, it gives no notice | Proposed: calculate the cost of the own tanks when their price comes, add insurance and salaries as other costs, and give a notice in that case | Next improvement |
+
+### Upload data
+
+| # | What I tested | What I found | What changed | Status |
+|---|---|---|---|---|
+| 54 | Uploading files with no fill-ups | It worked, but the message could make it clearer | A success message with a green check | Next improvement |
+| 55 | Choosing what to upload | I wanted to upload a zip instead of a folder | It takes a zip | Done |
 
 ### The whole app
 
@@ -126,6 +147,23 @@ The app had the information to resolve each case, but the screen did not show it
 |---|---|---|---|---|
 | 42 | Going from one page to another | There are many, and I could not tell at a glance if it was a fill-up, a vehicle, a card or a driver | Each page says what it is at the top, with its icon. The sections show their menu icon next to the title | Done |
 | 52 | The cards, the metrics and the columns | Anything that is not obvious should have an explanation, in every section | Every section of the Admin has tooltips that explain each card, each metric and the columns that are not obvious | Done |
+
+## Next improvements
+
+These 12 improvements came from my tests and are not in the app yet. The numbers in brackets are the points above. The search, the confirmation of the exported files and the new costs are new features, so they are also in the [roadmap](https://clara-fleet.up.railway.app/case/#roadmap).
+
+1. Fill-ups: a column each for the vehicle, the driver and the station, with filters. A search by fill-up number, driver or vehicle, and the list in pages. (56, 68)
+2. Reports: the decision further to the left, filters, a choice of columns, and pages. (63)
+3. Go from the charge to its transaction. (57)
+4. When resolving a fill-up, explain what happens with each answer, where to see it later and if it changes the entry. When claiming from the station, make clear that the app sends no message. (61, 62)
+5. Accounting: say before the download how many lines the file has and why. On the Dashboard, a green check on what is ready. (58, 59)
+6. Each exported file stays pending until a person confirms that it was loaded into the accounting system, with who and when. (65)
+7. “Waiting for the charge”, in its own card on the Dashboard when there is one. (60)
+8. Driver: “Not authorized”, in a single message. (64)
+9. Driver: the message box says that the odometer can be written too. The app already understands it. (69)
+10. Without signal: “The card is approved or rejected only when you pay.” (67)
+11. Upload data: a clearer success message, with a green check. (54)
+12. Costs: add the fuel of the own tanks, insurance and salaries when the files bring them, and give a notice if the app does not use a price. (66)
 
 ## Trying to break it
 
@@ -174,12 +212,12 @@ What no file can show is a false charge with a believable amount. It counts in t
 
 ## What is left to test
 
-- The 50 changes, on the new version
-- Answering a driver’s request, yes and no, and what the driver sees
+- The 36 tests of medium and low priority in the [test guide](https://clara-fleet.up.railway.app/case/testing-guide/)
+- The changes that the 24 high-priority tests did not reach
+- The next improvements, when they are in the app
 - Changing a limit and checking that it rejects a request above it
 - Asking a driver for a missing receipt
-- Accounting and Reports with more fill-ups, from start to end
-- Opening the files they download
+- Opening the file that Reports downloads
 - The app in English and in Portuguese
 - The app on a phone and in Safari
 - Asking for a fill-up with the microphone and a real voice
