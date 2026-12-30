@@ -225,9 +225,10 @@ El motivo de cada una está en la [sección 3](#3-las-decisiones-clave).
 | Un tercer rol, Contador, que solo lee y exporta (V3, parte 2) | Que el Admin haga todo | Clara ya describe un rol así, el "Bookkeeper" |
 | Una sola app para todos los roles | Una app por rol | Todos trabajan sobre los mismos datos |
 | El rol se cambia desde la franja de demo | Cambiarlo desde el usuario, en la barra de arriba | Cambiar de rol es parte de la demo, no de la app |
-| Hay cuatro usuarios para elegir: el Admin y tres conductores | Los 85 conductores, con un buscador | Elección para la demo |
-| Los tres conductores son los primeros por orden alfabético con una asignación vigente | Dejar fijos los nombres del ejemplo | Esos nombres pueden no estar en otros datos |
-| Tres ejemplos para probar usan otros conductores | Usar solo los cuatro usuarios del botón "Rol" | En los datos, el límite bajo, el vehículo retirado y la tarjeta bloqueada les pasan a otras personas |
+| Se entra como Conductor, y se elige un caso para probar | Elegir primero entre tres conductores | Un caso solo le pasa a algunos conductores. Al elegirlo, cambian solos el conductor, el vehículo y la tarjeta. |
+| Los casos se buscan en los datos cargados | Dejar fijos los del ejemplo | Esos conductores pueden no estar en otros datos |
+| Cada caso muestra un solo problema y usa otro conductor | Usar el mismo conductor en varios | Se entiende qué regla actuó, y un pedido no cambia el resultado de otro |
+| El Conductor ve una sola estación, ya elegida | Mostrarle todas las de su zona | Es menos para leer en el celular. Las otras están en "Cambiar estación". |
 | Portugués, español e inglés | Un solo idioma | Clara trabaja en México y Brasil, y el caso está en inglés |
 | El español usa "tú" y dice "placa" | "Vos" y "patente", como hasta la V2 | Uno de los dos mercados es México |
 
@@ -368,16 +369,15 @@ Un pedido nuevo llega hasta el paso 3. Como no tiene cobro, no llega a los asien
 
 ### Portada e ingreso
 
-- Primero y más grande, **Entrar como Admin**, que es el usuario principal. Después, **Entrar como Conductor**, donde se elige además quién es. Al final, un link para **Subir datos**. El Contador se suma en la parte 2 de la V3.
+- Primero y más grande, **Entrar como Admin**, que es el usuario principal. Después, **Entrar como Conductor**. Al final, un link para **Subir datos**. El Contador se suma en la parte 2 de la V3.
 - Arriba, el logo completo y la etiqueta que aclara que es un prototipo y no un producto oficial. Adentro de la app va solo el símbolo.
 - No pide contraseña.
 - Un botón borra lo hecho y vuelve a los datos de ejemplo.
 
 ### Franja de demo, barra y menú
 
-- **Franja de demo:** tiene lo que solo existe porque es una demo. El botón **Rol** cambia entre el Admin y tres conductores, y **Volver al ingreso** lleva a la portada.
-- **Qué conductores aparecen:** los tres primeros por orden alfabético, entre los que tienen una asignación vigente al cierre de los datos. Con los datos de ejemplo son Ana Esteves, Ana Gomes y Ana Nunes. Con otros datos cambian solos.
-- **Barra de arriba:** empresa, idioma, ayuda y nombre del usuario. La empresa son las palabras con las que empiezan todas las razones sociales, si son dos o más. Si no, dice cuántas empresas hay.
+- **Franja de demo:** tiene lo que solo existe porque es una demo. El botón **Rol** cambia entre Admin y Conductor, y **Volver al ingreso** lleva a la portada. Al volver a Conductor se sigue en el mismo caso, con la respuesta a la vista.
+- **Barra de arriba:** empresa, idioma, ayuda y rol en uso. La empresa son las palabras con las que empiezan todas las razones sociales, si son dos o más. Si no, dice cuántas empresas hay.
 - **Menú lateral:** se puede plegar, y la app recuerda cómo quedó. En el celular se abre con un botón. Cargas lleva el número de pedidos y cargas que hay que resolver.
 
 | Grupo | Qué tiene |
@@ -405,19 +405,31 @@ Está solo en la portada, porque es parte de la demo. En la vida real los datos 
 Se presenta como una pantalla más de la app de Clara que ya usa, no como una app nueva. La conexión con esa app no se construye.
 
 1. Ve su vehículo, su tarjeta y su límite.
-2. Elige una estación. Ve si está permitida, su precio y si hay un precio negociado vigente.
+2. Ve una estación ya elegida, con su precio, si está permitida y si tiene un precio negociado vigente. **Cambiar estación** muestra las otras de la zona y un buscador para el resto. Elegir la más cercana con el GPS del celular es un próximo paso.
 3. Ingresa litros, importe y odómetro. También por un mensaje o una voz de ejemplo, que la app convierte en un pedido para confirmar (V4).
 4. Recibe la respuesta. Si se rechaza, dice por qué y qué puede hacer.
 5. Si el rechazo admite una excepción, puede tocar **Pedir autorización** y elegir un motivo. Queda en "Esperando respuesta" hasta que contesta el Admin.
 6. Sin señal, el pedido queda pendiente de enviar y la app no dice que está aprobado. Al volver la señal se envía solo (V4).
 
-**Qué probar aquí** ofrece casos ya completos. Salen de los datos cargados. Con los de ejemplo, tres les pasan a otros conductores:
+**Elige un caso** está al lado del celular y ofrece nueve pedidos ya completos. Al tocar uno cambian el conductor, el vehículo y la tarjeta, y solo falta tocar "Pedir carga". En el celular, la lista va arriba y se pliega.
 
-| Caso | Conductor | Por qué pasa |
+| Resultado | Caso | Con los datos de ejemplo |
 |---|---|---|
-| Límite de la tarjeta | Fábio Pires, V115 | Su tarjeta permite R$ 1.240 por carga |
-| Vehículo retirado | Gisele Queiroz, V123 | Retirado desde el 10 de marzo |
-| Tarjeta bloqueada | Bruno Teles, V131 | Bloqueada desde el 11 de marzo |
+| Se aprueba | Un pedido normal | Carla Farias, V177 |
+| Se aprueba | Odómetro menor al anterior, con un aviso al Admin | Ana Nunes, V150 |
+| Se aprueba | Precio negociado vencido: paga el precio de lista | Ana Pires, V146 |
+| Se rechaza; puede pedir autorización | Supera el límite de la tarjeta | Tânia Ramos, V143 |
+| Se rechaza; puede pedir autorización | Una estación bloqueada | Bruno Campos, V166 |
+| Se rechaza; puede pedir autorización | La tercera carga del día | Ana Esteves, V117 |
+| Se rechaza, sin excepción | Más litros que el tanque | Bruno Lima, V134 |
+| Se rechaza, sin excepción | Una tarjeta bloqueada | Fábio Campos, V167 |
+| Se rechaza, sin excepción | Un vehículo retirado | Gisele Queiroz, V123 |
+
+- **De dónde salen:** la app los busca en los datos cargados, con sus reglas originales. Con otros datos encuentra otros ejemplos, y no muestra los que no existen.
+- **Qué queda anotado:** cada caso muestra su respuesta, también la del Admin. Tocarlo vuelve a ese pedido, y **Probar otra vez** lo reemplaza.
+- **La tercera carga del día:** la app hace antes las otras dos, más temprano ese mismo día, y lo dice. El Admin las ve en Cargas.
+- **Si el Admin cambió una regla** y la respuesta ya no es la misma, el caso lo aclara.
+- **Probar con otro conductor** busca a cualquiera de los que tienen tarjeta y vehículo, para hacer un pedido desde cero. **Empezar de nuevo** borra solo los pedidos hechos en la demo.
 
 ### Vista del Admin
 
@@ -774,6 +786,7 @@ Los límites conocidos y cómo se comprobaron los números están en [Checks and
 22. Buscar y filtrar vehículos, conductores, tarjetas y estaciones, abrir uno y volver a la lista como estaba.
 23. Marcar una diferencia para reclamar y anotar cuando la estación la devuelve.
 24. Elegir fechas sin datos y ver el aviso, y volver a ver todo con un toque. Con un año de datos, el gráfico se ve por mes.
+25. Como Conductor, tocar los nueve casos y recibir en cada uno el resultado que anuncia. Pasar a Admin, contestar un pedido y volver al mismo caso con la respuesta.
 
 ### Los números que tienen que dar
 
