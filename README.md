@@ -41,7 +41,7 @@ I decided the product. I used ChatGPT for a first look at the data and for the [
 4. **[First version](prompts/04-app.md).** Request a fill-up, decide it and see the spending.
 5. **[Second version](prompts/04-app.md).** Exceptions, answers to fill-ups in doubt, closing, rules and three languages.
 
-The third version comes in two parts. The first is already in the app: a menu ordered by how often each part is used, the most urgent fill-ups, a page for each vehicle, card and station, a panel for each driver, searches and filters, suggested answers for fill-ups in doubt and a file with every transaction.
+The third version comes in two parts. The first is already in the app: a menu ordered by how often each part is used, the most urgent fill-ups, a page for each vehicle, card and station, a panel for each driver, searches and filters, suggested answers for fill-ups in doubt and a file with every transaction. Most of those changes came from [testing the published app](docs/testing.md).
 
 | The files, in the data explorer | One finding, with its hypothesis and opportunity |
 |:---:|:---:|
@@ -93,6 +93,7 @@ All of them, with the options we turned down: [Appendix A of the PRD](https://cl
 | Website that presents it | [clara-fleet.up.railway.app](https://clara-fleet.up.railway.app) |
 | Prompts for the app and the rest of the case, including the ones that failed | [prompts/](prompts/README.md) (quoted in Spanish) |
 | PRD with release plan and product decisions | [Read it on the website](https://clara-fleet.up.railway.app/case/prd/), or [in this repo](docs/04_PRD_MVP_Clara_Fleet.md) (in Spanish) |
+| Testing: what I tried, what I found and what changed | [docs/testing.md](docs/testing.md) |
 | Design guide and current colors | [docs/05](docs/05_Guia_de_diseno_Clara.md) and [docs/06](docs/06_Estilo_azul_variables.md) (in Spanish) |
 
 And the code:
