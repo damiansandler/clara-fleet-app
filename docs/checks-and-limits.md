@@ -7,6 +7,7 @@
 - With the case data, 288 fill-ups are ready without anyone touching them, 25 need an answer, 7 are waiting and 2 were cancelled.
 - The transactions file has one row per fill-up, 322 in all, and adds up to the spending on the Dashboard: R$ 277,165.74.
 - A second folder, with other fleets, dates, rules and time offset, gives results worked out by hand. No fleet, date or fill-up of the case is written into the code.
+- Files with one day, a whole year (8,372 fill-ups) and another year were uploaded in the browser: the dates follow the files and the totals match.
 - With six times the data (546 vehicles and 36,954 events), it reads and calculates everything in about half a second on the machine where it was built.
 
 The tests run on every push, in [ci.yml](../.github/workflows/ci.yml).
