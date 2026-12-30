@@ -103,7 +103,7 @@ All of them, with the options we turned down: [Appendix A of the PRD](https://cl
 I made the product decisions and used AI to build: ChatGPT for a first look at the data and for the [market research](prompts/05-deep-research.md), and Claude for the data explorer, the PRD, the code and its tests. The main [prompts](prompts/README.md) are here step by step, including the ones that failed (quoted in Spanish, with notes in English).
 
 1. **[Discovery](prompts/01-discovery.md).** A first look at the data [with ChatGPT](prompts/00-chatgpt.md), and then a [data explorer](https://claude.ai/artifact/MPTYr3kC13ef9SgnCNgJQh) to understand the files, the product and the business, and to find opportunities for the fleet manager, the driver, finance and Clara's internal team. It is a working tool that keeps facts apart from hypotheses. It opens in Spanish and can be switched to English.
-2. **[PRD](prompts/02-prd.md).** The [product requirements document](https://clara-fleet.up.railway.app/case/prd/), checked against the brief point by point.
+2. **[PRD](prompts/02-prd.md).** The [product requirements document](https://clara-fleet.up.railway.app/case/prd/) (in Spanish), checked against the brief point by point.
 3. **[Clickable mockup](prompts/03-boceto.md).** Five screens without calculations, to settle the design before writing code.
 4. **[First version](prompts/04-app.md).** Request a fill-up, decide it and see the spending.
 5. **[Second version](prompts/04-app.md).** Exceptions, answers to fill-ups in doubt, closing, rules and three languages.
@@ -124,7 +124,8 @@ The explorer counted 22 fill-ups with a reason to be stopped: the app rejects 18
 |---|---|
 | Prototype | [Open the app](https://clara-fleet-app.up.railway.app/?lang=en), or [run it on your computer](#run-it-on-your-computer) |
 | Website that presents it | [clara-fleet.up.railway.app](https://clara-fleet.up.railway.app) |
-| Prompts for the app and the rest of the case, including the ones that failed | [prompts/](prompts/README.md) (quoted in Spanish) |
+| The rest of the case | [Case page](https://clara-fleet.up.railway.app/case/), [card flow](https://clara-fleet.up.railway.app/case/card-diagram/) and [go-to-market](https://clara-fleet.up.railway.app/case/go-to-market/) (in Spanish) |
+| Prompts, step by step | [prompts/](prompts/README.md) (quoted in Spanish) |
 | PRD with release plan and product decisions | [Read it on the website](https://clara-fleet.up.railway.app/case/prd/), or [in this repo](docs/04_PRD_MVP_Clara_Fleet.md) (in Spanish) |
 | Testing: what I tried, what I found and what changed | [docs/testing.md](docs/testing.md) |
 | Test guide: 60 tests to try the app step by step | [Read it on the website](https://clara-fleet.up.railway.app/case/testing-guide/) |
