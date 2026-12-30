@@ -6,7 +6,7 @@ I tested the first part of V3 as a fleet manager and as a driver, on the publish
 |---|---|---|---|---|
 | 69 | 51 | 15 | 2 | 1 |
 
-The 51 changes are already in the [app](https://clara-fleet.up.railway.app/). After them, I did the 24 high-priority tests of the test guide, and all of them worked. They left the [next improvements](#next-improvements). There is also a list of [what is left to test](#what-is-left-to-test).
+The 51 changes are already in the [app](https://clara-fleet-app.up.railway.app/?lang=en). After them, I did the 24 high-priority tests of the test guide, and all of them worked. They left the [next improvements](#next-improvements). There is also a list of [what is left to test](#what-is-left-to-test).
 
 The [test guide](https://clara-fleet.up.railway.app/case/testing-guide/) has the tests step by step. You can do your own and see my results.
 
@@ -169,7 +169,7 @@ These 12 improvements came from my tests and are not in the app yet. The numbers
 
 I wanted to know what happens with files that aren’t the ones of the case. So I asked Claude to invent companies, damage their files and then attack the app with files made on purpose to stop it or to make it count wrong: 16 companies and 81 folders in all. They turned up 25 problems. Each one is now corrected, or named before the data is loaded. These are the ones that matter.
 
-To try one, download it and choose the zip in “Upload data”, on the first screen of the [app](https://clara-fleet.up.railway.app/). All the data is invented.
+To try one, download it and choose the zip in “Upload data”, on the first screen of the [app](https://clara-fleet-app.up.railway.app/?lang=en). All the data is invented.
 
 ### Other companies
 
