@@ -10,20 +10,6 @@ Drivers know whether they can fuel before they pay. The fleet manager sets the r
 
 ![Dashboard: what needs attention first, spending second](docs/images/dashboard.png)
 
-## The main finding
-
-**The company's current system approved all 322 fill-ups in the sample. This app would have rejected 18 of them before payment, worth R$ 16,502.76.** Seven broke rules the company itself had marked as "block". The other 11 went against something it had already set up, such as a card limit or a blocked card. Another 4 would have passed with an alert, because of the fuel or the card assignment.
-
-*Sample of five fleets, March 2 to 15, 2026. The files don't say whether someone had approved an exception.*
-
-Three more things the data showed, and where each one went:
-
-| What the data showed | What I did with it |
-|---|---|
-| 200 of 310 fill-ups were made at stations with no negotiated price in force | The driver sees the negotiated price before paying |
-| 386.1 liters were missing from the company's own tank in Joinville, with a tolerance of 60 | The Dashboard warns about it, without calling it a theft: there is only one measurement. In Own tanks, movements and new measurements can be added |
-| 386 of 954 contracted vehicles didn't fuel in the latest week | Left out of the app. A view for Clara's internal team is a possible next step |
-
 ## Try it in five minutes
 
 1. **Request a fill-up as a driver.** [Open the app](https://clara-fleet-app.up.railway.app/?lang=en) and tap "Enter as Driver". In "Choose a case", pick "A blocked station" and tap "Request fill-up". The app rejects it and says why.
@@ -64,6 +50,17 @@ flowchart TB
 | <img src="docs/images/fill-up-suggestion.png" width="420" alt="A fill-up with no request and no plate. The app suggests a vehicle because GPS places it 471 meters from the station, and the manager confirms it"> | <img src="docs/images/accounting.png" width="420" alt="Accounting: 288 fill-ups ready to book, 25 to review, and the journal entries that add up to zero"> |
 
 New requests stop at the answer, because the card network is simulated. In an approved one, "Simulate" offers eight things that can happen next, from everything in order to a cancelled payment, and the same fill-up goes on to where each one ends. The 322 fill-ups of the case show the same with the files as they came.
+
+## What the sample data suggested, and what I built from it
+
+The data is made up. It shows what to look at, not how much a real customer would save.
+
+| What the data showed | What I did with it |
+|---|---|
+| 200 of 310 fill-ups were made at stations with no negotiated price in force | The driver sees the negotiated price before paying |
+| The current system approved all 322 fill-ups, and 18 of them went against something the company had already set up: 7 broke a rule marked as "block", and 11 a limit or a status, such as a blocked card | The app checks each request before payment and says why it is rejected. The files don't say whether someone had approved an exception, so the manager can authorize some of them |
+| 386.1 liters were missing from the company's own tank in Joinville, with a tolerance of 60 | The Dashboard warns about it, without calling it a theft: there is only one measurement. In Own tanks, movements and new measurements can be added |
+| 386 of 954 contracted vehicles didn't fuel in the latest week | Left out of the app. A view for Clara's internal team is a possible next step |
 
 ## Features
 
