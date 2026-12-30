@@ -95,7 +95,8 @@
     "pending": "{{n}} para resolver",
     "open": "Abrir o menu",
     "fold": "Recolher o menu",
-    "unfold": "Abrir o menu"
+    "unfold": "Abrir o menu",
+    "one": { "purchases": "Abastecimento", "vehicles": "Veículo", "drivers": "Motorista", "cards": "Cartão", "stations": "Posto" }
   },
   "units": {
     "liters": "{{n}} litros",
@@ -976,8 +977,8 @@
     "saved": "Arquivo baixado: {{file}}.",
     "notSaved": "Não foi possível baixar. Tente de novo e aceite o download.",
     "preview": "Prévia",
-    "previewText": "As {{n}} mais recentes de {{total}}, com as {{columns}} colunas do arquivo.",
-    "previewAll": "Estão todas, com as {{columns}} colunas do arquivo.",
+    "previewText": "As primeiras {{n}} de {{total}}, com as {{columns}} colunas do arquivo. É baixado nesta ordem.",
+    "previewAll": "Estão todas, com as {{columns}} colunas do arquivo. É baixado nesta ordem.",
     "rowText": "Cada linha é um abastecimento completo. Também estão os que esperam a cobrança e os pagamentos sem pedido.",
     "moreColumns": "Ver mais colunas",
     "firstColumns": "Voltar às primeiras",
@@ -1194,7 +1195,6 @@
     "shop": "Oficina",
     "toll": "Pedágios",
     "total": "Custo total",
-    "parts": "{{fuel}} de combustível, {{shop}} de oficina e {{toll}} de pedágios.",
     "about": "É o que foi cobrado em abastecimentos, oficina e pedágios. Não inclui seguros, impostos, salários nem a compra do veículo, porque não estão nos arquivos.",
     "fuelNote_one": "{{n}} abastecimento cobrado",
     "fuelNote_other": "{{n}} abastecimentos cobrados",
@@ -1220,11 +1220,10 @@
     "waiting_other": "{{n}} abastecimentos esperam a cobrança e ainda não somam.",
     "tank": "Abasteceu {{liters}} do tanque próprio. Não soma, porque os arquivos não dizem quanto custou esse combustível.",
     "tankShort": "{{liters}} do tanque próprio",
-    "noVehicle": "Ainda sem veículo",
-    "noVehicleText_one": "{{amount}} de {{n}} abastecimento. Soma ao veículo quando você responder.",
-    "noVehicleText_other": "{{amount}} de {{n}} abastecimentos. Somam a cada veículo quando você responder.",
-    "answer": "Ver os que faltam responder",
-    "sort": "Maior custo primeiro",
+    "noVehicleText_one": "Está no custo total. Soma a um veículo quando você atribuir.",
+    "noVehicleText_other": "Estão no custo total. Somam a cada veículo quando você atribuir.",
+    "answer": "Atribuir veículo",
+    "sort": "Ordenar por",
     "asked": "Combustível que pediu",
     "askedNote": "O que foi cobrado pelos abastecimentos que pediu",
     "ofVehicle": "Gastos do seu veículo",
@@ -1236,8 +1235,8 @@
     "rows_one": "{{n}} veículo",
     "rows_other": "{{n}} veículos",
     "file": "custos",
-    "preview": "Os {{n}} mais caros de {{total}}, com as {{columns}} colunas do arquivo.",
-    "previewAll": "Estão todos, com as {{columns}} colunas do arquivo.",
+    "preview": "Os primeiros {{n}} de {{total}}, com as {{columns}} colunas do arquivo. É baixado nesta ordem.",
+    "previewAll": "Estão todos, com as {{columns}} colunas do arquivo. É baixado nesta ordem.",
     "rowText": "A última linha reúne os abastecimentos que ainda não têm veículo, para que o total seja o mesmo do app.",
     "columns": {
       "plate": "Placa",
@@ -1250,7 +1249,15 @@
       "toll": "Pedágios (R$)",
       "total": "Total (R$)",
       "tank": "Tanque próprio (litros)"
-    }
+    },
+    "share": "{{share}} do total",
+    "totalNote": "Abastecimentos, oficina e pedágios",
+    "noVehicle_one": "{{n}} abastecimento sem veículo, {{amount}}",
+    "noVehicle_other": "{{n}} abastecimentos sem veículo, {{amount}}",
+    "noVehicleRow": "Ainda sem veículo",
+    "order": { "high": "Maior custo", "low": "Menor custo", "date": "Data", "plate": "Ordem da lista" },
+    "noVehicleAny_one": "{{n}} gasto sem veículo, {{amount}}",
+    "noVehicleAny_other": "{{n}} gastos sem veículo, {{amount}}"
   },
   "evidence": {
     "title": "Localização, hodômetro e preço",
@@ -1306,8 +1313,8 @@
     "capacity": "{{share}} de {{n}} litros",
     "level": "Nível do tanque: {{share}}",
     "why": "Pode ser uma saída sem registro, uma medição errada ou uma perda. Os dados não dizem qual. Você pode registrar o que falta ou medir de novo.",
-    "addMove": "Registrar um movimento",
-    "addReading": "Registrar uma medição",
+    "addMove": "Registrar entrada ou saída",
+    "addReading": "Registrar litros medidos",
     "in": "Entrou combustível",
     "inText": "Uma entrega do fornecedor",
     "out": "Saiu combustível",
@@ -1341,7 +1348,8 @@
     "remove": "Remover",
     "removeOf": "Remover: {{what}}, {{n}} litros",
     "seeAll": "Ver os {{n}} movimentos",
-    "saved": "Registrado. A conta do tanque já mudou."
+    "saved": "Registrado. A conta do tanque já mudou.",
+    "whyTitle": "Por que não bate"
   },
   "talk": {
     "title": "Mais rápido",
@@ -1395,5 +1403,6 @@
     "sentText": "Você fez em {{date}}, sem sinal.",
     "joined": "Você fez em {{date}}, sem sinal, e já tinha pago. Unimos a esse pagamento.",
     "joinedDemo": "Simulado: a demo criou o pagamento sem sinal e os documentos que chegaram depois."
-  }
+  },
+  "track": { "title": "Hodômetro e localização", "about": "O hodômetro vem dos pedidos e a localização, do último sinal do veículo. Cada abastecimento tem a comparação completa no momento do pagamento.", "odometer": "Último hodômetro", "odometerNote": "Em {{date}}, em {{id}}", "noOdometer": "Nenhum pedido trouxe o hodômetro", "driven": "Rodado no período", "drivenNote": "Desde {{n}} km, no início dos dados", "drivenFirst": "Desde {{n}} km, no primeiro abastecimento", "noDriven": "É preciso mais de um hodômetro para calcular", "back": "O último hodômetro é menor que o do início", "place": "Última localização", "placeNote": "A {{km}} km de {{site}}. Sinal de {{date}}", "placeAlone": "Sinal de {{date}}", "near": "Perto de {{city}}", "noPlace": "O veículo não enviou nenhum sinal", "unknown": "Sem dados", "none": "Nenhum abastecimento tem avisos de localização, hodômetro ou preço.", "alerts_one": "{{n}} abastecimento com avisos", "alerts_other": "{{n}} abastecimentos com avisos", "far": "Longe do posto", "goesBack": "Hodômetro menor que o anterior", "over": "Pagou acima do negociado", "away": "A {{km}} km de {{city}}" }
 }

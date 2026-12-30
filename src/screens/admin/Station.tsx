@@ -11,6 +11,7 @@ import { litersOf } from '@/metrics/cards'
 import { priceOn } from '@/rules/prices'
 import { blockedBy, fuelsOf, overcharged, priceState, upcoming } from '@/rules/stations'
 import { Metric } from './Fact'
+import { Kind } from './Kind'
 import { Layout } from './Layout'
 import { listPath } from './list-path'
 import { Movements } from './Movements'
@@ -43,6 +44,7 @@ export function Station({ id }: { id: string }) {
       {back}
       <div className="-mt-5 flex flex-wrap items-start justify-between gap-3">
         <div>
+          <Kind of="stations" />
           <h1 tabIndex={-1}>{site.name}</h1>
           <p className="text-subtle-foreground">{site.city}</p>
         </div>

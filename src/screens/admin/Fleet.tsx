@@ -15,6 +15,7 @@ import { priceOn } from '@/rules/prices'
 import { cardSpending } from '@/metrics/cards'
 import { byVehicle, chosen as within, costOf, expenses, ownTankLiters } from '@/metrics/costs'
 import { CostSummary } from './Cost'
+import { byAmount, CostOrder, orderOf } from './CostOrder'
 import { DriverPanel } from './DriverPanel'
 import { openVehicle } from './Vehicle'
 import { Layout } from './Layout'
@@ -63,13 +64,13 @@ export function Fleet({ tab, fleetId, driverId }: { tab: Tab; fleetId: string; d
   const { columns, rows, filters, flags } = useTables(fleet)[tab]()
   const base = `admin/${PATHS[tab]}`
   const chosen = Object.fromEntries([...filters.map((f) => f.id), FLAG].map((id) => [id, query.get(id) ?? '']))
-  const byCost = tab === 'vehicles' && query.get('orden') === 'costo'
+  const order = tab === 'vehicles' ? orderOf(query) : ''
   const shown = applyFilters(rows, text, chosen)
-  if (byCost) shown.sort((a, b) => (b.cost ?? 0) - (a.cost ?? 0))
+  if (order) shown.sort(byAmount(order, (r) => r.cost ?? 0))
   const active = !!text || Object.values(chosen).some(Boolean)
 
   const address = (change: Record<string, string>) => {
-    const next = new URLSearchParams(Object.entries({ flota: fleet, buscar: text, ...chosen, orden: byCost ? 'costo' : '', ...change }).filter(([, v]) => v))
+    const next = new URLSearchParams(Object.entries({ flota: fleet, buscar: text, ...chosen, orden: order, ...change }).filter(([, v]) => v))
     return `${base}${next.size ? `?${next}` : ''}`
   }
   const set = (change: Record<string, string>) => replace(address(change))
@@ -136,11 +137,6 @@ export function Fleet({ tab, fleetId, driverId }: { tab: Tab; fleetId: string; d
           })}
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          {tab === 'vehicles' && (
-            <button type="button" aria-pressed={byCost} onClick={() => set({ orden: byCost ? '' : 'costo' })} className={PILL}>
-              {t('cost.sort')}
-            </button>
-          )}
           {flags.map((f) => {
             const count = optionsOf(rows, FLAG).find((o) => o.value === f.id)?.count ?? 0
             const on = chosen[FLAG] === f.id
@@ -169,6 +165,7 @@ export function Fleet({ tab, fleetId, driverId }: { tab: Tab; fleetId: string; d
               {t('filters.clear')}
             </LinkButton>
           )}
+          {tab === 'vehicles' && <CostOrder first="plate" value={order} onChange={(orden) => set({ orden })} className="max-md:w-full md:ml-auto md:w-[190px]" />}
         </div>
       </div>
       {shown.length === 0 ? (

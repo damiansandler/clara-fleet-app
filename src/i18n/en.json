@@ -95,7 +95,8 @@
     "pending": "{{n}} to resolve",
     "open": "Open the menu",
     "fold": "Collapse the menu",
-    "unfold": "Open the menu"
+    "unfold": "Open the menu",
+    "one": { "purchases": "Fill-up", "vehicles": "Vehicle", "drivers": "Driver", "cards": "Card", "stations": "Station" }
   },
   "units": {
     "liters": "{{n}} liters",
@@ -976,8 +977,8 @@
     "saved": "File downloaded: {{file}}.",
     "notSaved": "The download didn't work. Try again and accept the download.",
     "preview": "Preview",
-    "previewText": "The {{n}} newest of {{total}}, with the {{columns}} columns of the file.",
-    "previewAll": "All of them, with the {{columns}} columns of the file.",
+    "previewText": "The first {{n}} of {{total}}, with the {{columns}} columns of the file. It's downloaded in this order.",
+    "previewAll": "All of them, with the {{columns}} columns of the file. It's downloaded in this order.",
     "rowText": "Each row is a whole fill-up. The ones waiting for their charge and the payments without a request are here too.",
     "moreColumns": "See more columns",
     "firstColumns": "Back to the first ones",
@@ -1194,7 +1195,6 @@
     "shop": "Workshop",
     "toll": "Tolls",
     "total": "Total cost",
-    "parts": "{{fuel}} in fuel, {{shop}} in workshop and {{toll}} in tolls.",
     "about": "What was charged for fill-ups, workshop and tolls. It leaves out insurance, taxes, wages and the price of the vehicle, because they aren't in the files.",
     "fuelNote_one": "{{n}} charged fill-up",
     "fuelNote_other": "{{n}} charged fill-ups",
@@ -1220,11 +1220,10 @@
     "waiting_other": "{{n}} fill-ups are waiting for their charge and don't count yet.",
     "tank": "It took {{liters}} from the company's own tank. That isn't added, because the files don't say what that fuel cost.",
     "tankShort": "{{liters}} from the own tank",
-    "noVehicle": "No vehicle yet",
-    "noVehicleText_one": "{{amount}} from {{n}} fill-up. It's added to the vehicle once you answer it.",
-    "noVehicleText_other": "{{amount}} from {{n}} fill-ups. They're added to each vehicle once you answer them.",
-    "answer": "See the ones to answer",
-    "sort": "Highest cost first",
+    "noVehicleText_one": "It's in the total cost. It's added to a vehicle once you assign one.",
+    "noVehicleText_other": "They're in the total cost. They're added to each vehicle once you assign one.",
+    "answer": "Assign a vehicle",
+    "sort": "Sort by",
     "asked": "Fuel they asked for",
     "askedNote": "What was charged for the fill-ups they asked for",
     "ofVehicle": "Expenses of their vehicle",
@@ -1236,8 +1235,8 @@
     "rows_one": "{{n}} vehicle",
     "rows_other": "{{n}} vehicles",
     "file": "costs",
-    "preview": "The {{n}} most expensive of {{total}}, with the {{columns}} columns of the file.",
-    "previewAll": "All of them, with the {{columns}} columns of the file.",
+    "preview": "The first {{n}} of {{total}}, with the {{columns}} columns of the file. It's downloaded in this order.",
+    "previewAll": "All of them, with the {{columns}} columns of the file. It's downloaded in this order.",
     "rowText": "The last row gathers the fill-ups with no vehicle yet, so the total is the same as in the app.",
     "columns": {
       "plate": "Plate",
@@ -1250,7 +1249,15 @@
       "toll": "Tolls (R$)",
       "total": "Total (R$)",
       "tank": "Own tank (liters)"
-    }
+    },
+    "share": "{{share}} of the total",
+    "totalNote": "Fill-ups, workshop and tolls",
+    "noVehicle_one": "{{n}} fill-up with no vehicle, {{amount}}",
+    "noVehicle_other": "{{n}} fill-ups with no vehicle, {{amount}}",
+    "noVehicleRow": "No vehicle yet",
+    "order": { "high": "Highest cost", "low": "Lowest cost", "date": "Date", "plate": "Order of the list" },
+    "noVehicleAny_one": "{{n}} expense with no vehicle, {{amount}}",
+    "noVehicleAny_other": "{{n}} expenses with no vehicle, {{amount}}"
   },
   "evidence": {
     "title": "Location, odometer and price",
@@ -1305,9 +1312,9 @@
     "nowUnmeasured": "What it had, with what came in and went out. Nobody has measured it yet.",
     "capacity": "{{share}} of {{n}} liters",
     "level": "Level of the tank: {{share}}",
-    "why": "It can be fuel dispensed without a record, a bad measurement or a loss. The data doesn't say which. You can write down what is missing or measure again.",
-    "addMove": "Add a movement",
-    "addReading": "Add a measurement",
+    "why": "It can be fuel dispensed without a record, a bad measurement or a loss. The data doesn't say which. You can record what is missing or measure again.",
+    "addMove": "Record fuel in or out",
+    "addReading": "Record measured liters",
     "in": "Fuel came in",
     "inText": "A delivery from the supplier",
     "out": "Fuel went out",
@@ -1341,7 +1348,8 @@
     "remove": "Remove",
     "removeOf": "Remove: {{what}}, {{n}} liters",
     "seeAll": "See all {{n}} movements",
-    "saved": "Added. The count of the tank has already changed."
+    "saved": "Added. The count of the tank has already changed.",
+    "whyTitle": "Why it doesn't match"
   },
   "talk": {
     "title": "A faster way",
@@ -1395,5 +1403,6 @@
     "sentText": "You made it on {{date}}, without signal.",
     "joined": "You made it on {{date}}, without signal, and you had already paid. We joined it to that payment.",
     "joinedDemo": "Simulated: the demo made the payment without signal and the papers that arrived later."
-  }
+  },
+  "track": { "title": "Odometer and location", "about": "The odometer comes from the requests, and the location from the vehicle's last signal. Each fill-up has the full comparison at the time of payment.", "odometer": "Last odometer", "odometerNote": "On {{date}}, in {{id}}", "noOdometer": "No request brought the odometer", "driven": "Driven in the period", "drivenNote": "From {{n}} km, at the start of the data", "drivenFirst": "From {{n}} km, at the first fill-up", "noDriven": "It takes more than one odometer to work it out", "back": "The last odometer is lower than the first one", "place": "Last location", "placeNote": "{{km}} km from {{site}}. Signal on {{date}}", "placeAlone": "Signal on {{date}}", "near": "Near {{city}}", "noPlace": "The vehicle sent no signal", "unknown": "No data", "none": "No fill-up has alerts for location, odometer or price.", "alerts_one": "{{n}} fill-up with alerts", "alerts_other": "{{n}} fill-ups with alerts", "far": "Far from the station", "goesBack": "Odometer lower than the last one", "over": "Paid above negotiated", "away": "{{km}} km from {{city}}" }
 }

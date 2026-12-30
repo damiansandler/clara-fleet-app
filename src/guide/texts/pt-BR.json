@@ -353,7 +353,7 @@
       ],
       "more": [
         { "table": { "head": ["O quê", "Como conta"], "rows": [
-          ["Um abastecimento sem veículo", "À parte, em [[cost.noVehicle]]. Soma quando você responde"],
+          ["Um abastecimento sem veículo", "À parte, em [[cost.noVehicleRow]]. Soma quando você responde"],
           ["Um abastecimento com o veículo em dúvida", "Conta nesse veículo, com um aviso, até você responder"],
           ["Um abastecimento sem cobrança", "Ainda não soma"],
           ["Combustível do tanque próprio", "Você vê os litros. Não soma, porque os arquivos não dizem quanto custou"]

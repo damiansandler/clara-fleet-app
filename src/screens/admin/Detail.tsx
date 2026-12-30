@@ -21,6 +21,7 @@ import { type PathStep, pathOf } from '@/closing/path'
 import { evidenceOf, evidenceOfRequest } from '@/rules/evidence'
 import { admitsException, canPay, stageOf } from '@/rules/exception'
 import type { NewRequest } from '@/rules/new-request'
+import { Kind } from './Kind'
 import { Layout } from './Layout'
 import { LimitDialog } from './LimitDialog'
 import { RequestBadges, StateBadge } from '@/components/state-badge'
@@ -67,6 +68,7 @@ const toStation = (id: string, name: string | undefined) =>
 const Heading = ({ id, about, badge }: { id: string; about: ReactNode[]; badge: ReactNode }) => (
   <div className="-mt-5 flex flex-wrap items-start justify-between gap-3">
     <div>
+      <Kind of="purchases" />
       <h1 tabIndex={-1}>{requestName(id)}</h1>
       <ul className="flex flex-wrap items-center gap-x-2 text-subtle-foreground">
         {about.filter(Boolean).map((x, i) => (

@@ -14,6 +14,7 @@ import { inForceOn } from '@/rules/assignments'
 import { isCardBlockedAt } from '@/rules/decide'
 import { BlockDialog, ChangedBy } from './ChangeDialog'
 import { Fact, Metric } from './Fact'
+import { Kind } from './Kind'
 import { Layout } from './Layout'
 import { LimitDialog } from './LimitDialog'
 import { listPath } from './list-path'
@@ -48,7 +49,8 @@ export function CardPage({ id }: { id: string }) {
       {back}
       <div className="-mt-5 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 tabIndex={-1}>{t('driver.card', { id })}{card.last4 && <span className="font-normal"> •••• {card.last4}</span>}</h1>
+          <Kind of="cards" />
+          <h1 tabIndex={-1}>{id}{card.last4 && <span className="font-normal"> •••• {card.last4}</span>}</h1>
           <p className="text-subtle-foreground">{fleet?.name ?? card.fleetId}</p>
           <ChangedBy change={work.fleet.cards[id]} />
         </div>

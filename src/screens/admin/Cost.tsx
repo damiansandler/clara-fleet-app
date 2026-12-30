@@ -1,10 +1,10 @@
-import { Eye } from 'lucide-react'
+import { Construction, Eye, Fuel, type LucideIcon, TriangleAlert, Wallet, Wrench } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
-import { Badge, Card, InfoTip, LinkButton, linkStyle } from '@/components/ui'
+import { Badge, Button, Card, InfoTip, LinkButton, linkStyle } from '@/components/ui'
 import { cn } from '@/lib/cn'
-import { dateRange, dayHour, money, number, requestName } from '@/lib/format'
+import { dateRange, dayHour, money, number, percent, requestName } from '@/lib/format'
 import { go, href } from '@/lib/router'
 import { chosen, type CostKind, costOf, type Expense, expenses, ownTankLiters } from '@/metrics/costs'
 import { inPeriod } from '@/metrics/spending'
@@ -23,30 +23,70 @@ export function CostSummary({ fleetId }: { fleetId: string }) {
   const none = list.filter((x) => !x.vehicleId)
   const open = none.some((x) => model.byId.get(x.id)?.state === 'review')
   if (!list.length) return <p className="text-subtle-foreground">{t('cost.none')}</p>
+  const amount = money(costOf(none).total)
+  const what = none.every((x) => x.kind === 'fuel') ? 'cost.noVehicle' : 'cost.noVehicleAny'
   return (
-    <div className="grid gap-2 rounded-xl border bg-card px-4 py-3 tabular-nums">
-      <p>
-        <b className="text-base font-semibold">{t('cost.total')}: {money(cost.total)}</b>
-        <InfoTip what={t('cost.total')}>{t('cost.about')}</InfoTip>{' '}
-        <span className="text-muted-foreground max-md:block">{t('cost.parts', { fuel: money(cost.fuel), shop: money(cost.shop), toll: money(cost.toll) })}</span>
-      </p>
+    <div className="grid gap-3">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <CostCard
+          icon={Wallet}
+          name={t('cost.total')}
+          about={t('cost.about')}
+          amount={cost.total}
+          note={t('cost.totalNote')}
+        />
+        {KINDS.map((k) => (
+          <CostCard key={k} icon={KIND_ICON[k]} name={t(`cost.${k}`)} amount={cost[k]} note={t('cost.share', { share: percent(cost.total ? cost[k] / cost.total : 0) })} />
+        ))}
+      </div>
       {none.length > 0 && (
-        <p>
-          <b className="font-semibold">{t('cost.noVehicle')}:</b>{' '}
-          {t('cost.noVehicleText', { count: none.length, n: number(none.length), amount: money(costOf(none).total) })}{' '}
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-xl border border-warning/30 bg-warning-bg px-4 py-3.5 tabular-nums">
+          <div className="flex min-w-0 flex-[1_1_300px] items-start gap-3">
+            <TriangleAlert className="mt-0.5 size-5 shrink-0 text-warning" strokeWidth={1.75} aria-hidden />
+            <div>
+              <h2 className="text-[15px] font-semibold text-warning">{t(what, { count: none.length, n: number(none.length), amount })}</h2>
+              <p>{t('cost.noVehicleText', { count: none.length })}</p>
+            </div>
+          </div>
           {open && (
-            <LinkButton
-              className="py-0"
+            <Button
+              size="small"
+              className="max-md:w-full"
               onClick={() => {
                 setView({ state: 'review', reason: 'no-request', fleetId })
                 go('admin/cargas')
               }}
             >
               {t('cost.answer')}
-            </LinkButton>
+            </Button>
           )}
-        </p>
+        </div>
       )}
+    </div>
+  )
+}
+
+/** Each kind of expense keeps its icon in the cards, on the page of the vehicle and in the list. */
+const KIND_ICON: Record<CostKind, LucideIcon> = { fuel: Fuel, shop: Wrench, toll: Construction }
+
+const IconTile = ({ icon: Icon, small }: { icon: LucideIcon; small?: boolean }) => (
+  <span className={cn('grid shrink-0 place-items-center rounded-lg bg-info-bg text-info', small ? 'size-8' : 'size-9')}>
+    <Icon className={small ? 'size-4' : 'size-5'} strokeWidth={1.75} aria-hidden />
+  </span>
+)
+
+function CostCard(props: { icon: LucideIcon; name: string; about?: string; amount: number; note: string }) {
+  return (
+    <div className="grid min-w-0 content-start gap-2 rounded-xl border bg-card p-4 tabular-nums">
+      <div className="flex items-center gap-2.5">
+        <IconTile icon={props.icon} />
+        <span className="flex min-w-0 items-center text-[13px] font-medium text-muted-foreground">
+          {props.name}
+          {props.about && <InfoTip what={props.name}>{props.about}</InfoTip>}
+        </span>
+      </div>
+      <b className="text-xl font-bold md:text-2xl">{money(props.amount)}</b>
+      <span className="text-[13px] text-subtle-foreground">{props.note}</span>
     </div>
   )
 }
@@ -80,7 +120,7 @@ export function VehicleCost({ id }: { id: string }) {
         <>
           <div className="grid rounded-xl border max-md:divide-y md:grid-cols-3 md:divide-x">
             {KINDS.map((k) => (
-              <Metric key={k} name={t(`cost.${k}`)} main={money(cost[k])} note={t(`cost.${k}Note`, { count: count(k), n: number(count(k)) })} />
+              <Metric key={k} name={<span className="flex items-center gap-2.5"><IconTile icon={KIND_ICON[k]} small />{t(`cost.${k}`)}</span>} main={money(cost[k])} note={t(`cost.${k}Note`, { count: count(k), n: number(count(k)) })} />
             ))}
           </div>
           <Expenses list={list} from={`desde=vehiculo&de=${encodeURIComponent(id)}`} />
@@ -113,7 +153,8 @@ function Expenses({ list, from }: { list: Expense[]; from: string }) {
       <h3 className="text-[15px] font-semibold">{t('cost.list')}</h3>
       <ul className="tabular-nums">
         {(all ? newest : newest.slice(0, FIRST)).map((x) => (
-          <li key={x.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-0.5 border-t py-2 first:border-t-0">
+          <li key={x.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 border-t py-2 first:border-t-0">
+            <span className="row-span-2"><IconTile icon={KIND_ICON[x.kind]} small /></span>
             {x.kind === 'fuel' ? (
               <span className="flex flex-wrap items-center gap-2">
                 <a href={href(`admin/cargas/${encodeURIComponent(x.id)}?${from}`)} className={cn(linkStyle, 'py-0')}>

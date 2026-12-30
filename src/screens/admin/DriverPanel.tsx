@@ -11,6 +11,7 @@ import { inForceOn } from '@/rules/assignments'
 import { isCardBlockedAt } from '@/rules/decide'
 import { cardSpending, litersOf } from '@/metrics/cards'
 import { costOf, driverCost } from '@/metrics/costs'
+import { Kind } from './Kind'
 import { Movements } from './Movements'
 import { NewRequests } from './NewRequests'
 
@@ -44,6 +45,7 @@ export function DriverPanel({ id, onClose }: { id: string; onClose: () => void }
           className="fixed inset-y-0 right-0 z-40 grid w-[min(460px,100vw)] content-start gap-6 overflow-y-auto bg-popover p-6 shadow-overlay"
         >
           <div className="pr-10">
+            <Kind of="drivers" />
             <Dialog.Title>{own[0]?.driverName ?? id}</Dialog.Title>
             <p className="text-subtle-foreground">{data.fleets.find((f) => f.id === fleetId)?.name}</p>
           </div>

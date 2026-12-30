@@ -353,7 +353,7 @@
       ],
       "more": [
         { "table": { "head": ["What", "How it counts"], "rows": [
-          ["A fill-up without a vehicle", "Apart, in [[cost.noVehicle]]. It's added when you answer it"],
+          ["A fill-up without a vehicle", "Apart, in [[cost.noVehicleRow]]. It's added when you answer it"],
           ["A fill-up whose vehicle is in doubt", "It counts for that vehicle, with a notice, until you answer it"],
           ["A fill-up without a charge", "It isn't added yet"],
           ["Fuel from the company's own tank", "You see the liters. It isn't added, because the files don't say what it cost"]
