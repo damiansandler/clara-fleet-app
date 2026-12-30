@@ -8,7 +8,7 @@ import { Alert, Badge, Button, Card, InfoTip, LinkButton, linkStyle } from '@/co
 import { netCharge, round2 } from '@/data/operations'
 import { cn } from '@/lib/cn'
 import { capital, dateRange, longDate, money, number, word } from '@/lib/format'
-import { href } from '@/lib/router'
+import { href, withReturn } from '@/lib/router'
 import { litersOf } from '@/metrics/cards'
 import { blockedBy, comparePrices, fuelsOf, overcharged, upcoming } from '@/rules/stations'
 import { Metric } from './Fact'
@@ -136,7 +136,7 @@ export function Station({ id }: { id: string }) {
       <div className="grid items-start gap-4 xl:grid-cols-2">
         <Card className="grid gap-3 shadow-card">
           <h2>{t('nav.purchases')}</h2>
-          <Movements purchases={purchases} from={`desde=estacion&de=${encodeURIComponent(id)}`} />
+          <Movements purchases={purchases} />
         </Card>
         <Card className="grid gap-3 shadow-card">
           <h2>{t('station.blockedTitle')}</h2>
@@ -147,7 +147,7 @@ export function Station({ id }: { id: string }) {
               {blocked.map((f) => (
                 <li key={f.id} className="flex flex-wrap items-center justify-between gap-x-4 border-t py-2 first:border-t-0">
                   <span>{f.name}</span>
-                  <a href={href(`admin/reglas?${new URLSearchParams({ flota: f.id, regla: 'blocked-site' })}`)} className={linkStyle}>{t('detail.seeRule')}</a>
+                  <a href={href(withReturn(`admin/reglas?${new URLSearchParams({ flota: f.id, regla: 'blocked-site' })}`))} className={linkStyle}>{t('detail.seeRule')}</a>
                 </li>
               ))}
             </ul>

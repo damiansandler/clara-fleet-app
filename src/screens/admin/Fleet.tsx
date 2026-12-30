@@ -8,7 +8,8 @@ import type { Assignment } from '@/data/types'
 import { cn } from '@/lib/cn'
 import { capital, day, dayHour, longDate, money, number, word } from '@/lib/format'
 import { applyFilters, type Filterable, optionsOf } from '@/lib/filters'
-import { go, href, replace, returnPath, useRoute } from '@/lib/router'
+import { goBack } from '@/lib/places'
+import { go, href, replace, returnPath, useRoute, withReturn } from '@/lib/router'
 import { yardVehicles } from '@/metrics/spending'
 import { inForceOn } from '@/rules/assignments'
 import { isCardBlockedAt, isRetiredOn } from '@/rules/decide'
@@ -98,7 +99,7 @@ export function Fleet({ tab, fleetId, driverId }: { tab: Tab; fleetId: string; d
       {tab === 'stations' && (
         <p className="-mt-3 text-subtle-foreground">
           {t('fleet.stationsText')}{' '}
-          <a href={href(`admin/reglas?${new URLSearchParams({ flota: fleet, regla: 'blocked-site' })}`)} className={linkStyle}>
+          <a href={href(withReturn(`admin/reglas?${new URLSearchParams({ flota: fleet, regla: 'blocked-site' })}`))} className={linkStyle}>
             {t('nav.rules')}
           </a>
         </p>
@@ -223,7 +224,10 @@ export function Fleet({ tab, fleetId, driverId }: { tab: Tab; fleetId: string; d
         </Frame>
       )}
       {tab === 'drivers' && data.assignments.some((a) => a.driverId === driverId) && (
-        <DriverPanel id={driverId} onClose={() => go(from ?? address({}))} />
+        <DriverPanel id={driverId} onClose={() => {
+            if (from) goBack()
+            go(from ?? address({}))
+          }} />
       )}
     </Layout>
   )

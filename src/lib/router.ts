@@ -36,5 +36,5 @@ export const withReturn = (path: string) =>
 /** Where to come back to, if the link said it. Only screens of the app. */
 export const returnPath = (query: URLSearchParams) => {
   const path = query.get('volver')
-  return path?.startsWith('admin/') ? path : null
+  return path && /^admin(\/|\?|$)/.test(path) ? path : null
 }

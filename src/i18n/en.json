@@ -17,7 +17,8 @@
     "or": "or",
     "crashTitle": "Something failed in the app",
     "crashText": "Your data is still saved in this browser. Go back to the start screen to continue.",
-    "back": "Back"
+    "backTo": "Back to {{place}}",
+    "backDashboard": "Back to the Dashboard"
   },
   "demo": {
     "date": "Demo date: {{date}}",
@@ -580,7 +581,6 @@
     "next_one": "See the one left to review",
     "next_other": "See the next of {{count}} to review",
     "changeLimit": "Change the limit",
-    "backDashboard": "Back to the Dashboard",
     "backVehicle": "Back to the vehicle",
     "backDriver": "Back to the driver",
     "newRequest": "New request",
@@ -589,7 +589,9 @@
     "card": "Card",
     "cardOther": "Not assigned",
     "withShop": "Includes a shop purchase",
-    "cardText": { "other": "{{driver}} paid with card {{card}}, which belongs to {{owners}}.", "none": "Card {{card}} wasn't assigned to this vehicle, driver and shift." }
+    "cardText": { "other": "{{driver}} paid with card {{card}}, which belongs to {{owners}}.", "none": "Card {{card}} wasn't assigned to this vehicle, driver and shift." },
+    "nextDocuments_one": "See the one left to ask a receipt for",
+    "nextDocuments_other": "See the next of {{count}} left to ask a receipt for"
   },
   "rules": {
     "intro": "Each fleet has its own. The app uses them to decide what to do with each request. They belong to the company, except those marked \"Added by the app\".",

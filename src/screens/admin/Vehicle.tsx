@@ -91,7 +91,7 @@ export function Vehicle({ id, tab }: { id: string; tab: string }) {
           <div className="grid items-start gap-4 xl:grid-cols-2">
             <Card className="grid gap-3 shadow-card">
               <h2>{t('nav.purchases')}</h2>
-              <Movements purchases={purchases} from={`desde=vehiculo&de=${encodeURIComponent(id)}`} />
+              <Movements purchases={purchases} />
             </Card>
               <Card className="grid gap-3 shadow-card">
                 <h2>{t('vehicle.people')}</h2>

@@ -4,6 +4,7 @@ import {
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
+import { nextOne } from '@/closing/pending'
 import { BackLink } from '@/components/BackLink'
 import { findingText, findingTitle } from '@/components/finding-text'
 import { ReasonPicker, reasonText, useReason } from '@/components/ReasonPicker'
@@ -14,7 +15,7 @@ import type { Purchase } from '@/data/model'
 import { netCharge } from '@/data/operations'
 import { cn } from '@/lib/cn'
 import { day, dayHour, list, money, number, requestName, word } from '@/lib/format'
-import { href, useRoute, withReturn } from '@/lib/router'
+import { href, returnPath, useRoute, withReturn } from '@/lib/router'
 import type { Finding } from '@/rules/decide'
 import { fuelItems } from '@/rules/prices'
 import { type PathStep, pathOf } from '@/closing/path'
@@ -35,20 +36,11 @@ import { Resolve } from './Resolve'
 export function Detail({ id }: { id: string }) {
   const { t } = useTranslation()
   const { model, work } = useApp()
-  const { query } = useRoute()
-  const of = encodeURIComponent(query.get('de') ?? '')
-  const [back, name] = {
-    dashboard: ['admin', 'detail.backDashboard'],
-    vehiculo: [`admin/vehiculos/${of}`, 'detail.backVehicle'],
-    conductor: [`admin/conductores?conductor=${of}`, 'detail.backDriver'],
-    tarjeta: [`admin/tarjetas/${of}`, 'detail.backCard'],
-    estacion: [`admin/estaciones/${of}`, 'detail.backStation'],
-  }[query.get('desde') ?? ''] ?? ['admin/cargas', 'detail.back']
   const request = work.requests.find((r) => r.id === id)
   const purchase = model.byId.get(id)
   return (
     <Layout section="purchases">
-      <BackLink path={back} name={t(name)} />
+      <BackLink path="admin/cargas" name={t('detail.back')} />
       {purchase ? <HistoryDetail purchase={purchase} request={request} /> : request ? <NewDetail request={request} /> : <p>{t('detail.missing')}</p>}
     </Layout>
   )
@@ -116,12 +108,12 @@ function Step(props: {
   )
 }
 
-function RuleLink({ code, fleetId, from }: { code: string; fleetId: string; from: string }) {
+function RuleLink({ code, fleetId }: { code: string; fleetId: string }) {
   const { t } = useTranslation()
-  const query = new URLSearchParams({ flota: fleetId, regla: code, carga: from })
+  const query = new URLSearchParams({ flota: fleetId, regla: code })
   return (
     <a
-      href={href(`admin/reglas?${query}`)}
+      href={href(withReturn(`admin/reglas?${query}`))}
       className={cn(linkStyle, 'justify-self-start')}
       aria-label={t('detail.seeRuleOf', { rule: t(`rules.name.${code}`) })}
     >
@@ -130,7 +122,7 @@ function RuleLink({ code, fleetId, from }: { code: string; fleetId: string; from
   )
 }
 
-function Findings(props: { findings: Finding[]; tone: Tone; fleetId: string; from: string; lead?: string }) {
+function Findings(props: { findings: Finding[]; tone: Tone; fleetId: string; lead?: string }) {
   const { t } = useTranslation()
   return (
     <Alert tone={props.tone}>
@@ -141,7 +133,7 @@ function Findings(props: { findings: Finding[]; tone: Tone; fleetId: string; fro
             {f.action === 'reject' && props.lead ? `${props.lead} ` : ''}
             {findingText(t, f)}
           </p>
-          <RuleLink code={f.code} fleetId={props.fleetId} from={props.from} />
+          <RuleLink code={f.code} fleetId={props.fleetId} />
         </div>
       ))}
     </Alert>
@@ -202,7 +194,7 @@ function HistoryDetail({ purchase, request: made }: { purchase: Purchase; reques
       text={dayHour(op.authorization.at)}
     >
       {facts.length > 0 && (
-        <Findings findings={facts} tone="warning" fleetId={op.fleetId} from={op.id} lead={declined ? '' : lead} />
+        <Findings findings={facts} tone="warning" fleetId={op.fleetId} lead={declined ? '' : lead} />
       )}
     </Step>
   )
@@ -239,7 +231,7 @@ function HistoryDetail({ purchase, request: made }: { purchase: Purchase; reques
                 amount: money(overcharge.amount),
               })}
             </p>
-            <RuleLink code="price" fleetId={op.fleetId} from={op.id} />
+            <RuleLink code="price" fleetId={op.fleetId} />
           </Alert>
         )}
       </Step>
@@ -284,7 +276,7 @@ function HistoryDetail({ purchase, request: made }: { purchase: Purchase; reques
         ]}
         badge={<StateBadge state={purchase.state} />}
       />
-      <NextToReview purchase={purchase} />
+      <NextOne purchase={purchase} />
       <InFile purchase={purchase} />
       <div className={columns}>
         <div className="grid gap-4 max-xl:contents">
@@ -379,17 +371,18 @@ function InFile({ purchase: { op, exported, state } }: { purchase: Purchase }) {
   )
 }
 
-/** After answering, the way to the next one, without going back to the list. */
-function NextToReview({ purchase }: { purchase: Purchase }) {
+/** After answering, the way to the next one of the same list, without going back to it. */
+function NextOne({ purchase }: { purchase: Purchase }) {
   const { t } = useTranslation()
-  const { model } = useApp()
-  const from = useRoute().query.get('desde') === 'dashboard' ? '?desde=dashboard' : ''
-  const pending = model.purchases.filter((p) => p.state === 'review')
-  if (!purchase.settled.answers.length || purchase.state === 'review' || !pending.length) return null
-  const next = pending.find((p) => p.op.at > purchase.op.at) ?? pending[0]
+  const { model, work } = useApp()
+  const from = returnPath(useRoute().query)
+  const next = nextOne(model, purchase, work.receiptAsks)
+  if (!next) return null
+  // Both the next one and the last one come back to where the first was opened.
+  const path = `admin/cargas/${encodeURIComponent(next.purchase.op.id)}${from ? `?${new URLSearchParams({ volver: from })}` : ''}`
   return (
-    <a href={href(`admin/cargas/${encodeURIComponent(next.op.id)}${from}`)} className={cn(linkStyle, '-mt-3 justify-self-start')}>
-      {t('detail.next', { count: pending.length })}
+    <a href={href(path)} className={cn(linkStyle, '-mt-3 justify-self-start')}>
+      {t(next.list === 'review' ? 'detail.next' : 'detail.nextDocuments', { count: next.left })}
     </a>
   )
 }
@@ -598,7 +591,7 @@ function RequestAlerts({ request }: { request: NewRequest }) {
         <h2>{t('detail.alerts')}</h2>
         {request.decision.outcome !== 'rejected' && <p className="text-subtle-foreground">{t('detail.alertsText')}</p>}
       </div>
-      <Findings findings={alerts} tone="warning" fleetId={model.look.cards.get(request.cardId)?.fleetId ?? ''} from={request.id} />
+      <Findings findings={alerts} tone="warning" fleetId={model.look.cards.get(request.cardId)?.fleetId ?? ''} />
     </Card>
   )
 }
@@ -671,7 +664,7 @@ function NewDetail({ request }: { request: NewRequest }) {
           {rejected && (
             <Card className="grid gap-3 shadow-card">
               <h2>{t('detail.rejectReason')}</h2>
-              <Findings findings={reasons} tone="destructive" fleetId={fleetId} from={request.id} />
+              <Findings findings={reasons} tone="destructive" fleetId={fleetId} />
               {!admitsException(request.decision) && <p className="text-subtle-foreground">{t('exception.never')}</p>}
               {overLimit && card && (
                 <div>

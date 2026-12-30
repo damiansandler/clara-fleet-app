@@ -17,7 +17,8 @@
     "or": "o",
     "crashTitle": "Algo falló en la app",
     "crashText": "Tus datos siguen guardados en este navegador. Vuelve a la pantalla de ingreso para seguir.",
-    "back": "Volver"
+    "backTo": "Volver a {{place}}",
+    "backDashboard": "Volver al Dashboard"
   },
   "demo": {
     "date": "Fecha de la demo: {{date}}",
@@ -580,7 +581,6 @@
     "next_one": "Ver la que queda para revisar",
     "next_other": "Ver la siguiente de {{count}} para revisar",
     "changeLimit": "Cambiar el límite",
-    "backDashboard": "Volver al Dashboard",
     "backVehicle": "Volver al vehículo",
     "backDriver": "Volver al conductor",
     "newRequest": "Pedido nuevo",
@@ -589,7 +589,9 @@
     "card": "Tarjeta",
     "cardOther": "Sin asignación",
     "withShop": "Incluye compra de tienda",
-    "cardText": { "other": "{{driver}} pagó con la tarjeta {{card}}, que es de {{owners}}.", "none": "La tarjeta {{card}} no estaba asignada a este vehículo, conductor y turno." }
+    "cardText": { "other": "{{driver}} pagó con la tarjeta {{card}}, que es de {{owners}}.", "none": "La tarjeta {{card}} no estaba asignada a este vehículo, conductor y turno." },
+    "nextDocuments_one": "Ver la que queda sin pedir el recibo",
+    "nextDocuments_other": "Ver la siguiente de {{count}} sin pedir el recibo"
   },
   "rules": {
     "intro": "Cada flota tiene las suyas. Con ellas la app decide qué hacer con cada pedido. Son de la empresa, salvo las que dicen \"La suma la app\".",

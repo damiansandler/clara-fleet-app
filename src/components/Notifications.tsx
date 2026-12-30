@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
 import { cn } from '@/lib/cn'
 import { dayHour, money, number, requestName } from '@/lib/format'
-import { href, useRoute } from '@/lib/router'
+import { href, useRoute, withReturn } from '@/lib/router'
 import type { Stage } from '@/rules/exception'
 import { type Notice, noticesOf, untold } from '@/rules/notices'
 import { findingTitle } from './finding-text'
@@ -85,7 +85,7 @@ export function Notifications({ className }: { className?: string }) {
                 {notices.map((n) => (
                   <li key={n.request.id} className={cn('border-t first:border-t-0', n.unread && 'bg-accent')}>
                     <a
-                      href={href(`admin/cargas/${encodeURIComponent(n.request.id)}`)}
+                      href={href(withReturn(`admin/cargas/${encodeURIComponent(n.request.id)}`))}
                       onClick={() => setOpen(false)}
                       className="flex gap-3 px-4 py-3 hover:bg-muted"
                     >
@@ -166,7 +166,7 @@ function PopUp({ notices, onClose, onOpen }: { notices: Notice[]; onClose: () =>
         >
           {notices.length === 1 ? (
             <a
-              href={href(`admin/cargas/${encodeURIComponent(notices[0].request.id)}`)}
+              href={href(withReturn(`admin/cargas/${encodeURIComponent(notices[0].request.id)}`))}
               className="flex min-w-0 flex-1 gap-3 rounded-md p-2.5 hover:bg-accent"
             >
               <NoticeText notice={notices[0]} />
