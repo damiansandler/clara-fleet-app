@@ -35,7 +35,8 @@ export function Reports() {
         : t({ match: 'reports.match', solved: 'reports.solved', none: 'reports.noPapers' }[p]),
   }
 
-  const fleets = model.data.fleets.filter((f) => model.purchases.some((p) => p.op.fleetId === f.id))
+  const active = new Set([...model.purchases.map((p) => p.op.fleetId), ...work.requests.map((r) => model.look.cards.get(r.cardId)?.fleetId)])
+  const fleets = model.data.fleets.filter((f) => active.has(f.id))
   const charged = round2(list.reduce((s, x) => s + (x.charged ?? 0), 0))
   const rejected = list.filter((x) => !x.paid).length
   const file = `${t('reports.file')}_${period.from}_${period.to}.csv`

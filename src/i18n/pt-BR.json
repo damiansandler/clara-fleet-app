@@ -156,6 +156,9 @@
     "memory": "Este navegador não permite salvar: se você fechar ou recarregar a página, volta o exemplo."
   },
   "driver": {
+    "nextCase": "Testar outro caso",
+    "seeAsAdmin": "Ver como Admin",
+    "replaces": "Ao enviar, substitui o pedido {{id}} deste caso.",
     "title": "Pedir um abastecimento",
     "intro": "Peça antes de pagar e dizemos se você pode.",
     "vehicle": "Veículo e cartão",
@@ -285,6 +288,10 @@
   },
   "price": { "title": "Foi cobrado mais que o preço negociado", "text": "Foram pagos {{paid}} por litro e o preço negociado era {{agreed}}. São {{amount}} a mais." },
   "period": {
+    "onlyRequests": "Ainda não há abastecimentos pagos",
+    "onlyRequestsText": "Os pedidos novos somam aqui quando chega a cobrança, que vem nos arquivos.",
+    "noPurchases": "Ainda não há abastecimentos",
+    "noPurchasesText": "Estes dados não trazem nenhum. Entre como Motorista e peça um.",
     "from": "De",
     "to": "Até",
     "all": "Voltar a todas as datas",
@@ -296,6 +303,8 @@
     "allFleets": "Todas as frotas"
   },
   "dashboard": {
+    "newAll": "Ver os {{n}}",
+    "newText": "São os que o Motorista pediu nesta demo. Ainda não têm cobrança, então não somam ao gasto.",
     "intro": "O que você precisa resolver e como está o gasto.",
     "todo": "O que preciso resolver",
     "todoInfo": "São abastecimentos que ainda não podem ser contabilizados, e pedidos ou tanques que precisam de você. O valor não é uma perda. Aparecem sempre, mesmo que você mude as datas do Resumo.",

@@ -23,6 +23,8 @@ export function TestCases(props: {
   cases: DemoCase[]
   people: People
   current?: CaseCode
+  /** It is about to be sent again: what counts is the answer it would get now */
+  retrying?: boolean
   driverId?: string
   onCase: (code: CaseCode) => void
   onAgain: (code: CaseCode) => void
@@ -44,7 +46,8 @@ export function TestCases(props: {
   const changed = (c: DemoCase, r: NewRequest | undefined) => {
     const same = !r || (['siteId', 'liters', 'odometer', 'cardId', 'vehicleId'] as const).every((k) => r[k] === c.form[k])
     if (!same) return t('driver.edited')
-    const now = (r ?? runCase(model, c, work.requests, work.limits).request).decision.outcome === 'rejected'
+    const others = work.requests.filter((other) => other.test !== c.code)
+    const now = (r ?? runCase(model, c, others, work.limits).request).decision.outcome === 'rejected'
     const original = groupOf(c.code) !== 'approved'
     return now === original ? null : t(original ? 'driver.wasRejected' : 'driver.wasApproved')
   }
@@ -86,7 +89,7 @@ export function TestCases(props: {
               <ul className="overflow-clip rounded-xl border bg-card">
                 {some.map((c) => {
                   const request = requestOf(c.code)
-                  const note = changed(c, request)
+                  const note = changed(c, props.retrying && c.code === current ? undefined : request)
                   const on = c.code === current
                   return (
                     <li key={c.code} className={cn('border-t border-l-3 border-l-transparent first:border-t-0', on && 'border-l-primary bg-accent')}>

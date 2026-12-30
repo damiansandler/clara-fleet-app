@@ -7,7 +7,8 @@ import { ReasonPicker, reasonText, useReason } from '@/components/ReasonPicker'
 import { StateBadge } from '@/components/state-badge'
 import { StationPicker } from '@/components/StationPicker'
 import { TestCases } from '@/components/TestCases'
-import { Alert, Button, Field, Plate, Select, Simulated } from '@/components/ui'
+import { TopBar } from '@/components/TopBar'
+import { Alert, Button, Field, linkStyle, Plate, Select, Simulated } from '@/components/ui'
 import { cn } from '@/lib/cn'
 import { day, hour, list, money, number, parseNumber, requestName } from '@/lib/format'
 import { go, href } from '@/lib/router'
@@ -35,6 +36,8 @@ const place = {
   },
 }
 
+const casePath = (code: string) => `caso/${code}`
+
 type Start = Omit<RequestForm, 'amount'> & { amount?: number }
 
 /**
@@ -43,12 +46,12 @@ type Start = Omit<RequestForm, 'amount'> & { amount?: number }
  */
 export function Driver({ parts }: { parts: string[] }) {
   const { t } = useTranslation()
-  const { model, original, work, send, sendCase, forgetCase, forgetRequests } = useApp()
+  const { model, original, work, send, sendCase, forgetRequests } = useApp()
   // The examples are looked for with the rules of the files, so they don't vanish when the Admin changes one.
   const cases = useMemo(() => findDemoCases(original), [original])
   const people = useMemo(() => drivers(model), [model])
-  /** A request being corrected, in the place where it was made */
-  const [fixing, setFixing] = useState<{ where: string; form: RequestForm; n: number } | null>(null)
+  /** A request being corrected or tried again. The one before stays until the new one is sent. */
+  const [fixing, setFixing] = useState<{ where: string; form: Start; n: number } | null>(null)
 
   const exists = ([first, second, third]: string[]) => {
     const id = first === 'caso' ? third : second
@@ -74,22 +77,28 @@ export function Driver({ parts }: { parts: string[] }) {
     setFixing(null)
     go(`conductor/${to}`)
   }
-  const again = () => {
-    if (test && !shown) forgetCase(test.code)
-    open(test ? casePath(test.code) : driver ? encodeURIComponent(driver.id) : start.join('/'))
+  const refill = (where: string[], form: Start) => {
+    setFixing((f) => ({ where: where.join('/'), form, n: (f?.n ?? 0) + 1 }))
+    go(`conductor/${where.map(encodeURIComponent).join('/')}`)
   }
+  const retry = (code: string) => refill(['caso', code], { ...cases.find((c) => c.code === code)!.form, amount: undefined })
+  const again = () =>
+    test && !shown ? retry(test.code) : open(test ? casePath(test.code) : driver ? encodeURIComponent(driver.id) : start.join('/'))
+  /** The next case nobody tried, after this one and then from the top */
+  const at = cases.findIndex((c) => c.code === test?.code)
+  const next = [...cases.slice(at + 1), ...cases.slice(0, Math.max(at, 0))].find(
+    (c) => !work.requests.some((r) => r.test === c.code && !r.setup),
+  )
 
   const aside = (
     <TestCases
       cases={cases}
       people={people}
       current={test?.code}
+      retrying={Boolean(fix && inCase)}
       driverId={test ? undefined : here[0]}
       onCase={(code) => open(casePath(code))}
-      onAgain={(code) => {
-        forgetCase(code)
-        open(casePath(code))
-      }}
+      onAgain={retry}
       onDriver={(id) => open(encodeURIComponent(id))}
       onRestart={() => {
         forgetRequests()
@@ -127,18 +136,20 @@ export function Driver({ parts }: { parts: string[] }) {
           note={note}
           again={t(test && !shown ? 'driver.tryAgain' : 'driver.again')}
           onAgain={again}
-          onFix={(form) => {
-            const where = test ? casePath(test.code) : encodeURIComponent(driver.id)
-            setFixing((f) => ({ where: test ? `caso/${test.code}` : driver.id, form, n: (f?.n ?? 0) + 1 }))
-            go(`conductor/${where}`)
-          }}
+          onNext={test && !shown && next ? () => open(casePath(next.code)) : undefined}
+          onFix={(form) => refill(test ? ['caso', test.code] : [driver.id], form)}
         />
       ) : (
         <Form
           key={`${path}-${fix?.n ?? 0}`}
           driver={driver}
           start={fix?.form ?? (test && { ...test.form, amount: undefined })}
-          note={note}
+          note={
+            <>
+              {fix && inCase && <p className="text-subtle-foreground">{t('driver.replaces', { id: requestName(inCase.id) })}</p>}
+              {note}
+            </>
+          }
           onSend={(form) => {
             if (test) {
               sendCase(test, form)
@@ -151,22 +162,23 @@ export function Driver({ parts }: { parts: string[] }) {
   )
 }
 
-const casePath = (code: string) => `caso/${code}`
-
 /** On a computer it looks like a phone. On a phone it takes the whole screen, with the cases above. */
 const Phone = ({ name, aside, children }: { name: string; aside: ReactNode; children: ReactNode }) => {
   const { t } = useTranslation()
   return (
-    <main className="mx-auto grid justify-center pb-12 max-md:grid-cols-[minmax(0,1fr)] md:grid-cols-[390px_minmax(0,380px)] md:gap-12 md:px-6 md:pt-8 md:pb-18">
-      <div className="flex min-h-[calc(100dvh-144px)] w-full min-w-0 flex-col overflow-clip border-border-strong bg-card md:min-h-[720px] md:self-start md:rounded-[32px] md:border md:shadow-card">
-        <header className="flex items-baseline gap-2 bg-muted px-4 py-2.5 md:grid md:gap-0 md:bg-sidebar md:px-5 md:py-4 md:text-white">
-          <p className="text-xs text-subtle-foreground md:text-white/75">{t('entry.driver')}</p>
-          <b className="block truncate font-semibold">{name}</b>
-        </header>
-        {children}
-      </div>
-      {aside}
-    </main>
+    <>
+      <TopBar role="driver" name={name} />
+      <main className="mx-auto grid justify-center pb-12 max-md:grid-cols-[minmax(0,1fr)] md:grid-cols-[390px_minmax(0,380px)] md:gap-12 md:px-6 md:pt-8 md:pb-18">
+        <div className="flex min-h-[calc(100dvh-144px)] w-full min-w-0 flex-col overflow-clip border-border-strong bg-card md:min-h-[720px] md:self-start md:rounded-[32px] md:border md:shadow-card">
+          <header className="flex items-baseline gap-2 bg-muted px-4 py-2.5 md:grid md:gap-0 md:bg-sidebar md:px-5 md:py-4 md:text-white">
+            <p className="text-xs text-subtle-foreground md:text-white/75">{t('entry.driver')}</p>
+            <b className="block truncate font-semibold">{name}</b>
+          </header>
+          {children}
+        </div>
+        {aside}
+      </main>
+    </>
   )
 }
 
@@ -384,10 +396,12 @@ const HEAD = {
   denied: { icon: Ban, tone: 'bg-destructive-bg text-destructive' },
 }
 
-function Result({ request, note, again, onFix, onAgain }: {
+function Result({ request, note, again, onNext, onFix, onAgain }: {
   request: NewRequest
   note: ReactNode
   again: string
+  /** To another case, leaving this one as it is */
+  onNext?: () => void
   onFix: (form: RequestForm) => void
   onAgain: () => void
 }) {
@@ -413,6 +427,8 @@ function Result({ request, note, again, onFix, onAgain }: {
     </>
   )
   const { icon: Icon, tone } = HEAD[stage]
+  const another = onNext && <Button size="phone" onClick={onNext}>{t('driver.nextCase')}</Button>
+  const second = onNext ? 'secondary' : 'primary'
   const send = () => {
     const why = reason.read()
     if (why) ask(request.id, why)
@@ -470,13 +486,19 @@ function Result({ request, note, again, onFix, onAgain }: {
           {row(t('driver.liters'), number(liters))}
           {row(t('purchases.amount'), money(amount))}
         </dl>
+        <a className={linkStyle} href={href(`admin/cargas/${encodeURIComponent(request.id)}`)}>
+          {t('driver.seeAsAdmin')}
+        </a>
         {note}
         {canPay(request) && <Simulated>{t('driver.simulated')}</Simulated>}
         {stage === 'asked' && <Simulated>{t('driver.askedDemo')}</Simulated>}
       </div>
       <PhoneFooter>
         {stage !== 'rejected' ? (
-          <Button size="phone" onClick={onAgain}>{again}</Button>
+          <>
+            {another}
+            <Button size="phone" variant={second} onClick={onAgain}>{again}</Button>
+          </>
         ) : asking ? (
           <>
             <Button size="phone" onClick={send}>{t('driver.askSend')}</Button>
@@ -488,7 +510,10 @@ function Result({ request, note, again, onFix, onAgain }: {
             <Button size="phone" variant="secondary" onClick={fix}>{t('driver.fix')}</Button>
           </>
         ) : (
-          <Button size="phone" onClick={fix}>{t('driver.fix')}</Button>
+          <>
+            {another}
+            <Button size="phone" variant={second} onClick={fix}>{t('driver.fix')}</Button>
+          </>
         )}
       </PhoneFooter>
     </>

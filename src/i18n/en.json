@@ -156,6 +156,9 @@
     "memory": "This browser doesn't allow saving: if you close or reload the page, the example comes back."
   },
   "driver": {
+    "nextCase": "Try another case",
+    "seeAsAdmin": "See it as Admin",
+    "replaces": "When you send it, it replaces request {{id}} of this case.",
     "title": "Request a fill-up",
     "intro": "Request it before paying and we'll tell you if you can.",
     "vehicle": "Vehicle and card",
@@ -285,6 +288,10 @@
   },
   "price": { "title": "Charged more than the negotiated price", "text": "{{paid}} per liter was paid and the negotiated price was {{agreed}}. That's {{amount}} too much." },
   "period": {
+    "onlyRequests": "There are no paid fill-ups yet",
+    "onlyRequestsText": "New requests add up here once their charge arrives, and charges come in the files.",
+    "noPurchases": "There are no fill-ups yet",
+    "noPurchasesText": "This data has none. Enter as Driver and request one.",
     "from": "From",
     "to": "To",
     "all": "Back to all dates",
@@ -296,6 +303,8 @@
     "allFleets": "All fleets"
   },
   "dashboard": {
+    "newAll": "See all {{n}}",
+    "newText": "The ones the Driver made in this demo. They have no charge yet, so they don't count as spending.",
     "intro": "What you need to resolve and how spending is going.",
     "todo": "What I need to resolve",
     "todoInfo": "These are fill-ups that can't be booked yet, and requests or tanks that need you. The amount isn't a loss. They're always shown, even if you change the dates of the Summary.",

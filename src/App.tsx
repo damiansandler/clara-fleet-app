@@ -2,7 +2,6 @@ import { Component, type ReactNode, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AppProvider } from './app-state'
 import { DemoControls, DemoStrip, type Role } from './components/DemoStrip'
-import { TopBar } from './components/TopBar'
 import { Button } from './components/ui'
 import { go, useRoute } from './lib/router'
 import { CardPage } from './screens/admin/CardPage'
@@ -90,10 +89,7 @@ function Screens() {
       return <Dashboard />
     }
     return (
-      <>
-        <TopBar role={role} />
-        <Driver parts={parts.slice(1)} />
-      </>
+      <Driver parts={parts.slice(1)} />
     )
   }
   return (

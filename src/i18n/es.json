@@ -156,6 +156,9 @@
     "memory": "Este navegador no deja guardar: si cierras o recargas la página, vuelve el ejemplo."
   },
   "driver": {
+    "nextCase": "Probar otro caso",
+    "seeAsAdmin": "Verlo como Admin",
+    "replaces": "Al enviarlo, reemplaza el pedido {{id}} de este caso.",
     "title": "Pedir una carga",
     "intro": "Pídela antes de pagar y te decimos si puedes.",
     "vehicle": "Vehículo y tarjeta",
@@ -285,6 +288,10 @@
   },
   "price": { "title": "Se cobró más que el precio negociado", "text": "Se pagaron {{paid}} por litro y el precio negociado era {{agreed}}. Son {{amount}} de más." },
   "period": {
+    "onlyRequests": "Todavía no hay cargas pagadas",
+    "onlyRequestsText": "Los pedidos nuevos suman aquí cuando llega el cobro, que viene en los archivos.",
+    "noPurchases": "Todavía no hay cargas",
+    "noPurchasesText": "Estos datos no traen ninguna. Entra como Conductor y pide una.",
     "from": "Desde",
     "to": "Hasta",
     "all": "Volver a todas las fechas",
@@ -296,6 +303,8 @@
     "allFleets": "Todas las flotas"
   },
   "dashboard": {
+    "newAll": "Ver los {{n}}",
+    "newText": "Son los que pidió el Conductor en esta demo. Todavía no tienen cobro, así que no suman al gasto.",
     "intro": "Qué tienes que resolver y cómo viene el gasto.",
     "todo": "Qué tengo que resolver",
     "todoInfo": "Son cargas que todavía no se pueden contabilizar, y pedidos o tanques que te necesitan. El importe no es una pérdida. Se ven siempre, aunque cambies las fechas del Resumen.",

@@ -20,8 +20,8 @@ const action =
   'flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-md px-2.5 hover:bg-accent data-[state=open]:bg-accent max-lg:w-11 max-lg:px-0 max-lg:hover:bg-white/12 max-lg:data-[state=open]:bg-white/12'
 const icon = { className: 'size-[18px] shrink-0', strokeWidth: 1.5, 'aria-hidden': true }
 
-/** `beside`: on a computer the logo is already in the menu on the left. */
-export function TopBar({ role, beside }: { role: Role; beside?: boolean }) {
+/** `name`: who is using it, if it's someone in particular. `beside`: on a computer the logo is already in the menu on the left. */
+export function TopBar({ role, name, beside }: { role: Role; name?: string; beside?: boolean }) {
   const { t } = useTranslation()
   return (
     <header
@@ -38,7 +38,7 @@ export function TopBar({ role, beside }: { role: Role; beside?: boolean }) {
       <div className="ml-auto flex shrink-0 items-center lg:gap-1">
         <LanguageMenu className={cn(action, 'lg:font-medium lg:text-link')} />
         <Help />
-        <UserName role={role} />
+        <UserName name={name || t(role === 'admin' ? 'bar.admin' : 'entry.driver')} />
       </div>
     </header>
   )
@@ -116,9 +116,8 @@ function Help() {
 }
 
 /** Who is using the app. It is changed from the strip of the demo, above. */
-function UserName({ role }: { role: Role }) {
+function UserName({ name }: { name: string }) {
   const { t } = useTranslation()
-  const name = t(role === 'admin' ? 'bar.admin' : 'entry.driver')
   return (
     <p className="flex min-w-0 items-center gap-1.5 px-2.5 max-lg:px-1.5 max-lg:text-[13px]">
       <CircleUserRound {...icon} className={cn(icon.className, 'max-lg:hidden')} />

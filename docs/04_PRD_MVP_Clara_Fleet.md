@@ -377,7 +377,7 @@ Un pedido nuevo llega hasta el paso 3. Como no tiene cobro, no llega a los asien
 ### Franja de demo, barra y menú
 
 - **Franja de demo:** tiene lo que solo existe porque es una demo. El botón **Rol** cambia entre Admin y Conductor, y **Volver al ingreso** lleva a la portada. Al volver a Conductor se sigue en el mismo caso, con la respuesta a la vista.
-- **Barra de arriba:** empresa, idioma, ayuda y rol en uso. La empresa son las palabras con las que empiezan todas las razones sociales, si son dos o más. Si no, dice cuántas empresas hay.
+- **Barra de arriba:** empresa, idioma, ayuda y quién usa la app: "Admin", o el nombre del conductor que está en el celular. La empresa son las palabras con las que empiezan todas las razones sociales, si son dos o más. Si no, dice cuántas empresas hay.
 - **Menú lateral:** se puede plegar, y la app recuerda cómo quedó. En el celular se abre con un botón. Cargas lleva el número de pedidos y cargas que hay que resolver.
 
 | Grupo | Qué tiene |
@@ -426,7 +426,8 @@ Se presenta como una pantalla más de la app de Clara que ya usa, no como una ap
 | Se rechaza, sin excepción | Un vehículo retirado | Gisele Queiroz, V123 |
 
 - **De dónde salen:** la app los busca en los datos cargados, con sus reglas originales. Con otros datos encuentra otros ejemplos, y no muestra los que no existen.
-- **Qué queda anotado:** cada caso muestra su respuesta, también la del Admin. Tocarlo vuelve a ese pedido, y **Probar otra vez** lo reemplaza.
+- **Qué queda anotado:** cada caso muestra su respuesta, también la del Admin. Tocarlo vuelve a ese pedido. **Probar otro caso** lleva al próximo sin probar. **Probar otra vez** completa el mismo pedido, y el anterior se reemplaza recién al enviar el nuevo.
+- **Verlo como Admin** abre el pedido en la vista del Admin, aprobado o rechazado.
 - **La tercera carga del día:** la app hace antes las otras dos, más temprano ese mismo día, y lo dice. El Admin las ve en Cargas.
 - **Si el Admin cambió una regla** y la respuesta ya no es la misma, el caso lo aclara.
 - **Probar con otro conductor** busca a cualquiera de los que tienen tarjeta y vehículo, para hacer un pedido desde cero. **Empezar de nuevo** borra solo los pedidos hechos en la demo.
@@ -452,6 +453,7 @@ Se presenta como una pantalla más de la app de Clara que ya usa, no como una ap
 
 | Tarjeta | Qué muestra | Con los datos de ejemplo | ¿Cambia con el período? |
 |---|---|---|---|
+| **Pedidos nuevos** | Los que pidió el Conductor en la demo, también los rechazados: quién, estación, importe y estado. Hasta cinco, con un link a todos. Todavía no tienen cobro, así que no suman al gasto. | Aparece cuando hay alguno | No |
 | **Qué tengo que resolver** | Pedidos que esperan autorización. Van primeros, porque hay alguien en la estación. | Solo hay si se piden en la demo | No |
 | | Para revisar | 25 cargas, R$ 25.974,54 | No |
 | | Esperando documentos | 4 cargas, R$ 4.629,37. Otras 3 esperan el cobro. | No |
@@ -504,9 +506,9 @@ Se presenta como una pantalla más de la app de Clara que ya usa, no como una ap
 
 ### Período
 
-- Se elige con desde y hasta. Se puede elegir cualquier fecha, y debajo se ve de qué día a qué día hay datos. **Ver todo** vuelve al período completo.
+- Se elige con desde y hasta. Se puede elegir cualquier fecha, y debajo se ve de qué día a qué día hay datos. Si no son las de todos los datos, aparece **Volver a todas las fechas**.
 - Al subir otros datos, el período pasa a ser el de esos archivos.
-- **Si no hay nada en esas fechas,** la pantalla lo dice, muestra hasta dónde llegan los datos y ofrece "Ver todos los datos". No deja descargar un archivo vacío.
+- **Si no hay nada en esas fechas,** la pantalla lo dice, muestra hasta dónde llegan los datos y ofrece "Ver todos los datos". Si los archivos no traen ninguna carga, invita a pedir una como Conductor. No deja descargar un archivo vacío.
 - Usa la fecha de la carga, no la del cobro.
 - **Lo que hay para resolver se ve siempre,** aunque sea de otra fecha. También los pedidos nuevos, los tanques y las reglas.
 - En Contabilidad, el archivo lleva las cargas listas del período, y la app avisa cuántas quedaron afuera.
