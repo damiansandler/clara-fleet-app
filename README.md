@@ -84,7 +84,7 @@ All of them, with the options we turned down: [Appendix A of the PRD](https://cl
 | **Upload data** | Any folder with the same files. It says if something is missing | Real |
 | **Sign in** | Choose the manager or a driver | Simulated, without a password |
 
-**Not in this version:** cost per vehicle and driver, the fuel tanks section, an accountant role, Excel files, voice and message requests, and offline use. The [proposed plan](https://clara-fleet.up.railway.app/case/prd/#6-plan-por-versiones) is in section 6 of the PRD.
+**Not in this version:** cost per vehicle and driver, the fuel tanks section, an accountant role, Excel files, voice and message requests, and offline use. The [proposed plan](https://clara-fleet.up.railway.app/case/prd/#3-plan-por-versiones) is in section 3 of the PRD.
 
 ## Where everything is
 
