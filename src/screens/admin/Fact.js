@@ -1,3 +1,0 @@
-import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
-export const Fact = ({ name, children }) => (_jsxs("div", { className: "flex flex-wrap justify-between gap-x-6 gap-y-0.5 border-t py-2.5 first:border-t-0", children: [_jsx("dt", { className: "text-muted-foreground", children: name }), _jsx("dd", { className: "text-right font-medium tabular-nums", children: children })] }));
-export const Metric = ({ name, main, note }) => (_jsxs("div", { className: "grid content-start gap-1 px-5 py-3 tabular-nums", children: [_jsx("span", { className: "text-[13px] font-medium text-muted-foreground", children: name }), _jsx("span", { className: "text-2xl font-bold", children: main }), _jsx("span", { className: "text-[13px] text-subtle-foreground", children: note })] }));
