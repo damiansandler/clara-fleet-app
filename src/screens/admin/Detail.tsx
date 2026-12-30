@@ -25,6 +25,7 @@ import { LimitDialog } from './LimitDialog'
 import { RequestBadges, StateBadge } from '@/components/state-badge'
 import { driverName } from './Purchases'
 import { AskReceipt } from './AskReceipt'
+import { GiveBack } from './GiveBack'
 import { Resolve } from './Resolve'
 
 export function Detail({ id }: { id: string }) {
@@ -279,6 +280,7 @@ function HistoryDetail({ purchase, request: made }: { purchase: Purchase; reques
         badge={<StateBadge state={purchase.state} />}
       />
       <NextToReview purchase={purchase} />
+      <InFile purchase={purchase} />
       <div className={columns}>
         <Card className="shadow-card">
           <h2 className="mb-4">{t('detail.path')}</h2>
@@ -289,7 +291,9 @@ function HistoryDetail({ purchase, request: made }: { purchase: Purchase; reques
             <div className="mt-4 grid justify-items-start gap-2 border-t pt-4">
               {made.noLocation && <p className="text-[13px] text-subtle-foreground">{t('detail.noLocation')}</p>}
               <Simulated>{t('payment.done')}</Simulated>
-              <LinkButton onClick={() => simulatePayment(op.id, false)}>{t('payment.undo')}</LinkButton>
+              {purchase.state !== 'exported' && (
+                <LinkButton onClick={() => simulatePayment(op.id, false)}>{t('payment.undo')}</LinkButton>
+              )}
             </div>
           )}
         </Card>
@@ -355,6 +359,19 @@ const CARD: Question[] = ['card']
 function Solved() {
   const { t } = useTranslation()
   return <Badge tone="success" icon={Check}>{t('detail.resolved')}</Badge>
+}
+
+/** It's in a file of journal entries, or it was and came back to the list. */
+function InFile({ purchase: { op, exported, state } }: { purchase: Purchase }) {
+  const { t } = useTranslation()
+  if (!exported) return null
+  const now = state === 'exported'
+  return (
+    <Alert tone="info" title={t(now ? 'exports.inFile' : 'exports.before', { date: day(exported.at) })}>
+      <p>{t(now ? 'exports.inFileText' : 'exports.beforeText', { file: exported.file })}</p>
+      {now && <div className="mt-2"><GiveBack n={exported.n} id={op.id} /></div>}
+    </Alert>
+  )
 }
 
 /** After answering, the way to the next one, without going back to the list. */

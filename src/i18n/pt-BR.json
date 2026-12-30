@@ -64,7 +64,7 @@
       "Se a recusa admite uma exceção, toque em “Pedir autorização”.",
       "Em “Perfil”, na faixa de cima, mude para Admin. O pedido aparece primeiro no Dashboard: abra e responda.",
       "Volte para Motorista. Você continua no mesmo caso, com a resposta.",
-      "Em Abastecimentos, abra um para revisar e responda à pergunta. Ele fica pronto e entra nos lançamentos, em Contabilidade."
+      "Em Abastecimentos, abra um para revisar e responda à pergunta. Ele fica pronto e entra nos lançamentos contábeis, em Contabilidade."
     ],
     "states": "O que significa cada status",
     "before": "Pedidos novos, antes de pagar",
@@ -77,6 +77,7 @@
     "review": "Foi pago, mas há algo a decidir nos documentos, no veículo ou no cartão.",
     "waiting": "Falta a cobrança, o comprovante ou a nota fiscal.",
     "ready": "Os documentos batem e o veículo está confirmado.",
+    "exported": "Já saiu em um arquivo de lançamentos. O app não sabe se esse arquivo foi carregado no seu sistema contábil.",
     "void": "Foi cancelado e não há nada para pagar."
   },
   "nav": {
@@ -402,12 +403,13 @@
     "check": "Revisar",
     "checkOf": "Revisar {{id}}",
     "readyTitle": "Prontos para contabilizar",
-    "readyGo": "Ir baixar os lançamentos"
+    "readyGo": "Ir exportar os lançamentos"
   },
   "state": {
     "review": "Para revisar",
     "waiting": "Esperando",
     "ready": "Pronto para contabilizar",
+    "exported": "Exportado",
     "void": "Cancelado",
     "approved": "Aprovado",
     "rejected": "Recusado",
@@ -420,6 +422,7 @@
     "all": "Todos",
     "review": "Para revisar",
     "ready": "Prontos",
+    "exported": "Exportados",
     "filters": "Filtrar por status",
     "always": "O que está para revisar ou esperando aparece sempre, mesmo que seja de outras datas.",
     "why": "Por que é preciso revisar",
@@ -440,7 +443,9 @@
       "charge": "Você não precisa fazer nada.",
       "chargeText": "A compra foi autorizada e a cobrança do cartão chega sozinha.",
       "ready": "Estão completos.",
-      "readyText": "São baixados todos juntos, como lançamentos."
+      "readyText": "São exportados todos juntos, como lançamentos contábeis.",
+      "exported": "Já saíram em um arquivo de lançamentos.",
+      "exportedText": "Se esse arquivo não foi carregado, você pode devolvê-los à lista."
     }
   },
   "reason": {
@@ -816,9 +821,12 @@
     "accountsNote": "As contas são de exemplo: os dados não trazem um plano de contas.",
     "sum": "Soma",
     "debt": "Dívida com a linha de crédito",
-    "download": "Baixar os lançamentos",
+    "download": "Exportar lançamentos contábeis",
+    "what_one": "É um só abastecimento pronto, em um arquivo para o seu sistema contábil. No México, os lançamentos se chamam pólizas.",
+    "what_other": "São os {{n}} abastecimentos prontos, em um arquivo para o seu sistema contábil. No México, os lançamentos se chamam pólizas.",
     "see": "Ver o arquivo",
-    "saved": "Arquivo baixado: {{file}}",
+    "saved_one": "Arquivo baixado: {{file}}. O abastecimento passou para “Exportados”.",
+    "saved_other": "Arquivo baixado: {{file}}. Os {{n}} abastecimentos passaram para “Exportados”.",
     "notSaved": "Não foi possível baixar. Abra \"Ver o arquivo\" e copie.",
     "simulated": "Simulado: o arquivo é real, mas o app não está conectado a um sistema contábil.",
     "file": "lancamentos",
@@ -904,10 +912,38 @@
     "cardSpent": "Gasto do período",
     "unknown": "Sem dado"
   },
+  "exports": {
+    "title": "Histórico de exportações",
+    "text": "Os arquivos que você já baixou. O app não sabe se foram carregados no seu sistema contábil: se um não foi, devolva os abastecimentos à lista.",
+    "file": "Arquivo",
+    "count": "Abastecimentos",
+    "actions": "O que fazer",
+    "number": "exportação {{n}}",
+    "by": "{{date}}, por {{who}}",
+    "fillUps_one": "abastecimento",
+    "fillUps_other": "abastecimentos",
+    "download": "Baixar de novo",
+    "giveBack": "Devolver à lista",
+    "askTitle": "Devolver à lista?",
+    "askText_one": "O abastecimento volta para “Prontos”, com a nota “Já exportado antes”. Faça isso só se o arquivo não foi carregado no seu sistema contábil: se foi, ele seria contabilizado duas vezes.",
+    "askText_other": "Os {{n}} abastecimentos voltam para “Prontos”, com a nota “Já exportado antes”. Faça isso só se o arquivo não foi carregado no seu sistema contábil: se foi, eles seriam contabilizados duas vezes.",
+    "cancel": "Cancelar",
+    "all": "Devolvidos à lista",
+    "some_one": "{{n}} devolvido à lista",
+    "some_other": "{{n}} devolvidos à lista",
+    "before": "Já exportado antes",
+    "beforeText": "Estava em {{file}} e voltou para a lista. Antes de exportar de novo, confira se não está no seu sistema contábil.",
+    "again_one": "{{n}} destes abastecimentos já foi exportado antes. Confira se não está no seu sistema contábil.",
+    "again_other": "{{n}} destes abastecimentos já foram exportados antes. Confira se não estão no seu sistema contábil.",
+    "inFile": "Exportado em {{date}}",
+    "inFileText": "Está em {{file}}. Para mudar algo, primeiro devolva à lista.",
+    "locked": "Para mudar esta resposta, primeiro devolva {{id}} à lista.",
+    "see": "Ver as exportações"
+  },
   "reports": {
     "intro": "Todas as compras, uma por linha, para comparar ou levar a outro sistema.",
     "title": "Exportar transações",
-    "text": "Entram todos os abastecimentos do período: prontos, com problemas e recusados. Os lançamentos são baixados em Contabilidade.",
+    "text": "Entram todos os abastecimentos do período: prontos, com problemas e recusados. Os lançamentos contábeis são exportados em Contabilidade.",
     "count_one": "{{n}} transação",
     "count_other": "{{n}} transações",
     "charged": "{{amount}} cobrados",

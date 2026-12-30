@@ -1,0 +1,57 @@
+import { expect, test } from 'vitest';
+import { entries } from '../src/closing/entries';
+import { transactions } from '../src/closing/transactions';
+import { buildModel, withWork } from '../src/data/model';
+import { emptyWork, withoutMarks } from '../src/data/storage';
+import { spending } from '../src/metrics/spending';
+import { findDemoCases, runCase } from '../src/rules/demo-cases';
+import { answerException, askException } from '../src/rules/exception';
+import { unpaid, withPayment } from '../src/rules/payment';
+import { usualStation } from '../src/rules/new-request';
+import { filesIn, read, SAMPLE_DIR } from './helpers';
+const model = buildModel(read(filesIn(SAMPLE_DIR)).dataset);
+const none = { values: {}, sites: {} };
+const cases = findDemoCases(model);
+const send = (code) => runCase(model, cases.find((c) => c.code === code), [], {}).request;
+const on = (...requests) => withWork(model, [], none, undefined, requests);
+const why = { code: 'called' };
+test('a paid request is one more purchase, with the same number and ready for accounting', () => {
+    const request = send('approved');
+    const paid = withPayment(model, request);
+    const now = on(paid);
+    expect(now.purchases).toHaveLength(model.purchases.length + 1);
+    expect(now.byId.get(request.id)).toMatchObject({ state: 'ready', amount: request.amount, stage: 'approved', labels: { papers: 'match', vehicle: 'confirmed' } });
+    expect(unpaid([paid])).toEqual([]);
+    const lines = entries(now, model.period).filter((l) => l.purchaseId === request.id);
+    expect(lines.map((l) => [l.account, l.amount])).toEqual([['fuel', request.amount], ['credit', -request.amount]]);
+    const total = (m) => spending(m.data, m.purchases.map((p) => p.op), new Map(), model.period).total;
+    expect(total(now) - total(model)).toBeCloseTo(request.amount, 2);
+});
+test('in Reports it is the same row before and after paying', () => {
+    const request = send('approved');
+    const row = (r) => transactions(on(r), [r], model.period).filter((x) => x.id === r.id);
+    const [before, ...more] = row(request);
+    const [after, ...rest] = row(withPayment(model, request));
+    expect([more, rest]).toEqual([[], []]);
+    expect(before).toMatchObject({ charged: null, papers: ['no-charge'] });
+    expect(after).toEqual({ ...before, charged: request.amount, papers: 'match', invoice: 'DEMO-1' });
+});
+test('only what the driver could pay gets a payment, and an authorized exception keeps saying so', () => {
+    const rejected = send('blocked-site');
+    expect(withPayment(model, rejected)).toBe(rejected);
+    const granted = answerException(askException(rejected, why, rejected.at), true, why, rejected.at);
+    const paid = withPayment(model, granted);
+    expect(on(paid).byId.get(paid.id)?.stage).toBe('granted');
+    expect(transactions(on(paid), [paid], model.period).find((x) => x.id === paid.id)?.decision).toBe('granted');
+});
+test('paying changes neither the station offered nor the test cases', () => {
+    const requests = cases.map((c) => withPayment(model, runCase(model, c, [], {}).request));
+    const now = on(...requests);
+    expect(findDemoCases(now)).toEqual(cases);
+    const { cardId, fuel } = requests[0];
+    expect(usualStation(now, cardId, fuel)?.id).toBe(usualStation(model, cardId, fuel)?.id);
+});
+test('what was marked about a request goes away with it, because the next one can take its number', () => {
+    const work = { ...emptyWork(), reviewed: ['NUEVO-1', 'OP010001'], receiptAsks: ['NUEVO-1'] };
+    expect(withoutMarks(work, ['NUEVO-1'])).toEqual({ ...emptyWork(), reviewed: ['OP010001'] });
+});

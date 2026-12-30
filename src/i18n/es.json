@@ -64,7 +64,7 @@
       "Si el rechazo admite una excepción, toca “Pedir autorización”.",
       "En “Rol”, en la franja de arriba, pasa a Admin. El pedido aparece primero en el Dashboard: ábrelo y contesta.",
       "Vuelve a Conductor. Sigues en el mismo caso, con la respuesta.",
-      "En Cargas, abre una para revisar y contesta la pregunta. Queda lista y entra en los asientos, en Contabilidad."
+      "En Cargas, abre una para revisar y contesta la pregunta. Queda lista y entra en los asientos contables, en Contabilidad."
     ],
     "states": "Qué significa cada estado",
     "before": "Pedidos nuevos, antes de pagar",
@@ -77,6 +77,7 @@
     "review": "Se pagó, pero hay algo para decidir en los papeles, el vehículo o la tarjeta.",
     "waiting": "Falta el cobro, el recibo o la factura.",
     "ready": "Los papeles coinciden y el vehículo está confirmado.",
+    "exported": "Ya salió en un archivo de asientos. La app no sabe si ese archivo se cargó en tu sistema contable.",
     "void": "Se canceló y no hay nada para pagar."
   },
   "nav": {
@@ -402,12 +403,13 @@
     "check": "Revisar",
     "checkOf": "Revisar {{id}}",
     "readyTitle": "Listas para contabilizar",
-    "readyGo": "Ir a descargar los asientos"
+    "readyGo": "Ir a exportar los asientos"
   },
   "state": {
     "review": "Para revisar",
     "waiting": "Esperando",
     "ready": "Lista para contabilizar",
+    "exported": "Exportada",
     "void": "Anulada",
     "approved": "Aprobada",
     "rejected": "Rechazada",
@@ -420,6 +422,7 @@
     "all": "Todas",
     "review": "Para revisar",
     "ready": "Listas",
+    "exported": "Exportadas",
     "filters": "Filtrar por estado",
     "always": "Lo que está para revisar o esperando se ve siempre, aunque sea de otras fechas.",
     "why": "Por qué hay que revisar",
@@ -440,7 +443,9 @@
       "charge": "No tienes que hacer nada.",
       "chargeText": "La compra se autorizó y el cobro de la tarjeta llega solo.",
       "ready": "Están completas.",
-      "readyText": "Se descargan todas juntas, como asientos."
+      "readyText": "Se exportan todas juntas, como asientos contables.",
+      "exported": "Ya salieron en un archivo de asientos.",
+      "exportedText": "Si ese archivo no se cargó, puedes devolverlas a la lista."
     }
   },
   "reason": {
@@ -816,9 +821,12 @@
     "accountsNote": "Las cuentas son de ejemplo: los datos no traen un plan de cuentas.",
     "sum": "Suma",
     "debt": "Deuda con la línea de crédito",
-    "download": "Descargar los asientos",
+    "download": "Exportar asientos contables",
+    "what_one": "Es una sola carga lista, en un archivo para tu sistema contable. En México, los asientos se llaman pólizas.",
+    "what_other": "Son las {{n}} cargas listas, en un archivo para tu sistema contable. En México, los asientos se llaman pólizas.",
     "see": "Ver el archivo",
-    "saved": "Archivo descargado: {{file}}",
+    "saved_one": "Archivo descargado: {{file}}. La carga pasó a “Exportadas”.",
+    "saved_other": "Archivo descargado: {{file}}. Las {{n}} cargas pasaron a “Exportadas”.",
     "notSaved": "No se pudo descargar. Abre \"Ver el archivo\" y cópialo.",
     "simulated": "Simulado: el archivo es real, pero la app no está conectada a un sistema contable.",
     "file": "asientos",
@@ -904,10 +912,38 @@
     "cardSpent": "Gasto del período",
     "unknown": "Sin dato"
   },
+  "exports": {
+    "title": "Historial de exportaciones",
+    "text": "Los archivos que ya descargaste. La app no sabe si se cargaron en tu sistema contable: si uno no se cargó, devuelve sus cargas a la lista.",
+    "file": "Archivo",
+    "count": "Cargas",
+    "actions": "Qué hacer",
+    "number": "exportación {{n}}",
+    "by": "{{date}}, por {{who}}",
+    "fillUps_one": "carga",
+    "fillUps_other": "cargas",
+    "download": "Descargar otra vez",
+    "giveBack": "Devolver a la lista",
+    "askTitle": "¿Devolver a la lista?",
+    "askText_one": "La carga vuelve a “Listas”, con la nota “Ya exportada antes”. Hazlo solo si el archivo no se cargó en tu sistema contable: si se cargó, quedaría contabilizada dos veces.",
+    "askText_other": "Las {{n}} cargas vuelven a “Listas”, con la nota “Ya exportada antes”. Hazlo solo si el archivo no se cargó en tu sistema contable: si se cargó, quedarían contabilizadas dos veces.",
+    "cancel": "Cancelar",
+    "all": "Devueltas a la lista",
+    "some_one": "{{n}} devuelta a la lista",
+    "some_other": "{{n}} devueltas a la lista",
+    "before": "Ya exportada antes",
+    "beforeText": "Estuvo en {{file}} y volvió a la lista. Antes de exportarla de nuevo, comprueba que no esté en tu sistema contable.",
+    "again_one": "{{n}} de estas cargas ya se exportó antes. Comprueba que no esté en tu sistema contable.",
+    "again_other": "{{n}} de estas cargas ya se exportaron antes. Comprueba que no estén en tu sistema contable.",
+    "inFile": "Exportada el {{date}}",
+    "inFileText": "Está en {{file}}. Para cambiar algo, primero devuélvela a la lista.",
+    "locked": "Para cambiar esta respuesta, primero devuelve {{id}} a la lista.",
+    "see": "Ver las exportaciones"
+  },
   "reports": {
     "intro": "Todas las compras, una por fila, para compararlas o llevarlas a otro sistema.",
     "title": "Exportar transacciones",
-    "text": "Entran todas las cargas del período: listas, con problemas y rechazadas. Los asientos se descargan en Contabilidad.",
+    "text": "Entran todas las cargas del período: listas, con problemas y rechazadas. Los asientos contables se exportan en Contabilidad.",
     "count_one": "{{n}} transacción",
     "count_other": "{{n}} transacciones",
     "charged": "{{amount}} cobrados",

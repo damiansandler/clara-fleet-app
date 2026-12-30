@@ -1,0 +1,32 @@
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { ArrowRight, LayoutGrid, Smartphone, Upload } from 'lucide-react';
+import { useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
+import { useApp } from '@/app-state';
+import logo from '@/assets/clara-logo.png';
+import { LanguageMenu } from '@/components/LanguageMenu';
+import { Actions, Button, Dialog } from '@/components/ui';
+import { hasWork } from '@/data/storage';
+import { cn } from '@/lib/cn';
+import { dateRange, list, number } from '@/lib/format';
+import { go } from '@/lib/router';
+import { drivers } from '@/rules/new-request';
+import { UploadDialog } from './UploadDialog';
+export function Entry() {
+    const { t } = useTranslation();
+    const { model, original, isSample, work, persistent, replaceData } = useApp();
+    const anyDriver = drivers(model).length > 0;
+    const [dialog, setDialog] = useState(null);
+    const { data } = model;
+    const touched = !isSample || hasWork(work);
+    const companies = [...new Set(data.fleets.map((f) => f.legalEntity).filter(Boolean))];
+    const counts = [
+        t('units.fleets', { count: data.fleets.length, n: number(data.fleets.length) }),
+        t('units.vehicles', { count: data.vehicles.length, n: number(data.vehicles.length) }),
+        t('units.purchases', { count: original.purchases.length, n: number(original.purchases.length) }),
+        dateRange(model.period.from, model.period.to),
+    ];
+    return (_jsxs("div", { className: "on-dark flex min-h-dvh flex-col bg-night text-white", children: [_jsxs("main", { className: "mx-auto flex w-full max-w-[1200px] flex-1 flex-col px-4 pt-5 pb-10 md:px-8 md:pt-7", children: [_jsxs("header", { className: "flex flex-wrap items-center gap-x-3 gap-y-4", children: [_jsx("img", { src: logo, alt: t('bar.logo'), width: 121, height: 24, className: "mr-auto shrink-0" }), _jsxs("p", { className: "flex items-center gap-2.5 rounded-full border border-white/18 bg-white/10 px-3.5 py-1.5 text-xs/[1.35] font-medium max-md:order-1 max-md:w-full max-md:rounded-2xl md:text-[13px]/[1.4]", children: [_jsx("span", { "aria-hidden": true, className: "size-2 shrink-0 rounded-full bg-[#5b9bff] ring-3 ring-[#5b9bff]/30" }), t('app.notice')] }), _jsx(LanguageMenu, { className: "flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-md px-2.5 font-medium hover:bg-white/12 data-[state=open]:bg-white/12 max-lg:w-11 max-lg:px-0" })] }), _jsxs("div", { className: "my-auto grid gap-8 pt-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:items-center lg:gap-16 lg:py-10", children: [_jsxs("div", { className: "grid gap-4 md:gap-5", children: [_jsx("h1", { className: "font-title text-[42px]/[1.08] font-semibold tracking-[-0.02em] md:text-[60px]/[1.08]", children: _jsx(Trans, { i18nKey: "entry.title", components: [_jsx("em", { className: "text-[#6ea8ff]" }, "0")] }) }), _jsx("p", { className: "max-w-[30em] text-base text-white/85 md:text-xl/[1.5]", children: t('entry.tagline') }), _jsxs("div", { className: "mt-1 grid justify-items-start gap-1 border-t border-white/20 pt-4 text-white/85 md:mt-3 md:pt-5", children: [_jsx("h2", { className: "text-sm text-white", children: t(isSample ? 'entry.loadedSample' : 'entry.loadedOwn') }), companies.length > 0 && _jsx("p", { children: list(companies.slice(0, 4)) }), _jsx("p", { children: counts.join(' · ') }), !persistent && _jsx("p", { className: "font-medium text-white", children: t('upload.memory') }), touched && (_jsx("button", { type: "button", className: "min-h-11 text-left font-semibold text-white underline underline-offset-3", onClick: () => setDialog('back'), children: t('entry.back') }))] })] }), _jsxs("section", { "aria-label": t('entry.how'), className: "grid gap-3.5", children: [_jsxs("div", { className: "grid auto-rows-fr gap-3.5", children: [_jsx(Role, { icon: LayoutGrid, title: t('entry.enterAdmin'), text: t('entry.adminText'), note: t('entry.adminBest'), onClick: () => go('admin') }), _jsx(Role, { light: true, icon: Smartphone, title: t('entry.enterDriver'), text: t(anyDriver ? 'entry.driverText' : 'entry.noDrivers'), disabled: !anyDriver, onClick: () => go('conductor') })] }), _jsxs("div", { className: "flex flex-wrap items-center gap-x-3 px-1 text-sm text-white/80", children: [_jsxs("button", { type: "button", className: "flex min-h-11 items-center gap-2 font-semibold text-white underline underline-offset-3", onClick: () => setDialog('upload'), children: [_jsx(Upload, { className: "size-4 shrink-0", strokeWidth: 2, "aria-hidden": true }), t('entry.upload')] }), _jsx("p", { className: "min-w-0", children: t('entry.uploadText') })] })] })] })] }), _jsx(UploadDialog, { open: dialog === 'upload', onClose: () => setDialog(null) }), _jsxs(Dialog, { open: dialog === 'back', onClose: () => setDialog(null), title: t('entry.backTitle'), children: [_jsx("p", { children: t('entry.backText') }), _jsxs(Actions, { children: [_jsx(Button, { variant: "secondary", onClick: () => setDialog(null), children: t('app.cancel') }), _jsx(Button, { onClick: () => replaceData(null).then(() => setDialog(null)), children: t('entry.backConfirm') })] })] })] }));
+}
+/** The two ways in have the same size. The background tells them apart. The note says where it's best to use it. */
+const Role = ({ icon: Icon, title, text, note, light, disabled, onClick }) => (_jsxs("button", { type: "button", disabled: disabled, onClick: onClick, className: cn('group flex w-full items-center gap-4 rounded-2xl p-4 text-left text-foreground shadow-overlay transition-colors md:px-6', light ? 'bg-[#dcefff] enabled:hover:bg-info-bg' : 'bg-card enabled:hover:bg-accent'), children: [_jsx("span", { className: cn('grid size-12 shrink-0 place-items-center rounded-xl text-white max-md:size-11', light ? 'bg-sidebar' : 'bg-primary'), children: _jsx(Icon, { className: "size-6", strokeWidth: 1.5, "aria-hidden": true }) }), _jsxs("span", { className: "min-w-0 flex-1", children: [_jsx("b", { className: "block text-lg/[1.35] font-semibold md:text-[22px]/[1.3]", children: title }), _jsx("span", { className: "mt-0.5 block text-muted-foreground md:text-[15px]", children: text }), note && _jsx("span", { className: "block text-[13px] text-subtle-foreground", children: note })] }), !disabled && (_jsx(ArrowRight, { className: "size-6 shrink-0 text-primary transition-transform group-hover:translate-x-0.5", strokeWidth: 2, "aria-hidden": true }))] }));

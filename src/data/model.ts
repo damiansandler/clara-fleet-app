@@ -1,4 +1,5 @@
 import { type Labels, labelOperations, type State } from '../closing/labels'
+import { type Export, type Exported, markExported } from '../closing/exports'
 import { settle, type Resolution, type Settled } from '../closing/resolve'
 import type { Period } from '../metrics/spending'
 import { type RuleChanges, withChanges } from '../rules/changes'
@@ -17,13 +18,16 @@ export interface Purchase {
   labels: Labels
   /** Where it stands with the answers of the Admin */
   settled: Settled
-  state: State
+  /** Exported is ready too, and already in a file of journal entries */
+  state: State | 'exported'
   review: Decision
   overcharge: ReturnType<typeof overcharge>
   /** What it cost, or what was authorized while the charge hasn't arrived */
   amount: number
   /** Only if it was requested in the demo and its payment simulated: what the app or the Admin had answered */
   stage?: Stage
+  /** The last file of journal entries it was in */
+  exported?: Exported
 }
 
 /** Everything the screens need, worked out once per dataset. */
@@ -82,7 +86,7 @@ export function buildModel(data: Dataset): Model {
   }
 }
 
-export type Unsettled = Omit<Purchase, 'settled' | 'state'>
+export type Unsettled = Omit<Purchase, 'settled' | 'state' | 'exported'>
 
 function settled(purchases: Unsettled[], resolutions: Resolution[]): Purchase[] {
   const byId = new Map(purchases.map((p) => [p.op.id, p]))
@@ -94,16 +98,16 @@ function settled(purchases: Unsettled[], resolutions: Resolution[]): Purchase[] 
 
 /**
  * The model with what was done on top: the requests of the demo already paid, the answers to the purchases to review,
- * and changed rules, vehicles, cards and prices.
+ * what was already exported, and changed rules, vehicles, cards and prices.
  * The decisions of the history were already made with the rules of their day, so they stay the same.
  */
 export function withWork(
   model: Model, resolutions: Resolution[], rules: RuleChanges, fleet: FleetChanges = noFleetChanges(),
-  requests: NewRequest[] = [],
+  requests: NewRequest[] = [], exported: Export[] = [],
 ): Model {
   const paid = requests.flatMap((r) => (r.paid ? [{ ...r.paid, stage: stageOf(r) }] : []))
   const all = paid.length ? [...model.purchases, ...paid].sort((a, b) => time(a.op.at) - time(b.op.at)) : model.purchases
-  const purchases = resolutions.length || paid.length ? settled(all, resolutions) : model.purchases
+  const purchases = markExported(resolutions.length || paid.length ? settled(all, resolutions) : model.purchases, exported)
   const byId = purchases === model.purchases ? model.byId : new Map(purchases.map((p) => [p.op.id, p]))
   const policies = withChanges(model.data.policies, rules, dayOf(model.closing))
   const assigned = resolutions.flatMap((r) => {

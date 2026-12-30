@@ -66,8 +66,9 @@ export function entriesOf(model: Model, p: Purchase): EntryLine[] {
   ]
 }
 
+/** What goes in the next file: what is ready and wasn't exported yet. */
 export const entries = (model: Model, period: Period): EntryLine[] =>
-  model.purchases.filter((p) => inPeriod(p.op.at, period)).flatMap((p) => entriesOf(model, p))
+  model.purchases.filter((p) => p.state === 'ready' && inPeriod(p.op.at, period)).flatMap((p) => entriesOf(model, p))
 
 /** The file, with the column and account names given. Amounts use a dot, like the files of the case. */
 export function entriesCsv(lines: EntryLine[], words: { columns: string[]; account: (l: EntryLine) => string; id?: (id: string) => string }): string {

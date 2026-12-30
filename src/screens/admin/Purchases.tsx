@@ -19,7 +19,7 @@ import { NoData } from './NoData'
 import { PeriodPicker } from './PeriodPicker'
 
 const PAGE = 100
-const FILTERS = ['all', 'review', 'documents', 'charge', 'ready'] as const
+const FILTERS = ['all', 'review', 'documents', 'charge', 'ready', 'exported'] as const
 
 /** The filter it belongs to */
 const groupOf = (p: Purchase) => waitsFor(p) ?? p.state
@@ -57,7 +57,7 @@ export function Purchases() {
   useEffect(() => setLimit(PAGE), [state, reason, fleetId, period])
   const news = state === 'all' ? requests : []
   // What is pending shows anyway, so the list may not be empty
-  const noneInside = (state === 'all' || state === 'ready') && ![...shown.map((p) => p.op), ...news].some((x) => inPeriod(x.at, period))
+  const noneInside = (state === 'all' || state === 'ready' || state === 'exported') && ![...shown.map((p) => p.op), ...news].some((x) => inPeriod(x.at, period))
 
   const newTag = <Badge tone="info" icon={Sparkles}>{t('purchases.new')}</Badge>
 
@@ -69,7 +69,7 @@ export function Purchases() {
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <div role="group" aria-label={t('purchases.filters')} className="flex flex-wrap gap-2">
-          {FILTERS.map((f) => (
+          {FILTERS.filter((f) => f !== 'exported' || state === f || count(f) > 0).map((f) => (
             <button
               key={f}
               type="button"
@@ -101,13 +101,14 @@ export function Purchases() {
       {state === 'review' && reasons.size > 0 && (
         <Reasons reasons={reasons} chosen={reason} onChoose={(r) => setView({ reason: r })} />
       )}
-      {(state === 'documents' || state === 'charge' || (state === 'ready' && shown.length > 0)) && (
+      {(state === 'documents' || state === 'charge' || ((state === 'ready' || state === 'exported') && shown.length > 0)) && (
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-xl border bg-card px-4 py-3">
           <p className="flex-[1_1_320px]">
             <b className="font-semibold">{t(`purchases.next.${state}`)}</b>{' '}
             <span className="text-muted-foreground">{t(`purchases.next.${state}Text`)}</span>
           </p>
           {state === 'ready' && <Button onClick={() => go('admin/contabilidad')}>{t('closing.download')}</Button>}
+          {state === 'exported' && <Button variant="secondary" onClick={() => go('admin/contabilidad')}>{t('exports.see')}</Button>}
         </div>
       )}
       {noneInside && <NoData />}
@@ -157,7 +158,8 @@ export function Purchases() {
                   note={[
                     ...(p.stage ? [t('payment.tag')] : []),
                     ...notesOf(p).map((r) => t(`reason.${r}`)),
-                    ...(p.state === 'ready' && p.settled.answers.length ? [t('detail.resolved')] : []),
+                    ...(p.state !== 'exported' && p.exported ? [t('exports.before')] : []),
+                    ...((p.state === 'ready' || p.state === 'exported') && p.settled.answers.length ? [t('detail.resolved')] : []),
                     ...(work.reviewed.includes(op.id) ? [t('detail.reviewed')] : []),
                   ].join('. ')}
                   action={state === 'documents' ? <AskReceipt purchase={p} /> : undefined}
