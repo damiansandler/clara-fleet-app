@@ -1,16 +1,18 @@
 import type { Purchase } from '../data/model'
 import { round2 } from '../data/operations'
 import type { Reason } from '../rules/exception'
-import type { Labels, State } from './labels'
+import type { State } from './labels'
 
 /**
  * What the Admin answers about a purchase the app can't settle by itself.
  * One question per problem, always with a reason. The label of the data is kept.
  */
-export type Question = 'vehicle' | 'repeated-invoice' | 'amount' | 'shop'
+export type Question = 'vehicle' | 'card' | 'repeated-invoice' | 'amount' | 'shop'
 
 export type Answer =
-  | { question: 'vehicle'; vehicleId: string }
+  | { question: 'vehicle'; vehicleId: string; /** It was marked as retired, and it's still in use */ stillInUse?: boolean }
+  /** Whether the driver could pay with that card: this time, from now on, or not */
+  | { question: 'card'; choice: 'once' | 'assign' | 'wrong' }
   /** The invoice is from this purchase, or from another one */
   | { question: 'repeated-invoice'; choice: 'mine' | 'other' }
   | { question: 'amount'; choice: 'claim' | 'accept' }
@@ -51,7 +53,8 @@ export function settle(p: Base & { amount: number }, byId: Map<string, Base>, al
   const { labels } = p
   const answers = all.filter((r) => r.purchaseId === p.op.id)
   const find = <Q extends Question>(q: Q) => answers.find((r): r is Extract<Resolution, { question: Q }> => r.question === q)
-  const vehicle = find('vehicle')
+  // An answer only counts while the data still raises that question.
+  const vehicle = labels.vehicle === 'doubt' ? find('vehicle') : undefined
   const invoice = find('repeated-invoice')
 
   let difference = labels.difference
@@ -67,30 +70,44 @@ export function settle(p: Base & { amount: number }, byId: Map<string, Base>, al
     if (labels.papersReasons.includes('amount')) papers.push('amount')
     if (labels.papersReasons.includes('shop')) papers.push('shop')
   }
-  const asked: Question[] = [...(labels.papers !== 'void' && labels.vehicle === 'doubt' ? (['vehicle'] as const) : []), ...papers]
+  const asked: Question[] =
+    labels.papers === 'void'
+      ? []
+      : [...(labels.vehicle === 'doubt' ? (['vehicle'] as const) : []), ...(labels.card ? (['card'] as const) : []), ...papers]
+  const NOT_PAPERS: Question[] = ['vehicle', 'card']
   const open = asked.filter((q) => !find(q))
 
   const state = (): State => {
     if (labels.papers === 'void') return 'void'
     // Its own invoice is still missing, so the rest of the papers can't be settled.
-    if (invoice?.choice === 'other') return open.includes('vehicle') ? 'review' : 'waiting'
+    if (invoice?.choice === 'other') return open.some((q) => NOT_PAPERS.includes(q)) ? 'review' : 'waiting'
     if (open.length) return 'review'
     return labels.papers === 'waiting' ? 'waiting' : 'ready'
   }
   return {
     state: state(),
     vehicleId: vehicle?.vehicleId ?? labels.vehicleId,
-    open: invoice?.choice === 'other' ? open.filter((q) => q === 'vehicle') : open,
+    open: invoice?.choice === 'other' ? open.filter((q) => NOT_PAPERS.includes(q)) : open,
     answers: answers.filter((r) => asked.includes(r.question)),
     difference,
   }
 }
 
-/** An invoice can only be confirmed in one purchase. Returns the one that already has it. */
-export const invoiceTakenBy = (labels: Labels, resolutions: Resolution[]) =>
-  resolutions.find(
-    (r) => r.question === 'repeated-invoice' && r.choice === 'mine' && labels.sharedWith.includes(r.purchaseId),
-  )?.purchaseId ?? null
+/**
+ * One answer for all the purchases that show the same invoice: it's from one of them, or from none.
+ * The others keep waiting for their own.
+ */
+export function withInvoiceOwner(
+  all: Resolution[], group: string[], ownerId: string | null, record: Pick<Resolution, 'reason' | 'at' | 'before'>,
+): Resolution[] {
+  return group.reduce(
+    (list, purchaseId) =>
+      withResolution(withoutResolution(list, purchaseId, 'repeated-invoice'), {
+        question: 'repeated-invoice', choice: purchaseId === ownerId ? 'mine' : 'other', purchaseId, ...record,
+      }),
+    all,
+  )
+}
 
 /** Takes an answer back. If it was about the invoice, what depended on it goes too. */
 export const withoutResolution = (all: Resolution[], purchaseId: string, question: Question) =>

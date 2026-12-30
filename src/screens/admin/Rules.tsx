@@ -1,16 +1,17 @@
 import type { TFunction } from 'i18next'
+import { Ban, Bell } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
-import { Alert, Button, LinkButton, linkStyle, Select } from '@/components/ui'
+import { Alert, Badge, Button, LinkButton, linkStyle, Select } from '@/components/ui'
 import type { Model } from '@/data/model'
 import { cn } from '@/lib/cn'
-import { day, dayHour, list, longDate, money, moneyShort, number, requestName, word } from '@/lib/format'
+import { day, list, longDate, money, moneyShort, number, requestName, word } from '@/lib/format'
 import { go, href } from '@/lib/router'
 import { changeKey, originalValue } from '@/rules/changes'
 import type { FindingCode } from '@/rules/decide'
 import { EXCEPTIONS } from '@/rules/exception'
-import { EDITABLE, fleetsWithRules, type RuleCode, type RuleRow, rulesOf } from '@/rules/overview'
+import { EDITABLE, fleetsWithRules, GROUPS, type RuleCode, type RuleGroup, type RuleRow, rulesOf } from '@/rules/overview'
 import { policiesOn } from '@/rules/policies'
 import { Layout } from './Layout'
 import { LimitDialog } from './LimitDialog'
@@ -66,26 +67,26 @@ export function Rules({ fleetId, rule, from }: { fleetId: string; rule: string; 
           .map((s) => [s.id, policiesOn(files, fleet.id, 'blocked_site', today).some((p) => p.value === s.id)]),
       ),
     )
-  const table = (action: RuleRow['action']) => (
-    <section>
-      <h2>{t(`rules.${action}`)}</h2>
-      <p className="text-subtle-foreground">{t(`rules.${action}Text`)}</p>
+  const table = (group: RuleGroup) => {
+    const own = rows.filter((r) => GROUPS[group].includes(r.code))
+    return own.length > 0 && (
+    <section key={group}>
+      <h2>{t(`rules.group.${group}`)}</h2>
       <table className="mt-1 w-full border-collapse max-md:mt-3 max-md:block">
         <thead className="max-md:hidden">
           <tr className="border-b text-left text-xs text-muted-foreground">
-            <th className="w-[32%] p-3 font-semibold">{t('rules.rule')}</th>
+            <th className="w-[26%] p-3 font-semibold">{t('rules.rule')}</th>
             <th className="p-3 font-semibold">{t('rules.what')}</th>
-            {action === 'reject' && <th className="w-40 p-3 font-semibold">{t('rules.exception')}</th>}
+            <th className="w-32 p-3 font-semibold">{t('rules.does')}</th>
+            <th className="w-36 p-3 font-semibold">{t('rules.exception')}</th>
             <th className="w-32 p-3">
               <span className="sr-only">{t('rules.change')}</span>
             </th>
           </tr>
         </thead>
         <tbody className="max-md:grid max-md:gap-2">
-          {rows
-            .filter((r) => r.action === action)
-            .map((r) => {
-              const { what, note } = describe(t, r, model, fleet.id, work.limits)
+          {own.map((r) => {
+              const { what, note, link } = describe(t, r, model, fleet.id, work.limits)
               const edited = before(r.code)
               const canChange = r.code === 'card-limit' || r.code === 'blocked-site' || r.code in EDITABLE
               return (
@@ -100,12 +101,14 @@ export function Rules({ fleetId, rule, from }: { fleetId: string; rule: string; 
                   <td>
                     <b className="font-semibold">{t(`rules.name.${r.code}`)}</b>
                     {r.source === 'app' && <div className="text-[13px] text-subtle-foreground">{t('rules.byApp')}</div>}
-                    {r.code === rule && from && (
-                      <div className="text-[13px] text-subtle-foreground">{t('rules.caseOf', { id: requestName(from) })}</div>
-                    )}
                   </td>
                   <td>
                     {what}
+                    {link && (
+                      <div className="text-[13px]">
+                        <a href={href(link.path)} className={linkStyle}>{link.text}</a>
+                      </div>
+                    )}
                     {edited != null ? (
                       <div className="text-[13px] font-medium text-info">
                         {t('rules.edited', { value: edited })}
@@ -119,12 +122,17 @@ export function Rules({ fleetId, rule, from }: { fleetId: string; rule: string; 
                       note && <div className="text-[13px] text-subtle-foreground">{note}</div>
                     )}
                   </td>
-                  {action === 'reject' && (
-                    <td>
-                      <span className="text-[13px] text-subtle-foreground md:hidden">{t('rules.exception')} </span>
-                      {t(EXCEPTIONS.includes(r.code as FindingCode) ? 'rules.yes' : 'rules.no')}
-                    </td>
-                  )}
+                  <td>
+                    {r.action === 'reject' ? (
+                      <Badge tone="destructive" icon={Ban}>{t('rules.rejects')}</Badge>
+                    ) : (
+                      <Badge tone="warning" icon={Bell}>{t('rules.warns')}</Badge>
+                    )}
+                  </td>
+                  <td className={r.action === 'warn' ? 'text-subtle-foreground max-md:hidden' : undefined}>
+                    <span className="text-[13px] text-subtle-foreground md:hidden">{t('rules.exception')} </span>
+                    {t(r.action === 'warn' ? 'rules.notNeeded' : EXCEPTIONS.includes(r.code as FindingCode) ? 'rules.yes' : 'rules.no')}
+                  </td>
                   <td className="md:text-right">
                     {canChange && (
                       <Button
@@ -143,7 +151,8 @@ export function Rules({ fleetId, rule, from }: { fleetId: string; rule: string; 
         </tbody>
       </table>
     </section>
-  )
+    )
+  }
 
   return (
     <Layout section="rules">
@@ -173,8 +182,11 @@ export function Rules({ fleetId, rule, from }: { fleetId: string; rule: string; 
           </Select>
         </div>
       </div>
-      {table('reject')}
-      {table('warn')}
+      <ul className="flex flex-wrap gap-x-6 gap-y-2 text-subtle-foreground">
+        <li className="flex flex-wrap items-center gap-2"><Badge tone="destructive" icon={Ban}>{t('rules.rejects')}</Badge> {t('rules.rejectText')}</li>
+        <li className="flex flex-wrap items-center gap-2"><Badge tone="warning" icon={Bell}>{t('rules.warns')}</Badge> {t('rules.warnText')}</li>
+      </ul>
+      {(Object.keys(GROUPS) as RuleGroup[]).map(table)}
       {changed.length > 0 && (
         <Alert tone="info" title={t('rules.changed', { count: changed.length, n: number(changed.length) })}>
           {changed.map((c) => (
@@ -199,7 +211,7 @@ export function Rules({ fleetId, rule, from }: { fleetId: string; rule: string; 
 }
 
 /** The rule in words, with the value it has in the data. */
-function describe(t: TFunction, r: RuleRow, model: Model, fleetId: string, limits: Record<string, number>) {
+function describe(t: TFunction, r: RuleRow, model: Model, fleetId: string, limits: Record<string, number>): { what: string; note?: string; link?: { path: string; text: string } } {
   const text = (key: string, values?: object) => t(`rules.text.${key}`, { ...values })
   const isMoney = r.code === 'high-amount'
   const value = r.value == null ? '' : isMoney ? moneyShort(r.value) : number(r.value)
@@ -226,10 +238,18 @@ function describe(t: TFunction, r: RuleRow, model: Model, fleetId: string, limit
       return { what: text('card-limit'), note: list(note) }
     }
     case 'blocked-site':
+      return { what: list((r.items ?? []).map((i) => i.name)) || t('rules.none') }
+    // The rule says what it controls. Which ones are blocked or retired is seen, and changed, in their own list.
     case 'card-blocked':
     case 'vehicle-retired': {
-      const items = (r.items ?? []).map((i) => (i.since ? t('rules.item', { name: i.name, date: dayHour(i.since) }) : i.name))
-      return { what: items.length ? items.join('; ') : t(r.code === 'vehicle-retired' ? 'rules.noneVehicle' : 'rules.none') }
+      const count = r.items?.length ?? 0
+      const cards = r.code === 'card-blocked'
+      const path = `admin/${cards ? 'tarjetas' : 'vehiculos'}?${new URLSearchParams({ flota: fleetId, estado: cards ? 'bloqueada' : 'retirado' })}`
+      return {
+        what: text(r.code),
+        note: count ? undefined : t(cards ? 'rules.none' : 'rules.noneVehicle'),
+        link: count ? { path, text: text(cards ? 'cardsHere' : 'vehiclesHere', { count, n: number(count) }) } : undefined,
+      }
     }
     case 'category':
       return {

@@ -2,6 +2,7 @@ import { type Labels, labelOperations, type State } from '../closing/labels'
 import { settle, type Resolution, type Settled } from '../closing/resolve'
 import type { Period } from '../metrics/spending'
 import { type RuleChanges, withChanges } from '../rules/changes'
+import { applyFleetChanges, type FleetChanges, newAssignment, noFleetChanges } from '../rules/fleet-changes'
 import { type Decision, lookup, type Lookup } from '../rules/decide'
 import { Positions, reviewOperation, VehicleLog } from '../rules/history'
 import { fuelItems, fuelOf, overcharge } from '../rules/prices'
@@ -39,7 +40,7 @@ export function buildModel(data: Dataset): Model {
   const operations = buildOperations(data)
   const log = new VehicleLog(operations)
   const positions = new Positions(data.events)
-  const labels = labelOperations(operations, look)
+  const labels = labelOperations(operations, look, positions)
 
   const read = operations.map((op) => {
     const l = labels.get(op.id)!
@@ -88,17 +89,26 @@ function settled(purchases: Unsettled[], resolutions: Resolution[]): Purchase[] 
 }
 
 /**
- * The model with what the Admin did on top: answers to the purchases to review, and changed rules.
+ * The model with what the Admin did on top: answers to the purchases to review, and changed rules, vehicles, cards and prices.
  * The decisions of the history were already made with the rules of their day, so they stay the same.
  */
-export function withWork(model: Model, resolutions: Resolution[], rules: RuleChanges): Model {
+export function withWork(
+  model: Model, resolutions: Resolution[], rules: RuleChanges, fleet: FleetChanges = noFleetChanges(),
+): Model {
   const purchases = resolutions.length ? settled(model.purchases, resolutions) : model.purchases
   const policies = withChanges(model.data.policies, rules, dayOf(model.closing))
-  const data = policies === model.data.policies ? model.data : { ...model.data, policies }
+  const assigned = resolutions.flatMap((r) => {
+    const request = r.question === 'card' && r.choice === 'assign' && model.byId.get(r.purchaseId)?.op.request
+    if (!request) return []
+    const driver = model.data.assignments.find((a) => a.driverId === request.driverId)
+    return [newAssignment({ ...request, driverName: driver?.driverName ?? request.driverId, cardId: model.byId.get(r.purchaseId)!.op.cardId, purchaseId: r.purchaseId }, model.closing)]
+  })
+  const changed = applyFleetChanges(model.data, fleet, assigned)
+  const data = policies === model.data.policies ? changed : { ...changed, policies }
   return {
     ...model,
     data,
-    look: data === model.data ? model.look : { ...model.look, data },
+    look: data === model.data ? model.look : lookup(data),
     purchases,
     byId: purchases === model.purchases ? model.byId : new Map(purchases.map((p) => [p.op.id, p])),
   }

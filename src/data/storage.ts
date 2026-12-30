@@ -1,6 +1,7 @@
 import { type IDBPDatabase, openDB } from 'idb'
 import type { Resolution } from '../closing/resolve'
 import type { RuleChanges } from '../rules/changes'
+import { type FleetChanges, hasFleetChanges, noFleetChanges } from '../rules/fleet-changes'
 import type { NewRequest } from '../rules/new-request'
 import type { Dataset } from './types'
 
@@ -16,6 +17,12 @@ export interface Work {
   reviewed: string[]
   /** Purchases whose receipt was asked to the driver. The message is simulated. */
   receiptAsks: string[]
+  /** Purchases whose driver was asked which vehicle it was. The message is simulated. */
+  driverAsks: string[]
+  /** Claimed differences the station already gave back */
+  refunds: string[]
+  /** Vehicles, cards and prices the Admin changed. They apply to new requests only. */
+  fleet: FleetChanges
 }
 
 export interface Saved {
@@ -31,11 +38,15 @@ export const emptyWork = (): Work => ({
   resolutions: [],
   reviewed: [],
   receiptAsks: [],
+  driverAsks: [],
+  refunds: [],
+  fleet: noFleetChanges(),
 })
 
 /** Whether there is anything to erase */
 export const hasWork = (w: Work) =>
-  [w.requests, w.resolutions, w.reviewed, w.receiptAsks].some((list) => list.length > 0) ||
+  [w.requests, w.resolutions, w.reviewed, w.receiptAsks, w.driverAsks, w.refunds].some((list) => list.length > 0) ||
+  hasFleetChanges(w.fleet) ||
   [w.limits, w.rules.values, w.rules.sites].some((changes) => Object.keys(changes).length > 0)
 
 const STORE = 'state'

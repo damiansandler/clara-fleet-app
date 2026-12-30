@@ -20,6 +20,14 @@ export class Positions {
     }
   }
 
+  /** The most recent position before a moment, even if it arrived later. For looking back, not for deciding. */
+  lastBefore(vehicleId: string, at: string): Position | null {
+    const now = time(at)
+    let best: { happened: number; position: Position } | null = null
+    for (const e of this.byVehicle.get(vehicleId) ?? []) if (e.happened <= now && (!best || e.happened > best.happened)) best = e
+    return best?.position ?? null
+  }
+
   /** The most recent position that had already arrived. */
   lastKnown(vehicleId: string, at: string): Position | null {
     const now = time(at)

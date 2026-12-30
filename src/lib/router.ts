@@ -26,3 +26,15 @@ export const go = (path: string) => {
   window.location.hash = `/${path}`
 }
 export const href = (path: string) => `#/${path}`
+/** The same, without adding a step to the browser's history: for filters and searches. */
+export const replace = (path: string) => window.location.replace(`#/${path}`)
+
+/** A link that knows where to come back to. */
+export const withReturn = (path: string) =>
+  `${path}${path.includes('?') ? '&' : '?'}${new URLSearchParams({ volver: read() })}`
+
+/** Where to come back to, if the link said it. Only screens of the app. */
+export const returnPath = (query: URLSearchParams) => {
+  const path = query.get('volver')
+  return path?.startsWith('admin/') ? path : null
+}

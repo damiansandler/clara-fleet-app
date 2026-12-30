@@ -149,6 +149,7 @@ export function readFiles(files: NamedText[]): ReadResult {
     id: r.id('credential_id'),
     fleetId: r.id('fleet_id'),
     form: r.text('form').toLowerCase(),
+    last4: r.text('last4') || undefined,
     status: r.text('status').toLowerCase(),
     blockedAt: r.date('blocked_at'),
     limit: r.number('limit_per_fillup_brl'),

@@ -31,6 +31,8 @@ export interface Card {
   allowedCategories: string[]
   /** physical or virtual, if the file says so */
   form?: string
+  /** The last digits of the card, if the file brings them */
+  last4?: string
 }
 
 export interface Assignment {

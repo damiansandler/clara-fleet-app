@@ -4,16 +4,19 @@ import {
 import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
+import { BackLink } from '@/components/BackLink'
 import { findingText, findingTitle } from '@/components/finding-text'
 import { ReasonPicker, reasonText, useReason } from '@/components/ReasonPicker'
-import { Alert, Badge, Button, Card, InfoTip, linkStyle, LinkButton, Simulated, type Tone } from '@/components/ui'
+import { Ticket } from '@/components/Ticket'
+import { Alert, Badge, Button, Card, Dialog, InfoTip, linkStyle, LinkButton, Simulated, type Tone } from '@/components/ui'
 import type { Question } from '@/closing/resolve'
 import type { Purchase } from '@/data/model'
 import { netCharge } from '@/data/operations'
 import { cn } from '@/lib/cn'
 import { day, dayHour, list, money, number, requestName, word } from '@/lib/format'
-import { href, useRoute } from '@/lib/router'
+import { href, useRoute, withReturn } from '@/lib/router'
 import type { Finding } from '@/rules/decide'
+import { fuelItems } from '@/rules/prices'
 import { admitsException, canPay, stageOf } from '@/rules/exception'
 import type { NewRequest } from '@/rules/new-request'
 import { Layout } from './Layout'
@@ -32,24 +35,42 @@ export function Detail({ id }: { id: string }) {
     dashboard: ['admin', 'detail.backDashboard'],
     vehiculo: [`admin/vehiculos/${of}`, 'detail.backVehicle'],
     conductor: [`admin/conductores?conductor=${of}`, 'detail.backDriver'],
+    tarjeta: [`admin/tarjetas/${of}`, 'detail.backCard'],
+    estacion: [`admin/estaciones/${of}`, 'detail.backStation'],
   }[query.get('desde') ?? ''] ?? ['admin/cargas', 'detail.back']
   const request = work.requests.find((r) => r.id === id)
   const purchase = model.byId.get(id)
   return (
     <Layout section="purchases">
-      <a href={href(back)} className={cn(linkStyle, 'justify-self-start')}>
-        {t(name)}
-      </a>
+      <BackLink path={back} name={t(name)} />
       {request ? <NewDetail request={request} /> : purchase ? <HistoryDetail purchase={purchase} /> : <p>{t('detail.missing')}</p>}
     </Layout>
   )
 }
 
-const Heading = ({ id, about, badge }: { id: string; about: string[]; badge: ReactNode }) => (
+/** A name in the heading that opens its own page, and comes back to this purchase. */
+const To = ({ path, children }: { path: string; children: ReactNode }) => (
+  <a href={href(withReturn(path))} className={linkStyle}>{children}</a>
+)
+const toVehicle = (v: { id: string; model: string; plate: string } | undefined) =>
+  v && <To path={`admin/vehiculos/${encodeURIComponent(v.id)}`}>{v.model} {v.plate}</To>
+const toDriver = (id: string, name: string) => <To path={`admin/conductores?conductor=${encodeURIComponent(id)}`}>{name}</To>
+const toCard = (id: string, name: string) => <To path={`admin/tarjetas/${encodeURIComponent(id)}`}>{name}</To>
+const toStation = (id: string, name: string | undefined) =>
+  name ? <To path={`admin/estaciones/${encodeURIComponent(id)}`}>{name}</To> : id
+
+const Heading = ({ id, about, badge }: { id: string; about: ReactNode[]; badge: ReactNode }) => (
   <div className="-mt-5 flex flex-wrap items-start justify-between gap-3">
     <div>
       <h1 tabIndex={-1}>{requestName(id)}</h1>
-      <p className="text-subtle-foreground">{about.filter(Boolean).join(' · ')}</p>
+      <ul className="flex flex-wrap items-center gap-x-2 text-subtle-foreground">
+        {about.filter(Boolean).map((x, i) => (
+          <li key={i} className="flex items-center gap-x-2">
+            {i > 0 && <span aria-hidden>·</span>}
+            {x}
+          </li>
+        ))}
+      </ul>
     </div>
     {badge}
   </div>
@@ -123,6 +144,7 @@ function Findings(props: { findings: Finding[]; tone: Tone; fleetId: string; fro
 function HistoryDetail({ purchase }: { purchase: Purchase }) {
   const { t } = useTranslation()
   const { model } = useApp()
+  const [ticket, setTicket] = useState(false)
   const { op, labels, overcharge } = purchase
   const { settled } = purchase
   const vehicle = settled.vehicleId ? model.look.vehicles.get(settled.vehicleId) : undefined
@@ -181,9 +203,10 @@ function HistoryDetail({ purchase }: { purchase: Purchase }) {
       <Heading
         id={op.id}
         about={[
-          vehicle ? `${vehicle.model} ${vehicle.plate}` : t('detail.noVehicle'),
-          request ? driverName(model.data.assignments, request.driverId) : t('driver.card', { id: op.cardId }),
-          model.look.sites.get(op.siteId)?.name ?? op.siteId,
+          toVehicle(vehicle) ?? t('detail.noVehicle'),
+          request && toDriver(request.driverId, driverName(model.data.assignments, request.driverId)),
+          toCard(op.cardId, t('driver.card', { id: op.cardId })),
+          toStation(op.siteId, model.look.sites.get(op.siteId)?.name),
           fleetName(op.fleetId),
         ]}
         badge={<StateBadge state={purchase.state} />}
@@ -224,6 +247,7 @@ function HistoryDetail({ purchase }: { purchase: Purchase }) {
                   .filter(Boolean)
                   .join(' · ')}
               >
+                <LinkButton onClick={() => setTicket(true)}>{t('ticket.see')}</LinkButton>
                 {overcharge && (
                   <Alert tone="warning" title={t('price.title')}>
                     <p>
@@ -253,13 +277,13 @@ function HistoryDetail({ purchase }: { purchase: Purchase }) {
             <div className="grid gap-2 pb-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2>{t('detail.papers')}</h2>
-                {solved(PAPERS) ? <Solved /> : <PapersBadge papers={labels.papers} />}
+                {solved(PAPERS) ? <Solved /> : <PapersBadge labels={labels} />}
               </div>
               <PapersText purchase={purchase} />
               <div className="empty:hidden"><AskReceipt purchase={purchase} /></div>
               <Resolve purchase={purchase} questions={PAPERS} />
             </div>
-            <div className="grid gap-2 pt-4">
+            <div className="grid gap-2 py-4 last:pb-0">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2>{t('detail.vehicle')}</h2>
                 {solved(VEHICLE) ? (
@@ -276,16 +300,34 @@ function HistoryDetail({ purchase }: { purchase: Purchase }) {
                 <p className="text-subtle-foreground">{t('detail.otherFleet', { fleet: fleetName(vehicle.fleetId) })}</p>
               )}
             </div>
+            {labels.card && labels.papers !== 'void' && (
+              <div className="grid gap-2 pt-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2>{t('detail.card')}</h2>
+                  {solved(CARD) ? <Solved /> : <Badge tone="warning" icon={Eye}>{t('detail.cardOther')}</Badge>}
+                </div>
+                <p>
+                  {labels.card.owners.length > 0 && request
+                    ? t('detail.cardText.other', { driver: driverName(model.data.assignments, request.driverId), owners: list(labels.card.owners), card: op.cardId })
+                    : t('detail.cardText.none', { card: op.cardId })}
+                </p>
+                <Resolve purchase={purchase} questions={CARD} />
+              </div>
+            )}
           </Card>
           {purchase.state !== 'void' && <Compare purchase={purchase} />}
         </div>
       </div>
+      <Dialog open={ticket} onClose={() => setTicket(false)} title={t('ticket.title')} closable>
+        <Ticket op={op} plate={vehicle?.plate} />
+      </Dialog>
     </>
   )
 }
 
 const PAPERS: Question[] = ['repeated-invoice', 'amount', 'shop']
 const VEHICLE: Question[] = ['vehicle']
+const CARD: Question[] = ['card']
 
 function Solved() {
   const { t } = useTranslation()
@@ -313,6 +355,8 @@ function Compare({ purchase }: { purchase: Purchase }) {
   const { work, setReviewed } = useApp()
   const { op } = purchase
   const reviewed = work.reviewed.includes(op.id)
+  // Once every question was answered there is nothing left to mark.
+  const answered = purchase.settled.answers.length > 0 && !purchase.settled.open.length
   const charged = netCharge(op)
   const row = (name: string, amount: number | null | undefined, note: string) => {
     const differs = amount != null && charged != null && Math.abs(amount - charged) >= 0.005
@@ -348,7 +392,7 @@ function Compare({ purchase }: { purchase: Purchase }) {
         )}
         {row(t('detail.invoice'), op.invoice?.amount, '')}
       </dl>
-      <div className="grid justify-items-start gap-1.5">
+      {!answered && <div className="grid justify-items-start gap-1.5">
         {reviewed && (
           <span className="flex items-center gap-1.5 font-semibold text-success">
             <CheckCheck className="size-4" aria-hidden />
@@ -359,7 +403,7 @@ function Compare({ purchase }: { purchase: Purchase }) {
           {t(reviewed ? 'detail.unmarkReviewed' : 'detail.markReviewed')}
         </Button>
         <p className="text-[13px] text-subtle-foreground">{t('detail.reviewedInfo')}</p>
-      </div>
+      </div>}
     </Card>
   )
 }
@@ -375,8 +419,16 @@ function Term({ name }: { name: 'charge' | 'receipt' | 'invoice' }) {
   )
 }
 
-function PapersBadge({ papers }: { papers: Purchase['labels']['papers'] }) {
+function PapersBadge({ labels }: { labels: Purchase['labels'] }) {
   const { t } = useTranslation()
+  const { papers, papersReasons } = labels
+  // The amounts match: what is left is only who pays for what isn't fuel.
+  if (papers === 'mismatch' && papersReasons.every((r) => r === 'shop')) {
+    return <Badge tone="warning" icon={Eye}>{t('detail.withShop')}</Badge>
+  }
+  if (papers === 'mismatch' && papersReasons.every((r) => r === 'repeated-invoice')) {
+    return <Badge tone="warning" icon={Eye}>{t('reason.repeated-invoice')}</Badge>
+  }
   const look = {
     match: { tone: 'success', icon: Check },
     mismatch: { tone: 'destructive', icon: TriangleAlert },
@@ -391,21 +443,36 @@ function PapersText({ purchase: { op, labels } }: { purchase: Purchase }) {
   const text = (key: string, values?: object) => t(`detail.papersText.${key}`, { ...values })
   if (labels.papers === 'match') return <p>{text(op.adjustments.length ? 'matchAdjusted' : 'match')}</p>
   if (labels.papers === 'void') return <p>{text('void')}</p>
-  return labels.papersReasons.map((r) => (
-    <p key={r}>
-      {r === 'amount'
-        ? text(labels.difference >= 0 ? 'amountMore' : 'amountLess', { amount: money(Math.abs(labels.difference)) })
-        : text(r, { list: list(labels.sharedWith), amount: money(labels.shopAmount) })}
-    </p>
-  ))
+  const shop = (op.receipt?.items ?? []).filter((i) => i.category && i.category !== 'fuel').map((i) => i.name)
+  return (
+    <>
+      {labels.papersReasons.map((r) => (
+        <p key={r}>
+          {r === 'amount'
+            ? text(labels.difference >= 0 ? 'amountMore' : 'amountLess', { amount: money(Math.abs(labels.difference)) })
+            : text(r, { list: list(labels.sharedWith), amount: money(labels.shopAmount), what: list(shop) })}
+        </p>
+      ))}
+      {shop.length > 0 && <Ticket op={op} />}
+    </>
+  )
 }
 
 function VehicleText({ purchase: { op, labels } }: { purchase: Purchase }) {
   const { t } = useTranslation()
-  const { model } = useApp()
+  const { model, original } = useApp()
   const text = (key: string, values?: object) => t(`detail.vehicleText.${key}`, { ...values })
-  const vehicle = labels.vehicleId ? model.look.vehicles.get(labels.vehicleId) : undefined
-  if (labels.vehicle === 'confirmed') return <p>{text('confirmed')}</p>
+  // As it was in the files: if the Admin puts it back in use, what happened that day doesn't change.
+  const vehicle = labels.vehicleId ? original.look.vehicles.get(labels.vehicleId) : undefined
+  if (labels.vehicle === 'confirmed') {
+    const { fuelNote } = labels
+    return (
+      <>
+        <p>{text('confirmed')}</p>
+        {fuelNote && <Alert tone="info">{text('fuelNote', { asked: word('fuel', fuelNote.asked), receipt: word('fuel', fuelNote.receipt) })}</Alert>}
+      </>
+    )
+  }
   const options = labels.candidates.map((c) =>
     text('candidate', { plate: model.look.vehicles.get(c.vehicleId)?.plate ?? c.vehicleId, driver: c.driverName }),
   )
@@ -415,6 +482,13 @@ function VehicleText({ purchase: { op, labels } }: { purchase: Purchase }) {
         <p key={r}>
           {text(r)} {options.length > 0 && text('candidates', { list: options.join(` ${t('app.or')} `) })}
         </p>
+      )
+    }
+    if (r === 'receipt-fuel') {
+      return (
+        <Alert key={r} tone="destructive" title={text('receipt-fuelTitle')}>
+          <p>{text(r, { receipt: list(fuelItems(op).map((i) => i.name)), uses: word('fuel', vehicle?.fuel ?? '') })}</p>
+        </Alert>
       )
     }
     const since = r === 'retired' && vehicle?.retiredOn
@@ -454,8 +528,11 @@ function NewDetail({ request }: { request: NewRequest }) {
       <Heading
         id={request.id}
         about={[
-          t('detail.newOf', { driver: driverName(model.data.assignments, request.driverId) }),
-          vehicle ? `${vehicle.model} ${vehicle.plate}` : '',
+          t('detail.newRequest'),
+          toDriver(request.driverId, driverName(model.data.assignments, request.driverId)),
+          toVehicle(vehicle),
+          toCard(request.cardId, t('driver.card', { id: request.cardId })),
+          toStation(request.siteId, site?.name),
           model.data.fleets.find((f) => f.id === fleetId)?.name ?? '',
         ]}
         badge={<RequestBadges request={request} />}

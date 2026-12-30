@@ -6,6 +6,7 @@ import type { User } from './components/people'
 import { TopBar } from './components/TopBar'
 import { Button } from './components/ui'
 import { go, useRoute } from './lib/router'
+import { CardPage } from './screens/admin/CardPage'
 import { Closing } from './screens/admin/Closing'
 import { Dashboard } from './screens/admin/Dashboard'
 import { Detail } from './screens/admin/Detail'
@@ -14,6 +15,7 @@ import { Purchases } from './screens/admin/Purchases'
 import { Vehicle } from './screens/admin/Vehicle'
 import { Reports } from './screens/admin/Reports'
 import { Rules } from './screens/admin/Rules'
+import { Station } from './screens/admin/Station'
 import { Driver } from './screens/Driver'
 import { Entry } from './screens/Entry'
 
@@ -79,7 +81,9 @@ function Screens() {
       // 'cierre' and 'flota' are the addresses of the version before: links to them still work.
       if (section === 'contabilidad' || section === 'cierre') return <Closing />
       if (section === 'reportes') return <Reports />
-      if (section === 'vehiculos' && id) return <Vehicle id={id} tab={query.get('ver') ?? ''} />
+      if (section === 'vehiculos' && id) return <Vehicle key={id} id={id} tab={query.get('ver') ?? ''} />
+      if (section === 'tarjetas' && id) return <CardPage key={id} id={id} />
+      if (section === 'estaciones' && id) return <Station key={id} id={id} />
       const table = section && TABLES[section]
       if (table) return <Fleet key={table} tab={table} fleetId={query.get('flota') ?? ''} driverId={query.get('conductor') ?? ''} />
       if (section === 'reglas') {

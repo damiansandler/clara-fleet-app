@@ -1,75 +1,162 @@
 import { Ban, Check, Minus } from 'lucide-react'
-import { type ReactNode, useMemo, useState } from 'react'
+import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
-import { Badge, Button, linkStyle, Plate, Select } from '@/components/ui'
+import { Badge, Field, LinkButton, linkStyle, Plate, Select } from '@/components/ui'
 import type { Assignment } from '@/data/types'
 import { capital, day, dayHour, longDate, money, number, word } from '@/lib/format'
-import { go, href } from '@/lib/router'
+import { applyFilters, type Filterable, optionsOf } from '@/lib/filters'
+import { go, href, replace, returnPath, useRoute } from '@/lib/router'
 import { yardVehicles } from '@/metrics/spending'
 import { inForceOn } from '@/rules/assignments'
 import { isCardBlockedAt, isRetiredOn } from '@/rules/decide'
-import { policiesOn } from '@/rules/policies'
+import { blockedBy, fuelsOf, stationPrice } from '@/rules/stations'
 import { priceOn } from '@/rules/prices'
-import { cn } from '@/lib/cn'
 import { cardSpending } from '@/metrics/cards'
 import { DriverPanel } from './DriverPanel'
 import { openVehicle } from './Vehicle'
 import { Layout } from './Layout'
-import { LimitDialog } from './LimitDialog'
+import { rememberList } from './list-path'
 
-const TABS = ['vehicles', 'drivers', 'cards', 'stations'] as const
-type Tab = (typeof TABS)[number]
+type Tab = 'vehicles' | 'drivers' | 'cards' | 'stations'
 /** The addresses are in Spanish, like the rest of the app. */
 const PATHS: Record<Tab, string> = { vehicles: 'vehiculos', drivers: 'conductores', cards: 'tarjetas', stations: 'estaciones' }
 
+const PRICE = { agreed: 'negociado', expired: 'vencido', none: 'sin-negociar' }
+
+interface Row extends Filterable {
+  id: string
+  cells: ReactNode[]
+  open: () => void
+}
 interface Table {
   columns: string[]
-  rows: { id: string; cells: ReactNode[]; open?: () => void }[]
+  rows: Row[]
+  /** A list to choose from: the label, and the name of each value */
+  filters: { id: string; label: string; name: (value: string) => string }[]
+  /** A yes or no, for what is only looked for sometimes */
+  flags: { id: string; label: string }[]
 }
+
+const FLAG = 'solo'
 
 export function Fleet({ tab, fleetId, driverId }: { tab: Tab; fleetId: string; driverId: string }) {
   const { t } = useTranslation()
   const { model } = useApp()
-  const [card, setCard] = useState<string | null>(null)
+  const { query } = useRoute()
+  const wanted = query.get('buscar') ?? ''
+  const [text, setText] = useState(wanted)
+  // The menu opens the list again without filters, and the browser's back button may bring another search
+  const [seen, setSeen] = useState(wanted)
+  if (wanted !== seen) {
+    setSeen(wanted)
+    setText(wanted)
+  }
   const { data } = model
   const fleets = data.fleets.filter((f) => [...data.vehicles, ...data.cards].some((x) => x.fleetId === f.id))
   const fleet = fleets.some((f) => f.id === fleetId) ? fleetId : ''
-  const tables = useTables(fleet, setCard)
-  const { columns, rows } = tables[tab]()
+  const { columns, rows, filters, flags } = useTables(fleet)[tab]()
+  const base = `admin/${PATHS[tab]}`
+  const chosen = Object.fromEntries([...filters.map((f) => f.id), FLAG].map((id) => [id, query.get(id) ?? '']))
+  const shown = applyFilters(rows, text, chosen)
+  const active = !!text || Object.values(chosen).some(Boolean)
+
+  const address = (change: Record<string, string>) => {
+    const next = new URLSearchParams(Object.entries({ flota: fleet, buscar: text, ...chosen, ...change }).filter(([, v]) => v))
+    return `${base}${next.size ? `?${next}` : ''}`
+  }
+  const set = (change: Record<string, string>) => replace(address(change))
+  // The way back from a page leads to the list as it was left.
+  useEffect(() => rememberList(address({})))
+  const from = returnPath(query)
 
   return (
     <Layout section={tab}>
-      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div className="flex-[1_1_300px]">
-          <h1 tabIndex={-1}>{t(`nav.${tab}`)}</h1>
-          <p className="text-subtle-foreground">{t(`fleet.${tab}Intro`, { date: longDate(model.closing) })}</p>
-        </div>
-        <Select
-          id="fleet-fleet"
-          label={t('period.fleet')}
-          className="max-md:w-full"
-          value={fleet}
-          onChange={(e) => go(`admin/${PATHS[tab]}${e.target.value ? `?flota=${e.target.value}` : ''}`)}
-        >
-          <option value="">{t('period.allFleets')}</option>
-          {fleets.map((f) => (
-            <option key={f.id} value={f.id}>
-              {f.name}
-            </option>
-          ))}
-        </Select>
+      <div>
+        <h1 tabIndex={-1}>{t(`nav.${tab}`)}</h1>
+        <p className="text-subtle-foreground">{t(`fleet.${tab}Intro`, { date: longDate(model.closing) })}</p>
       </div>
       {tab === 'stations' && (
-        <p className="text-subtle-foreground">
+        <p className="-mt-3 text-subtle-foreground">
           {t('fleet.stationsText')}{' '}
           <a href={href(`admin/reglas?${new URLSearchParams({ flota: fleet, regla: 'blocked-site' })}`)} className={linkStyle}>
             {t('nav.rules')}
           </a>
         </p>
       )}
-      {rows.length === 0 ? (
-        <p>{t('fleet.none')}</p>
+      <div role="search" className="grid gap-3">
+        <div className="flex flex-wrap items-end gap-3">
+          <Field
+            id="list-search"
+            type="search"
+            autoComplete="off"
+            className="min-w-0 flex-[1_1_260px] max-md:basis-full"
+            label={t(`filters.search.${tab}`)}
+            value={text}
+            onChange={(e) => {
+              setText(e.target.value)
+              set({ buscar: e.target.value })
+            }}
+          />
+          <Select id="fleet-fleet" label={t('period.fleet')} className={SELECT} value={fleet} onChange={(e) => set({ flota: e.target.value })}>
+            <option value="">{t('period.allFleets')}</option>
+            {fleets.map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.name}
+              </option>
+            ))}
+          </Select>
+          {filters.map((f) => {
+            const options = optionsOf(rows, f.id).map((o) => ({ ...o, name: f.name(o.value) }))
+            // With a single value there is nothing to choose.
+            if (options.length < 2 && !chosen[f.id]) return null
+            return (
+              <Select key={f.id} id={`filter-${f.id}`} label={t(f.label)} className={SELECT} value={chosen[f.id]} onChange={(e) => set({ [f.id]: e.target.value })}>
+                <option value="">{t('filters.all')}</option>
+                {options
+                  .sort((a, b) => a.name.localeCompare(b.name))
+                  .map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.name} ({number(o.count)})
+                    </option>
+                  ))}
+              </Select>
+            )
+          })}
+        </div>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          {flags.map((f) => {
+            const count = optionsOf(rows, FLAG).find((o) => o.value === f.id)?.count ?? 0
+            const on = chosen[FLAG] === f.id
+            return count > 0 || on ? (
+              <button
+                key={f.id}
+                type="button"
+                aria-pressed={on}
+                onClick={() => set({ [FLAG]: on ? '' : f.id })}
+                className="min-h-9 rounded-full border border-border-strong bg-white px-3.5 text-[13px] font-medium tabular-nums aria-pressed:border-foreground aria-pressed:bg-accent aria-pressed:font-semibold max-md:min-h-11"
+              >
+                {t(f.label)} <b>{number(count)}</b>
+              </button>
+            ) : null
+          })}
+          <span role="status" className="text-[13px] text-subtle-foreground tabular-nums">
+            {t('filters.shown', { n: number(shown.length), total: number(rows.length) })}
+          </span>
+          {active && (
+            <LinkButton
+              onClick={() => {
+                setText('')
+                set({ buscar: '', ...Object.fromEntries(Object.keys(chosen).map((id) => [id, ''])) })
+              }}
+            >
+              {t('filters.clear')}
+            </LinkButton>
+          )}
+        </div>
+      </div>
+      {shown.length === 0 ? (
+        <p>{t(active ? 'filters.none' : 'fleet.none')}</p>
       ) : (
         <table className="w-full border-collapse max-md:block">
           <thead className="max-md:hidden">
@@ -80,11 +167,12 @@ export function Fleet({ tab, fleetId, driverId }: { tab: Tab; fleetId: string; d
             </tr>
           </thead>
           <tbody className="max-md:grid max-md:gap-2">
-            {rows.map((r) => (
+            {shown.map((r) => (
+              // The whole row opens it with the mouse. The link is what the keyboard and screen readers use.
               <tr
                 key={r.id}
                 onClick={r.open}
-                className={cn(r.open && 'cursor-pointer hover:bg-accent', 'max-md:grid max-md:gap-1.5 max-md:rounded-xl max-md:border max-md:px-4 max-md:py-3.5 md:border-b')}
+                className="cursor-pointer hover:bg-accent max-md:grid max-md:gap-1.5 max-md:rounded-xl max-md:border max-md:px-4 max-md:py-3.5 md:border-b"
               >
                 {r.cells.map((cell, i) => (
                   <td key={columns[i]} className="tabular-nums max-md:flex max-md:flex-wrap max-md:justify-between max-md:gap-x-4 md:px-3 md:py-2.5">
@@ -98,19 +186,18 @@ export function Fleet({ tab, fleetId, driverId }: { tab: Tab; fleetId: string; d
         </table>
       )}
       {tab === 'drivers' && data.assignments.some((a) => a.driverId === driverId) && (
-        <DriverPanel id={driverId} onClose={() => go(`admin/conductores${fleet ? `?flota=${fleet}` : ''}`)} />
-      )}
-      {card && (
-        <LimitDialog fleetId={model.look.cards.get(card)?.fleetId ?? ''} cardId={card} open onClose={() => setCard(null)} />
+        <DriverPanel id={driverId} onClose={() => go(from ?? address({}))} />
       )}
     </Layout>
   )
 }
 
+const SELECT = 'min-w-0 flex-[0_1_190px] max-md:flex-[1_1_140px]'
+
 const Sub = ({ children }: { children: ReactNode }) => <div className="text-[13px] text-subtle-foreground">{children}</div>
 
 /** What each tab shows, with the assignments and prices in force on the closing day. */
-function useTables(fleet: string, onLimit: (cardId: string) => void): Record<Tab, () => Table> {
+function useTables(fleet: string): Record<Tab, () => Table> {
   const { t } = useTranslation()
   const { model, work } = useApp()
   const { data, look, closing } = model
@@ -128,12 +215,29 @@ function useTables(fleet: string, onLimit: (cardId: string) => void): Record<Tab
     list.length ? list.map((x) => <div key={x}>{x}</div>) : <span className="text-subtle-foreground">{t(empty)}</span>
 
   const byCard = useMemo(() => cardSpending(model.purchases), [model])
-  const driverPath = (id: string) => `admin/conductores?${new URLSearchParams({ ...(fleet && { flota: fleet }), conductor: id })}`
+  const uses = useMemo(() => new Set(model.purchases.map((p) => p.op.cardId)), [model])
+  const sharing = new Set(
+    [...new Set(current.map((a) => a.cardId))].filter((id) => new Set(current.filter((a) => a.cardId === id).map((a) => a.driverId)).size > 1),
+  )
+  const { query } = useRoute()
+  // The filters stay under the panel of a driver.
+  const driverPath = (id: string) => {
+    const next = new URLSearchParams(query)
+    next.set('conductor', id)
+    return `admin/conductores?${next}`
+  }
+  const link = (path: string, name: string) => (
+    <a href={href(path)} className={linkStyle} onClick={(e) => e.stopPropagation()}>{name}</a>
+  )
+  const fuelFilter = { id: 'combustible', label: 'fleet.fuel', name: (v: string) => capital(word('fuel', v)) }
+  const named = (id: string, label: string) => ({ id, label, name: (v: string) => t(`filters.${v}`) })
   return {
     vehicles: () => {
       const yard = yardVehicles(data)
       return {
         columns: ['fleet.vehicle', 'period.fleet', 'fleet.fuel', 'fleet.driver', 'fleet.card', 'fleet.state'],
+        filters: [{ id: 'modelo', label: 'vehicle.model', name: (v) => v }, fuelFilter, named('estado', 'fleet.state')],
+        flags: [{ id: 'sin-tarjeta', label: 'filters.sin-tarjeta' }],
         rows: data.vehicles.filter(inFleet).map((v) => {
           const own = current.filter((a) => a.vehicleId === v.id)
           const cards = [...new Set(own.map((a) => a.cardId).filter(live))]
@@ -141,9 +245,11 @@ function useTables(fleet: string, onLimit: (cardId: string) => void): Record<Tab
           return {
             id: v.id,
             open: () => openVehicle(v.id),
+            search: [v.plate, v.model, ...names(own)],
+            tags: { modelo: v.model, combustible: v.fuel, estado: retired ? 'retirado' : 'en-uso', solo: cards.length ? [] : 'sin-tarjeta' },
             cells: [
               <>
-                <a href={href(`admin/vehiculos/${encodeURIComponent(v.id)}`)} className={linkStyle} onClick={(e) => e.stopPropagation()}>{v.plate}</a>
+                {link(`admin/vehiculos/${encodeURIComponent(v.id)}`, v.plate)}
                 <Sub>{v.model}</Sub>
               </>,
               fleetName(v.fleetId),
@@ -169,6 +275,12 @@ function useTables(fleet: string, onLimit: (cardId: string) => void): Record<Tab
       const people = new Map(data.assignments.map((a) => [a.driverId, a.driverName]))
       return {
         columns: ['fleet.driver', 'fleet.vehicle', 'fleet.card', 'fleet.shift', 'period.fleet'],
+        filters: [{ id: 'turno', label: 'fleet.shift', name: (v) => t(`fleet.${v}`, { defaultValue: v }) }],
+        flags: [
+          { id: 'sin-vehiculo', label: 'filters.sin-vehiculo' },
+          { id: 'sin-tarjeta', label: 'filters.sin-tarjeta' },
+          { id: 'comparte', label: 'filters.comparte' },
+        ],
         rows: [...people]
           .map(([id, name]) => {
             const own = current.filter((a) => a.driverId === id)
@@ -185,8 +297,17 @@ function useTables(fleet: string, onLimit: (cardId: string) => void): Record<Tab
           .map(({ id, name, own, usable, fleetId }) => ({
             id,
             open: () => go(driverPath(id)),
+            search: [name, ...plates(own), ...own.map((a) => a.cardId)],
+            tags: {
+              turno: own.map((a) => a.shift),
+              solo: [
+                !usable.length && 'sin-vehiculo',
+                !own.some((a) => live(a.cardId)) && 'sin-tarjeta',
+                own.some((a) => sharing.has(a.cardId)) && 'comparte',
+              ].filter((x) => x !== false),
+            },
             cells: [
-              <a href={href(driverPath(id))} className={linkStyle} onClick={(e) => e.stopPropagation()}>{name}</a>,
+              link(driverPath(id), name),
               usable.length ? plates(usable).map((p) => <Plate key={p}>{p}</Plate>) : <span className="text-subtle-foreground">{t('fleet.noVehicle')}</span>,
               lines([...new Set(own.map((a) => a.cardId).filter(live))], 'fleet.noCard'),
               lines([...new Set(own.map((a) => t(`fleet.${a.shift}`, { defaultValue: a.shift })))], 'fleet.nobody'),
@@ -197,15 +318,28 @@ function useTables(fleet: string, onLimit: (cardId: string) => void): Record<Tab
     },
     cards: () => ({
       columns: ['fleet.card', 'fleet.type', 'fleet.driver', 'fleet.vehicle', 'fleet.state', 'fleet.cardSpent', 'fleet.limit'],
+      filters: [{ id: 'tipo', label: 'fleet.type', name: (v) => t(`fleet.form.${v}`, { defaultValue: v }) }, named('estado', 'fleet.state')],
+      flags: [
+        { id: 'compartida', label: 'filters.compartida' },
+        { id: 'sin-uso', label: 'filters.sin-uso' },
+      ],
       rows: data.cards.filter(inFleet).map((c) => {
         const own = current.filter((a) => a.cardId === c.id)
         const limit = work.limits[c.id] ?? c.limit
         const noLimit = capital(t('limit.none'))
         return {
           id: c.id,
+          open: () => go(`admin/tarjetas/${encodeURIComponent(c.id)}`),
+          search: [c.id, c.last4, ...names(own), ...plates(own)],
+          tags: {
+            tipo: c.form || [],
+            estado: live(c.id) ? 'activa' : 'bloqueada',
+            solo: [sharing.has(c.id) && 'compartida', !uses.has(c.id) && 'sin-uso'].filter((x) => x !== false),
+          },
           cells: [
             <>
-              <b className="font-semibold">{c.id}</b>
+              {link(`admin/tarjetas/${encodeURIComponent(c.id)}`, c.id)}
+              {c.last4 && <span className="text-[13px] text-subtle-foreground"> •••• {c.last4}</span>}
               <Sub>{fleetName(c.fleetId)}</Sub>
             </>,
             c.form ? t(`fleet.form.${c.form}`, { defaultValue: c.form }) : <span className="text-subtle-foreground">{t('fleet.unknown')}</span>,
@@ -219,39 +353,38 @@ function useTables(fleet: string, onLimit: (cardId: string) => void): Record<Tab
               </Badge>
             ),
             <b className="font-semibold whitespace-nowrap">{money(byCard.get(c.id) ?? 0)}</b>,
-            <div className="flex items-center justify-between gap-x-3 whitespace-nowrap max-md:flex-wrap">
-              <span>
-                {limit == null ? noLimit : money(limit)}
-                {c.id in work.limits && <Sub>{t('fleet.limitBefore', { amount: c.limit == null ? noLimit : money(c.limit) })}</Sub>}
-              </span>
-              <Button variant="secondary" size="small" aria-label={t('fleet.changeLimitOf', { card: c.id })} onClick={() => onLimit(c.id)}>
-                {t('rules.change')}
-              </Button>
-            </div>,
+            <span className="whitespace-nowrap">
+              {limit == null ? noLimit : money(limit)}
+              {c.id in work.limits && <Sub>{t('fleet.limitBefore', { amount: c.limit == null ? noLimit : money(c.limit) })}</Sub>}
+            </span>,
           ],
         }
       }),
     }),
     stations: () => {
-      const blockedBy = (siteId: string) =>
-        data.fleets.filter((f) => inFleet({ fleetId: f.id }) && policiesOn(data.policies, f.id, 'blocked_site', today).some((p) => p.value === siteId))
+      const blocking = (siteId: string) => blockedBy(model, siteId, today).filter((f) => inFleet({ fleetId: f.id }))
       // With a fleet chosen, the stations of the cities where it buys.
       const cities = new Set(model.purchases.filter((p) => p.op.fleetId === fleet).map((p) => look.sites.get(p.op.siteId)?.city))
       return {
         columns: ['fleet.station', 'fleet.price', 'fleet.state'],
+        filters: [fuelFilter, named('precio', 'filters.price'), named('estado', 'fleet.state')],
+        flags: [],
         rows: data.sites
-          .filter((s) => s.type !== 'tank' && (!fleet || cities.has(s.city) || blockedBy(s.id).length > 0))
+          .filter((s) => s.type !== 'tank' && (!fleet || cities.has(s.city) || blocking(s.id).length > 0))
           .map((s) => {
-            const blocked = blockedBy(s.id)
+            const blocked = blocking(s.id)
             return {
               id: s.id,
+              open: () => go(`admin/estaciones/${encodeURIComponent(s.id)}`),
+              search: [s.name, s.city],
+              tags: { combustible: fuelsOf(s), precio: PRICE[stationPrice(s, today)], estado: blocked.length ? 'bloqueada' : 'permitida' },
               cells: [
                 <>
-                  <b className="font-semibold">{s.name}</b>
+                  {link(`admin/estaciones/${encodeURIComponent(s.id)}`, s.name)}
                   <Sub>{s.city}</Sub>
                 </>,
                 <div className="grid gap-1.5">
-                  {[...new Set(s.prices.map((p) => p.fuel))].map((fuel) => {
+                  {fuelsOf(s).map((fuel) => {
                     const p = priceOn(s, fuel, today)
                     return (
                       <div key={fuel}>

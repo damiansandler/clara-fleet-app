@@ -24,4 +24,7 @@ test('knows if there is something to erase, whatever it is', () => {
   expect(hasWork({ ...none, rules: { values: {}, sites: { a: true } } })).toBe(true)
   expect(hasWork({ ...none, limits: { a: 1 } })).toBe(true)
   expect(hasWork({ ...none, receiptAsks: ['OP1'] })).toBe(true)
+  expect(hasWork({ ...none, driverAsks: ['OP1'] })).toBe(true)
+  expect(hasWork({ ...none, refunds: ['OP1'] })).toBe(true)
+  expect(hasWork({ ...none, fleet: { ...none.fleet, stations: { S1: [{ fuel: 'x', removed: true }] } } })).toBe(true)
 })
