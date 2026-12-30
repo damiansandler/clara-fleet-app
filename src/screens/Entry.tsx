@@ -6,14 +6,16 @@ import logo from '@/assets/clara-logo.png'
 import { LanguageMenu } from '@/components/LanguageMenu'
 import { Actions, Button, Dialog } from '@/components/ui'
 import { hasWork } from '@/data/storage'
+import { websiteIn } from '@/i18n'
 import { cn } from '@/lib/cn'
 import { dateRange, list, number } from '@/lib/format'
 import { go } from '@/lib/router'
+import { leaveTo } from '@/lib/track'
 import { drivers } from '@/rules/new-request'
 import { UploadDialog } from './UploadDialog'
 
 export function Entry() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { model, original, isSample, work, persistent, replaceData } = useApp()
   const anyDriver = drivers(model).length > 0
   const [dialog, setDialog] = useState<'upload' | 'back' | null>(null)
@@ -31,7 +33,16 @@ export function Entry() {
     <div className="on-dark flex min-h-dvh flex-col bg-night text-white">
       <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col px-4 pt-5 pb-10 md:px-8 md:pt-7">
         <header className="flex flex-wrap items-center gap-x-3 gap-y-4">
-          <img src={logo} alt={t('bar.logo')} width={121} height={24} className="mr-auto shrink-0" />
+          <a
+            href={websiteIn(i18n.language)}
+            aria-label={t('entry.website')}
+            title={t('entry.website')}
+            className="-m-2.5 mr-auto shrink-0 rounded-md p-2.5"
+            onClick={(e) => leaveTo(e.currentTarget, 'website', 'start')}
+            onAuxClick={(e) => e.button === 1 && leaveTo(e.currentTarget, 'website', 'start')}
+          >
+            <img src={logo} alt="" width={121} height={24} />
+          </a>
           <p className="flex items-center gap-2.5 rounded-full border border-white/18 bg-white/10 px-3.5 py-1.5 text-xs/[1.35] font-medium max-md:order-1 max-md:w-full max-md:rounded-2xl md:text-[13px]/[1.4]">
             <span aria-hidden className="size-2 shrink-0 rounded-full bg-[#5b9bff] ring-3 ring-[#5b9bff]/30" />
             {t('app.notice')}

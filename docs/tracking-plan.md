@@ -15,7 +15,7 @@ What is counted in the case page, the website and the app, and why. The three se
 |---|---|---|---|
 | Page Viewed | All | A page or a screen is shown. The letter, the prompts and the roadmap, which open over the case, count as pages | `page`, `role` (app), `referrer` (only the site, on arrival) |
 | Section Viewed | Website | The title of a section was in sight for a second. Once per page load | `section` |
-| Link Clicked | Case, website | A link or a step of the first section is clicked | `link`, `location` |
+| Link Clicked | All | A link or a step of the first section is clicked. In the app, the logo that goes back to the website | `link`, `location` |
 | Demo Opened | Website | "See demo", "Try demo" or a link to one screen of the app | `location`, `opens` |
 | File Downloaded | All | A PDF, a zip, or a file made by the app | `file`, `location` |
 | Role Entered | App | Someone goes in as Admin or Driver, or changes role | `role` |

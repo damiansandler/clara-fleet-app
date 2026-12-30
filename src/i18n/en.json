@@ -146,7 +146,8 @@
     "enterDriver": "Enter as Driver",
     "driverText": "Request a fill-up and try different cases.",
     "driver": "Driver",
-    "noDrivers": "This data has no drivers with a card and a vehicle assigned."
+    "noDrivers": "This data has no drivers with a card and a vehicle assigned.",
+    "website": "Back to the Clara Fleet website"
   },
   "upload": {
     "go": "Continue",

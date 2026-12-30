@@ -69,6 +69,22 @@ export function track(name: string, props: Props = {}) {
   else waiting.push([name, all])
 }
 
+/** A link of ours to another of our sites: it's counted, and the visit goes on there with the same anonymous number. */
+export function leaveTo(link: HTMLAnchorElement, name: string, location: string) {
+  track('Link Clicked', { link: name, location })
+  if (!on || !library) return
+  const before = link.getAttribute('href')!
+  const url = new URL(link.href)
+  const add = {
+    ampDeviceId: library.getDeviceId(), ampSessionId: library.getSessionId(), ampTimestamp: Date.now() + 5 * 60_000,
+    internal: common.traffic === 'internal' ? '1' : undefined, ref: common.ref,
+  }
+  for (const [key, value] of Object.entries(add)) if (value) url.searchParams.set(key, String(value))
+  // Only the address that opens now carries it. The link stays as it was for whoever copies it.
+  link.href = url.href
+  setTimeout(() => link.setAttribute('href', before))
+}
+
 /** Whether the example is in use or someone's own files. */
 export const describeData = (isSample: boolean) => {
   common.data = isSample ? 'sample' : 'own'

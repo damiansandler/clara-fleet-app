@@ -49,6 +49,10 @@ function remember(code: string) {
   }
 }
 
+/** The website this app is opened from, in the same language */
+const WEBSITE = 'https://clara-fleet.up.railway.app/'
+export const websiteIn = (code: string) => WEBSITE + ({ es: 'es/', 'pt-BR': 'pt/' }[code] ?? '')
+
 export function chooseLanguage(code: string) {
   remember(code)
   track('Language Changed', { to: code })

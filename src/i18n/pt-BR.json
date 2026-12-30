@@ -146,7 +146,8 @@
     "enterDriver": "Entrar como Motorista",
     "driverText": "Peça um abastecimento e teste casos diferentes.",
     "driver": "Motorista",
-    "noDrivers": "Estes dados não trazem motoristas com um cartão e um veículo atribuídos."
+    "noDrivers": "Estes dados não trazem motoristas com um cartão e um veículo atribuídos.",
+    "website": "Voltar ao site do Clara Fleet"
   },
   "upload": {
     "go": "Continuar",

@@ -146,7 +146,8 @@
     "enterDriver": "Entrar como Conductor",
     "driverText": "Pide una carga y prueba distintos casos.",
     "driver": "Conductor",
-    "noDrivers": "Estos datos no traen conductores con una tarjeta y un vehículo asignados."
+    "noDrivers": "Estos datos no traen conductores con una tarjeta y un vehículo asignados.",
+    "website": "Volver al sitio de Clara Fleet"
   },
   "upload": {
     "go": "Seguir",
