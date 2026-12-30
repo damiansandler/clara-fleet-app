@@ -6,6 +6,7 @@ import { rejectDo, rejectWhy } from '@/components/finding-text'
 import { ReasonPicker, reasonText, useReason } from '@/components/ReasonPicker'
 import { StateBadge } from '@/components/state-badge'
 import { StationPicker } from '@/components/StationPicker'
+import { type Channel, Talk } from '@/components/Talk'
 import { TestCases } from '@/components/TestCases'
 import { TopBar } from '@/components/TopBar'
 import { Alert, Button, Field, linkStyle, Plate, Select, Simulated } from '@/components/ui'
@@ -17,6 +18,7 @@ import { admitsException, canPay, stageOf } from '@/rules/exception'
 import { fuelsFor } from '@/rules/fuels'
 import { drivers, lastOdometer, type NewRequest, type RequestForm, stationsFor, usualStation } from '@/rules/new-request'
 import { priceOn } from '@/rules/prices'
+import { type Heard, heardFuel, understand } from '@/rules/understand'
 
 const PLACE = 'clara-fleet-driver'
 /** Where the driver was, to come back to it from Admin. It lasts as long as the tab. */
@@ -39,7 +41,16 @@ const place = {
 
 const casePath = (code: string) => `caso/${code}`
 
-type Start = Omit<RequestForm, 'amount'> & { amount?: number }
+type Start = Omit<RequestForm, 'amount' | 'liters'> & { amount?: number; liters: number | null }
+/** What the driver wrote or said, and what the app understood */
+interface Told {
+  text: string
+  channel: Channel
+  heard: Heard
+  /** The one the request was left with, and if the vehicle takes more than one */
+  fuel: string
+  choice: boolean
+}
 
 /**
  * `parts` is what follows the role in the address: `caso/<case>` or `<driver>`, and the request being looked at, if any.
@@ -52,7 +63,7 @@ export function Driver({ parts }: { parts: string[] }) {
   const cases = useMemo(() => findDemoCases(original), [original])
   const people = useMemo(() => drivers(model), [model])
   /** A request being corrected or tried again. The one before stays until the new one is sent. */
-  const [fixing, setFixing] = useState<{ where: string; form: Start; n: number } | null>(null)
+  const [fixing, setFixing] = useState<{ where: string; form: Start; told?: Told; n: number } | null>(null)
 
   const exists = ([first, second, third]: string[]) => {
     const id = first === 'caso' ? third : second
@@ -78,8 +89,8 @@ export function Driver({ parts }: { parts: string[] }) {
     setFixing(null)
     go(`conductor/${to}`)
   }
-  const refill = (where: string[], form: Start) => {
-    setFixing((f) => ({ where: where.join('/'), form, n: (f?.n ?? 0) + 1 }))
+  const refill = (where: string[], form: Start, told?: Told) => {
+    setFixing((f) => ({ where: where.join('/'), form, told, n: (f?.n ?? 0) + 1 }))
     go(`conductor/${where.map(encodeURIComponent).join('/')}`)
   }
   const retry = (code: string) => refill(['caso', code], { ...cases.find((c) => c.code === code)!.form, amount: undefined })
@@ -145,6 +156,8 @@ export function Driver({ parts }: { parts: string[] }) {
           key={`${path}-${fix?.n ?? 0}`}
           driver={driver}
           start={fix?.form ?? (test && { ...test.form, amount: undefined })}
+          told={fix?.told}
+          onTold={(form, told) => refill(test ? ['caso', test.code] : [driver.id], form, told)}
           note={
             <>
               {fix && inCase && <p className="text-subtle-foreground">{t('driver.replaces', { id: requestName(inCase.id) })}</p>}
@@ -193,10 +206,12 @@ function useTyped<T extends string | null>(start: T, decimals = 0) {
   return [shown as T, (next: T) => setTyped({ text: next, language: i18n.language })] as const
 }
 
-function Form({ driver, start, note, onSend }: {
+function Form({ driver, start, told, note, onTold, onSend }: {
   driver: ReturnType<typeof drivers>[number]
   start?: Start
+  told?: Told
   note: ReactNode
+  onTold: (form: Start, told: Told) => void
   onSend: (form: RequestForm) => void
 }) {
   const { t } = useTranslation()
@@ -206,7 +221,7 @@ function Form({ driver, start, note, onSend }: {
   const [chosen, setChosen] = useState(Math.max(startAt, 0))
   const [siteId, setSiteId] = useState(start?.siteId ?? '')
   const [pickedFuel, setPickedFuel] = useState(start?.fuel ?? '')
-  const [liters, setLiters] = useTyped(start ? number(start.liters) : '')
+  const [liters, setLiters] = useTyped(start?.liters ? number(start.liters) : '')
   // Null while nobody has typed it: the app works it out from the price.
   const [typedAmount, setTypedAmount] = useTyped<string | null>(start?.amount != null ? number(start.amount, 2, 2) : null, 2)
   const [odometer, setOdometer] = useTyped(start?.odometer != null ? number(start.odometer) : '')
@@ -251,7 +266,22 @@ function Form({ driver, start, note, onSend }: {
       amount: amountValue,
       odometer: odometerValue,
       fuel,
+      ...(told && { channel: told.channel }),
     })
+  }
+
+  const tell = (text: string, channel: Channel) => {
+    // The fuel goes first: each one is sold in different stations.
+    const said = heardFuel(text, vehicle.fuel).fuel
+    const asked = said && fuels.includes(said) ? said : fuel
+    const heard = understand(text, { ...stationsFor(model, cardId, asked), uses: vehicle.fuel, tankLiters: vehicle.tankLiters, lastOdometer: last, read: parseNumber })
+    onTold(
+      {
+        cardId, vehicleId, driverId: driver.id, fuel: asked, siteId: heard.siteId ?? '',
+        liters: heard.liters, amount: heard.amount ?? undefined, odometer: heard.odometer,
+      },
+      { text, channel, heard, fuel: asked, choice: fuels.length > 1 },
+    )
   }
 
   return (
@@ -263,6 +293,21 @@ function Form({ driver, start, note, onSend }: {
         </div>
         {note}
         <MyRequests driverId={driver.id} />
+        {told ? (
+          <Understood told={told} />
+        ) : (
+          site && (
+            <Talk
+              sample={{
+                liters: start?.liters ?? Math.round((vehicle.tankLiters ?? 100) / 2),
+                station: site.name,
+                fuel: fuels.length > 1 ? fuel : undefined,
+                odometer: start?.odometer ?? (last ?? 0) + 300,
+              }}
+              onText={tell}
+            />
+          )
+        )}
 
         {driver.options.length > 1 && (
           <Select
@@ -376,6 +421,44 @@ function Form({ driver, start, note, onSend }: {
         </Button>
       </PhoneFooter>
     </form>
+  )
+}
+
+/** What the app took from the message, and what the driver still has to complete. Nothing is sent until it's confirmed. */
+function Understood({ told: { text, heard, fuel, choice } }: { told: Told }) {
+  const { t } = useTranslation()
+  const { model } = useApp()
+  // It takes the place of the button that was pressed, further down.
+  useEffect(() => {
+    window.scrollTo(0, 0)
+    document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true })
+  }, [])
+  const found = [
+    heard.liters && t('units.liters', { n: number(heard.liters) }),
+    choice && heard.fuel === fuel && word('fuel', fuel),
+    heard.siteId && model.look.sites.get(heard.siteId)?.name,
+    heard.amount && money(heard.amount),
+    heard.odometer && t('talk.odometer', { n: number(heard.odometer, 0) }),
+  ].filter(Boolean)
+  const missing = [
+    !heard.liters && t('talk.missingLiters'),
+    !heard.odometer && t('talk.missingOdometer'),
+    heard.wrongFuel
+      ? t('talk.wrongFuel', { said: word('fuel', heard.wrongFuel), fuel: word('fuel', fuel) })
+      : choice && heard.fuel !== fuel && t('talk.missingFuel', { fuel: word('fuel', fuel) }),
+    !heard.siteId && t(heard.unsure ? 'talk.unsureStation' : 'talk.missingStation'),
+  ].filter(Boolean)
+  return (
+    <Alert tone={found.length ? 'info' : 'warning'} title={t(found.length ? 'talk.understood' : 'talk.nothing')}>
+      <p className="text-[13px]">“{text}”</p>
+      {found.length > 0 && (
+        <>
+          <p className="font-semibold">{found.join(' · ')}</p>
+          {missing.map((m) => <p key={m as string}>{m}</p>)}
+          <p>{t('talk.check')}</p>
+        </>
+      )}
+    </Alert>
   )
 }
 

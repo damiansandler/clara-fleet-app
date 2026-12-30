@@ -642,6 +642,7 @@ function NewDetail({ request }: { request: NewRequest }) {
                 amount={request.amount}
                 text={[
                   dayHour(request.at),
+                  word('channel', request.channel ?? 'app'),
                   site?.name ?? request.siteId,
                   t('detail.requestText', { liters: number(request.liters), fuel: word('fuel', request.fuel) }),
                   request.odometer != null && t('detail.odometer', { n: number(request.odometer, 0) }),

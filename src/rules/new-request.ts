@@ -19,6 +19,8 @@ export interface NewRequest {
   amount: number
   odometer: number | null
   fuel: string
+  /** How it was made. Without it, with the form. */
+  channel?: 'message' | 'voice'
   decision: Decision
   /** There is a distance rule, but no recent location to check it with */
   noLocation?: boolean

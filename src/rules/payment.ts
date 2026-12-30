@@ -49,7 +49,7 @@ function operationOf(model: Model, r: NewRequest, outcome: Outcome): Operation {
     cardId: r.cardId,
     fleetId: model.look.cards.get(r.cardId)?.fleetId ?? '',
     siteId: r.siteId,
-    request: { at, availableAt: at, channel: 'app', vehicleId: r.vehicleId, driverId: r.driverId, liters, amount, fuel: r.fuel, odometer: r.odometer, category: 'fuel' },
+    request: { at, availableAt: at, channel: r.channel ?? 'app', vehicleId: r.vehicleId, driverId: r.driverId, liters, amount, fuel: r.fuel, odometer: r.odometer, category: 'fuel' },
     authorization: { at, amount, approved: true },
     clearing: charged ? { at, amount, deliveries: outcome === 'twice' ? 2 : 1 } : null,
     adjustments: [],
