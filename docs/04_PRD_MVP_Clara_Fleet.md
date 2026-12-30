@@ -491,7 +491,7 @@ Está solo en la portada, porque es parte de la demo. En la vida real los datos 
 - **Qué revisa:** que estén los archivos y las columnas que usa. Si falta algo, no carga nada, dice qué falta y conserva los datos anteriores.
 - **Qué tolera:** archivos y columnas de más, archivos con encabezado y sin filas, y la falta de `fleet_weeks.csv`, que ninguna pantalla usa.
 - **Filas que no puede leer:** las saltea y dice cuántas fueron y en qué archivo. Cuáles y por qué (V6).
-- **Lo que no conoce** (reglas, tipos de aviso, columnas, archivos, estados): lo nombra y dice qué pasa si se ignora. Se elige **Ignorar y seguir** o **Copiar pedido de cambio**, un texto listo para pedir que se sume. Las reglas que no puede controlar quedan a la vista en Reglas.
+- **Lo que no conoce** (reglas, tipos de aviso, columnas, archivos, estados): lo nombra y dice qué pasa si se ignora. Se elige **Ignorar y seguir** o **Copiar pedido de cambio**, un prompt listo para pedir que se sume. Si conoce todo, el botón dice solo **Seguir**. Las reglas que no puede controlar quedan a la vista en Reglas.
 - **Otra moneda:** esos importes quedan fuera del total, con aviso.
 - **Flotas sin vehículos ni cargas:** lo aclara. En los datos de ejemplo pasa con F06 a F12.
 - **Cómo reemplaza:** revisa los archivos nuevos, avisa qué se va a borrar, pide confirmar y reemplaza todo. No mezcla datos, porque un mismo código, como F01, puede ser otra flota.

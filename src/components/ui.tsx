@@ -113,7 +113,7 @@ export function InfoTip({ what, children }: { what: string; children: ReactNode 
   )
 }
 
-export function Dialog(props: { open: boolean; onClose: () => void; title: string; closable?: boolean; children: ReactNode }) {
+export function Dialog(props: { open: boolean; onClose: () => void; title: string; closable?: boolean; wide?: boolean; children: ReactNode }) {
   const { t } = useTranslation()
   return (
     <RadixDialog.Root open={props.open} onOpenChange={(open) => !open && props.onClose()}>
@@ -121,7 +121,10 @@ export function Dialog(props: { open: boolean; onClose: () => void; title: strin
         <RadixDialog.Overlay className="fixed inset-0 z-40 bg-sidebar/50" />
         <RadixDialog.Content
           aria-describedby={undefined}
-          className="fixed top-1/2 left-1/2 z-40 grid max-h-[calc(100dvh-32px)] w-[min(500px,calc(100vw-32px))] -translate-1/2 gap-4 overflow-y-auto rounded-2xl bg-popover p-6 shadow-overlay"
+          className={cn(
+            'fixed top-1/2 left-1/2 z-40 grid max-h-[calc(100dvh-32px)] -translate-1/2 gap-4 overflow-y-auto rounded-2xl bg-popover p-6 shadow-overlay',
+            props.wide ? 'w-[min(760px,calc(100vw-32px))] md:gap-5 md:p-8' : 'w-[min(500px,calc(100vw-32px))]',
+          )}
         >
           <RadixDialog.Title className={cn(props.closable && 'pr-8')}>{props.title}</RadixDialog.Title>
           {props.closable && (
