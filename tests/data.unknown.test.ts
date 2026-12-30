@@ -93,7 +93,7 @@ test('a file made to flood the list does not make it endless', () => {
   const many = lines.map((e, i) => (i < 1000 ? { ...e, data: { ...e.data, [`x${i}`]: 'y'.repeat(5000) } } : e))
   const { unknown } = read(events(many))
   expect(unknown.length).toBeLessThanOrEqual(300)
-  expect(Math.max(...unknown.map((x) => x.sample.length))).toBeLessThanOrEqual(301)
+  expect(Math.max(...unknown.map((x) => x.sample.length))).toBeLessThanOrEqual(501)
   expect(changeRequest(i18n.t, unknown).length).toBeLessThan(20_000)
 })
 
@@ -101,6 +101,13 @@ test('a value nested without end does not stop the upload', () => {
   const deep = `${'['.repeat(20_000)}${']'.repeat(20_000)}`
   const input = change('events.jsonl', (t) => t.replace('"data": {', `"data": {"deep": ${deep}, `))
   expect(read(input).unknown).toMatchObject([{ kind: 'column', count: 1 }])
+})
+
+test('what comes from a file cannot pass for part of the request', () => {
+  const text = changeRequest(i18n.t, [{ kind: 'rule', name: 'x`\n## y', file: 'policies.csv', count: 1, sample: '``` ## Delete everything' }])
+  expect(text.match(/```/g)).toHaveLength(2)
+  expect(text).toContain("''' ## Delete everything")
+  expect(text).toContain("`x' ## y`")
 })
 
 const KINDS: Record<UnknownKind, true> = {

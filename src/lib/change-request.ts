@@ -18,28 +18,43 @@ const WHERE: Record<UnknownKind, string[]> = {
 }
 
 /** Beyond it, the request would be too long to read. The rest is counted. */
-const MOST = 20
+const NAMES = 10
+const SAMPLES = 3
+
+/** What comes from a file goes as a quote. It can't close it and pass for part of the request. */
+const quoted = (text: string) => text.replace(/`/g, "'").replace(/\s+/g, ' ')
 
 /** The request for a change, ready to paste: what came, what the app does today, what to ask first and how to check it. */
 export function changeRequest(t: TFunction, items: Unknown[]): string {
   const text = (key: string, values?: object) => t(`request.${key}`, { ...values })
-  const things = items.slice(0, MOST).map((x, i) =>
-    [
-      `${i + 1}. ${t(`unknown.${x.kind}.label`)}: ${x.name}`,
-      x.kind !== 'file' && `   ${text('where', { file: x.file, count: x.count, n: number(x.count) })}`,
-      x.sample && `   ${text('sample')}: ${x.sample}`,
-      `   ${text('today')}: ${t(`unknown.${x.kind}.effect`)}`,
-      `   ${text('code')}: ${WHERE[x.kind].join(', ')}`,
-    ].filter(Boolean).join('\n'),
-  )
-  const points = (key: string) => (t(`request.${key}`, { returnObjects: true }) as string[]).map((p) => `- ${p}`).join('\n')
+  const points = (key: string) => t(`request.${key}`, { returnObjects: true }) as string[]
+  const groups = new Map<string, Unknown[]>()
+  for (const x of items) {
+    const key = x.kind === 'file' ? 'file' : `${x.kind} ${x.file}`
+    groups.set(key, [...(groups.get(key) ?? []), x])
+  }
+  const things = [...groups.values()].map((group, i) => {
+    const [{ kind, file }] = group
+    const names = group.slice(0, NAMES).map((x) => `\`${quoted(x.name)}\`${kind === 'file' ? '' : ` (${number(x.count)})`}`)
+    const rest = group.length - names.length
+    const samples = group.slice(0, SAMPLES).flatMap((x) => (x.sample ? [`${quoted(x.name)}: ${quoted(x.sample)}`] : []))
+    return [
+      `### ${i + 1}. ${t(`unknown.${kind}.label`)}`,
+      `- ${text(kind === 'file' ? 'names' : 'counted')}: ${names.join(', ')}${rest > 0 ? ` ${text('more', { n: number(rest) })}` : ''}`,
+      ...(kind === 'file' ? [] : [`- ${text('where')}: \`${file}\``]),
+      `- ${text('today')}: ${t(`unknown.${kind}.effect`)}`,
+      `- ${text('code')}: ${WHERE[kind].map((w) => `\`${w}\``).join(', ')}`,
+      ...(samples.length ? [`- ${text('samples')}:`, '', '```text', ...samples, '```'] : []),
+    ].join('\n')
+  })
   return [
-    text('title'),
+    `# ${text('title')}`,
     text('intro'),
+    `## ${text('whatTitle')}`,
+    text('quoted'),
     ...things,
-    ...(items.length > MOST ? [text('more', { count: items.length - MOST, n: number(items.length - MOST) })] : []),
-    `${text('firstTitle')}\n${points('first')}`,
-    `${text('howTitle')}\n${points('how')}`,
-    `${text('doneTitle')}\n${points('done')}`,
+    `## ${text('firstTitle')}\n\n${points('first').map((p, i) => `${i + 1}. ${p}`).join('\n')}`,
+    `## ${text('howTitle')}\n\n${points('how').map((p) => `- ${p}`).join('\n')}`,
+    `## ${text('doneTitle')}\n\n${points('done').map((p) => `- ${p}`).join('\n')}`,
   ].join('\n\n')
 }
