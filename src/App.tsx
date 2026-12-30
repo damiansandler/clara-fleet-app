@@ -13,6 +13,7 @@ import { Fleet } from './screens/admin/Fleet'
 import { Purchases } from './screens/admin/Purchases'
 import { Vehicle } from './screens/admin/Vehicle'
 import { Reports } from './screens/admin/Reports'
+import { Tanks } from './screens/admin/Tanks'
 import { Rules } from './screens/admin/Rules'
 import { Station } from './screens/admin/Station'
 import { Driver } from './screens/Driver'
@@ -95,6 +96,7 @@ function Screens() {
       // 'cierre' and 'flota' are the addresses of the version before: links to them still work.
       if (section === 'contabilidad' || section === 'cierre') return <Closing />
       if (section === 'reportes') return <Reports />
+      if (section === 'tanques') return <Tanks />
       if (section === 'vehiculos' && id) return <Vehicle key={id} id={id} tab={query.get('ver') ?? ''} />
       if (section === 'tarjetas' && id) return <CardPage key={id} id={id} />
       if (section === 'estaciones' && id) return <Station key={id} id={id} />

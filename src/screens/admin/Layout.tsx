@@ -1,5 +1,5 @@
 import {
-  ArrowLeftToLine, ArrowRightToLine, FileSpreadsheet, CreditCard, IdCard, LayoutGrid, List, type LucideIcon, MapPin, Menu, ReceiptText,
+  ArrowLeftToLine, ArrowRightToLine, FileSpreadsheet, CreditCard, Fuel, IdCard, LayoutGrid, List, type LucideIcon, MapPin, Menu, ReceiptText,
   SlidersHorizontal, Truck,
 } from 'lucide-react'
 import { Tooltip } from 'radix-ui'
@@ -14,7 +14,7 @@ import { stageOf } from '@/rules/exception'
 import { menuFolded, rememberMenu } from './menu-state'
 
 export type Section =
-  | 'dashboard' | 'purchases' | 'reports' | 'closing' | 'rules' | 'vehicles' | 'drivers' | 'cards' | 'stations'
+  | 'dashboard' | 'purchases' | 'reports' | 'closing' | 'rules' | 'vehicles' | 'drivers' | 'cards' | 'stations' | 'tanks'
 
 const GROUPS: { title?: string; items: { id: Section; path: string; icon: LucideIcon }[] }[] = [
   // What is used every day goes first. What Finance uses to close the month, and what is set up once, go last.
@@ -36,6 +36,7 @@ const GROUPS: { title?: string; items: { id: Section; path: string; icon: Lucide
     title: 'nav.groupFuel',
     items: [
       { id: 'stations', path: 'admin/estaciones', icon: MapPin },
+      { id: 'tanks', path: 'admin/tanques', icon: Fuel },
     ],
   },
   {
@@ -58,6 +59,8 @@ export function Layout({ section, children }: { section: Section; children: Reac
   const [open, setOpen] = useState(false)
   const fold = t(folded ? 'nav.unfold' : 'nav.fold')
   const FoldIcon = folded ? ArrowRightToLine : ArrowLeftToLine
+  // Not every company has its own tanks
+  const hasTanks = model.data.sites.some((s) => s.type === 'tank')
   const pending =
     model.purchases.filter((p) => p.state === 'review').length + work.requests.filter((r) => stageOf(r) === 'asked').length
   return (
@@ -108,7 +111,7 @@ export function Layout({ section, children }: { section: Section; children: Reac
                 {g.title && (
                   <h2 className={cn('px-3 pb-1 text-xs font-semibold text-white/65', folded && 'lg:sr-only')}>{t(g.title)}</h2>
                 )}
-                {g.items.map(({ id, path, icon: Icon }) => (
+                {g.items.filter((x) => x.id !== 'tanks' || hasTanks || section === 'tanks').map(({ id, path, icon: Icon }) => (
                   <Name key={id} show={folded} name={t(`nav.${id}`)}>
                     <a
                       href={href(path)}

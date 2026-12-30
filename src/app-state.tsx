@@ -8,6 +8,7 @@ import { loadSample } from './data/sample'
 import { emptyWork, load, replaceAll, saveWork, withoutMarks, type Work } from './data/storage'
 import type { Dataset } from './data/types'
 import type { Period } from './metrics/spending'
+import { nextNote, type TankNote } from './metrics/tanks'
 import { changeSites, changeValues } from './rules/changes'
 import { isCardBlockedAt, isRetiredOn } from './rules/decide'
 import { type DemoCase, runCase } from './rules/demo-cases'
@@ -77,6 +78,9 @@ interface AppState {
   addExport: (file: string, text: string) => void
   /** The file wasn't loaded: one of its purchases, or all, go back to the list */
   returnExported: (n: number, purchaseId?: string) => void
+  /** Fuel that came in or out of an own tank, or a measurement */
+  addTankNote: (note: Omit<TankNote, 'id'>) => void
+  removeTankNote: (id: string) => void
   /** Notices the Admin read, and the ones that already popped up, by request */
   markRead: (seen: string[], told: string[]) => void
   /** Null goes back to the example */
@@ -141,8 +145,8 @@ export function AppProvider(props: { children: ReactNode; loading: ReactNode; fa
   }, [])
 
   const model = useMemo(
-    () => loaded && withWork(loaded.model, work.resolutions, work.rules, work.fleet, work.requests, work.exports),
-    [loaded, work.resolutions, work.rules, work.fleet, work.requests, work.exports],
+    () => loaded && withWork(loaded.model, work.resolutions, work.rules, work.fleet, work.requests, work.exports, work.tankNotes),
+    [loaded, work.resolutions, work.rules, work.fleet, work.requests, work.exports, work.tankNotes],
   )
 
   const state = useMemo<AppState | null>(() => {
@@ -273,6 +277,8 @@ export function AppProvider(props: { children: ReactNode; loading: ReactNode; fa
         update({ ...work, exports: withExport(work.exports, { at: original.closing, period: view.period, file, text }, ready) })
       },
       returnExported: (n, purchaseId) => update({ ...work, exports: giveBack(work.exports, n, purchaseId) }),
+      addTankNote: (note) => update({ ...work, tankNotes: [...work.tankNotes, { ...note, id: nextNote(work.tankNotes) }] }),
+      removeTankNote: (id) => update({ ...work, tankNotes: work.tankNotes.filter((n) => n.id !== id) }),
       markRead: (seen, told) => {
         const requests = markNotices(work.requests, seen, told)
         if (requests !== work.requests) update({ ...work, requests })
