@@ -8,6 +8,8 @@ I tested the first part of V3 as a fleet manager and as a driver, on the publish
 
 The 50 changes are already in the [app](https://clara-fleet.up.railway.app/). I still have to test them again: see [what is left to test](#what-is-left-to-test).
 
+The [test guide](https://clara-fleet.up.railway.app/case/testing-guide/) has the tests step by step. You can do your own and see my results.
+
 ## The three findings that changed the app most
 
 ### The app can suggest the vehicle, but a person confirms it

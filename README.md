@@ -100,6 +100,8 @@ All of them, with the options we turned down: [Appendix A of the PRD](https://cl
 | Prompts for the app and the rest of the case, including the ones that failed | [prompts/](prompts/README.md) (quoted in Spanish) |
 | PRD with release plan and product decisions | [Read it on the website](https://clara-fleet.up.railway.app/case/prd/), or [in this repo](docs/04_PRD_MVP_Clara_Fleet.md) (in Spanish) |
 | Testing: what I tried, what I found and what changed | [docs/testing.md](docs/testing.md) |
+| Test guide: 60 tests to try the app step by step | [Read it on the website](https://clara-fleet.up.railway.app/case/testing-guide/) |
+| Roadmap: what is done, what comes next and what could follow | [See it on the website](https://clara-fleet.up.railway.app/case/roadmap/) |
 | Design guide and current colors | [docs/05](docs/05_Guia_de_diseno_Clara.md) and [docs/06](docs/06_Estilo_azul_variables.md) (in Spanish) |
 
 And the code:
