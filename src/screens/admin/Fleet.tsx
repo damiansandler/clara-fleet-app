@@ -13,10 +13,13 @@ import { isCardBlockedAt, isRetiredOn } from '@/rules/decide'
 import { blockedBy, fuelsOf, stationPrice } from '@/rules/stations'
 import { priceOn } from '@/rules/prices'
 import { cardSpending } from '@/metrics/cards'
+import { byVehicle, chosen as within, costOf, expenses, ownTankLiters } from '@/metrics/costs'
+import { CostSummary } from './Cost'
 import { DriverPanel } from './DriverPanel'
 import { openVehicle } from './Vehicle'
 import { Layout } from './Layout'
 import { rememberList } from './list-path'
+import { PeriodPicker } from './PeriodPicker'
 
 type Tab = 'vehicles' | 'drivers' | 'cards' | 'stations'
 /** The addresses are in Spanish, like the rest of the app. */
@@ -27,6 +30,8 @@ const PRICE = { agreed: 'negociado', expired: 'vencido', none: 'sin-negociar' }
 interface Row extends Filterable {
   id: string
   cells: ReactNode[]
+  /** What it cost in the dates chosen, to put the most expensive first */
+  cost?: number
   open: () => void
 }
 interface Table {
@@ -58,11 +63,13 @@ export function Fleet({ tab, fleetId, driverId }: { tab: Tab; fleetId: string; d
   const { columns, rows, filters, flags } = useTables(fleet)[tab]()
   const base = `admin/${PATHS[tab]}`
   const chosen = Object.fromEntries([...filters.map((f) => f.id), FLAG].map((id) => [id, query.get(id) ?? '']))
+  const byCost = tab === 'vehicles' && query.get('orden') === 'costo'
   const shown = applyFilters(rows, text, chosen)
+  if (byCost) shown.sort((a, b) => (b.cost ?? 0) - (a.cost ?? 0))
   const active = !!text || Object.values(chosen).some(Boolean)
 
   const address = (change: Record<string, string>) => {
-    const next = new URLSearchParams(Object.entries({ flota: fleet, buscar: text, ...chosen, ...change }).filter(([, v]) => v))
+    const next = new URLSearchParams(Object.entries({ flota: fleet, buscar: text, ...chosen, orden: byCost ? 'costo' : '', ...change }).filter(([, v]) => v))
     return `${base}${next.size ? `?${next}` : ''}`
   }
   const set = (change: Record<string, string>) => replace(address(change))
@@ -72,10 +79,14 @@ export function Fleet({ tab, fleetId, driverId }: { tab: Tab; fleetId: string; d
 
   return (
     <Layout section={tab}>
-      <div>
-        <h1 tabIndex={-1}>{t(`nav.${tab}`)}</h1>
-        <p className="text-subtle-foreground">{t(`fleet.${tab}Intro`, { date: longDate(model.closing) })}</p>
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div>
+          <h1 tabIndex={-1}>{t(`nav.${tab}`)}</h1>
+          <p className="text-subtle-foreground">{t(`fleet.${tab}Intro`, { date: longDate(model.closing) })}</p>
+        </div>
+        {tab === 'vehicles' && <PeriodPicker />}
       </div>
+      {tab === 'vehicles' && <CostSummary fleetId={fleet} />}
       {tab === 'stations' && (
         <p className="-mt-3 text-subtle-foreground">
           {t('fleet.stationsText')}{' '}
@@ -125,6 +136,11 @@ export function Fleet({ tab, fleetId, driverId }: { tab: Tab; fleetId: string; d
           })}
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          {tab === 'vehicles' && (
+            <button type="button" aria-pressed={byCost} onClick={() => set({ orden: byCost ? '' : 'costo' })} className={PILL}>
+              {t('cost.sort')}
+            </button>
+          )}
           {flags.map((f) => {
             const count = optionsOf(rows, FLAG).find((o) => o.value === f.id)?.count ?? 0
             const on = chosen[FLAG] === f.id
@@ -134,7 +150,7 @@ export function Fleet({ tab, fleetId, driverId }: { tab: Tab; fleetId: string; d
                 type="button"
                 aria-pressed={on}
                 onClick={() => set({ [FLAG]: on ? '' : f.id })}
-                className="min-h-9 rounded-full border border-border-strong bg-white px-3.5 text-[13px] font-medium tabular-nums aria-pressed:border-foreground aria-pressed:bg-accent aria-pressed:font-semibold max-md:min-h-11"
+                className={PILL}
               >
                 {t(f.label)} <b>{number(count)}</b>
               </button>
@@ -192,6 +208,8 @@ export function Fleet({ tab, fleetId, driverId }: { tab: Tab; fleetId: string; d
   )
 }
 
+const PILL =
+  'min-h-9 rounded-full border border-border-strong bg-white px-3.5 text-[13px] font-medium tabular-nums aria-pressed:border-foreground aria-pressed:bg-accent aria-pressed:font-semibold max-md:min-h-11'
 const SELECT = 'min-w-0 flex-[0_1_190px] max-md:flex-[1_1_140px]'
 
 const Sub = ({ children }: { children: ReactNode }) => <div className="text-[13px] text-subtle-foreground">{children}</div>
@@ -199,7 +217,7 @@ const Sub = ({ children }: { children: ReactNode }) => <div className="text-[13p
 /** What each tab shows, with the assignments and prices in force on the closing day. */
 function useTables(fleet: string): Record<Tab, () => Table> {
   const { t } = useTranslation()
-  const { model, work } = useApp()
+  const { model, work, view } = useApp()
   const { data, look, closing } = model
   const today = closing.slice(0, 10)
   const inFleet = (x: { fleetId: string } | undefined) => !fleet || x?.fleetId === fleet
@@ -215,6 +233,8 @@ function useTables(fleet: string): Record<Tab, () => Table> {
     list.length ? list.map((x) => <div key={x}>{x}</div>) : <span className="text-subtle-foreground">{t(empty)}</span>
 
   const byCard = useMemo(() => cardSpending(model.purchases), [model])
+  const costs = useMemo(() => byVehicle(within(expenses(model), view.period)), [model, view.period])
+  const tank = useMemo(() => ownTankLiters(model, view.period), [model, view.period])
   const uses = useMemo(() => new Set(model.purchases.map((p) => p.op.cardId)), [model])
   const sharing = new Set(
     [...new Set(current.map((a) => a.cardId))].filter((id) => new Set(current.filter((a) => a.cardId === id).map((a) => a.driverId)).size > 1),
@@ -235,15 +255,17 @@ function useTables(fleet: string): Record<Tab, () => Table> {
     vehicles: () => {
       const yard = yardVehicles(data)
       return {
-        columns: ['fleet.vehicle', 'period.fleet', 'fleet.fuel', 'fleet.driver', 'fleet.card', 'fleet.state'],
+        columns: ['fleet.vehicle', 'period.fleet', 'fleet.fuel', 'fleet.driver', 'fleet.card', 'cost.column', 'fleet.state'],
         filters: [{ id: 'modelo', label: 'vehicle.model', name: (v) => v }, fuelFilter, named('estado', 'fleet.state')],
         flags: [{ id: 'sin-tarjeta', label: 'filters.sin-tarjeta' }],
         rows: data.vehicles.filter(inFleet).map((v) => {
           const own = current.filter((a) => a.vehicleId === v.id)
           const cards = [...new Set(own.map((a) => a.cardId).filter(live))]
           const retired = isRetiredOn(v, today)
+          const cost = costOf(costs.get(v.id) ?? []).total
           return {
             id: v.id,
+            cost,
             open: () => openVehicle(v.id),
             search: [v.plate, v.model, ...names(own)],
             tags: { modelo: v.model, combustible: v.fuel, estado: retired ? 'retirado' : 'en-uso', solo: cards.length ? [] : 'sin-tarjeta' },
@@ -259,6 +281,11 @@ function useTables(fleet: string): Record<Tab, () => Table> {
               </>,
               lines(names(own), 'fleet.nobody'),
               cards.length ? <span className="whitespace-nowrap">{lines(cards, '')}</span> : <span className="text-subtle-foreground">{t(yard.has(v.id) ? 'fleet.ownTank' : 'fleet.noCard')}</span>,
+              cost || !tank.get(v.id) ? (
+                <b className="font-semibold whitespace-nowrap">{money(cost)}</b>
+              ) : (
+                <span className="text-subtle-foreground">{t('cost.tankShort', { liters: t('units.liters', { n: number(tank.get(v.id)!, 0) }) })}</span>
+              ),
               retired ? (
                 <Badge tone="neutral" icon={Minus}>
                   {v.retiredOn ? t('fleet.retiredSince', { date: day(v.retiredOn) }) : t('fleet.retired')}

@@ -12,6 +12,7 @@ import { yardVehicles } from '@/metrics/spending'
 import { inForceOn } from '@/rules/assignments'
 import { isCardBlockedAt, isRetiredOn } from '@/rules/decide'
 import { ChangedBy, RetireDialog } from './ChangeDialog'
+import { VehicleCost } from './Cost'
 import { Fact, Metric } from './Fact'
 import { Layout } from './Layout'
 import { listPath } from './list-path'
@@ -74,6 +75,7 @@ export function Vehicle({ id, tab }: { id: string; tab: string }) {
       </nav>
       {chosen === 'general' ? (
         <>
+          <VehicleCost id={id} />
           <section className="grid gap-3">
             <h2>{t('vehicle.summary')} <span className="font-normal text-subtle-foreground">{range}</span></h2>
             <div className="grid rounded-xl border bg-card max-md:divide-y md:grid-cols-3 md:divide-x md:py-2">
