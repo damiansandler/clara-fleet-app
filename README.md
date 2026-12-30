@@ -26,7 +26,7 @@ Drivers know whether they can fuel before they pay. The fleet manager sets the r
 6. **Close the month.** In "Accounting", tap "Export journal entries". OP010250 is in the file, and its fill-ups move to "Exported". If the file never gets loaded, "Put back on the list" returns them. For every transaction, ready or not, go to "Reports".
 7. **Follow a fill-up to the books.** As Driver, send "An ordinary request". Tap "See it as Admin", then "Simulate", and choose "Everything in order". It is now ready in Accounting and in Reports. The other seven choices show what happens when something is missing or doesn't match.
 
-The other eight cases show what else gets approved or rejected, each with a different driver. To go further, change a rule in "Rules", or tap "Upload data" on the start screen to use other fleets. There is a second, invented set of files in [tests/fixtures/second-data/](tests/fixtures/second-data/).
+The other cases show what else gets approved or rejected, and what the driver sees without signal at the station. In an ordinary request, you can also type a message or use the sample voice instead of filling in the form. To go further, change a rule in "Rules", or tap "Upload data" on the start screen to use other fleets. There is a second, invented set of files in [tests/fixtures/second-data/](tests/fixtures/second-data/).
 
 What you do stays in your browser. Nobody else sees it.
 
@@ -42,7 +42,7 @@ I decided the product. I used ChatGPT for a first look at the data and for the [
 4. **[First version](prompts/04-app.md).** Request a fill-up, decide it and see the spending.
 5. **[Second version](prompts/04-app.md).** Exceptions, answers to fill-ups in doubt, closing, rules and three languages.
 
-The third version comes in two parts. The first is already in the app: a menu ordered by how often each part is used, the most urgent fill-ups, a page for each vehicle, card and station, a panel for each driver, searches and filters, suggested answers for fill-ups in doubt and a file with every transaction. Most of those changes came from [testing the published app](docs/testing.md).
+Two more versions followed. The third one adds a menu ordered by how often each part is used, the most urgent fill-ups, a page for each vehicle, card and station, a panel for each driver, searches and filters, suggested answers for fill-ups in doubt, the cost of each vehicle and driver, and the company's own fuel tanks. The fourth one lets the driver ask by message, by voice or without signal. Many of those changes came from [testing the published app](docs/testing.md).
 
 | The files, in the data explorer | One finding, with its hypothesis and opportunity |
 |:---:|:---:|
@@ -53,7 +53,7 @@ Besides the main finding, what we saw in the data and where it went:
 | What the data showed | What we did with it |
 |---|---|
 | 200 of 310 fill-ups were made at stations with no negotiated price in force | The driver sees the negotiated price before paying |
-| 386.1 liters were missing from the company's own tank in Joinville, with a tolerance of 60 | The Dashboard warns about it, without calling it a theft: there is only one measurement |
+| 386.1 liters were missing from the company's own tank in Joinville, with a tolerance of 60 | The Dashboard warns about it, without calling it a theft: there is only one measurement. In Own tanks, movements and new measurements can be added |
 | 386 of 954 contracted vehicles didn't fuel in the latest week | Left out of the app. A view for Clara's internal team is a possible next step |
 
 ## Decisions worth reading
@@ -73,18 +73,23 @@ All of them, with the options we turned down: [Appendix A of the PRD](https://cl
 | Feature | What it does | Real or simulated |
 |---|---|---|
 | **Request a fill-up** | The driver sees each station's price and gets an answer, with the reason | Real decision, simulated payment |
+| **Ask by message or by voice** | The driver writes or says what they need. The app shows what it understood, and the driver confirms it before sending | Real, with fixed rules and no AI model. The voice uses the browser's own speech recognition, and the sample voice is simulated |
+| **Ask without signal** | The phone checks the request with the data it had and never says it is approved. The request is sent when the signal is back, and joins the payment if there was one | Real check, simulated loss of signal and payment |
 | **Ask for an exception** | For the card limit, a blocked station or too many fill-ups in a day. The manager authorizes that request or says no | Real. The alert on the manager's phone is simulated |
 | **Dashboard** | What needs attention, with the five most urgent fill-ups, then spending, prices and vehicles, by date and fleet | Real |
-| **Fill-ups** | Each one step by step, with a question if something doesn't match. When the vehicle is unknown, it suggests one and says why and how sure it is. The receipt is drawn from its data | Real. Messages to the driver are simulated |
+| **Fill-ups** | Each one step by step, with a question if something doesn't match. When the vehicle is unknown, it suggests one and says why and how sure it is. The receipt is drawn from its data. It also shows how far the vehicle was, its odometer, and the price paid next to the negotiated one | Real. Messages to the driver are simulated |
 | **Accounting** | What is ready, what is missing, the differences to claim from a station, a file with the journal entries, and the history of what was exported | Real file, sample account codes. The connection to an accounting system is simulated |
+| **Cost of each vehicle and driver** | Fuel, workshop and tolls, on the vehicle's page, in the driver's panel and in a report to download | Real. For a driver it is an estimate: the files don't say who was driving |
 | **Vehicles, Drivers and Cards** | Search and filters, and what each one did. Change a card's limit, block a card or retire a vehicle | Real |
-| **Stations and prices** | The list price, the negotiated one and when it expires, and what was charged above it. Negotiated prices can be renewed | Real |
+| **Stations and prices** | What each station charges for every fuel, what the negotiated price saves and when it expires, and what was charged above it. Negotiated prices can be added, changed or renewed | Real |
+| **Own tanks** | What there should be in each tank and what was measured. Fuel in, fuel out and measurements can be added | Real |
 | **Reports** | A file with every transaction, also the ones with problems and the rejected ones | Real |
 | **Rules** | Change a rule for one fleet or several. Earlier decisions don't change | Real |
+| **Help** | A guide with short videos, in three languages. Cards, metrics and columns that aren't obvious also explain what they mean | Real |
 | **Upload data** | Any folder with the same files. It says if something is missing | Real |
 | **Sign in** | Choose the manager or a driver | Simulated, without a password |
 
-**Not in this version:** cost per vehicle and driver, the fuel tanks section, an accountant role, Excel files, voice and message requests, and offline use. The [proposed plan](https://clara-fleet.up.railway.app/case/prd/#3-plan-por-versiones) is in section 3 of the PRD.
+**Not in this version:** an accountant role, Excel files and reading a photo of the receipt. The [proposed plan](https://clara-fleet.up.railway.app/case/prd/#3-plan-por-versiones) is in section 3 of the PRD.
 
 ## Where everything is
 
