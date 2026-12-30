@@ -1,8 +1,7 @@
 import { Component, type ReactNode, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AppProvider } from './app-state'
-import { DemoControls, DemoStrip } from './components/DemoStrip'
-import type { User } from './components/people'
+import { DemoControls, DemoStrip, type Role } from './components/DemoStrip'
 import { TopBar } from './components/TopBar'
 import { Button } from './components/ui'
 import { go, useRoute } from './lib/router'
@@ -70,13 +69,12 @@ function Screens() {
     document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true })
   }, [path])
 
-  const user: User | undefined =
-    area === 'admin' ? { role: 'admin' } : area === 'conductor' && section ? { role: 'driver', id: section } : undefined
+  const role: Role | undefined = area === 'admin' ? 'admin' : area === 'conductor' ? 'driver' : undefined
 
-  if (!user) return <Entry />
+  if (!role) return <Entry />
 
   const screen = () => {
-    if (user.role === 'admin') {
+    if (role === 'admin') {
       if (section === 'cargas') return id ? <Detail key={id} id={id} /> : <Purchases />
       // 'cierre' and 'flota' are the addresses of the version before: links to them still work.
       if (section === 'contabilidad' || section === 'cierre') return <Closing />
@@ -93,15 +91,15 @@ function Screens() {
     }
     return (
       <>
-        <TopBar user={user} />
-        <Driver driverId={user.id} requestId={id} />
+        <TopBar role={role} />
+        <Driver parts={parts.slice(1)} />
       </>
     )
   }
   return (
     <>
       <DemoStrip>
-        <DemoControls user={user} />
+        <DemoControls role={role} />
       </DemoStrip>
       {screen()}
     </>

@@ -21,7 +21,8 @@
   },
   "demo": {
     "role": "Role",
-    "adminAbout": "Sees every fleet"
+    "adminAbout": "Sees every fleet",
+    "driverAbout": "Requests fill-ups and tries different cases"
   },
   "bar": {
     "logo": "Clara",
@@ -38,11 +39,11 @@
     "title": "Help",
     "try": "How to try the app",
     "steps": [
-      "Enter as Driver and request a fill-up. “What to try here” has requests already filled in.",
-      "If it's rejected, the app tells you why and what you can do.",
-      "In “Role”, in the strip at the top, switch to Admin. The request is in Fill-ups.",
-      "Open it, change the card limit and request again as Driver.",
-      "If the rejection allows an exception, the Driver can ask for authorization. The Admin sees it first on the Dashboard.",
+      "Enter as Driver. The first case is already filled in: tap “Request fill-up”.",
+      "Choose another case. The driver, the vehicle and the request change, and the app tells you if they can pay and why.",
+      "If the rejection allows an exception, tap “Ask for authorization”.",
+      "In “Role”, in the strip at the top, switch to Admin. The request is first on the Dashboard: open it and answer.",
+      "Go back to Driver. You are in the same case, with the answer.",
       "In Fill-ups, open one to review and answer the question. It becomes ready and goes into the journal entries, in Accounting."
     ],
     "states": "What each status means",
@@ -116,7 +117,7 @@
     "enterAdmin": "Enter as Admin",
     "adminText": "Sees what needs attention, what was rejected and why. Best on a computer.",
     "enterDriver": "Enter as Driver",
-    "driverText": "Requests a fill-up and knows if they can pay. Choose who you are:",
+    "driverText": "Request a fill-up and try different cases.",
     "driver": "Driver",
     "noDrivers": "This data has no drivers with a card and a vehicle assigned."
   },
@@ -161,7 +162,6 @@
     "upTo": "Up to {{amount}}",
     "noLimit": "No limit per fill-up",
     "station": "Station",
-    "otherStations": "See other stations",
     "noStations": "No station in the data sells this vehicle's fuel.",
     "noPrice": "No price in the data",
     "blocked": "Not allowed",
@@ -176,7 +176,6 @@
     "odometer": "Odometer kilometers",
     "last": "Last recorded: {{n}} km.",
     "send": "Request fill-up",
-    "needStation": "Choose a station.",
     "needNumber": "Enter a number greater than zero.",
     "approved": "Fill-up approved",
     "approvedText": "You can now pay up to {{amount}} with your card.",
@@ -204,21 +203,53 @@
     "again": "Make another request",
     "fix": "Correct the request",
     "gone": "This request is no longer here. The data may have been replaced.",
-    "guideTitle": "What to try here",
-    "guideText": "Tap a case and the request is filled in. The cases come from the loaded data, with its original rules.",
-    "guideRepeat": "To go over the maximum fill-ups per day, repeat the request that gets approved. Fill-up number {{n}} of the same vehicle is rejected.",
-    "guideOthers": "With other drivers",
-    "guideOthersText": "In the data, these cases happen to other people. When you tap one, you continue as that person.",
     "guideDate": "New requests carry the date the data ends: {{date}}, {{time}}.",
-    "guideLimit": "To change a card's limit, enter as Admin and open Rules.",
+    "changeStation": "Change station",
+    "keepStation": "Keep this station",
+    "searchStation": "Find a station",
+    "searchStationHelp": "By name or city.",
+    "othersIn": "Others in {{cities}}",
+    "others": "Other stations",
+    "stationNotFound": "No station with that name sells this fuel.",
+    "tryAgain": "Try again",
+    "casesTitle": "Choose a case",
+    "casesText": "The request is filled in. You only tap “Request fill-up”.",
+    "noCases": "This data has no examples of the cases. Choose a driver and make a request.",
+    "free": "Another driver",
+    "untried": "Not tried",
+    "group": {
+      "approved": "Gets approved",
+      "exception": "Gets rejected; can ask for authorization",
+      "never": "Gets rejected, no exceptions"
+    },
     "case": {
-      "approved": "A request that gets approved",
+      "approved": "An ordinary request",
+      "odometer": "Odometer lower than the last one",
+      "expired-price": "Expired negotiated price",
       "card-limit": "Over the card limit",
-      "tank-liters": "More liters than the tank",
       "blocked-site": "A blocked station",
-      "vehicle-retired": "A retired vehicle",
-      "card-blocked": "A blocked card"
-    }
+      "fillups-per-day": "Over the maximum fill-ups per day",
+      "tank-liters": "More liters than the tank",
+      "card-blocked": "A blocked card",
+      "vehicle-retired": "A retired vehicle"
+    },
+    "caseDetail": {
+      "odometer": "With an alert for the Admin",
+      "expired-price": "Pays the list price"
+    },
+    "setup_one": "For this case, the demo first makes {{n}} fill-up on the same day, at {{times}}. The Admin sees it in Fill-ups.",
+    "setup_other": "For this case, the demo first makes {{n}} fill-ups on the same day, at {{times}}. The Admin sees them in Fill-ups.",
+    "edited": "You changed the request of the case.",
+    "wasRejected": "With the original rules it gets rejected.",
+    "wasApproved": "With the original rules it gets approved.",
+    "otherDriver": "Try with another driver",
+    "searchDriver": "Find a driver",
+    "searchDriverHelp": "By name, plate or card.",
+    "driverNotFound": "There is no such driver.",
+    "restart": "Start over",
+    "restartTitle": "Start over?",
+    "restartText": "This erases the requests made in the demo. The rules, cards and prices you changed stay the same.",
+    "thirdFillup": "The third fill-up of the day"
   },
   "reject": {
     "card-limit": { "why": "The fill-up is {{value}} and your card allows up to {{limit}}.", "do": "Request fewer liters or talk to your manager." },

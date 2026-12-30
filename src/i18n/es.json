@@ -21,7 +21,8 @@
   },
   "demo": {
     "role": "Rol",
-    "adminAbout": "Ve todas las flotas"
+    "adminAbout": "Ve todas las flotas",
+    "driverAbout": "Pide cargas y prueba distintos casos"
   },
   "bar": {
     "logo": "Clara",
@@ -38,11 +39,11 @@
     "title": "Ayuda",
     "try": "Cómo probar la app",
     "steps": [
-      "Entra como Conductor y pide una carga. En “Qué probar aquí” hay pedidos ya completos.",
-      "Si se rechaza, la app te dice por qué y qué puedes hacer.",
-      "En “Rol”, en la franja de arriba, pasa a Admin. El pedido está en Cargas.",
-      "Ábrelo, cambia el límite de la tarjeta y vuelve a pedir como Conductor.",
-      "Si el rechazo admite una excepción, el Conductor puede pedir autorización. Al Admin le aparece primero en el Dashboard.",
+      "Entra como Conductor. El primer caso ya está completo: toca “Pedir carga”.",
+      "Elige otro caso. Cambian el conductor, el vehículo y el pedido, y la app te dice si puede pagar y por qué.",
+      "Si el rechazo admite una excepción, toca “Pedir autorización”.",
+      "En “Rol”, en la franja de arriba, pasa a Admin. El pedido aparece primero en el Dashboard: ábrelo y contesta.",
+      "Vuelve a Conductor. Sigues en el mismo caso, con la respuesta.",
       "En Cargas, abre una para revisar y contesta la pregunta. Queda lista y entra en los asientos, en Contabilidad."
     ],
     "states": "Qué significa cada estado",
@@ -116,7 +117,7 @@
     "enterAdmin": "Entrar como Admin",
     "adminText": "Ve qué necesita atención, qué se rechazó y por qué. Mejor en computadora.",
     "enterDriver": "Entrar como Conductor",
-    "driverText": "Pide una carga y sabe si puede pagar. Elige quién eres:",
+    "driverText": "Pide una carga y prueba distintos casos.",
     "driver": "Conductor",
     "noDrivers": "Estos datos no traen conductores con una tarjeta y un vehículo asignados."
   },
@@ -161,7 +162,6 @@
     "upTo": "Hasta {{amount}}",
     "noLimit": "Sin límite por carga",
     "station": "Estación",
-    "otherStations": "Ver otras estaciones",
     "noStations": "Ninguna estación de los datos vende el combustible de este vehículo.",
     "noPrice": "Sin precio en los datos",
     "blocked": "No permitida",
@@ -176,7 +176,6 @@
     "odometer": "Kilómetros del odómetro",
     "last": "Último registrado: {{n}} km.",
     "send": "Pedir carga",
-    "needStation": "Elige una estación.",
     "needNumber": "Escribe un número mayor que cero.",
     "approved": "Carga aprobada",
     "approvedText": "Ya puedes pagar hasta {{amount}} con tu tarjeta.",
@@ -204,21 +203,53 @@
     "again": "Hacer otro pedido",
     "fix": "Corregir el pedido",
     "gone": "Este pedido ya no está. Puede ser que se hayan reemplazado los datos.",
-    "guideTitle": "Qué probar aquí",
-    "guideText": "Toca un caso y se completa el pedido. Los casos salen de los datos cargados, con sus reglas originales.",
-    "guideRepeat": "Para pasar el máximo de cargas por día, repite el pedido que se aprueba. La carga número {{n}} del mismo vehículo se rechaza.",
-    "guideOthers": "Con otros conductores",
-    "guideOthersText": "En los datos, estos casos les pasan a otras personas. Al tocarlos, sigues como esa persona.",
     "guideDate": "Los pedidos nuevos llevan la fecha del cierre de los datos: {{date}}, {{time}}.",
-    "guideLimit": "Para cambiar el límite de una tarjeta, entra como Admin y abre Reglas.",
+    "changeStation": "Cambiar estación",
+    "keepStation": "Dejar esta estación",
+    "searchStation": "Buscar una estación",
+    "searchStationHelp": "Por nombre o ciudad.",
+    "othersIn": "Otras en {{cities}}",
+    "others": "Otras estaciones",
+    "stationNotFound": "No hay ninguna estación con ese nombre que venda este combustible.",
+    "tryAgain": "Probar otra vez",
+    "casesTitle": "Elige un caso",
+    "casesText": "Se completa el pedido. Tú solo tocas “Pedir carga”.",
+    "noCases": "Estos datos no traen ejemplos de cada caso. Elige un conductor y haz un pedido.",
+    "free": "Otro conductor",
+    "untried": "Sin probar",
+    "group": {
+      "approved": "Se aprueba",
+      "exception": "Se rechaza; puede pedir autorización",
+      "never": "Se rechaza, sin excepción"
+    },
     "case": {
-      "approved": "Un pedido que se aprueba",
+      "approved": "Un pedido normal",
+      "odometer": "Odómetro menor al anterior",
+      "expired-price": "Precio negociado vencido",
       "card-limit": "Supera el límite de la tarjeta",
-      "tank-liters": "Más litros que el tanque",
       "blocked-site": "Una estación bloqueada",
-      "vehicle-retired": "Un vehículo retirado",
-      "card-blocked": "Una tarjeta bloqueada"
-    }
+      "fillups-per-day": "Pasa el máximo de cargas por día",
+      "tank-liters": "Más litros que el tanque",
+      "card-blocked": "Una tarjeta bloqueada",
+      "vehicle-retired": "Un vehículo retirado"
+    },
+    "caseDetail": {
+      "odometer": "Con un aviso al Admin",
+      "expired-price": "Paga el precio de lista"
+    },
+    "setup_one": "Para este caso, la demo hace antes {{n}} carga del mismo día, a las {{times}}. El Admin la ve en Cargas.",
+    "setup_other": "Para este caso, la demo hace antes {{n}} cargas del mismo día, a las {{times}}. El Admin las ve en Cargas.",
+    "edited": "Cambiaste el pedido del caso.",
+    "wasRejected": "Con las reglas originales se rechaza.",
+    "wasApproved": "Con las reglas originales se aprueba.",
+    "otherDriver": "Probar con otro conductor",
+    "searchDriver": "Buscar un conductor",
+    "searchDriverHelp": "Por nombre, placa o tarjeta.",
+    "driverNotFound": "No hay ningún conductor así.",
+    "restart": "Empezar de nuevo",
+    "restartTitle": "¿Empezar de nuevo?",
+    "restartText": "Se borran los pedidos hechos en la demo. Las reglas, las tarjetas y los precios que cambiaste siguen igual.",
+    "thirdFillup": "La tercera carga del día"
   },
   "reject": {
     "card-limit": { "why": "La carga es de {{value}} y tu tarjeta permite hasta {{limit}}.", "do": "Pide menos litros o habla con tu gerente." },

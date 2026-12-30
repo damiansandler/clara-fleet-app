@@ -21,7 +21,8 @@
   },
   "demo": {
     "role": "Perfil",
-    "adminAbout": "Vê todas as frotas"
+    "adminAbout": "Vê todas as frotas",
+    "driverAbout": "Pede abastecimentos e testa casos"
   },
   "bar": {
     "logo": "Clara",
@@ -38,11 +39,11 @@
     "title": "Ajuda",
     "try": "Como testar o app",
     "steps": [
-      "Entre como Motorista e peça um abastecimento. Em “O que testar aqui” há pedidos já preenchidos.",
-      "Se for recusado, o app diz por quê e o que você pode fazer.",
-      "Em “Perfil”, na faixa de cima, mude para Admin. O pedido está em Abastecimentos.",
-      "Abra o pedido, mude o limite do cartão e peça de novo como Motorista.",
-      "Se a recusa admite uma exceção, o Motorista pode pedir autorização. Para o Admin, ela aparece primeiro no Dashboard.",
+      "Entre como Motorista. O primeiro caso já está preenchido: toque em “Pedir abastecimento”.",
+      "Escolha outro caso. Mudam o motorista, o veículo e o pedido, e o app diz se pode pagar e por quê.",
+      "Se a recusa admite uma exceção, toque em “Pedir autorização”.",
+      "Em “Perfil”, na faixa de cima, mude para Admin. O pedido aparece primeiro no Dashboard: abra e responda.",
+      "Volte para Motorista. Você continua no mesmo caso, com a resposta.",
       "Em Abastecimentos, abra um para revisar e responda à pergunta. Ele fica pronto e entra nos lançamentos, em Contabilidade."
     ],
     "states": "O que significa cada status",
@@ -116,7 +117,7 @@
     "enterAdmin": "Entrar como Admin",
     "adminText": "Vê o que precisa de atenção, o que foi recusado e por quê. Melhor no computador.",
     "enterDriver": "Entrar como Motorista",
-    "driverText": "Pede um abastecimento e sabe se pode pagar. Escolha quem você é:",
+    "driverText": "Peça um abastecimento e teste casos diferentes.",
     "driver": "Motorista",
     "noDrivers": "Estes dados não trazem motoristas com um cartão e um veículo atribuídos."
   },
@@ -161,7 +162,6 @@
     "upTo": "Até {{amount}}",
     "noLimit": "Sem limite por abastecimento",
     "station": "Posto",
-    "otherStations": "Ver outros postos",
     "noStations": "Nenhum posto dos dados vende o combustível deste veículo.",
     "noPrice": "Sem preço nos dados",
     "blocked": "Não permitido",
@@ -176,7 +176,6 @@
     "odometer": "Quilômetros do hodômetro",
     "last": "Último registrado: {{n}} km.",
     "send": "Pedir abastecimento",
-    "needStation": "Escolha um posto.",
     "needNumber": "Digite um número maior que zero.",
     "approved": "Abastecimento aprovado",
     "approvedText": "Você já pode pagar até {{amount}} com seu cartão.",
@@ -204,21 +203,53 @@
     "again": "Fazer outro pedido",
     "fix": "Corrigir o pedido",
     "gone": "Este pedido não está mais aqui. Os dados podem ter sido substituídos.",
-    "guideTitle": "O que testar aqui",
-    "guideText": "Toque em um caso e o pedido é preenchido. Os casos saem dos dados carregados, com suas regras originais.",
-    "guideRepeat": "Para passar o máximo de abastecimentos por dia, repita o pedido que é aprovado. O abastecimento número {{n}} do mesmo veículo é recusado.",
-    "guideOthers": "Com outros motoristas",
-    "guideOthersText": "Nos dados, estes casos acontecem com outras pessoas. Ao tocar em um, você continua como essa pessoa.",
     "guideDate": "Os pedidos novos levam a data em que os dados terminam: {{date}}, {{time}}.",
-    "guideLimit": "Para mudar o limite de um cartão, entre como Admin e abra Regras.",
+    "changeStation": "Mudar de posto",
+    "keepStation": "Manter este posto",
+    "searchStation": "Buscar um posto",
+    "searchStationHelp": "Por nome ou cidade.",
+    "othersIn": "Outros em {{cities}}",
+    "others": "Outros postos",
+    "stationNotFound": "Nenhum posto com esse nome vende este combustível.",
+    "tryAgain": "Testar de novo",
+    "casesTitle": "Escolha um caso",
+    "casesText": "O pedido é preenchido. Você só toca em “Pedir abastecimento”.",
+    "noCases": "Estes dados não trazem exemplos dos casos. Escolha um motorista e faça um pedido.",
+    "free": "Outro motorista",
+    "untried": "Não testado",
+    "group": {
+      "approved": "É aprovado",
+      "exception": "É recusado; pode pedir autorização",
+      "never": "É recusado, sem exceção"
+    },
     "case": {
-      "approved": "Um pedido que é aprovado",
+      "approved": "Um pedido normal",
+      "odometer": "Hodômetro menor que o anterior",
+      "expired-price": "Preço negociado vencido",
       "card-limit": "Passa do limite do cartão",
-      "tank-liters": "Mais litros que o tanque",
       "blocked-site": "Um posto bloqueado",
-      "vehicle-retired": "Um veículo desativado",
-      "card-blocked": "Um cartão bloqueado"
-    }
+      "fillups-per-day": "Passa do máximo de abastecimentos por dia",
+      "tank-liters": "Mais litros que o tanque",
+      "card-blocked": "Um cartão bloqueado",
+      "vehicle-retired": "Um veículo desativado"
+    },
+    "caseDetail": {
+      "odometer": "Com um aviso ao Admin",
+      "expired-price": "Paga o preço de tabela"
+    },
+    "setup_one": "Para este caso, a demo faz antes {{n}} abastecimento no mesmo dia, às {{times}}. O Admin o vê em Abastecimentos.",
+    "setup_other": "Para este caso, a demo faz antes {{n}} abastecimentos no mesmo dia, às {{times}}. O Admin os vê em Abastecimentos.",
+    "edited": "Você mudou o pedido do caso.",
+    "wasRejected": "Com as regras originais é recusado.",
+    "wasApproved": "Com as regras originais é aprovado.",
+    "otherDriver": "Testar com outro motorista",
+    "searchDriver": "Buscar um motorista",
+    "searchDriverHelp": "Por nome, placa ou cartão.",
+    "driverNotFound": "Não há nenhum motorista assim.",
+    "restart": "Começar de novo",
+    "restartTitle": "Começar de novo?",
+    "restartText": "Serão apagados os pedidos feitos na demo. As regras, os cartões e os preços que você mudou continuam iguais.",
+    "thirdFillup": "O terceiro abastecimento do dia"
   },
   "reject": {
     "card-limit": { "why": "O abastecimento é de {{value}} e seu cartão permite até {{limit}}.", "do": "Peça menos litros ou fale com seu gestor." },

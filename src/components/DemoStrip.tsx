@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/cn'
 import { go } from '@/lib/router'
 import { ChoiceMenu } from './ChoiceMenu'
-import { driverPath, useDriverName, usePeople, type User } from './people'
+
+export type Role = 'admin' | 'driver'
 
 /** What belongs to the demo and not to the product: the notice and, once there is data, the controls. */
 export function DemoStrip({ children }: { children?: ReactNode }) {
@@ -22,25 +23,22 @@ const button =
 const icon = { className: 'size-4 shrink-0', strokeWidth: 1.5, 'aria-hidden': true }
 
 /** Changes who is using the app. */
-export function DemoControls({ user }: { user: User }) {
+export function DemoControls({ role }: { role: Role }) {
   const { t } = useTranslation()
-  const people = usePeople()
-  const driver = useDriverName(user)
-  const name = user.role === 'admin' ? t('bar.admin') : (driver ?? user.id)
   return (
     <div className="flex items-center gap-x-2 max-md:-mx-2 max-md:w-[calc(100%+16px)] max-md:justify-between">
       <ChoiceMenu
-        value={user.role === 'driver' ? driverPath(user.id) : 'admin'}
+        value={role === 'driver' ? 'conductor' : 'admin'}
         choices={[
           { value: 'admin', name: t('bar.admin'), about: t('demo.adminAbout') },
-          ...people.map((p) => ({ value: driverPath(p.id), name: p.name, about: p.about })),
+          { value: 'conductor', name: t('entry.driver'), about: t('demo.driverAbout') },
         ]}
         onChoose={go}
       >
         <button type="button" className={button}>
           <span className="font-medium">{t('demo.role')}</span>
           <CircleUserRound {...icon} />
-          <span className="max-w-44 truncate">{name}</span>
+          <span>{t(role === 'admin' ? 'bar.admin' : 'entry.driver')}</span>
           <ChevronDown {...icon} />
         </button>
       </ChoiceMenu>

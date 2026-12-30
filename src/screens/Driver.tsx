@@ -1,72 +1,164 @@
-import { Ban, Check, Clock, Minus } from 'lucide-react'
-import { type FormEvent, type ReactNode, useMemo, useState } from 'react'
+import { Ban, Check, Clock } from 'lucide-react'
+import { type FormEvent, type ReactNode, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
 import { rejectDo, rejectWhy } from '@/components/finding-text'
-import { usePeople } from '@/components/people'
 import { ReasonPicker, reasonText, useReason } from '@/components/ReasonPicker'
 import { StateBadge } from '@/components/state-badge'
-import { Alert, Badge, Button, Field, LinkButton, Option, Plate, Select, Simulated } from '@/components/ui'
-import type { Site } from '@/data/types'
+import { StationPicker } from '@/components/StationPicker'
+import { TestCases } from '@/components/TestCases'
+import { Alert, Button, Field, Plate, Select, Simulated } from '@/components/ui'
 import { cn } from '@/lib/cn'
-import { day, hour, longDate, money, number, parseNumber, requestName, word } from '@/lib/format'
+import { day, hour, list, money, number, parseNumber, requestName } from '@/lib/format'
 import { go, href } from '@/lib/router'
 import { findDemoCases } from '@/rules/demo-cases'
 import { admitsException, canPay, stageOf } from '@/rules/exception'
-import { drivers, lastOdometer, type NewRequest, type RequestForm, stationsFor } from '@/rules/new-request'
-import { actionOf, numericRule, policiesOn } from '@/rules/policies'
+import { drivers, lastOdometer, type NewRequest, type RequestForm, stationsFor, usualStation } from '@/rules/new-request'
 import { priceOn } from '@/rules/prices'
 
-export function Driver({ driverId, requestId }: { driverId: string; requestId?: string }) {
-  const { model } = useApp()
-  const [filled, setFilled] = useState<{ form: RequestForm; n: number } | null>(null)
-  const people = useMemo(() => drivers(model), [model])
-  const driver = people.find((d) => d.id === driverId)
-  const { t } = useTranslation()
+const PLACE = 'clara-fleet-driver'
+/** Where the driver was, to come back to it from Admin. It lasts as long as the tab. */
+const place = {
+  read: () => {
+    try {
+      return (sessionStorage.getItem(PLACE) ?? '').split('/').filter(Boolean)
+    } catch {
+      return []
+    }
+  },
+  save: (parts: string[]) => {
+    try {
+      sessionStorage.setItem(PLACE, parts.join('/'))
+    } catch {
+      // Without storage it goes back to the first case.
+    }
+  },
+}
 
-  if (!driver) {
+type Start = Omit<RequestForm, 'amount'> & { amount?: number }
+
+/**
+ * `parts` is what follows the role in the address: `caso/<case>` or `<driver>`, and the request being looked at, if any.
+ * With nothing, it goes back to where the driver was or to the first case.
+ */
+export function Driver({ parts }: { parts: string[] }) {
+  const { t } = useTranslation()
+  const { model, original, work, send, sendCase, forgetCase, forgetRequests } = useApp()
+  // The examples are looked for with the rules of the files, so they don't vanish when the Admin changes one.
+  const cases = useMemo(() => findDemoCases(original), [original])
+  const people = useMemo(() => drivers(model), [model])
+  /** A request being corrected, in the place where it was made */
+  const [fixing, setFixing] = useState<{ where: string; form: RequestForm; n: number } | null>(null)
+
+  const exists = ([first, second, third]: string[]) => {
+    const id = first === 'caso' ? third : second
+    return (first === 'caso' ? cases.some((c) => c.code === second) : people.some((p) => p.id === first)) &&
+      (!id || work.requests.some((r) => r.id === id))
+  }
+  const start = cases.length ? ['caso', cases[0].code] : people.length ? [people[0].id] : []
+  const last = parts.length ? parts : place.read()
+  const here = parts.length || exists(last) ? last : start
+  const path = here.join('/')
+  useEffect(() => {
+    if (parts.length) place.save(parts)
+  }, [path])
+
+  const test = here[0] === 'caso' ? cases.find((c) => c.code === here[1]) : undefined
+  const shown = here[0] === 'caso' ? here[2] : here[1]
+  const inCase = test && work.requests.find((r) => r.test === test.code && !r.setup)
+  const fix = fixing?.where === path ? fixing : null
+  const request = shown ? work.requests.find((r) => r.id === shown) : fix ? undefined : inCase
+  const driver = people.find((d) => d.id === (test ? (shown ? request?.driverId : test.form.driverId) : here[0]))
+
+  const open = (to: string) => {
+    setFixing(null)
+    go(`conductor/${to}`)
+  }
+  const again = () => {
+    if (test && !shown) forgetCase(test.code)
+    open(test ? casePath(test.code) : driver ? encodeURIComponent(driver.id) : start.join('/'))
+  }
+
+  const aside = (
+    <TestCases
+      cases={cases}
+      people={people}
+      current={test?.code}
+      driverId={test ? undefined : here[0]}
+      onCase={(code) => open(casePath(code))}
+      onAgain={(code) => {
+        forgetCase(code)
+        open(casePath(code))
+      }}
+      onDriver={(id) => open(encodeURIComponent(id))}
+      onRestart={() => {
+        forgetRequests()
+        open(start.join('/'))
+      }}
+    />
+  )
+
+  if (!driver || (shown && !request)) {
     return (
-      <Phone name="">
-        <div className="grid flex-1 content-start gap-4 px-4 py-5">
-          <p>{t('driver.gone')}</p>
-          <Button size="phone" onClick={() => go('')}>
-            {t('app.changeRole')}
-          </Button>
-        </div>
+      <Phone name={driver?.name ?? ''} aside={aside}>
+        <p className="flex-1 px-4 py-5">{t('driver.gone')}</p>
+        <PhoneFooter>
+          <Button size="phone" onClick={again}>{t('driver.again')}</Button>
+        </PhoneFooter>
       </Phone>
     )
   }
 
-  const fill = (form: RequestForm) => {
-    setFilled((f) => ({ form, n: (f?.n ?? 0) + 1 }))
-    go(`conductor/${encodeURIComponent(form.driverId)}`)
-  }
-  const mine = filled?.form.driverId === driverId ? filled : null
+  const note = test && test.earlier.length > 0 && (
+    <Simulated>
+      {t('driver.setup', {
+        count: test.earlier.length,
+        n: number(test.earlier.length),
+        times: list(test.earlier.map((e) => hour(e.at))),
+      })}
+    </Simulated>
+  )
   return (
-    <Phone name={driver.name} aside={<Guide driverId={driverId} onPick={fill} />}>
-      {requestId ? (
-        <Answer
-          driverId={driverId}
-          requestId={requestId}
-          onFix={fill}
-          onAgain={() => {
-            setFilled(null)
-            go(`conductor/${encodeURIComponent(driverId)}`)
+    <Phone name={driver.name} aside={aside}>
+      {request ? (
+        <Result
+          key={request.id}
+          request={request}
+          note={note}
+          again={t(test && !shown ? 'driver.tryAgain' : 'driver.again')}
+          onAgain={again}
+          onFix={(form) => {
+            const where = test ? casePath(test.code) : encodeURIComponent(driver.id)
+            setFixing((f) => ({ where: test ? `caso/${test.code}` : driver.id, form, n: (f?.n ?? 0) + 1 }))
+            go(`conductor/${where}`)
           }}
         />
       ) : (
-        <Form key={`${driverId}-${mine?.n ?? 0}`} driver={driver} start={mine?.form} />
+        <Form
+          key={`${path}-${fix?.n ?? 0}`}
+          driver={driver}
+          start={fix?.form ?? (test && { ...test.form, amount: undefined })}
+          note={note}
+          onSend={(form) => {
+            if (test) {
+              sendCase(test, form)
+              setFixing(null)
+            } else open(`${encodeURIComponent(driver.id)}/${send(form).id}`)
+          }}
+        />
       )}
     </Phone>
   )
 }
 
-/** On a computer it looks like a phone. On a phone it takes the whole screen. */
-const Phone = ({ name, aside, children }: { name: string; aside?: ReactNode; children: ReactNode }) => {
+const casePath = (code: string) => `caso/${code}`
+
+/** On a computer it looks like a phone. On a phone it takes the whole screen, with the cases above. */
+const Phone = ({ name, aside, children }: { name: string; aside: ReactNode; children: ReactNode }) => {
   const { t } = useTranslation()
   return (
-    <main className="mx-auto grid justify-center gap-7 pb-12 md:grid-cols-[390px_minmax(0,320px)] md:gap-12 md:px-6 md:pt-8 md:pb-18">
-      <div className="flex min-h-[calc(100dvh-144px)] w-full min-w-0 flex-col overflow-clip border-border-strong bg-card md:min-h-[720px] md:rounded-[32px] md:border md:shadow-card">
+    <main className="mx-auto grid justify-center pb-12 max-md:grid-cols-[minmax(0,1fr)] md:grid-cols-[390px_minmax(0,380px)] md:gap-12 md:px-6 md:pt-8 md:pb-18">
+      <div className="flex min-h-[calc(100dvh-144px)] w-full min-w-0 flex-col overflow-clip border-border-strong bg-card md:min-h-[720px] md:self-start md:rounded-[32px] md:border md:shadow-card">
         <header className="flex items-baseline gap-2 bg-muted px-4 py-2.5 md:grid md:gap-0 md:bg-sidebar md:px-5 md:py-4 md:text-white">
           <p className="text-xs text-subtle-foreground md:text-white/75">{t('entry.driver')}</p>
           <b className="block truncate font-semibold">{name}</b>
@@ -75,61 +167,6 @@ const Phone = ({ name, aside, children }: { name: string; aside?: ReactNode; chi
       </div>
       {aside}
     </main>
-  )
-}
-
-function Guide({ driverId, onPick }: { driverId: string; onPick: (form: RequestForm) => void }) {
-  const { t } = useTranslation()
-  // The examples are looked for with the rules of the files, so they don't vanish when the Admin changes one.
-  const { model: now, original: model } = useApp()
-  const people = usePeople()
-  // A case can take the app to a driver who is not offered. The list then goes back to the first one who is.
-  const mainId = people.some((p) => p.id === driverId) ? driverId : people[0]?.id
-  const cases = useMemo(() => findDemoCases(model, mainId), [model, mainId])
-  const own = cases.filter((c) => c.form.driverId === mainId)
-  const others = cases.filter((c) => c.form.driverId !== mainId)
-  const usual = own.find((c) => c.code === 'approved')
-  const perDay =
-    usual &&
-    numericRule(now.data.policies, now.look.cards.get(usual.form.cardId)?.fleetId ?? '', 'max_fillups_per_day', now.closing.slice(0, 10))
-  const list = (some: typeof cases) => (
-    <ul>
-      {some.map((c) => (
-        <li key={c.code} className="border-t py-2.5">
-          <LinkButton onClick={() => onPick(c.form)}>{t(`driver.case.${c.code}`)}</LinkButton>
-          <span className="block text-subtle-foreground">
-            {c.driverName} · {t('units.liters', { n: number(c.form.liters) })}
-          </span>
-        </li>
-      ))}
-    </ul>
-  )
-  return (
-    <aside className="grid content-start gap-4 px-4 md:px-0">
-      {cases.length > 0 && (
-        <>
-          <div>
-            <h2>{t('driver.guideTitle')}</h2>
-            <p className="text-subtle-foreground">{t('driver.guideText')}</p>
-          </div>
-          {list(own)}
-          {perDay?.action === 'reject' && (
-            <p className="text-[13px] text-subtle-foreground">{t('driver.guideRepeat', { n: number(perDay.value + 1) })}</p>
-          )}
-          {others.length > 0 && (
-            <div className="grid gap-2">
-              <h3 className="font-semibold">{t('driver.guideOthers')}</h3>
-              <p className="text-[13px] text-subtle-foreground">{t('driver.guideOthersText')}</p>
-              {list(others)}
-            </div>
-          )}
-        </>
-      )}
-      <p className="text-subtle-foreground">{t('driver.guideLimit')}</p>
-      <p className="text-subtle-foreground">
-        {t('driver.guideDate', { date: longDate(model.closing), time: hour(model.closing) })}
-      </p>
-    </aside>
   )
 }
 
@@ -143,16 +180,21 @@ function useTyped<T extends string | null>(start: T, decimals = 0) {
   return [shown as T, (next: T) => setTyped({ text: next, language: i18n.language })] as const
 }
 
-function Form({ driver, start }: { driver: ReturnType<typeof drivers>[number]; start?: RequestForm }) {
+function Form({ driver, start, note, onSend }: {
+  driver: ReturnType<typeof drivers>[number]
+  start?: Start
+  note: ReactNode
+  onSend: (form: RequestForm) => void
+}) {
   const { t } = useTranslation()
-  const { model, work, send } = useApp()
+  const { model, work } = useApp()
   const today = model.closing.slice(0, 10)
   const startAt = driver.options.findIndex((o) => o.cardId === start?.cardId && o.vehicleId === start?.vehicleId)
   const [chosen, setChosen] = useState(Math.max(startAt, 0))
   const [siteId, setSiteId] = useState(start?.siteId ?? '')
   const [liters, setLiters] = useTyped(start ? number(start.liters) : '')
   // Null while nobody has typed it: the app works it out from the price.
-  const [typedAmount, setTypedAmount] = useTyped<string | null>(start ? number(start.amount, 2, 2) : null, 2)
+  const [typedAmount, setTypedAmount] = useTyped<string | null>(start?.amount != null ? number(start.amount, 2, 2) : null, 2)
   const [odometer, setOdometer] = useTyped(start?.odometer != null ? number(start.odometer) : '')
   const [tried, setTried] = useState(false)
 
@@ -160,10 +202,9 @@ function Form({ driver, start }: { driver: ReturnType<typeof drivers>[number]; s
   const card = model.look.cards.get(cardId)!
   const vehicle = model.look.vehicles.get(vehicleId)!
   const limit = work.limits[cardId] ?? card.limit
-  const { near, rest } = useMemo(() => stationsFor(model, cardId, vehicle.fuel), [model, cardId, vehicle.fuel])
-  const stations = [...near, ...rest]
-  const site = stations.find((s) => s.id === siteId)
-  const [showRest, setShowRest] = useState(false)
+  const stations = useMemo(() => stationsFor(model, cardId, vehicle.fuel), [model, cardId, vehicle.fuel])
+  const site =
+    [...stations.near, ...stations.rest].find((s) => s.id === siteId) ?? usualStation(model, cardId, vehicle.fuel)
 
   const price = site && priceOn(site, vehicle.fuel, today)
   const perLiter = price?.agreed ?? price?.list ?? null
@@ -174,11 +215,6 @@ function Form({ driver, start }: { driver: ReturnType<typeof drivers>[number]; s
   const odometerValue = parseNumber(odometer)
   const last = lastOdometer(model, vehicleId, work.requests)
 
-  const blocked = new Set(
-    policiesOn(model.data.policies, card.fleetId, 'blocked_site', today)
-      .filter((p) => actionOf(p) === 'reject')
-      .map((p) => p.value),
-  )
   const numberError = (value: number | null) => (tried && !value ? t('driver.needNumber') : undefined)
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
@@ -189,7 +225,7 @@ function Form({ driver, start }: { driver: ReturnType<typeof drivers>[number]; s
       requestAnimationFrame(() => form.querySelector<HTMLElement>('[aria-invalid=true]')?.focus())
       return
     }
-    const request = send({
+    onSend({
       cardId,
       vehicleId,
       driverId: driver.id,
@@ -199,45 +235,6 @@ function Form({ driver, start }: { driver: ReturnType<typeof drivers>[number]; s
       odometer: odometerValue,
       fuel: vehicle.fuel,
     })
-    go(`conductor/${encodeURIComponent(driver.id)}/${request.id}`)
-  }
-
-  const option = (s: Site) => {
-    const p = priceOn(s, vehicle.fuel, today)
-    const now = p?.agreed ?? p?.list
-    return (
-      <Option
-        key={s.id}
-        name="station"
-        value={s.id}
-        checked={s.id === siteId}
-        aria-invalid={(tried && !site) || undefined}
-        onChange={() => {
-          setSiteId(s.id)
-          setTypedAmount(null)
-        }}
-      >
-        <b className="block font-semibold">{s.name}</b>
-        <span className="block text-[13px] text-subtle-foreground tabular-nums">
-          {now == null
-            ? t('driver.noPrice')
-            : `${t('units.perLiter', { price: money(now) })} · ${word('fuel', vehicle.fuel)}`}
-        </span>
-        <span className="mt-1.5 block">
-          {blocked.has(s.id) ? (
-            <Badge tone="destructive" icon={Ban}>{t('driver.blocked')}</Badge>
-          ) : p?.agreed != null ? (
-            <Badge tone="success" icon={Check}>
-              {p.agreedUntil ? t('driver.agreed', { date: day(p.agreedUntil) }) : t('driver.agreedOpen')}
-            </Badge>
-          ) : p?.expiredOn ? (
-            <Badge tone="neutral" icon={Clock}>{t('driver.expired', { date: day(p.expiredOn) })}</Badge>
-          ) : (
-            <Badge tone="neutral" icon={Minus}>{t('driver.notAgreed')}</Badge>
-          )}
-        </span>
-      </Option>
-    )
   }
 
   return (
@@ -247,6 +244,7 @@ function Form({ driver, start }: { driver: ReturnType<typeof drivers>[number]; s
           <h1 tabIndex={-1}>{t('driver.title')}</h1>
           <p className="text-subtle-foreground">{t('driver.intro')}</p>
         </div>
+        {note}
         <MyRequests driverId={driver.id} />
 
         {driver.options.length > 1 && (
@@ -280,20 +278,21 @@ function Form({ driver, start }: { driver: ReturnType<typeof drivers>[number]; s
           </span>
         </div>
 
-        <fieldset className="grid gap-2">
-          <legend className="mb-2 text-[13px] font-semibold">{t('driver.station')}</legend>
-          {near.map(option)}
-          {!stations.length && <p>{t('driver.noStations')}</p>}
-          {rest.length > 0 &&
-            (showRest || rest.some((s) => s.id === siteId) ? (
-              rest.map(option)
-            ) : (
-              <LinkButton className="min-h-11 justify-self-start" onClick={() => setShowRest(true)}>
-                {t('driver.otherStations')}
-              </LinkButton>
-            ))}
-          {tried && !site && <small className="text-[13px] text-destructive">{t('driver.needStation')}</small>}
-        </fieldset>
+        {site ? (
+          <StationPicker
+            key={cardId + vehicleId}
+            site={site}
+            stations={stations}
+            cardId={cardId}
+            fuel={vehicle.fuel}
+            onChange={(id) => {
+              setSiteId(id)
+              setTypedAmount(null)
+            }}
+          />
+        ) : (
+          <p>{t('driver.noStations')}</p>
+        )}
 
         <Field
           id="liters"
@@ -349,29 +348,6 @@ const PhoneFooter = ({ children }: { children: ReactNode }) => (
   <footer className="sticky bottom-0 grid gap-2 border-t bg-card px-4 py-3">{children}</footer>
 )
 
-function Answer(props: {
-  driverId: string
-  requestId: string
-  onFix: (form: RequestForm) => void
-  onAgain: () => void
-}) {
-  const { t } = useTranslation()
-  const { work } = useApp()
-  const request = work.requests.find((r) => r.id === props.requestId && r.driverId === props.driverId)
-  if (!request) {
-    return (
-      <>
-        <p className="flex-1 px-4 py-5">{t('driver.gone')}</p>
-        <PhoneFooter>
-          <Button size="phone" onClick={props.onAgain}>{t('driver.again')}</Button>
-        </PhoneFooter>
-      </>
-    )
-  }
-
-  return <Result key={request.id} request={request} onFix={props.onFix} onAgain={props.onAgain} />
-}
-
 const SHOWN = 3
 
 /** The latest requests, to come back to an answer that was pending. */
@@ -387,11 +363,11 @@ function MyRequests({ driverId }: { driverId: string }) {
         {mine.map((r) => (
           <li key={r.id}>
             <a
-              href={href(`conductor/${encodeURIComponent(driverId)}/${r.id}`)}
+              href={href(`conductor/${r.test ? casePath(r.test) + (r.setup ? `/${r.id}` : '') : `${encodeURIComponent(driverId)}/${r.id}`}`)}
               className="flex min-h-11 items-center justify-between gap-3 border-t"
             >
               <span className="font-semibold text-link underline underline-offset-3 tabular-nums">{money(r.amount)}</span>
-              <StateBadge state={stageOf(r)} />
+              <StateBadge state={stageOf(r)} forDriver />
             </a>
           </li>
         ))}
@@ -408,11 +384,22 @@ const HEAD = {
   denied: { icon: Ban, tone: 'bg-destructive-bg text-destructive' },
 }
 
-function Result({ request, onFix, onAgain }: { request: NewRequest; onFix: (form: RequestForm) => void; onAgain: () => void }) {
+function Result({ request, note, again, onFix, onAgain }: {
+  request: NewRequest
+  note: ReactNode
+  again: string
+  onFix: (form: RequestForm) => void
+  onAgain: () => void
+}) {
   const { t } = useTranslation()
   const { model, ask } = useApp()
   const [asking, setAsking] = useState(false)
   const reason = useReason()
+  // The answer takes the place of the form without changing the address, so it brings itself into view.
+  useEffect(() => {
+    window.scrollTo(0, 0)
+    document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true })
+  }, [])
   const stage = stageOf(request)
   const reasons = request.decision.findings.filter((f) => f.action === 'reject')
   const advice = [...new Set(reasons.map((f) => rejectDo(t, f)))]
@@ -483,12 +470,13 @@ function Result({ request, onFix, onAgain }: { request: NewRequest; onFix: (form
           {row(t('driver.liters'), number(liters))}
           {row(t('purchases.amount'), money(amount))}
         </dl>
+        {note}
         {canPay(request) && <Simulated>{t('driver.simulated')}</Simulated>}
         {stage === 'asked' && <Simulated>{t('driver.askedDemo')}</Simulated>}
       </div>
       <PhoneFooter>
         {stage !== 'rejected' ? (
-          <Button size="phone" onClick={onAgain}>{t('driver.again')}</Button>
+          <Button size="phone" onClick={onAgain}>{again}</Button>
         ) : asking ? (
           <>
             <Button size="phone" onClick={send}>{t('driver.askSend')}</Button>

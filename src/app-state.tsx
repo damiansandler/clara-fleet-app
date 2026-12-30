@@ -8,6 +8,7 @@ import type { Dataset } from './data/types'
 import type { Period } from './metrics/spending'
 import { changeSites, changeValues } from './rules/changes'
 import { isCardBlockedAt, isRetiredOn } from './rules/decide'
+import { type DemoCase, runCase } from './rules/demo-cases'
 import { answerException, askException, type Reason } from './rules/exception'
 import { type FleetChanges, type PriceChange, withPrice } from './rules/fleet-changes'
 import { type NewRequest, type RequestForm, submitRequest } from './rules/new-request'
@@ -34,6 +35,12 @@ interface AppState {
   view: View
   setView: (change: Partial<View>) => void
   send: (form: RequestForm) => NewRequest
+  /** Makes the request of a test case, in place of the one it had */
+  sendCase: (test: DemoCase, form: RequestForm) => NewRequest
+  /** Leaves a test case as if nobody had tried it */
+  forgetCase: (code: string) => void
+  /** Erases every request made in the demo, and nothing else */
+  forgetRequests: () => void
   setLimit: (cardId: string, limit: number) => void
   resetLimits: (cardIds: string[]) => void
   /** New values for some rules, in the fleets given */
@@ -142,6 +149,15 @@ export function AppProvider(props: { children: ReactNode; loading: ReactNode; fa
         update({ ...work, requests: [...work.requests, request] })
         return request
       },
+      sendCase: (test, form) => {
+        const others = work.requests.filter((r) => r.test !== test.code)
+        const { made, request } = runCase(model, { form, earlier: test.earlier }, others, work.limits)
+        const sent = { ...request, test: test.code }
+        update({ ...work, requests: [...others, ...made.map((r) => ({ ...r, test: test.code, setup: true })), sent] })
+        return sent
+      },
+      forgetCase: (code) => update({ ...work, requests: work.requests.filter((r) => r.test !== code) }),
+      forgetRequests: () => update({ ...work, requests: [] }),
       setLimit: (cardId, limit) => {
         const limits = { ...work.limits, [cardId]: limit }
         // Back to the original value: it no longer counts as a change.
