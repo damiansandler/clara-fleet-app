@@ -1,6 +1,6 @@
 # 6. Go-to-market presentation
 
-**Input:** both [research reports](05-deep-research.md), checked against their sources, and the case data: adoption, costs, payment revenue and the 18 fill-ups the app declines.
+**Input:** for the first version, both [research reports](05-deep-research.md), checked against their sources, and the case data. The published version uses public sources and marked assumptions, without the case data.
 **Output:** ten [slides](https://clara-fleet.up.railway.app/case/go-to-market/) on customers, price and the first 90 days.
 
 ### Start the presentation with the first research

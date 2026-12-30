@@ -35,7 +35,7 @@ A review of the card flow, run once it was already published. It sets the source
 **What changed:** I approved the fixes, and each step now says who decides and with what data, with what can be stopped at authorization next to what is only detected later.
 
 ### Do all the deliverables say the same?
-The same data feeds the PRD, the app, the presentation and the card flow, and one count had been made in two ways.
+The same data fed the PRD, the app, the first version of the presentation and the card flow, and one count had been made in two ways.
 
 **Proposed, not used:** written afterwards with Claude. It is a check I would build into the process from the start.
 
