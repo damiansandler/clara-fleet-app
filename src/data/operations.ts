@@ -1,4 +1,4 @@
-import { toNumber } from './cells'
+import { TOO_BIG, toNumber } from './cells'
 import type { Dataset, FleetEvent } from './types'
 
 export interface FillupRequest {
@@ -141,7 +141,9 @@ function items(value: unknown): ReceiptItem[] {
   if (!Array.isArray(value)) return []
   return value.flatMap((i) => {
     const amount = num(i?.amount_brl)
-    return amount == null ? [] : [{ name: str(i.name), category: str(i.category).toLowerCase(), liters: num(i.liters), amount }]
+    if (amount == null || Math.abs(amount) > TOO_BIG) return []
+    const liters = num(i.liters)
+    return [{ name: str(i.name), category: str(i.category).toLowerCase(), liters: liters != null && liters > 0 && liters <= TOO_BIG ? liters : null, amount }]
   })
 }
 

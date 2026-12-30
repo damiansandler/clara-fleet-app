@@ -1,7 +1,7 @@
 import Papa from 'papaparse'
 import { FLEX } from '../rules/fuels'
 import { KNOWN_RULES } from '../rules/policies'
-import { dateOrder, type DateOrder, isoDate, toNumber } from './cells'
+import { cleanText, dateOrder, type DateOrder, isDate, isoDate, TOO_BIG, toNumber } from './cells'
 import type { Dataset, FleetEvent, Site } from './types'
 
 /** Columns the app uses. Anything else in the file is ignored. */
@@ -51,9 +51,23 @@ const DATA_FIELDS: Record<string, Record<string, FieldKind>> = {
   tank_reading: { liters: 'number' },
 }
 
+/** What each number can be. Outside of it, the row can't be used: a charge below zero isn't a charge. */
+const RANGES: Record<string, [number, number]> = { lat: [-90, 90], lon: [-180, 180] }
+const inRange = (n: number, column: string, type = '') => {
+  // What a station gives back comes as an adjustment, below zero.
+  const [min, max] = RANGES[column] ?? [type === 'adjustment' ? -TOO_BIG : 0, TOO_BIG]
+  return n >= min && n <= max
+}
+/** Their amounts belong to a purchase: without its number, they would be lost. */
+const OF_A_PURCHASE = ['fillup_request', 'authorization', 'clearing', 'adjustment', 'reversal', 'receipt', 'fiscal_doc']
+/** They come in the files, and no screen uses them. */
+const UNUSED_TYPES = ['toll', 'maintenance']
+const KNOWN_TYPES = new Set([...Object.keys(DATA_FIELDS), ...OF_A_PURCHASE, ...UNUSED_TYPES])
+
 export type ReadProblem =
   | { kind: 'missing-file'; file: string }
   | { kind: 'missing-column'; file: string; column: string }
+  | { kind: 'repeated-column'; file: string; column: string }
   | { kind: 'no-rows'; file: string }
 
 export interface SkippedRows {
@@ -80,6 +94,10 @@ export type ReadResult =
       unknownRules: string[]
       /** Rows that came more than once. Each one counts once. */
       repeated: { file: string; count: number }[]
+      /** The same code with different data: only one can be used, and nobody can tell which one is right */
+      clashes: { file: string; count: number }[]
+      /** Types of event the app doesn't know: a misspelled charge would be missing from the spending */
+      unknownTypes: string[]
       /** Files with the names of the columns and nothing below */
       emptyFiles: string[]
       /** Codes the purchases name that aren't in the file they should be in */
@@ -119,6 +137,7 @@ export function readFiles(files: NamedText[]): ReadResult {
     if (!table.header.length) problems.push({ kind: 'no-rows', file })
     else for (const column of COLUMNS[file]) {
       if (!table.header.includes(column)) problems.push({ kind: 'missing-column', file, column })
+      else if (table.header.indexOf(column) !== table.header.lastIndexOf(column)) problems.push({ kind: 'repeated-column', file, column })
     }
     tables[file] = table
   }
@@ -134,6 +153,7 @@ export function readFiles(files: NamedText[]): ReadResult {
   const order = dateOrder(CSV_NAMES.flatMap((file) => dateCells(tables[file])))
   let slashDates = false
   const repeated: { file: string; count: number }[] = []
+  const clashes: { file: string; count: number }[] = []
   /**
    * Turns rows into records. A row that can't be read is left out and counted.
    * With `key`, two rows with the same code are the same thing and the last one wins. Without it, only identical rows are.
@@ -143,6 +163,7 @@ export function readFiles(files: NamedText[]): ReadResult {
     const out = new Map<string, T>()
     const failed = [...bad]
     let twice = 0
+    const clashing = new Set<string>()
     for (const { line, cells } of rows) {
       const reader = new Reader(cells, decimalComma, order)
       const record = make(reader)
@@ -152,11 +173,14 @@ export function readFiles(files: NamedText[]): ReadResult {
         continue
       }
       const id = key ? key(record) : JSON.stringify(cells)
-      if (out.has(id)) twice++
+      const before = out.get(id)
+      if (before && JSON.stringify(before) !== JSON.stringify(record)) clashing.add(id)
+      else if (before) twice++
       out.set(id, record)
     }
     if (failed.length) skipped.push({ file, count: failed.length, first: failed.sort((a, b) => a.line - b.line)[0] })
     if (twice) repeated.push({ file, count: twice })
+    if (clashing.size) clashes.push({ file, count: clashing.size })
     return [...out.values()]
   }
 
@@ -240,17 +264,20 @@ export function readFiles(files: NamedText[]): ReadResult {
   }
 
   const events: FleetEvent[] = []
-  const seen = new Set<string>()
+  const seen = new Map<string, FleetEvent>()
   const badEvents = [...lines!.bad]
+  const clashingEvents = new Set<string>()
   for (const { line, value } of lines!.rows) {
     const event = toEvent(value)
     if ('column' in event) badEvents.push({ line, ...event })
     else if (!seen.has(event.id)) {
       // The same event can be delivered twice. It counts once.
-      seen.add(event.id)
+      seen.set(event.id, event)
       events.push(event)
-    }
+    } else if (JSON.stringify(seen.get(event.id)) !== JSON.stringify(event)) clashingEvents.add(event.operationId || event.id)
   }
+  for (const id of clashingPurchases(events)) clashingEvents.add(id)
+  if (clashingEvents.size) clashes.push({ file: EVENTS, count: clashingEvents.size })
   if (badEvents.length) skipped.push({ file: EVENTS, count: badEvents.length, first: badEvents.sort((a, b) => a.line - b.line)[0] })
   if (!events.length) return { ok: false, problems: [{ kind: 'no-rows', file: EVENTS }] }
 
@@ -265,6 +292,8 @@ export function readFiles(files: NamedText[]): ReadResult {
     dataset: { fleets, vehicles, cards, assignments, sites: [...sites.values()], policies, events },
     skipped,
     repeated,
+    clashes,
+    unknownTypes: [...new Set(events.map((e) => e.type))].filter((type) => !KNOWN_TYPES.has(type)),
     emptyFiles: CSV_NAMES.filter((file) => !tables[file].rows.length && !tables[file].bad.length),
     unknownCodes: [
       ...named('vehicleId', 'vehicles.csv', vehicles.map((v) => v.id)),
@@ -288,8 +317,18 @@ interface Table {
 }
 
 function readCsv(text: string): Table {
-  const parsed = Papa.parse<string[]>(text.replace(/^\uFEFF/, ''))
-  const all = parsed.data.map((cells, i) => ({ line: i + 1, cells: cells.map((c) => c.trim()) })).filter((r) => r.cells.some(Boolean))
+  const clean = text.replace(/^\uFEFF/, '')
+  let parsed = Papa.parse<string[]>(clean)
+  // A quote that never closes swallows every row below it. Line by line, only its own is lost.
+  if (parsed.errors.some((e) => e.code === 'MissingQuotes')) {
+    const { delimiter } = parsed.meta
+    const data = clean.split(/\r\n|\n|\r/).map((line) => {
+      const one = Papa.parse<string[]>(line, { delimiter })
+      return one.errors.some((e) => e.code === 'MissingQuotes') ? [line] : (one.data[0] ?? [])
+    })
+    parsed = { ...parsed, data }
+  }
+  const all = parsed.data.map((cells, i) => ({ line: i + 1, cells: cells.map(cleanText) })).filter((r) => r.cells.some(Boolean))
   const [first, ...body] = all
   const header = (first?.cells ?? []).map((h) => h.toLowerCase())
   const rows: Table['rows'] = []
@@ -305,34 +344,41 @@ function readCsv(text: string): Table {
 const DATE_COLUMNS = ['retired_on', 'blocked_at', 'valid_from', 'valid_to', 'agreed_from', 'agreed_to']
 const dateCells = ({ rows }: Table) => rows.flatMap((r) => DATE_COLUMNS.map((c) => r.cells[c] ?? ''))
 
-const DATE = /^\d{4}-\d{2}-\d{2}/
-const isDate = (text: string) => DATE.test(text) && !Number.isNaN(Date.parse(text))
+/** Longer than any name or word. The rest would only push everything else off the screen. */
+const LONGEST = 120
+const LONG_WORD = /(\S{40})\S+/g
+/** Names JavaScript keeps for itself. As a code, they would be found in every list. */
+const isReserved = (code: string) => code in Object.prototype
 
 /** Reads one row and remembers the first value that was unusable. */
 class Reader {
   failed: { column: string; value: string } | null = null
   slashDates = false
   constructor(private row: Row, private decimalComma: boolean, private order: DateOrder) {}
-  text(column: string) {
+  private raw(column: string) {
     return this.row[column] ?? ''
+  }
+  text(column: string) {
+    const value = this.raw(column).replace(LONG_WORD, '$1…')
+    return value.length > LONGEST ? `${value.slice(0, LONGEST)}…` : value
   }
   /** A word the app compares with others, such as a state: Active and active are the same. */
   code(column: string) {
     return this.text(column).toLowerCase()
   }
   private fail(column: string) {
-    this.failed ??= { column, value: this.text(column) }
+    this.failed ??= { column, value: short(this.raw(column)) }
   }
   id(column: string) {
-    const value = this.text(column)
-    if (!value) this.fail(column)
+    const value = this.raw(column)
+    if (!value || isReserved(value)) this.fail(column)
     return value
   }
   number(column: string) {
     const value = this.text(column)
     if (!value) return null
     const n = toNumber(value, this.decimalComma)
-    if (n == null) this.fail(column)
+    if (n == null || !inRange(n, column)) this.fail(column)
     return n
   }
   numberText(column: string) {
@@ -348,6 +394,12 @@ class Reader {
     else this.fail(column)
     return iso
   }
+}
+
+/** A value that can't be used, as it came, to show it in a notice */
+const short = (value: unknown) => {
+  const text = value == null || typeof value === 'object' ? '' : String(value)
+  return text.length > 60 ? `${text.slice(0, 60)}…` : text
 }
 
 interface Line {
@@ -406,21 +458,34 @@ function missingEventFields(rows: Record<string, unknown>[]): ReadProblem[] {
   return problems
 }
 
+const ITEM_FIELDS = ['name', 'category', 'liters', 'amount_brl']
+/** Those fields, if they are a text or a number. The list of items of a receipt is looked at apart. */
+const plain = (from: Record<string, unknown>, fields: string[]) =>
+  Object.fromEntries(fields.filter((f) => f in from).map((f) => [f, typeof from[f] === 'object' && !(f === 'items' && Array.isArray(from[f])) ? null : from[f]]))
+
 /** The event, or the field that makes it unusable. */
 function toEvent(raw: Record<string, unknown>): FleetEvent | { column: string; value: string } {
-  const text = (field: string) => (raw[field] == null ? '' : String(raw[field]))
+  const text = (field: string) => (raw[field] == null || typeof raw[field] === 'object' ? '' : cleanText(String(raw[field])))
   const type = text('type').toLowerCase()
-  const bad = (column: string, value: unknown) => ({ column, value: value == null ? '' : String(value) })
+  const bad = (column: string, value: unknown) => ({ column, value: short(value) })
   for (const field of ['event_id', 'type']) if (!text(field)) return bad(field, '')
-  for (const field of ['occurred_at', 'available_at']) if (!isDate(text(field))) return bad(field, raw[field])
+  for (const field of EVENT_FIELDS.filter((f) => f.endsWith('_id'))) if (isReserved(text(field))) return bad(field, raw[field])
+  for (const field of ['occurred_at', 'available_at']) {
+    // Another century is a mistake, and it would stretch every chart up to there.
+    if (!isDate(text(field)) || !text(field).startsWith('20')) return bad(field, raw[field])
+  }
+  if (OF_A_PURCHASE.includes(type) && !text('operation_id')) return bad('operation_id', '')
   if (!raw.data || typeof raw.data !== 'object' || Array.isArray(raw.data)) return bad('data', '')
-  const data: Record<string, unknown> = { ...raw.data }
+  // Only what the app uses is kept: a file can hide anything in the rest, even something the browser can't save.
+  const fields = Object.keys(DATA_FIELDS[type] ?? {})
+  const data = plain(raw.data as Record<string, unknown>, fields)
+  if (Array.isArray(data.items)) data.items = data.items.flatMap((i) => (i && typeof i === 'object' ? [plain(i, ITEM_FIELDS)] : []))
   for (const [field, kind] of Object.entries(DATA_FIELDS[type] ?? {})) {
     if (kind !== 'number' && kind !== 'number-or-empty') continue
     const value = data[field]
     // Some programs write the numbers between quotes.
     const n = typeof value === 'number' ? value : typeof value === 'string' ? toNumber(value, false) : null
-    if (n == null && (kind === 'number' || (value != null && value !== ''))) return bad(`data.${field}`, value)
+    if (n == null ? kind === 'number' || (value != null && value !== '') : !inRange(n, field, type)) return bad(`data.${field}`, value)
     data[field] = n
   }
   for (const field of ['fuel_type', 'category', 'result']) if (typeof data[field] === 'string') data[field] = data[field].toLowerCase()
@@ -438,4 +503,21 @@ function toEvent(raw: Record<string, unknown>): FleetEvent | { column: string; v
     availableAt: text('available_at'),
     data,
   }
+}
+
+/** Purchases with two different requests, receipts or invoices, or with the same charge for two amounts. The first one counts. */
+function clashingPurchases(events: FleetEvent[]): string[] {
+  const first = new Map<string, string>()
+  const out = new Set<string>()
+  for (const { type, operationId, data } of events) {
+    if (!operationId || type === 'reversal' || !OF_A_PURCHASE.includes(type)) continue
+    // Two charges with different references are two charges.
+    const ref = type === 'clearing' || type === 'adjustment' ? data.network_ref : ''
+    if (ref == null) continue
+    const key = JSON.stringify([operationId, type, ref])
+    const content = JSON.stringify(data)
+    if (!first.has(key)) first.set(key, content)
+    else if (first.get(key) !== content) out.add(operationId)
+  }
+  return [...out]
 }

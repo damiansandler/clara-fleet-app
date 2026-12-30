@@ -44,3 +44,20 @@ export function isoDate(text: string, order: DateOrder): string | null {
   const date = new Date(`${iso}T00:00:00Z`)
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(iso) ? iso : null
 }
+
+/** Marks that aren't seen but make two equal texts different, or turn a name around on the screen. */
+const INVISIBLE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF\p{Cs}]/gu
+export const cleanText = (text: string) => text.replace(INVISIBLE, '').trim()
+
+/** No amount, distance or volume of a fleet gets near it. A bigger one is a mistake, and would hide all the others. */
+export const TOO_BIG = 1e9
+
+const DATE = /^(\d{4}-\d{2}-\d{2})(?:[T ]\d{2}:\d{2}(?::\d{2}(?:[.,]\d+)?)?\s?(?:Z|[+-]\d{2}:?\d{2})?)?$/i
+
+/** A day of the calendar, with or without a time: February 30 isn't one. */
+export function isDate(text: string) {
+  const day = text.match(DATE)?.[1]
+  if (!day || Number.isNaN(Date.parse(text))) return false
+  const date = new Date(`${day}T00:00:00Z`)
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(day)
+}

@@ -137,7 +137,7 @@
   * { @apply border-border; }
   html { -webkit-text-size-adjust: 100%; }
   body { @apply bg-background text-foreground font-sans text-sm; margin: 0; }
-  h1 { @apply text-2xl font-semibold text-balance; }
+  h1 { @apply text-2xl font-semibold text-balance wrap-anywhere; }
   h1:focus { outline: none; }
   h2 { @apply text-base font-semibold; }
   button, select, label[for], summary { cursor: pointer; }
