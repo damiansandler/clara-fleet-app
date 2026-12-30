@@ -1,4 +1,4 @@
-import { ArrowRight, LayoutGrid, Smartphone, Upload } from 'lucide-react'
+import { ArrowRight, LayoutGrid, type LucideIcon, Smartphone, Upload } from 'lucide-react'
 import { useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
@@ -6,7 +6,6 @@ import logo from '@/assets/clara-logo.png'
 import { LanguageMenu } from '@/components/LanguageMenu'
 import { Actions, Button, Dialog } from '@/components/ui'
 import { hasWork } from '@/data/storage'
-import { cn } from '@/lib/cn'
 import { dateRange, list, number } from '@/lib/format'
 import { go } from '@/lib/router'
 import { drivers } from '@/rules/new-request'
@@ -62,35 +61,16 @@ export function Entry() {
           </div>
 
           <section aria-label={t('entry.how')} className="grid gap-3.5">
-            <button
-              type="button"
-              onClick={() => go('admin')}
-              className="group flex w-full items-center gap-4 rounded-2xl bg-card p-5 text-left text-foreground shadow-overlay transition-colors hover:bg-accent md:px-6 md:py-8"
-            >
-              <span className="grid size-14 shrink-0 place-items-center self-start rounded-xl bg-primary text-primary-foreground max-md:size-11">
-                <LayoutGrid className="size-6" strokeWidth={1.5} aria-hidden />
-              </span>
-              <span className="min-w-0 flex-1">
-                <b className="block text-xl/[1.3] font-semibold md:text-2xl/[1.3]">{t('entry.enterAdmin')}</b>
-                <span className="mt-1 block text-muted-foreground md:text-base">{t('entry.adminText')}</span>
-              </span>
-              <Arrow className="size-6 text-primary" />
-            </button>
-            <button
-              type="button"
-              disabled={!anyDriver}
-              onClick={() => go('conductor')}
-              className="group flex w-full items-center gap-4 rounded-2xl border border-white/18 bg-[#020d29]/75 p-5 text-left transition-colors enabled:hover:border-white/60 enabled:hover:bg-[#0a1a40] md:px-6"
-            >
-              <span className="grid size-11 shrink-0 place-items-center self-start rounded-lg bg-white/12">
-                <Smartphone className="size-5" strokeWidth={1.5} aria-hidden />
-              </span>
-              <span className="min-w-0 flex-1">
-                <b className="block text-lg/[1.4] font-semibold">{t('entry.enterDriver')}</b>
-                <span className="block text-white/80">{t(anyDriver ? 'entry.driverText' : 'entry.noDrivers')}</span>
-              </span>
-              {anyDriver && <Arrow />}
-            </button>
+            <div className="grid auto-rows-fr gap-3.5">
+              <Role icon={LayoutGrid} title={t('entry.enterAdmin')} text={t('entry.adminText')} note={t('entry.adminBest')} onClick={() => go('admin')} />
+              <Role
+                icon={Smartphone}
+                title={t('entry.enterDriver')}
+                text={t(anyDriver ? 'entry.driverText' : 'entry.noDrivers')}
+                disabled={!anyDriver}
+                onClick={() => go('conductor')}
+              />
+            </div>
             <div className="flex flex-wrap items-center gap-x-3 px-1 text-sm text-white/80">
               <button
                 type="button"
@@ -120,10 +100,31 @@ export function Entry() {
   )
 }
 
-const Arrow = ({ className }: { className?: string }) => (
-  <ArrowRight
-    className={cn('size-[18px] shrink-0 text-[#a4eb71] transition-transform group-hover:translate-x-0.5', className)}
-    strokeWidth={2}
-    aria-hidden
-  />
+/** The two ways in look the same. The note says where it's best to use it. */
+const Role = ({ icon: Icon, title, text, note, disabled, onClick }: {
+  icon: LucideIcon
+  title: string
+  text: string
+  note?: string
+  disabled?: boolean
+  onClick: () => void
+}) => (
+  <button
+    type="button"
+    disabled={disabled}
+    onClick={onClick}
+    className="group flex w-full items-center gap-4 rounded-2xl bg-card p-5 text-left text-foreground shadow-overlay transition-colors enabled:hover:bg-accent md:px-6 md:py-7"
+  >
+    <span className="grid size-14 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground max-md:size-11">
+      <Icon className="size-6" strokeWidth={1.5} aria-hidden />
+    </span>
+    <span className="min-w-0 flex-1">
+      <b className="block text-xl/[1.3] font-semibold md:text-2xl/[1.3]">{title}</b>
+      <span className="mt-1 block text-muted-foreground md:text-base">{text}</span>
+      {note && <span className="mt-1.5 block text-[13px] text-subtle-foreground">{note}</span>}
+    </span>
+    {!disabled && (
+      <ArrowRight className="size-6 shrink-0 text-primary transition-transform group-hover:translate-x-0.5" strokeWidth={2} aria-hidden />
+    )}
+  </button>
 )
