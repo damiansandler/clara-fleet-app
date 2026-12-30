@@ -984,7 +984,7 @@ El **dato** se puede comprobar en los archivos. La **hipótesis** es una interpr
 - **Dato:** un liviano activo genera R$ 3,63 de ingreso por pagos por semana. Un pesado, sin contar F03, genera R$ 21,02.
 - **Escenarios:** según quién pague los costos, a Clara le quedarían entre −R$ 0,78 y R$ 2,43 por liviano, y entre R$ 12,88 y R$ 16,98 por pesado sin F03. También supone que el ingreso es de Clara. No incluye riesgo de crédito, venta ni soporte.
 - **Hipótesis:** solo con el 1,1% del combustible, un liviano deja menos que un pesado. Con un fijo por vehículo se puede empezar por flotas livianas y mixtas.
-- **A qué llevó:** no cambia la app. La propuesta comercial también cobra un fijo por vehículo y empieza por flotas livianas, pero se apoya en fuentes públicas y supuestos propios, no en estos datos.
+- **A qué llevó:** no cambia la app. La [propuesta comercial](https://clara-fleet.up.railway.app/case/go-to-market/) empieza por flotas livianas, y Fleet es gratis si la empresa usa Clara para todos los gastos de su flota, con un mínimo por vehículo. Si la usa solo para combustible, paga MXN 45 o R$ 10 al mes por vehículo activo. Se apoya en fuentes públicas y supuestos propios, no en estos datos.
 
 ### 4. El sistema actual aprobó cargas con motivos para frenarlas · Base 2
 

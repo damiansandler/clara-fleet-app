@@ -62,7 +62,7 @@ Two more parts of the brief for the presentation. They set what the research is 
 > Algunos datos internos de Clara, como el interchange neto, costo real de fondeo, acuerdos comerciales, CAC, pérdidas crediticias y composición de su cartera, podrían no estar disponibles públicamente. En esos casos se utilizarán supuestos explícitos, rangos y análisis de sensibilidad, sin presentarlos como hechos.
 
 **What happened:** checking the sources broke two arguments. The first draft said payment revenue in Mexico could finance 64 days of credit, but credit interchange at gas stations there is 0%. The single invoice, one of Clara's strengths in the first research, didn't set it apart either: a competitor already offers one.
-**What changed:** the price became a fixed monthly fee per vehicle, with its assumptions marked. The argument for Mexico became financing the fill-up and closing all the spending in one place.
+**What changed:** the price became a fixed monthly fee per vehicle, with its assumptions marked. The argument for Mexico became financing the fill-up and closing all the spending in one place. In the current version, Fleet is free for companies that use Clara for all their fleet spending, and the others pay the fee.
 
 ### The brief comes first, the template is only a guide
 With the second research in, asks for a review of the whole deck. Then limits what to take from a generic ten-slide structure, and turns down two titles.
