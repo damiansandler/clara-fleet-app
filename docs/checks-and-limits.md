@@ -4,6 +4,7 @@
 
 - The 322 fill-ups of the case give the results worked out in the [PRD](04_PRD_MVP_Clara_Fleet.md#apéndice-f-criterios-de-aceptación): 269 approved, 35 with an alert and 18 rejected.
 - Answering every fill-up in doubt leaves 311 ready, 9 waiting for a document and 2 cancelled. The entries of each one add up to zero and match what was charged.
+- With the case data, 288 fill-ups are ready without anyone touching them, 25 need an answer, 7 are waiting and 2 were cancelled.
 - The transactions file has one row per fill-up, 322 in all, and adds up to the spending on the Dashboard: R$ 277,165.74.
 - A second folder, with other fleets, dates, rules and time offset, gives results worked out by hand. No fleet, date or fill-up of the case is written into the code.
 - With six times the data (546 vehicles and 36,954 events), it reads and calculates everything in about half a second on the machine where it was built.
@@ -17,7 +18,11 @@ The tests run on every push, in [ci.yml](../.github/workflows/ci.yml).
 - An alert is a sign to look closer, not proof of fraud. Fuel efficiency is an estimate: the files don't say whether the tank was filled each time.
 - New requests carry the date and time the data ends, not today's, so they are decided with the rules in force at that point.
 - The clock of the demo doesn't move, so an authorization says it ends with the day but you can't see it expire.
-- Asking the driver for a receipt is simulated: the app remembers it was asked, but the receipt never arrives.
+- Asking the driver for a receipt or for the vehicle is simulated: the app remembers it was asked, but no answer arrives.
+- The suggested vehicle is an inference from location, shift, fuel or earlier requests. It says how sure it is, and nothing changes until someone accepts it.
+- The receipt is drawn from the data read from it. The files have no photos.
+- The app keeps the list of differences to claim, but it doesn't contact the station.
+- Changing a price, a card or a vehicle applies to new requests only, and the station isn't told.
 - The invoice key has 44 digits. A spreadsheet that opens a file by double click can round it. Import that column as text.
 - The app only knows the rules in the case files. If a folder brings another one, it says so and doesn't apply it.
 

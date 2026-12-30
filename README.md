@@ -41,7 +41,7 @@ I decided the product. I used ChatGPT for a first look at the data and for the [
 4. **[First version](prompts/04-app.md).** Request a fill-up, decide it and see the spending.
 5. **[Second version](prompts/04-app.md).** Exceptions, answers to fill-ups in doubt, closing, rules and three languages.
 
-The third version comes in two parts. The first is already in the app: a menu ordered by how often each part is used, the most urgent fill-ups, a page for each vehicle, a panel for each driver and a file with every transaction.
+The third version comes in two parts. The first is already in the app: a menu ordered by how often each part is used, the most urgent fill-ups, a page for each vehicle, card and station, a panel for each driver, searches and filters, suggested answers for fill-ups in doubt and a file with every transaction.
 
 | The files, in the data explorer | One finding, with its hypothesis and opportunity |
 |:---:|:---:|
@@ -74,10 +74,10 @@ All of them, with the options we turned down: [Appendix A of the PRD](https://cl
 | **Request a fill-up** | The driver sees each station's price and gets an answer, with the reason | Real decision, simulated payment |
 | **Ask for an exception** | For the card limit, a blocked station or too many fill-ups in a day. The manager authorizes that request or says no | Real. The alert on the manager's phone is simulated |
 | **Dashboard** | What needs attention, with the five most urgent fill-ups, then spending, prices and vehicles, by date and fleet | Real |
-| **Fill-ups** | Each one step by step, with a question if something doesn't match. A missing receipt can be asked of the driver | Real. The message to the driver is simulated |
-| **Accounting** | What is ready, what is missing, and a file with the journal entries | Real file, sample account codes. The connection to an accounting system is simulated |
-| **Vehicles, Drivers and Cards** | What each one did and with which card. Card limits can be changed | Real |
-| **Stations and prices** | The list price, the negotiated one and when it expires | Real |
+| **Fill-ups** | Each one step by step, with a question if something doesn't match. When the vehicle is unknown, it suggests one and says why and how sure it is. The receipt is drawn from its data | Real. Messages to the driver are simulated |
+| **Accounting** | What is ready, what is missing, the differences to claim from a station, and a file with the journal entries | Real file, sample account codes. The connection to an accounting system is simulated |
+| **Vehicles, Drivers and Cards** | Search and filters, and what each one did. Change a card's limit, block a card or retire a vehicle | Real |
+| **Stations and prices** | The list price, the negotiated one and when it expires, and what was charged above it. Negotiated prices can be renewed | Real |
 | **Reports** | A file with every transaction, also the ones with problems and the rejected ones | Real |
 | **Rules** | Change a rule for one fleet or several. Earlier decisions don't change | Real |
 | **Upload data** | Any folder with the same files. It says if something is missing | Real |
