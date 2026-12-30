@@ -2,7 +2,7 @@ import { Check, Minus, Sparkles, TriangleAlert } from 'lucide-react'
 import { type FormEvent, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
-import { Actions, Badge, Button, Card, Dialog, Field, LinkButton, linkStyle, Option, Plate, Select } from '@/components/ui'
+import { Actions, Badge, Button, Card, Dialog, Field, InfoTip, LinkButton, linkStyle, Option, Plate, Select } from '@/components/ui'
 import { cn } from '@/lib/cn'
 import { day, dayHour, number, parseNumber, percent } from '@/lib/format'
 import { href, withReturn } from '@/lib/router'
@@ -64,9 +64,12 @@ function TankCard({ tank, onSaved }: { tank: AnyTank; onSaved: () => void }) {
         {tank.measured == null ? (
           <Badge tone="neutral" icon={Minus}>{t('tanks.unmeasured')}</Badge>
         ) : tank.problem ? (
-          <Badge tone="warning" icon={TriangleAlert}>
-            {t(tank.missing > 0 ? 'tanks.missing' : 'tanks.extra', { n: number(Math.abs(tank.missing)) })}
-          </Badge>
+          <span className="flex items-center gap-0.5">
+            <Badge tone="warning" icon={TriangleAlert}>
+              {t(tank.missing > 0 ? 'tanks.missing' : 'tanks.extra', { n: number(Math.abs(tank.missing)) })}
+            </Badge>
+            <InfoTip what={t('tanks.whyTitle')}>{t('tanks.why')}</InfoTip>
+          </span>
         ) : (
           <Badge tone="success" icon={Check}>{t('tanks.match')}</Badge>
         )}
@@ -85,7 +88,6 @@ function TankCard({ tank, onSaved }: { tank: AnyTank; onSaved: () => void }) {
         <span className="text-[13px] text-subtle-foreground">{t(tank.measured == null ? 'tanks.nowUnmeasured' : 'tanks.nowText')}</span>
       </div>
       <TankCount tank={tank} unnamed />
-      {tank.problem && <p>{t('tanks.why')}</p>}
       <div className="flex flex-wrap gap-2">
         <Button variant="secondary" size="small" onClick={() => setAdding('move')}>{t('tanks.addMove')}</Button>
         <Button variant="secondary" size="small" onClick={() => setAdding('reading')}>{t('tanks.addReading')}</Button>

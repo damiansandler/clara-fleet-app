@@ -9,14 +9,17 @@ import { Alert, Button, Card, linkStyle, Select } from '@/components/ui'
 import { round2 } from '@/data/operations'
 import { cn } from '@/lib/cn'
 import { capital, day, money, number, requestName, word } from '@/lib/format'
-import { href, useRoute, withReturn } from '@/lib/router'
+import { go, href, replace, useRoute, withReturn } from '@/lib/router'
 import { saveFile } from '@/lib/save-file'
 import { COST_COLUMNS, COST_NUMBERS, type CostColumn, type CostRow, costRows, costsCsv } from '@/metrics/costs'
+import { byAmount, CostOrder, type Order, orderOf } from './CostOrder'
 import { Layout } from './Layout'
 import { NoData } from './NoData'
 import { PeriodPicker } from './PeriodPicker'
 
 const SHOWN = 10
+/** The whole row opens it with the mouse. The link is what the keyboard and screen readers use. */
+const ROW = 'cursor-pointer hover:bg-accent'
 
 const FILES = ['transactions', 'costs'] as const
 
@@ -54,9 +57,22 @@ function useFleets() {
   return model.data.fleets.filter((f) => active.has(f.id))
 }
 
-function Filters() {
+/** The order lives in the address, so it's still there after opening a row and coming back. */
+function useOrder() {
+  const { query } = useRoute()
+  const set = (order: Order) => {
+    const next = new URLSearchParams(query)
+    if (order) next.set('orden', order)
+    else next.delete('orden')
+    replace(`admin/reportes${next.size ? `?${next}` : ''}`)
+  }
+  return [orderOf(query), set] as const
+}
+
+function Filters({ first }: { first?: 'date' }) {
   const { t } = useTranslation()
   const { view, setView } = useApp()
+  const [order, setOrder] = useOrder()
   return (
     <div className="flex flex-wrap items-start gap-x-4 gap-y-3">
       <PeriodPicker />
@@ -72,6 +88,7 @@ function Filters() {
           <option key={f.id} value={f.id}>{f.name}</option>
         ))}
       </Select>
+      <CostOrder first={first} value={order} onChange={setOrder} className="max-md:w-full" />
     </div>
   )
 }
@@ -96,15 +113,18 @@ function Costs() {
   const { t } = useTranslation()
   const { model, view: { fleetId, period } } = useApp()
   const [saved, setSaved] = useState<{ ok: boolean; file: string } | null>(null)
-  const rows = useMemo(() => costRows(model, period, fleetId), [model, period, fleetId])
-  const vehicles = rows.filter((r) => r.vehicleId)
-  const none = rows.find((r) => !r.vehicleId)
+  const [order] = useOrder()
+  const all = useMemo(() => costRows(model, period, fleetId), [model, period, fleetId])
+  const vehicles = all.filter((r) => r.vehicleId).sort(byAmount(order, (r) => r.total))
+  const none = all.find((r) => !r.vehicleId)
+  const rows = none ? [...vehicles, none] : vehicles
   const file = `${t('cost.file')}_${period.from}_${period.to}.csv`
-  const words = { column: (c: CostColumn) => t(`cost.columns.${c}`), none: t('cost.noVehicle') }
+  const words = { column: (c: CostColumn) => t(`cost.columns.${c}`), none: t('cost.noVehicleRow') }
   const download = async () => setSaved({ ok: await saveFile(file, costsCsv(rows, words)), file })
+  const pathOf = (id: string) => withReturn(`admin/vehiculos/${encodeURIComponent(id)}`)
   const cell = (r: CostRow, c: CostColumn) => {
     if (c === 'plate') {
-      return r.vehicleId ? <a className={linkStyle} href={href(withReturn(`admin/vehiculos/${encodeURIComponent(r.vehicleId)}`))}>{r.plate}</a> : t('cost.noVehicle')
+      return r.vehicleId ? <a className={linkStyle} href={href(pathOf(r.vehicleId))} onClick={(e) => e.stopPropagation()}>{r.plate}</a> : t('cost.noVehicleRow')
     }
     const value = r[c]
     if (value == null || value === '') return <span className="text-subtle-foreground">—</span>
@@ -155,7 +175,11 @@ function Costs() {
               </thead>
               <tbody>
                 {[...vehicles.slice(0, SHOWN), ...(none ? [none] : [])].map((r) => (
-                  <tr key={r.vehicleId ?? ''} className="border-b last:border-b-0">
+                  <tr
+                    key={r.vehicleId ?? ''}
+                    onClick={r.vehicleId ? () => go(pathOf(r.vehicleId!)) : undefined}
+                    className={cn('border-b last:border-b-0', r.vehicleId && ROW)}
+                  >
                     {COST_COLUMNS.map((c) => (
                       <td key={c} className={cn('px-3 py-2.5 whitespace-nowrap tabular-nums', COST_NUMBERS.includes(c) && 'text-right', c === 'total' && 'font-semibold')}>
                         {cell(r, c)}
@@ -178,7 +202,11 @@ function Transactions() {
   const { model, work, view } = useApp()
   const { fleetId, period } = view
   const [saved, setSaved] = useState<{ ok: boolean; file: string } | null>(null)
-  const list = useMemo(() => transactions(model, work.requests, period, fleetId), [model, work.requests, period, fleetId])
+  const [order] = useOrder()
+  const list = useMemo(() => {
+    const byDate = transactions(model, work.requests, period, fleetId)
+    return order ? byDate.sort(byAmount(order, (x) => x.charged)) : byDate
+  }, [model, work.requests, period, fleetId, order])
   const words: Words = {
     column: (c) => t(`reports.columns.${c}`),
     id: requestName,
@@ -194,13 +222,14 @@ function Transactions() {
   const rejected = list.filter((x) => !x.paid).length
   const file = `${t('reports.file')}_${period.from}_${period.to}.csv`
   const download = async () => setSaved({ ok: await saveFile(file, transactionsCsv(list, words)), file })
+  const pathOf = (id: string) => withReturn(`admin/cargas/${encodeURIComponent(id)}`)
   const shown = (x: Transaction, c: Column, value: string | number | null) => {
     if (value == null || value === '') return <span className="text-subtle-foreground">—</span>
     if (c === 'day') return day(x.at)
     if (c === 'amount' || c === 'charged') return money(Number(value))
     if (typeof value === 'number') return number(value)
     if (c !== 'id') return value
-    return <a className={linkStyle} href={href(`admin/cargas/${encodeURIComponent(x.id)}`)}>{value}</a>
+    return <a className={linkStyle} href={href(pathOf(x.id))} onClick={(e) => e.stopPropagation()}>{value}</a>
   }
 
   return (
@@ -210,7 +239,7 @@ function Transactions() {
           <h2>{t('reports.title')}</h2>
           <p className="text-subtle-foreground">{t('reports.text')}</p>
         </div>
-        <Filters />
+        <Filters first="date" />
         {list.length > 0 && <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t pt-4">
           <p className="tabular-nums">
             <b className="text-base font-semibold">{t('reports.count', { count: list.length, n: number(list.length) })}</b>
@@ -251,7 +280,7 @@ function Transactions() {
                 {list.slice(0, SHOWN).map((x) => {
                   const cells = cellsOf(x, words)
                   return (
-                    <tr key={x.id} className="border-b last:border-b-0">
+                    <tr key={x.id} onClick={() => go(pathOf(x.id))} className={cn('border-b last:border-b-0', ROW)}>
                       {COLUMNS.map((c) => (
                         <td
                           key={c}

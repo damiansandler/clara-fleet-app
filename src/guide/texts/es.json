@@ -353,7 +353,7 @@
       ],
       "more": [
         { "table": { "head": ["Qué", "Cómo se cuenta"], "rows": [
-          ["Una carga sin vehículo", "Aparte, en [[cost.noVehicle]]. Se suma cuando la contestas"],
+          ["Una carga sin vehículo", "Aparte, en [[cost.noVehicleRow]]. Se suma cuando la contestas"],
           ["Una carga con el vehículo en duda", "Cuenta en ese vehículo, con un aviso, hasta que la contestas"],
           ["Una carga sin cobro", "Todavía no suma"],
           ["Combustible del tanque propio", "Se ven los litros. No suma, porque los archivos no dicen cuánto costó"]

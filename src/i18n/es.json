@@ -95,7 +95,8 @@
     "pending": "{{n}} por resolver",
     "open": "Abrir el menú",
     "fold": "Plegar el menú",
-    "unfold": "Abrir el menú"
+    "unfold": "Abrir el menú",
+    "one": { "purchases": "Carga", "vehicles": "Vehículo", "drivers": "Conductor", "cards": "Tarjeta", "stations": "Estación" }
   },
   "units": {
     "liters": "{{n}} litros",
@@ -976,8 +977,8 @@
     "saved": "Archivo descargado: {{file}}.",
     "notSaved": "No se pudo descargar. Prueba de nuevo y acepta la descarga.",
     "preview": "Vista previa",
-    "previewText": "Las {{n}} más nuevas de {{total}}, con las {{columns}} columnas del archivo.",
-    "previewAll": "Están todas, con las {{columns}} columnas del archivo.",
+    "previewText": "Las primeras {{n}} de {{total}}, con las {{columns}} columnas del archivo. Se descarga en este orden.",
+    "previewAll": "Están todas, con las {{columns}} columnas del archivo. Se descarga en este orden.",
     "rowText": "Cada fila es una carga completa. También están las que esperan el cobro y los pagos sin pedido.",
     "moreColumns": "Ver más columnas",
     "firstColumns": "Volver a las primeras",
@@ -1194,7 +1195,6 @@
     "shop": "Taller",
     "toll": "Peajes",
     "total": "Costo total",
-    "parts": "{{fuel}} de combustible, {{shop}} de taller y {{toll}} de peajes.",
     "about": "Es lo que se cobró en cargas, taller y peajes. No incluye seguros, impuestos, sueldos ni la compra del vehículo, porque no están en los archivos.",
     "fuelNote_one": "{{n}} carga cobrada",
     "fuelNote_other": "{{n}} cargas cobradas",
@@ -1220,11 +1220,10 @@
     "waiting_other": "{{n}} cargas esperan el cobro y todavía no suman.",
     "tank": "Cargó {{liters}} del tanque propio. No suma, porque los archivos no dicen cuánto costó ese combustible.",
     "tankShort": "{{liters}} del tanque propio",
-    "noVehicle": "Sin vehículo todavía",
-    "noVehicleText_one": "{{amount}} de {{n}} carga. Se suma al vehículo cuando la contestes.",
-    "noVehicleText_other": "{{amount}} de {{n}} cargas. Se suman a cada vehículo cuando las contestes.",
-    "answer": "Ver las que faltan contestar",
-    "sort": "Mayor costo primero",
+    "noVehicleText_one": "Está en el costo total. Se suma a un vehículo cuando se lo asignes.",
+    "noVehicleText_other": "Están en el costo total. Se suman a cada vehículo cuando se lo asignes.",
+    "answer": "Asignar vehículo",
+    "sort": "Ordenar por",
     "asked": "Combustible que pidió",
     "askedNote": "Lo cobrado por las cargas que pidió",
     "ofVehicle": "Gastos de su vehículo",
@@ -1236,8 +1235,8 @@
     "rows_one": "{{n}} vehículo",
     "rows_other": "{{n}} vehículos",
     "file": "costos",
-    "preview": "Los {{n}} más caros de {{total}}, con las {{columns}} columnas del archivo.",
-    "previewAll": "Están todos, con las {{columns}} columnas del archivo.",
+    "preview": "Los primeros {{n}} de {{total}}, con las {{columns}} columnas del archivo. Se descarga en este orden.",
+    "previewAll": "Están todos, con las {{columns}} columnas del archivo. Se descarga en este orden.",
     "rowText": "La última fila reúne las cargas que todavía no tienen vehículo, para que el total sea el mismo que en la app.",
     "columns": {
       "plate": "Placa",
@@ -1250,7 +1249,15 @@
       "toll": "Peajes (R$)",
       "total": "Total (R$)",
       "tank": "Tanque propio (litros)"
-    }
+    },
+    "share": "{{share}} del total",
+    "totalNote": "Cargas, taller y peajes",
+    "noVehicle_one": "{{n}} carga sin vehículo, {{amount}}",
+    "noVehicle_other": "{{n}} cargas sin vehículo, {{amount}}",
+    "noVehicleRow": "Sin vehículo todavía",
+    "order": { "high": "Mayor costo", "low": "Menor costo", "date": "Fecha", "plate": "Orden de la lista" },
+    "noVehicleAny_one": "{{n}} gasto sin vehículo, {{amount}}",
+    "noVehicleAny_other": "{{n}} gastos sin vehículo, {{amount}}"
   },
   "evidence": {
     "title": "Ubicación, odómetro y precio",
@@ -1305,9 +1312,9 @@
     "nowUnmeasured": "Lo que había, con lo que entró y salió. Todavía nadie lo midió.",
     "capacity": "{{share}} de {{n}} litros",
     "level": "Nivel del tanque: {{share}}",
-    "why": "Puede ser un despacho sin anotar, una medición mal hecha o una pérdida. Los datos no dicen cuál. Puedes anotar lo que falta o medir de nuevo.",
-    "addMove": "Anotar un movimiento",
-    "addReading": "Anotar una medición",
+    "why": "Puede ser un despacho sin anotar, una medición mal hecha o una pérdida. Los datos no dicen cuál. Puedes registrar lo que falta o medir de nuevo.",
+    "addMove": "Registrar entrada o salida",
+    "addReading": "Registrar litros medidos",
     "in": "Entró combustible",
     "inText": "Una entrega del proveedor",
     "out": "Salió combustible",
@@ -1341,7 +1348,8 @@
     "remove": "Quitar",
     "removeOf": "Quitar: {{what}}, {{n}} litros",
     "seeAll": "Ver los {{n}} movimientos",
-    "saved": "Anotado. La cuenta del tanque ya cambió."
+    "saved": "Anotado. La cuenta del tanque ya cambió.",
+    "whyTitle": "Por qué no coincide"
   },
   "talk": {
     "title": "Más rápido",
@@ -1395,5 +1403,6 @@
     "sentText": "Lo hiciste el {{date}}, sin señal.",
     "joined": "Lo hiciste el {{date}}, sin señal, y ya habías pagado. Lo unimos a ese pago.",
     "joinedDemo": "Simulado: el pago sin señal y los documentos que llegaron después los creó la demo."
-  }
+  },
+  "track": { "title": "Odómetro y ubicación", "about": "El odómetro sale de los pedidos y la ubicación, de la última señal del vehículo. En cada carga está la comparación completa del momento del pago.", "odometer": "Último odómetro", "odometerNote": "El {{date}}, en {{id}}", "noOdometer": "Ningún pedido trajo el odómetro", "driven": "Recorrido en el período", "drivenNote": "Desde {{n}} km, al empezar los datos", "drivenFirst": "Desde {{n}} km, en la primera carga", "noDriven": "Hace falta más de un odómetro para calcularlo", "back": "El último odómetro es menor que el del inicio", "place": "Última ubicación", "placeNote": "A {{km}} km de {{site}}. Señal del {{date}}", "placeAlone": "Señal del {{date}}", "near": "Cerca de {{city}}", "noPlace": "El vehículo no envió ninguna señal", "unknown": "Sin datos", "none": "Ninguna carga tiene avisos de ubicación, odómetro o precio.", "alerts_one": "{{n}} carga con avisos", "alerts_other": "{{n}} cargas con avisos", "far": "Lejos de la estación", "goesBack": "Odómetro menor al anterior", "over": "Pagó más que lo negociado", "away": "A {{km}} km de {{city}}" }
 }

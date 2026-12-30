@@ -13,7 +13,9 @@ import { inForceOn } from '@/rules/assignments'
 import { isCardBlockedAt, isRetiredOn } from '@/rules/decide'
 import { ChangedBy, RetireDialog } from './ChangeDialog'
 import { VehicleCost } from './Cost'
+import { VehicleTrack } from './VehicleTrack'
 import { Fact, Metric } from './Fact'
+import { Kind } from './Kind'
 import { Layout } from './Layout'
 import { listPath } from './list-path'
 import { Movements } from './Movements'
@@ -46,6 +48,7 @@ export function Vehicle({ id, tab }: { id: string; tab: string }) {
       {back}
       <div className="-mt-5 flex flex-wrap items-start justify-between gap-3">
         <div>
+          <Kind of="vehicles" />
           <h1 tabIndex={-1}>{v.plate}</h1>
           <p className="text-subtle-foreground">{v.model} · {fleet?.name ?? v.fleetId}</p>
           <ChangedBy change={change} />
@@ -84,6 +87,7 @@ export function Vehicle({ id, tab }: { id: string; tab: string }) {
               <Metric name={t('vehicle.pending')} main={number(purchases.filter((p) => ['review', 'waiting'].includes(p.state)).length)} note={t('vehicle.pendingText')} />
             </div>
           </section>
+          <VehicleTrack id={id} purchases={purchases} />
           <div className="grid items-start gap-4 xl:grid-cols-2">
             <Card className="grid gap-3 shadow-card">
               <h2>{t('nav.purchases')}</h2>
