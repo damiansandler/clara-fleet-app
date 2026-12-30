@@ -67,7 +67,7 @@ The data is made up. It shows what to look at, not how much a real customer woul
 | Feature | What it does | Real or simulated |
 |---|---|---|
 | **Request a fill-up** | The driver sees each station's price and gets an answer, with the reason | Real decision, simulated payment |
-| **Ask by message or by voice** | The driver writes or says what they need. The app shows what it understood, and the driver confirms it before sending | Real, with fixed rules and no AI model. The voice uses the browser's own speech recognition, and the sample voice is simulated |
+| **Ask by message or by voice** | The driver writes or says what they need. The app shows what it understood, and the driver confirms it before sending | The understanding is real, with fixed rules and no AI model. Typing the message in the app and the sample voice are simulated. A real voice uses the browser's speech recognition |
 | **Ask without signal** | The phone checks the request with the data it had and never says it is approved. The request is sent when the signal is back, and joins the payment if there was one | Real check, simulated loss of signal and payment |
 | **Ask for an exception** | For the card limit, a blocked station or too many fill-ups in a day. The manager authorizes that request or says no | Real. The alert on the manager's phone is simulated |
 | **Dashboard** | What needs attention, with the five most urgent fill-ups, then spending, prices and vehicles, by date and fleet | Real |
@@ -158,6 +158,7 @@ npm run build:one-file  # makes dist-single/clara-fleet.html, which opens with a
 - New requests carry the date the data ends, March 15, 2026, not today's.
 - The vehicle and driver of a fill-up are the ones the driver declares.
 - An alert is a sign to look closer, not proof of fraud.
+- Voice was tried with the sample, not with a real microphone.
 - The app is in English, Spanish and Portuguese. The English and Portuguese texts haven't been reviewed by a native speaker.
 
 The rest of them, and how the numbers were checked: [Checks and limits](docs/checks-and-limits.md).
