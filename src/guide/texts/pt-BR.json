@@ -404,7 +404,7 @@
       "intro": "O app funciona com outra frota, se ela trouxer os mesmos arquivos do exemplo.",
       "steps": [
         "Volte à entrada e toque em [[entry.upload]].",
-        "Escolha a pasta, ou os oito arquivos juntos.",
+        "Toque em [[upload.chooseZip]] e escolha um zip com os oito arquivos. Se estiverem soltos, toque em [[upload.loose]].",
         "Confira o que o app encontrou e confirme."
       ],
       "more": [

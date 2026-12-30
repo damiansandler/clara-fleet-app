@@ -1,4 +1,5 @@
 import { baseName, FILE_NAMES, type NamedText } from './read-files'
+import { unzip, ZipError } from './unzip'
 
 /** The example data. The one-file version of the app carries it inside the page. */
 export function loadSample(): Promise<NamedText[]> {
@@ -13,14 +14,22 @@ export function loadSample(): Promise<NamedText[]> {
   )
 }
 
+/** What a person chose: a zip with the files inside, or the files themselves. With the name of everything that came. */
+export async function openChosen(chosen: File[]): Promise<{ files: NamedText[]; names: string[] }> {
+  const zip = chosen.find((f) => /\.zip$/i.test(f.name))
+  if (!zip && chosen.some((f) => /\.(rar|7z|tar|gz|tgz)$/i.test(f.name))) throw new ZipError('zip-other')
+  // Two at once could be two companies, and their codes can't be mixed.
+  if (zip && chosen.filter((f) => f !== zip).some((f) => /\.zip$/i.test(f.name) || FILE_NAMES.includes(baseName(f.name)))) throw new ZipError('zip-two')
+  const { files, names } = zip ? await unzip(zip) : { files: chosen, names: chosen.map((f) => baseName(f.name)) }
+  return { files: await readChosen(files), names }
+}
+
 /** Reads the files a person chose. Spreadsheets often save in Windows encoding instead of UTF-8. */
-export function readChosen(files: File[]): Promise<NamedText[]> {
+function readChosen(files: File[]): Promise<NamedText[]> {
   const wanted = files.filter((f) => FILE_NAMES.includes(baseName(f.name)))
-  // The closest to the chosen folder wins, in case a subfolder has a copy.
-  const depth = (f: File) => f.webkitRelativePath.split('/').length
-  // And the one with the plain name wins over "fleets (1).csv".
+  // The one with the plain name wins over "fleets (1).csv".
   const copy = (f: File) => Number(!FILE_NAMES.includes(f.name.toLowerCase()))
-  wanted.sort((a, b) => depth(a) - depth(b) || copy(a) - copy(b))
+  wanted.sort((a, b) => copy(a) - copy(b))
   return Promise.all(
     wanted.map(async (f) => {
       const bytes = await f.arrayBuffer()

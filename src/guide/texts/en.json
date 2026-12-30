@@ -404,7 +404,7 @@
       "intro": "The app works with another fleet, as long as it brings the same files as the sample.",
       "steps": [
         "Go back to the sign-in screen and tap [[entry.upload]].",
-        "Choose the folder, or the eight files together.",
+        "Tap [[upload.chooseZip]] and pick a zip with the eight files. If they aren't in a zip, tap [[upload.loose]].",
         "Check what the app found and confirm."
       ],
       "more": [

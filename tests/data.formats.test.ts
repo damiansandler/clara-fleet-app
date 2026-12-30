@@ -3,7 +3,7 @@ import { expect, test } from 'vitest'
 import { dateOrder, isoDate, toNumber } from '../src/data/cells'
 import { buildModel } from '../src/data/model'
 import { type NamedText, readFiles } from '../src/data/read-files'
-import { readChosen } from '../src/data/sample'
+import { openChosen } from '../src/data/sample'
 import { filesIn, read, SAMPLE_DIR } from './helpers'
 
 /** The same data saved again by a spreadsheet, or by another program, has to give the same results. */
@@ -92,8 +92,8 @@ test('without plates in vehicles.csv, no receipt is said to have the plate of an
 
 test('finds the files with the names and encodings a computer gives them', async () => {
   const utf16 = (text: string) => new Uint8Array([0xff, 0xfe, ...new Uint8Array(Uint16Array.from(text, (c) => c.charCodeAt(0)).buffer)])
-  const chosen = await readChosen(
-    files.map((f) => Object.assign(new File([isCsv(f) ? utf16(f.text) : f.text], f.name.replace('.', ' (1).')), { webkitRelativePath: '' })),
+  const { files: chosen } = await openChosen(
+    files.map((f) => new File([isCsv(f) ? utf16(f.text) : f.text], f.name.replace('.', ' (1).'))),
   )
   same(chosen)
 })

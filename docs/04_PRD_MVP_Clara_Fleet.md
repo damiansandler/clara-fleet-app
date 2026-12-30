@@ -62,7 +62,7 @@ Son datos inventados de una sola empresa: muestran dónde está el valor, no cu�
 - **La app compara el cobro, el recibo y la factura.** Si coinciden y se sabe qué vehículo cargó, la carga queda lista. Si no, hace una pregunta concreta y, cuando los datos alcanzan, sugiere la respuesta con su nivel de seguridad.
 - **El Admin descarga un archivo para la contabilidad,** solo con lo que está bien o lo que resolvió una persona. Otro archivo, en Reportes, trae todas las transacciones.
 - **El Admin ve cuánto cuesta cada vehículo y cada conductor,** con combustible, taller y peajes, y lleva la cuenta de los tanques propios.
-- **Funciona con otros datos.** Se puede subir otra carpeta con los mismos archivos.
+- **Funciona con otros datos.** Se puede subir un zip con los mismos archivos.
 
 **Qué se simula:** la falta de señal, una voz de ejemplo para probar sin micrófono, la red de tarjetas, el pago de un pedido nuevo, el aviso al celular del gerente, el envío de un pedido de recibo o de una pregunta al conductor, la conexión con el sistema contable y el ingreso, que no pide contraseña. Las reglas y los cálculos son reales.
 
@@ -488,9 +488,10 @@ Un pedido nuevo llega hasta el paso 3. Para verlo seguir está **Simular**, con 
 
 Está solo en la portada, porque es parte de la demo. En la vida real los datos llegarían solos.
 
-- **Qué acepta:** la carpeta completa o los ocho archivos juntos. Los reconoce por su nombre. A los demás los nombra y no los abre.
+- **Qué acepta:** un zip con los ocho archivos, aunque estén adentro de una carpeta, o los ocho sueltos. El zip se abre en el navegador. Los reconoce por su nombre. A los demás los nombra y no los abre.
 - **Qué revisa:** que estén los archivos y las columnas que usa. Si falta algo, no carga nada, dice qué falta y conserva los datos anteriores.
 - **Qué tolera:** archivos y columnas de más, archivos con encabezado y sin filas, y la falta de `fleet_weeks.csv`, que ninguna pantalla usa.
+- **Zip que no puede usar:** dañado, con contraseña, de más de 300 MB o con dos juegos de archivos. Dice cuál es el problema y conserva los datos anteriores.
 - **Filas que no puede leer:** las saltea y dice cuántas fueron y en qué archivo. Cuáles y por qué (V6).
 - **Lo que no conoce** (reglas, tipos de aviso, columnas, archivos, estados): lo nombra y dice qué pasa si se ignora. Se elige **Ignorar y seguir** o **Copiar pedido de cambio**, un prompt listo para pedir que se sume. Si conoce todo, el botón dice solo **Seguir**. Las reglas que no puede controlar quedan a la vista en Reglas.
 - **Otra moneda:** esos importes quedan fuera del total, con aviso.

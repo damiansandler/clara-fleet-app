@@ -404,7 +404,7 @@
       "intro": "La app funciona con otra flota, si trae los mismos archivos que el ejemplo.",
       "steps": [
         "Vuelve al ingreso y toca [[entry.upload]].",
-        "Elige la carpeta, o los ocho archivos juntos.",
+        "Toca [[upload.chooseZip]] y elige un zip con los ocho archivos. Si los tienes sueltos, toca [[upload.loose]].",
         "Revisa lo que encontró la app y confirma."
       ],
       "more": [

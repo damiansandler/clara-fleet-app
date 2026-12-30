@@ -129,7 +129,7 @@ The app had the information to resolve each case, but the screen did not show it
 
 I wanted to know what happens with files that aren’t the ones of the case. So I asked Claude to invent companies, damage their files and then attack the app with files made on purpose to stop it or to make it count wrong: 16 companies and 81 folders in all. They turned up 25 problems. Each one is now corrected, or named before the data is loaded. These are the ones that matter.
 
-To try one, download it, unzip it and choose the folder in “Upload data”, on the first screen of the [app](https://clara-fleet.up.railway.app/). All the data is invented.
+To try one, download it and choose the zip in “Upload data”, on the first screen of the [app](https://clara-fleet.up.railway.app/). All the data is invented.
 
 ### Other companies
 

@@ -6,9 +6,10 @@ import { CopyRequest } from '@/components/CopyRequest'
 import { Actions, Alert, Button, Dialog } from '@/components/ui'
 import { buildModel, type Model } from '@/data/model'
 import { netCharge } from '@/data/operations'
-import { baseName, FILE_NAMES, readFiles, type SkippedRows, type ReadProblem, type ReadResult } from '@/data/read-files'
-import { readChosen } from '@/data/sample'
+import { FILE_NAMES, readFiles, type SkippedRows, type ReadProblem, type ReadResult } from '@/data/read-files'
+import { openChosen } from '@/data/sample'
 import { extraFiles, type Unknown } from '@/data/unknown'
+import { ZipError, type ZipProblem } from '@/data/unzip'
 import { cn } from '@/lib/cn'
 import { dateRange, list, number } from '@/lib/format'
 
@@ -16,7 +17,7 @@ type Good = Extract<ReadResult, { ok: true }>
 type Step =
   | { name: 'choose' }
   | { name: 'reading' }
-  | { name: 'bad'; problems: ReadProblem[] | null; zip?: boolean }
+  | { name: 'bad'; problems: ReadProblem[] | null; zip?: ZipProblem }
   | { name: 'confirm'; result: Good; model: Model }
   | { name: 'done'; result: Good; model: Model }
 
@@ -24,7 +25,7 @@ export function UploadDialog({ open, onClose }: { open: boolean; onClose: () => 
   const { t } = useTranslation()
   const { replaceData } = useApp()
   const [step, setStep] = useState<Step>({ name: 'choose' })
-  const folder = useRef<HTMLInputElement>(null)
+  const zip = useRef<HTMLInputElement>(null)
   const loose = useRef<HTMLInputElement>(null)
 
   const close = () => {
@@ -32,19 +33,20 @@ export function UploadDialog({ open, onClose }: { open: boolean; onClose: () => 
     setStep({ name: 'choose' })
   }
   const read = async (input: HTMLInputElement) => {
-    const files = [...(input.files ?? [])]
-    input.value = '' // so choosing the same folder again works
-    if (!files.length) return
+    const chosen = [...(input.files ?? [])]
+    input.value = '' // so choosing the same file again works
+    if (!chosen.length) return
     setStep({ name: 'reading' })
     try {
-      const result = readFiles(await readChosen(files))
+      const { files, names } = await openChosen(chosen)
+      const result = readFiles(files)
       // The new data is worked out before touching the current one. If something fails, nothing changed.
       if (result.ok) {
-        result.unknown.push(...extraFiles(files.map((f) => baseName(f.name)), FILE_NAMES))
+        result.unknown.push(...extraFiles(names, FILE_NAMES))
         setStep({ name: 'confirm', result, model: buildModel(result.dataset) })
-      } else setStep({ name: 'bad', problems: result.problems, zip: files.some((f) => /\.(zip|rar|7z)$/i.test(f.name)) })
-    } catch {
-      setStep({ name: 'bad', problems: null })
+      } else setStep({ name: 'bad', problems: result.problems })
+    } catch (error) {
+      setStep({ name: 'bad', problems: null, zip: error instanceof ZipError ? error.problem : undefined })
     }
   }
 
@@ -57,15 +59,7 @@ export function UploadDialog({ open, onClose }: { open: boolean; onClose: () => 
   }
   const picker = (
     <>
-      <input
-        ref={folder}
-        type="file"
-        multiple
-        hidden
-        data-testid="folder"
-        {...{ webkitdirectory: '' }}
-        onChange={(e) => read(e.currentTarget)}
-      />
+      <input ref={zip} type="file" accept=".zip,application/zip,application/x-zip-compressed" hidden data-testid="zip" onChange={(e) => read(e.currentTarget)} />
       <input ref={loose} type="file" multiple hidden data-testid="files" onChange={(e) => read(e.currentTarget)} />
     </>
   )
@@ -88,7 +82,7 @@ export function UploadDialog({ open, onClose }: { open: boolean; onClose: () => 
             <Button variant="secondary" onClick={() => loose.current?.click()}>
               {t('upload.loose')}
             </Button>
-            <Button onClick={() => folder.current?.click()}>{t('upload.folder')}</Button>
+            <Button onClick={() => zip.current?.click()}>{t('upload.chooseZip')}</Button>
           </Actions>
         </>
       )}
@@ -99,11 +93,10 @@ export function UploadDialog({ open, onClose }: { open: boolean; onClose: () => 
         <>
           <Alert tone="destructive">
             <ul className="grid gap-1">
-              {step.zip && <li className="font-semibold">{t('upload.zip')}</li>}
               {(step.problems ?? []).map((p) => (
                 <li key={JSON.stringify(p)}>{t(`upload.${p.kind}`, { ...p })}</li>
               ))}
-              {!step.problems && <li>{t('upload.unreadable')}</li>}
+              {!step.problems && <li>{t(step.zip ? `upload.${step.zip}` : 'upload.unreadable')}</li>}
             </ul>
           </Alert>
           <p>{t('upload.keep')}</p>
