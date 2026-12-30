@@ -21,7 +21,7 @@ test('reads another folder and says what it left out', () => {
     { file: 'events.jsonl', count: 1, first: { line: 62 } },
   ])
   expect(result.missingOptional).toEqual(['fleet_weeks.csv'])
-  expect(result.unknownRules).toEqual(['weekend_fueling'])
+  expect(result.unknown.filter((x) => x.kind === 'rule').map((x) => x.name)).toEqual(['weekend_fueling'])
   expect(model.period).toEqual({ from: '2027-05-10', to: '2027-05-14' })
 })
 

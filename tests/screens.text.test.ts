@@ -113,7 +113,7 @@ test('in English the dot marks the decimals, and a number already typed keeps it
 
 test('the Spanish texts say "tú", which is also read in Mexico', () => {
   const words = /(?<![\p{L}])(vos|sos|acá|patentes?|\p{L}*(?:[^aeiou\W]ás|[^aeiou\W]és|ís|[^aeiou\W]á))(?![\p{L}])/giu
-  const fine = ['estás', 'más', 'después', 'está', 'atrás', 'país', 'además', 'pasará', 'demás']
+  const fine = ['estás', 'más', 'después', 'está', 'atrás', 'país', 'además', 'pasará', 'demás', 'inglés']
   expect([...texts(es), ...texts(guide)].flatMap(([, v]) => v.match(words) ?? []).filter((w) => !fine.includes(w.toLowerCase()))).toEqual([])
 })
 

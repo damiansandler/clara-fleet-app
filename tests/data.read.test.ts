@@ -12,7 +12,7 @@ test('reads the case folder whole', () => {
   const { fleets, vehicles, cards, assignments, sites, policies } = result.dataset
   expect([fleets, vehicles, cards, assignments, policies].map((t) => t.length)).toEqual([12, 91, 85, 96, 57])
   expect(sites.reduce((n, s) => n + s.prices.length, 0)).toBe(38)
-  expect(result).toMatchObject({ skipped: [], missingOptional: [], unknownRules: [] })
+  expect(result).toMatchObject({ skipped: [], missingOptional: [], unknown: [] })
   // 6,159 lines, 11 of them delivered twice
   expect(result.dataset.events).toHaveLength(6148)
 })

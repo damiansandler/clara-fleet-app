@@ -16,6 +16,7 @@ import { policiesOn } from '@/rules/policies'
 import { Layout } from './Layout'
 import { LimitDialog } from './LimitDialog'
 import { RuleDialog, showRuleValue } from './RuleDialog'
+import { UnknownRules } from './UnknownRules'
 
 export function Rules({ fleetId, rule, from }: { fleetId: string; rule: string; from: string }) {
   const { t } = useTranslation()
@@ -187,6 +188,7 @@ export function Rules({ fleetId, rule, from }: { fleetId: string; rule: string; 
         <li className="flex flex-wrap items-center gap-2"><Badge tone="warning" icon={Bell}>{t('rules.warns')}</Badge> {t('rules.warnText')}</li>
       </ul>
       {(Object.keys(GROUPS) as RuleGroup[]).map(table)}
+      <UnknownRules key={fleet.id} model={model} fleetId={fleet.id} />
       {changed.length > 0 && (
         <Alert tone="info" title={t('rules.changed', { count: changed.length, n: number(changed.length) })}>
           {changed.map((c) => (

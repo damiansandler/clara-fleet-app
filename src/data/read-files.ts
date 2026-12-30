@@ -3,8 +3,9 @@ import { FLEX } from '../rules/fuels'
 import { KNOWN_RULES } from '../rules/policies'
 import { cleanText, dateOrder, type DateOrder, isDate, isoDate, TOO_BIG, toNumber } from './cells'
 import type { Dataset, FleetEvent, Site } from './types'
+import { otherCurrency, type Unknown, Unknowns } from './unknown'
 
-/** Columns the app uses. Anything else in the file is ignored. */
+/** Columns the app uses. Anything else in the file is named as unknown and ignored. */
 const COLUMNS = {
   'fleets.csv': ['fleet_id', 'fleet_name', 'legal_entity', 'cost_center'],
   'vehicles.csv': [
@@ -69,6 +70,7 @@ export type ReadProblem =
   | { kind: 'missing-column'; file: string; column: string }
   | { kind: 'repeated-column'; file: string; column: string }
   | { kind: 'no-rows'; file: string }
+  | { kind: 'other-currency'; file: string; currency: string }
 
 export interface SkippedRows {
   file: string
@@ -90,14 +92,12 @@ export type ReadResult =
       dataset: Dataset
       skipped: SkippedRows[]
       missingOptional: string[]
-      /** Rules in policies.csv the app doesn't know how to check */
-      unknownRules: string[]
+      /** Rules, types of event, columns, words and currencies the app doesn't know */
+      unknown: Unknown[]
       /** Rows that came more than once. Each one counts once. */
       repeated: { file: string; count: number }[]
       /** The same code with different data: only one can be used, and nobody can tell which one is right */
       clashes: { file: string; count: number }[]
-      /** Types of event the app doesn't know: a misspelled charge would be missing from the spending */
-      unknownTypes: string[]
       /** Files with the names of the columns and nothing below */
       emptyFiles: string[]
       /** Codes the purchases name that aren't in the file they should be in */
@@ -149,6 +149,9 @@ export function readFiles(files: NamedText[]): ReadResult {
   if (!problems.length && !tables['fleets.csv'].rows.length) problems.push({ kind: 'no-rows', file: 'fleets.csv' })
   if (!problems.length && !lines!.rows.length) problems.push({ kind: 'no-rows', file: EVENTS })
   if (problems.length) return { ok: false, problems }
+
+  const unknown = new Unknowns()
+  for (const file of CSV_NAMES) unknown.table(file, COLUMNS[file], tables[file].rows)
 
   const order = dateOrder(CSV_NAMES.flatMap((file) => dateCells(tables[file])))
   let slashDates = false
@@ -267,18 +270,33 @@ export function readFiles(files: NamedText[]): ReadResult {
   const seen = new Map<string, FleetEvent>()
   const badEvents = [...lines!.bad]
   const clashingEvents = new Set<string>()
+  const others = new Set<string>()
   for (const { line, value } of lines!.rows) {
+    // Reais and dollars can't be added up: an amount in another currency stays out, and it says so.
+    const type = cleanText(String(value.type ?? '')).toLowerCase()
+    const currency = 'amount_brl' in (DATA_FIELDS[type] ?? {}) ? otherCurrency(value) : null
+    if (currency) {
+      unknown.add('currency', currency, EVENTS, value)
+      others.add(currency)
+      continue
+    }
     const event = toEvent(value)
     if ('column' in event) badEvents.push({ line, ...event })
     else if (!seen.has(event.id)) {
       // The same event can be delivered twice. It counts once.
       seen.set(event.id, event)
       events.push(event)
+      // A misspelled charge would be missing from the spending.
+      if (!KNOWN_TYPES.has(event.type)) unknown.add('event', event.type, EVENTS, value)
+      else unknown.fields(EVENTS, event.type, value, [...EVENT_FIELDS, 'source'], Object.keys(DATA_FIELDS[event.type] ?? {}), ITEM_FIELDS)
     } else if (JSON.stringify(seen.get(event.id)) !== JSON.stringify(event)) clashingEvents.add(event.operationId || event.id)
   }
   for (const id of clashingPurchases(events)) clashingEvents.add(id)
   if (clashingEvents.size) clashes.push({ file: EVENTS, count: clashingEvents.size })
   if (badEvents.length) skipped.push({ file: EVENTS, count: badEvents.length, first: badEvents.sort((a, b) => a.line - b.line)[0] })
+  if (others.size && !events.some((e) => e.type === 'clearing')) {
+    return { ok: false, problems: [{ kind: 'other-currency', file: EVENTS, currency: [...others].join(', ') }] }
+  }
   if (!events.length) return { ok: false, problems: [{ kind: 'no-rows', file: EVENTS }] }
 
   const named = (field: 'vehicleId' | 'cardId' | 'siteId', file: CsvName, known: Iterable<string>) => {
@@ -293,7 +311,7 @@ export function readFiles(files: NamedText[]): ReadResult {
     skipped,
     repeated,
     clashes,
-    unknownTypes: [...new Set(events.map((e) => e.type))].filter((type) => !KNOWN_TYPES.has(type)),
+    unknown: unknown.list(),
     emptyFiles: CSV_NAMES.filter((file) => !tables[file].rows.length && !tables[file].bad.length),
     unknownCodes: [
       ...named('vehicleId', 'vehicles.csv', vehicles.map((v) => v.id)),
@@ -302,7 +320,6 @@ export function readFiles(files: NamedText[]): ReadResult {
     ],
     dateOrder: slashDates ? order : null,
     missingOptional: byName.has(OPTIONAL) ? [] : [OPTIONAL],
-    unknownRules: [...new Set(policies.map((p) => p.rule))].filter((r) => !KNOWN_RULES.includes(r)),
   }
 }
 

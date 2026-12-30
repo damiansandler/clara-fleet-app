@@ -33,9 +33,9 @@ The tests run on every push, in [ci.yml](../.github/workflows/ci.yml).
 - When every date in the CSV files could be read both ways, such as 03/04/2026, the app takes the day first and says so.
 - A vehicle marked as flex can take gasoline or ethanol, and the driver chooses. The files don't say how much of each is in the tank, so the fuel efficiency doesn't tell them apart.
 - A false charge with a believable amount can't be told from a real one by the files alone. It counts in the spending, and it goes to review if its papers don't match.
-- The amounts are always shown in reais: the files don't say the currency.
+- The amounts are always shown in reais. If a request, charge or document says it's in another currency, it's left out of the total and the app says so.
 - A wrong date far in the future moves the date of the demo, because it's the last one in the files. The app shows the dates it found before replacing the data.
-- The app only knows the rules in the case files. If a folder brings another one, it says so and doesn't apply it.
+- The app only knows the rules and data in the case files. If a folder brings something else (a rule, a type of message, a column, a file, a state), the app names it before loading and says what happens if you go on. **Copy change request** copies a text to ask for it to be added. Rules it can't check stay listed in **Rules**.
 
 ## Languages
 
