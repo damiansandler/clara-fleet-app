@@ -59,6 +59,10 @@ flowchart TB
 - **After paying,** each fill-up gets two labels. Papers: do the charge, the receipt and the invoice say the same? Vehicle: is it clear which one fueled?
 - **To the books** goes only what matches or what a person resolved. The entries of each fill-up add up to zero.
 
+| A fill-up in doubt: the app suggests the vehicle and says why | Accounting: what is ready, and what is missing |
+|:---:|:---:|
+| <img src="docs/images/fill-up-suggestion.png" width="420" alt="A fill-up with no request and no plate. The app suggests a vehicle because GPS places it 471 meters from the station, and the manager confirms it"> | <img src="docs/images/accounting.png" width="420" alt="Accounting: 288 fill-ups ready to book, 25 to review, and the journal entries that add up to zero"> |
+
 New requests stop at the answer, because the card network is simulated. In an approved one, "Simulate" offers eight things that can happen next, from everything in order to a cancelled payment, and the same fill-up goes on to where each one ends. The 322 fill-ups of the case show the same with the files as they came.
 
 ## Features
