@@ -118,7 +118,7 @@ export function CardPage({ id }: { id: string }) {
         </Card>
         <Card className="grid gap-3 shadow-card">
           <h2>{t('nav.purchases')}</h2>
-          <Movements purchases={purchases} from={`desde=tarjeta&de=${encodeURIComponent(id)}`} />
+          <Movements purchases={purchases} />
         </Card>
       </div>
       <LimitDialog fleetId={card.fleetId} cardId={id} open={dialog === 'limit'} onClose={() => setDialog(null)} />

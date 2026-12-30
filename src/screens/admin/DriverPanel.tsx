@@ -122,7 +122,7 @@ export function DriverPanel({ id, onClose }: { id: string; onClose: () => void }
           </section>
           <section className="grid gap-1">
             <h3 className={h3}>{t('person.recent')}</h3>
-            <Movements purchases={purchases} from={`desde=conductor&de=${encodeURIComponent(id)}`} />
+            <Movements purchases={purchases} />
           </section>
         </Dialog.Content>
       </Dialog.Portal>

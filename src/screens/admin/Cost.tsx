@@ -1,11 +1,12 @@
 import { Construction, Eye, Fuel, type LucideIcon, TriangleAlert, Wallet, Wrench } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
 import { Badge, Button, Card, InfoTip, LinkButton, linkStyle } from '@/components/ui'
 import { cn } from '@/lib/cn'
 import { dateRange, dayHour, money, number, percent, requestName } from '@/lib/format'
-import { go, href } from '@/lib/router'
+import { useKept } from '@/lib/places'
+import { go, href, withReturn } from '@/lib/router'
 import { chosen, type CostKind, costOf, type Expense, expenses, ownTankLiters } from '@/metrics/costs'
 import { inPeriod } from '@/metrics/spending'
 import { Metric } from './Fact'
@@ -123,7 +124,7 @@ export function VehicleCost({ id }: { id: string }) {
               <Metric key={k} name={<span className="flex items-center gap-2.5"><IconTile icon={KIND_ICON[k]} small />{t(`cost.${k}`)}</span>} main={money(cost[k])} note={t(`cost.${k}Note`, { count: count(k), n: number(count(k)) })} />
             ))}
           </div>
-          <Expenses list={list} from={`desde=vehiculo&de=${encodeURIComponent(id)}`} />
+          <Expenses list={list} />
         </>
       ) : (
         <p className="text-subtle-foreground">{t('cost.none')}</p>
@@ -139,10 +140,10 @@ export function VehicleCost({ id }: { id: string }) {
   )
 }
 
-function Expenses({ list, from }: { list: Expense[]; from: string }) {
+function Expenses({ list }: { list: Expense[] }) {
   const { t } = useTranslation()
   const { model } = useApp()
-  const [all, setAll] = useState(false)
+  const [all, setAll] = useKept('expenses', false)
   const newest = [...list].reverse()
   const name = (x: Expense) =>
     x.kind === 'shop'
@@ -157,7 +158,7 @@ function Expenses({ list, from }: { list: Expense[]; from: string }) {
             <span className="row-span-2"><IconTile icon={KIND_ICON[x.kind]} small /></span>
             {x.kind === 'fuel' ? (
               <span className="flex flex-wrap items-center gap-2">
-                <a href={href(`admin/cargas/${encodeURIComponent(x.id)}?${from}`)} className={cn(linkStyle, 'py-0')}>
+                <a href={href(withReturn(`admin/cargas/${encodeURIComponent(x.id)}`))} className={cn(linkStyle, 'py-0')}>
                   {t('cost.fuel')} · {requestName(x.id)}
                 </a>
                 {x.doubt && <Badge tone="warning" icon={Eye}>{t('cost.doubt')}</Badge>}

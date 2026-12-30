@@ -4,6 +4,7 @@ import { AppProvider } from './app-state'
 import { DemoControls, DemoDate, DemoStrip, type Role } from './components/DemoStrip'
 import { Button } from './components/ui'
 import { lastPlace } from './lib/last-place'
+import { restorePlace } from './lib/places'
 import { go, useRoute } from './lib/router'
 import { CardPage } from './screens/admin/CardPage'
 import { Closing } from './screens/admin/Closing'
@@ -71,7 +72,7 @@ function Screens() {
     }
     // The help has places of its own to go to.
     if (area === 'ayuda') return
-    if (!query.get('regla')) window.scrollTo(0, 0)
+    if (!restorePlace() && !query.get('regla')) window.scrollTo(0, 0)
     document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true })
   }, [path])
 
@@ -103,7 +104,7 @@ function Screens() {
       const table = section && TABLES[section]
       if (table) return <Fleet key={table} tab={table} fleetId={query.get('flota') ?? ''} driverId={query.get('conductor') ?? ''} />
       if (section === 'reglas') {
-        return <Rules fleetId={query.get('flota') ?? ''} rule={query.get('regla') ?? ''} from={query.get('carga') ?? ''} />
+        return <Rules fleetId={query.get('flota') ?? ''} rule={query.get('regla') ?? ''} />
       }
       return <Dashboard />
     }

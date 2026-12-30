@@ -9,7 +9,7 @@ import { vehiclesOf } from '@/data/model'
 import { round2 } from '@/data/operations'
 import { cn } from '@/lib/cn'
 import { capital, money, number, requestName, word } from '@/lib/format'
-import { go, href } from '@/lib/router'
+import { go, href, withReturn } from '@/lib/router'
 import { spending } from '@/metrics/spending'
 import { tanks } from '@/metrics/tanks'
 import { stageOf } from '@/rules/exception'
@@ -56,7 +56,7 @@ function ToDo() {
     go('admin/cargas')
   }
   // With a single request there is nothing to choose: it opens straight away.
-  const openAsked = () => (asked.length === 1 ? go(`admin/cargas/${encodeURIComponent(asked[0].id)}`) : open('all'))
+  const openAsked = () => (asked.length === 1 ? go(withReturn(`admin/cargas/${encodeURIComponent(asked[0].id)}`)) : open('all'))
   const tile = (name: string, count: string, amount: string, note: string, onClick: () => void, urgent = false) => (
     <button
       type="button"
@@ -198,7 +198,7 @@ function MostUrgent({ onAll }: { onAll: () => void }) {
             <span className={cn(sub, 'max-lg:col-start-1 max-lg:row-start-3', x.kind === 'authorize' && 'font-semibold text-warning')}>{x.since}</span>
             <span className="text-right font-semibold whitespace-nowrap max-lg:col-start-2 max-lg:row-start-1">{money(x.amount)}</span>
             <a
-              href={href(`admin/cargas/${encodeURIComponent(x.id)}?desde=dashboard`)}
+              href={href(withReturn(`admin/cargas/${encodeURIComponent(x.id)}`))}
               aria-label={t('dashboard.checkOf', { id: requestName(x.id) })}
               className="inline-flex min-h-8 items-center justify-center rounded-md border border-link bg-secondary px-3 text-[13px] font-semibold text-secondary-foreground hover:bg-accent max-lg:col-start-2 max-lg:row-span-2 max-lg:row-start-2 max-lg:min-h-11 max-lg:justify-self-end"
             >

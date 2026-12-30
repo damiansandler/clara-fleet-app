@@ -1,6 +1,6 @@
 import { CELL, Frame, HEAD, ROW, TABLE, TH } from '@/components/Frame'
 import { Check, Sparkles } from 'lucide-react'
-import { type ReactNode, useEffect, useMemo, useState } from 'react'
+import { type ReactNode, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp, type View } from '@/app-state'
 import { findingTitle } from '@/components/finding-text'
@@ -9,7 +9,8 @@ import { Badge, Button, Card, linkStyle, LinkButton, Plate, Select } from '@/com
 import type { Purchase } from '@/data/model'
 import { cn } from '@/lib/cn'
 import { day, dayHour, money, number, requestName } from '@/lib/format'
-import { go, href } from '@/lib/router'
+import { useKept } from '@/lib/places'
+import { go, href, withReturn } from '@/lib/router'
 import { stageOf } from '@/rules/exception'
 import { unpaid } from '@/rules/payment'
 import { inPeriod } from '@/metrics/spending'
@@ -55,8 +56,10 @@ export function Purchases() {
   const fleets = model.data.fleets.filter((f) => active.has(f.id))
   const outside = shown.some((p) => !inPeriod(p.op.at, period))
 
-  const [limit, setLimit] = useState(PAGE)
-  useEffect(() => setLimit(PAGE), [state, reason, fleetId, period])
+  // How far each list was opened, so that coming back from a fill-up finds its row again
+  const filters = JSON.stringify([state, reason, fleetId, period])
+  const [opened, setOpened] = useKept('list', { filters, limit: PAGE })
+  const limit = opened.filters === filters ? opened.limit : PAGE
   const news = state === 'all' ? requests : []
   // What is pending shows anyway, so the list may not be empty
   const noneInside = (state === 'all' || state === 'ready' || state === 'exported') && ![...shown.map((p) => p.op), ...news].some((x) => inPeriod(x.at, period))
@@ -174,7 +177,7 @@ export function Purchases() {
         </Frame>
       )}
       {shown.length > limit && (
-        <Button variant="secondary" className="justify-self-center" onClick={() => setLimit(limit + PAGE)}>
+        <Button variant="secondary" className="justify-self-center" onClick={() => setOpened({ filters, limit: limit + PAGE })}>
           {t('app.more')}
         </Button>
       )}
@@ -197,7 +200,7 @@ function Row(props: {
   note: string
   action?: ReactNode
 }) {
-  const path = `admin/cargas/${encodeURIComponent(props.id)}`
+  const path = withReturn(`admin/cargas/${encodeURIComponent(props.id)}`)
   const sub = 'text-[13px] text-subtle-foreground'
   const cell = cn(CELL, 'md:h-16')
   return (

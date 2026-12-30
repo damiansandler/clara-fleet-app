@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
-import { mostUrgent, waitsFor } from '../src/closing/pending'
-import { buildModel, vehiclesOf } from '../src/data/model'
+import { mostUrgent, nextOne, waitsFor } from '../src/closing/pending'
+import { buildModel, type Model, type Purchase, vehiclesOf } from '../src/data/model'
 import { round2 } from '../src/data/operations'
 import { cardSpending, litersOf } from '../src/metrics/cards'
 import { spending } from '../src/metrics/spending'
@@ -60,4 +60,21 @@ test('the liters come from the receipt, and a cancelled purchase has none', () =
   const paid = model.purchases.find((p) => p.op.receipt?.liters != null && p.state !== 'void')!
   expect(litersOf([paid])).toBe(paid.op.receipt!.liters)
   expect(litersOf(model.purchases.filter((p) => p.state === 'void'))).toBe(0)
+})
+
+test('after solving one, the next one comes from the same list, and the last one leads to none', () => {
+  const purchase = (id: string, day: number, state: string, solved = false) =>
+    ({ op: { id, at: `2026-03-0${day}T10:00:00` }, state, labels: { papersReasons: [] }, settled: { answers: solved ? [{}] : [] } }) as unknown as Purchase
+  const solved = purchase('b', 2, 'ready', true)
+  const [a, c, d, e] = [purchase('a', 1, 'review'), purchase('c', 3, 'review'), purchase('d', 4, 'waiting'), purchase('e', 5, 'waiting')]
+  const at = (...purchases: Purchase[]) => ({ purchases }) as unknown as Model
+  expect(nextOne(at(a, solved, c), solved, [])).toMatchObject({ list: 'review', purchase: { op: { id: 'c' } }, left: 2 })
+  // After the last one by date, back to the first one that was skipped
+  expect(nextOne(at(a, solved), solved, [])).toMatchObject({ purchase: { op: { id: 'a' } }, left: 1 })
+  expect(nextOne(at(solved), solved, [])).toBeNull()
+  // Nothing was done yet: the next one isn't offered
+  expect(nextOne(at(a, c), a, [])).toBeNull()
+  expect(nextOne(at(d, e), d, [])).toBeNull()
+  expect(nextOne(at(d, e), d, ['d'])).toMatchObject({ list: 'documents', purchase: { op: { id: 'e' } }, left: 1 })
+  expect(nextOne(at(d, e), d, ['d', 'e'])).toBeNull()
 })

@@ -6,7 +6,7 @@ import { Badge, Card, InfoTip, linkStyle } from '@/components/ui'
 import type { Purchase } from '@/data/model'
 import { cn } from '@/lib/cn'
 import { dayHour, number, requestName } from '@/lib/format'
-import { href } from '@/lib/router'
+import { href, withReturn } from '@/lib/router'
 import { trackOf } from '@/metrics/vehicle-track'
 import { Metric } from './Fact'
 
@@ -57,7 +57,7 @@ export function VehicleTrack({ id, purchases }: { id: string; purchases: Purchas
           <ul className="tabular-nums">
             {[...alerts].reverse().map(({ purchase: { op }, what }) => (
               <li key={op.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t py-2 first:border-t-0">
-                <a href={href(`admin/cargas/${encodeURIComponent(op.id)}?desde=vehiculo&de=${encodeURIComponent(id)}`)} className={cn(linkStyle, 'py-0')}>{requestName(op.id)}</a>
+                <a href={href(withReturn(`admin/cargas/${encodeURIComponent(op.id)}`))} className={cn(linkStyle, 'py-0')}>{requestName(op.id)}</a>
                 <span className="text-[13px] text-subtle-foreground">{dayHour(op.at)}</span>
                 {what.map((x) => <Badge key={x} tone="warning" icon={TriangleAlert}>{t(`track.${x}`)}</Badge>)}
               </li>

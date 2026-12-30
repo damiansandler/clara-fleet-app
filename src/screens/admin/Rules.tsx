@@ -3,12 +3,13 @@ import { Ban, Bell } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
+import { BackLink } from '@/components/BackLink'
 import { Frame, HEAD, ROW, TABLE, TH } from '@/components/Frame'
 import { Alert, Badge, Button, LinkButton, linkStyle, Select } from '@/components/ui'
 import type { Model } from '@/data/model'
 import { cn } from '@/lib/cn'
-import { day, list, longDate, money, moneyShort, number, requestName, word } from '@/lib/format'
-import { go, href } from '@/lib/router'
+import { day, list, longDate, money, moneyShort, number, word } from '@/lib/format'
+import { go, href, returnPath, useRoute, withReturn } from '@/lib/router'
 import { changeKey, originalValue } from '@/rules/changes'
 import type { FindingCode } from '@/rules/decide'
 import { EXCEPTIONS } from '@/rules/exception'
@@ -19,8 +20,9 @@ import { Layout } from './Layout'
 import { LimitDialog } from './LimitDialog'
 import { RuleDialog, showRuleValue } from './RuleDialog'
 
-export function Rules({ fleetId, rule, from }: { fleetId: string; rule: string; from: string }) {
+export function Rules({ fleetId, rule }: { fleetId: string; rule: string }) {
   const { t } = useTranslation()
+  const back = returnPath(useRoute().query)
   const { model, original, work, resetLimits, setStations } = useApp()
   const [editing, setEditing] = useState<RuleCode | null>(null)
   const fleets = fleetsWithRules(model)
@@ -107,7 +109,7 @@ export function Rules({ fleetId, rule, from }: { fleetId: string; rule: string; 
                     {what}
                     {link && (
                       <div className="text-[13px]">
-                        <a href={href(link.path)} className={linkStyle}>{link.text}</a>
+                        <a href={href(withReturn(link.path))} className={linkStyle}>{link.text}</a>
                       </div>
                     )}
                     {edited != null ? (
@@ -158,11 +160,7 @@ export function Rules({ fleetId, rule, from }: { fleetId: string; rule: string; 
   return (
     <Layout section="rules">
       <div className="grid gap-2">
-        {from && (
-          <a href={href(`admin/cargas/${encodeURIComponent(from)}`)} className={cn(linkStyle, 'justify-self-start')}>
-            {t('rules.backTo', { id: requestName(from) })}
-          </a>
-        )}
+        {back && <BackLink path="admin/reglas" name="" />}
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
           <div className="flex-[1_1_300px]">
             <SectionTitle of="rules" />
@@ -173,7 +171,7 @@ export function Rules({ fleetId, rule, from }: { fleetId: string; rule: string; 
             label={t('period.fleet')}
             className="max-md:w-full"
             value={fleet.id}
-            onChange={(e) => go(`admin/reglas?flota=${encodeURIComponent(e.target.value)}`)}
+            onChange={(e) => go(`admin/reglas?${new URLSearchParams({ flota: e.target.value, ...(back && { volver: back }) })}`)}
           >
             {fleets.map((f) => (
               <option key={f.id} value={f.id}>
