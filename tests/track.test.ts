@@ -46,8 +46,8 @@ test('the start screen counts when the app opens, though its address has nothing
 })
 
 test('the visit goes on from the website only with a recent link', () => {
-  const link = (until: number) => `?ampDeviceId=0a1b2c3d-1111&ampSessionId=1700&ampTimestamp=${until}&ref=Clara&internal=1`
-  expect(arrivalOf(link(2000), 1000)).toEqual({ visit: { deviceId: '0a1b2c3d-1111', sessionId: 1700 }, ref: 'clara', internal: true })
+  const link = (until: number) => `?ampDeviceId=0a1b2c3d-1111&ampSessionId=1700&ampTimestamp=${until}&ref=Email&internal=1`
+  expect(arrivalOf(link(2000), 1000)).toEqual({ visit: { deviceId: '0a1b2c3d-1111', sessionId: 1700 }, ref: 'email', internal: true })
   expect(arrivalOf(link(500), 1000).visit).toEqual({})
   expect(arrivalOf('?ampDeviceId=<script>&ampTimestamp=2000', 1000)).toEqual({ visit: {}, ref: undefined, internal: undefined })
   expect(arrivalOf('?internal=off', 1000).internal).toBe(false)
