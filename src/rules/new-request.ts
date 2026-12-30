@@ -79,7 +79,7 @@ const nextId = (requests: NewRequest[]) =>
   `${NEW}${Math.max(0, ...requests.map((r) => Number(r.id.slice(NEW.length)) || 0)) + 1}`
 
 /** History first, then the requests of the demo that could be paid. A rejected one never became a purchase. */
-function knownPurchases(model: Model, vehicleId: string, earlier: NewRequest[], at = model.closing): Previous[] {
+export function knownPurchases(model: Model, vehicleId: string, earlier: NewRequest[], at = model.closing): Previous[] {
   return [
     ...model.log.before(vehicleId, at),
     ...earlier
