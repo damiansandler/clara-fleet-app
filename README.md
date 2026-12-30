@@ -23,7 +23,7 @@ Drivers know whether they can fuel before they pay. The fleet manager sets the r
 3. **Answer as the manager.** Switch to Admin with "Role", at the top. The request is the first one under "Most urgent", on the Dashboard. Tap "Authorize" and give a reason.
 4. **See the answer.** Go back to Driver with "Role". You are in the same case, with the answer. If you tap "Try again" and send it, it is rejected again: the authorization was for one request.
 5. **Resolve a fill-up in doubt.** As Admin, open "Fill-ups", then OP010250, and answer which vehicle it was.
-6. **Close the month.** In "Accounting", tap "Download the journal entries". OP010250 is now in the file. For every transaction, ready or not, go to "Reports".
+6. **Close the month.** In "Accounting", tap "Export journal entries". OP010250 is in the file, and its fill-ups move to "Exported". If the file never gets loaded, "Put back on the list" returns them. For every transaction, ready or not, go to "Reports".
 7. **Follow a fill-up to the books.** As Driver, send "An ordinary request". Tap "See it as Admin" and then "Simulate the payment". It is now ready in Accounting and in Reports.
 
 The other eight cases show what else gets approved or rejected, each with a different driver. To go further, change a rule in "Rules", or tap "Upload data" on the start screen to use other fleets. There is a second, invented set of files in [tests/fixtures/second-data/](tests/fixtures/second-data/).
@@ -76,7 +76,7 @@ All of them, with the options we turned down: [Appendix A of the PRD](https://cl
 | **Ask for an exception** | For the card limit, a blocked station or too many fill-ups in a day. The manager authorizes that request or says no | Real. The alert on the manager's phone is simulated |
 | **Dashboard** | What needs attention, with the five most urgent fill-ups, then spending, prices and vehicles, by date and fleet | Real |
 | **Fill-ups** | Each one step by step, with a question if something doesn't match. When the vehicle is unknown, it suggests one and says why and how sure it is. The receipt is drawn from its data | Real. Messages to the driver are simulated |
-| **Accounting** | What is ready, what is missing, the differences to claim from a station, and a file with the journal entries | Real file, sample account codes. The connection to an accounting system is simulated |
+| **Accounting** | What is ready, what is missing, the differences to claim from a station, a file with the journal entries, and the history of what was exported | Real file, sample account codes. The connection to an accounting system is simulated |
 | **Vehicles, Drivers and Cards** | Search and filters, and what each one did. Change a card's limit, block a card or retire a vehicle | Real |
 | **Stations and prices** | The list price, the negotiated one and when it expires, and what was charged above it. Negotiated prices can be renewed | Real |
 | **Reports** | A file with every transaction, also the ones with problems and the rejected ones | Real |
@@ -102,7 +102,7 @@ And the code:
 | Folder | What's in it |
 |---|---|
 | [src/rules/](src/rules/) | Approve, alert or reject, and exceptions |
-| [src/closing/](src/closing/) | Papers and vehicle labels, answers, journal entries and the transactions file |
+| [src/closing/](src/closing/) | Papers and vehicle labels, answers, journal entries, exports and the transactions file |
 | [src/data/](src/data/) | Reading, checking and saving the files |
 | [src/metrics/](src/metrics/) | Spending, prices, cards and fuel tanks |
 | [src/screens/](src/screens/) and [src/i18n/](src/i18n/) | Screens, and their texts in three languages |

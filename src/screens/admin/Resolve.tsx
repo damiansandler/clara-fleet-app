@@ -8,7 +8,7 @@ import { ReasonPicker, reasonText, useReason } from '@/components/ReasonPicker'
 import { Badge, Button, LinkButton, Option, Simulated } from '@/components/ui'
 import { VehicleSearch } from '@/components/VehicleSearch'
 import type { Purchase } from '@/data/model'
-import { dayHour, list, money, number } from '@/lib/format'
+import { dayHour, list, money, number, requestName } from '@/lib/format'
 import { isCardBlockedAt } from '@/rules/decide'
 import { BlockDialog } from './ChangeDialog'
 import { driverName } from './Purchases'
@@ -70,6 +70,9 @@ function Answered({ purchase, answer }: { purchase: Purchase; answer: Resolution
     ].filter(Boolean).join(' ')
   }
   const more = effect()
+  // What is in a file can't change behind it. The answer about an invoice is one for all the purchases that show it.
+  const group = answer.question === 'repeated-invoice' ? [op.id, ...labels.sharedWith] : [op.id]
+  const inFile = group.find((id) => model.byId.get(id)?.state === 'exported')
   return (
     <div className="grid gap-0.5 rounded-lg bg-muted px-4 py-3">
       <b className="font-semibold">{said()}</b>
@@ -78,9 +81,13 @@ function Answered({ purchase, answer }: { purchase: Purchase; answer: Resolution
         {t('resolve.record', { reason: reasonText(t, answer.reason), who: t('bar.admin'), date: dayHour(answer.at) })}
       </p>
       {answer.question === 'card' && answer.choice === 'wrong' && <OfferBlock cardId={op.cardId} />}
-      <LinkButton className="justify-self-start" onClick={() => reopen(op.id, answer.question)}>
-        {t('resolve.undo')}
-      </LinkButton>
+      {inFile ? (
+        <p className="text-[13px] text-subtle-foreground">{t('exports.locked', { id: requestName(inFile) })}</p>
+      ) : (
+        <LinkButton className="justify-self-start" onClick={() => reopen(op.id, answer.question)}>
+          {t('resolve.undo')}
+        </LinkButton>
+      )}
     </div>
   )
 }

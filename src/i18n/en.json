@@ -77,6 +77,7 @@
     "review": "It was paid, but there is something to decide about the papers, the vehicle or the card.",
     "waiting": "The charge, the receipt or the invoice is missing.",
     "ready": "The papers match and the vehicle is confirmed.",
+    "exported": "It's already in a file of journal entries. The app doesn't know whether that file was loaded into your accounting system.",
     "void": "It was cancelled and there is nothing to pay."
   },
   "nav": {
@@ -402,12 +403,13 @@
     "check": "Review",
     "checkOf": "Review {{id}}",
     "readyTitle": "Ready to book",
-    "readyGo": "Go to download the entries"
+    "readyGo": "Go to export the entries"
   },
   "state": {
     "review": "To review",
     "waiting": "Waiting",
     "ready": "Ready to book",
+    "exported": "Exported",
     "void": "Cancelled",
     "approved": "Approved",
     "rejected": "Rejected",
@@ -420,6 +422,7 @@
     "all": "All",
     "review": "To review",
     "ready": "Ready",
+    "exported": "Exported",
     "filters": "Filter by status",
     "always": "Anything to review or waiting is always shown, even from other dates.",
     "why": "Why they need a review",
@@ -440,7 +443,9 @@
       "charge": "You don't have to do anything.",
       "chargeText": "The purchase was authorized and the card charge arrives by itself.",
       "ready": "They are complete.",
-      "readyText": "They are downloaded all together, as journal entries."
+      "readyText": "They are exported all together, as journal entries.",
+      "exported": "They're already in a file of journal entries.",
+      "exportedText": "If that file wasn't loaded, you can put them back on the list."
     }
   },
   "reason": {
@@ -816,9 +821,12 @@
     "accountsNote": "The accounts are examples: the data has no chart of accounts.",
     "sum": "Total",
     "debt": "Credit line payable",
-    "download": "Download the journal entries",
+    "download": "Export journal entries",
+    "what_one": "There's one ready fill-up, in a file for your accounting system. In Mexico, journal entries are called pólizas.",
+    "what_other": "They're the {{n}} ready fill-ups, in one file for your accounting system. In Mexico, journal entries are called pólizas.",
     "see": "See the file",
-    "saved": "File downloaded: {{file}}",
+    "saved_one": "File downloaded: {{file}}. The fill-up moved to “Exported”.",
+    "saved_other": "File downloaded: {{file}}. The {{n}} fill-ups moved to “Exported”.",
     "notSaved": "The download didn't work. Open \"See the file\" and copy it.",
     "simulated": "Simulated: the file is real, but the app isn't connected to an accounting system.",
     "file": "journal_entries",
@@ -904,10 +912,38 @@
     "cardSpent": "Spending in the period",
     "unknown": "No data"
   },
+  "exports": {
+    "title": "Export history",
+    "text": "The files you already downloaded. The app doesn't know whether they were loaded into your accounting system: if one wasn't, put its fill-ups back on the list.",
+    "file": "File",
+    "count": "Fill-ups",
+    "actions": "What to do",
+    "number": "export {{n}}",
+    "by": "{{date}}, by {{who}}",
+    "fillUps_one": "fill-up",
+    "fillUps_other": "fill-ups",
+    "download": "Download again",
+    "giveBack": "Put back on the list",
+    "askTitle": "Put back on the list?",
+    "askText_one": "The fill-up goes back to “Ready”, with the note “Exported before”. Do it only if the file wasn't loaded into your accounting system: if it was, the fill-up would be booked twice.",
+    "askText_other": "The {{n}} fill-ups go back to “Ready”, with the note “Exported before”. Do it only if the file wasn't loaded into your accounting system: if it was, they would be booked twice.",
+    "cancel": "Cancel",
+    "all": "Back on the list",
+    "some_one": "{{n}} back on the list",
+    "some_other": "{{n}} back on the list",
+    "before": "Exported before",
+    "beforeText": "It was in {{file}} and went back to the list. Before exporting it again, check that it isn't in your accounting system.",
+    "again_one": "{{n}} of these fill-ups was exported before. Check that it isn't in your accounting system.",
+    "again_other": "{{n}} of these fill-ups were exported before. Check that they aren't in your accounting system.",
+    "inFile": "Exported on {{date}}",
+    "inFileText": "It's in {{file}}. To change something, put it back on the list first.",
+    "locked": "To change this answer, first put {{id}} back on the list.",
+    "see": "See the exports"
+  },
   "reports": {
     "intro": "Every purchase, one per row, to compare them or take them to another system.",
     "title": "Export transactions",
-    "text": "It includes every fill-up in the period: ready, with problems and rejected. The journal entries are downloaded in Accounting.",
+    "text": "It includes every fill-up in the period: ready, with problems and rejected. The journal entries are exported in Accounting.",
     "count_one": "{{n}} transaction",
     "count_other": "{{n}} transactions",
     "charged": "{{amount}} charged",

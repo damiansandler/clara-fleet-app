@@ -82,7 +82,7 @@ De los nueve puntos, cinco están resueltos, tres están en parte y uno queda pa
 | 5 | Aprovechar los precios acordados con las estaciones | **Resuelto** (V1 y V2) | El conductor los ve antes de elegir. El Admin ve su vencimiento, los renueva y ve qué estaciones cobraron de más. |
 | 6 | Saber cuánto cuesta cada vehículo y cada conductor, con taller y peajes | **Pendiente** (V3, parte 2) | Hoy se ve el gasto en cargas por flota y por tarjeta |
 | 7 | Que el conductor pida desde el celular, también por mensaje, por voz o sin señal | **En parte** (V1) | El formulario funciona. Faltan el mensaje, la voz y el pedido sin señal (V4). |
-| 8 | Pasar los gastos al sistema contable | **Resuelto** (V2) | Contabilidad descarga los asientos en un archivo. La conexión con el sistema es simulada. |
+| 8 | Pasar los gastos al sistema contable | **Resuelto** (V2) | Contabilidad exporta los asientos contables en un archivo y guarda qué se exportó. La conexión con el sistema es simulada. |
 | 9 | Controlar los tanques propios y el patio | **En parte** (V2) | La app avisa si lo medido no coincide con lo registrado. Falta la sección para seguir los tanques y anotar despachos y mediciones (V3, parte 2). |
 
 ## 3. Las decisiones clave
@@ -226,6 +226,10 @@ El motivo de cada una está en la [sección 3](#3-las-decisiones-clave).
 | Una sola app para todos los roles | Una app por rol | Todos trabajan sobre los mismos datos |
 | El rol se cambia desde la franja de demo | Cambiarlo desde el usuario, en la barra de arriba | Cambiar de rol es parte de la demo, no de la app |
 | Se entra como Conductor, y se elige un caso para probar | Elegir primero entre tres conductores | Un caso solo le pasa a algunos conductores. Al elegirlo, cambian solos el conductor, el vehículo y la tarjeta. |
+| "Probar otra vez" reemplaza el pedido recién al enviar el nuevo | Borrarlo al tocar el botón | Quien se arrepiente no pierde lo que hizo |
+| Un pedido aprobado se puede pagar con "Simular el pago" | Que quede para siempre esperando el cobro, o que el pago llegue solo | Permite ver una carga completa hasta la contabilidad, y queda claro que es simulado |
+| El pago simulado sigue en la misma carga, con el mismo código | Crear otra carga | Es una sola compra. Con dos filas, el gasto se contaría dos veces. |
+| Los pedidos nuevos llevan la fecha en que terminan los datos, y la franja lo dice | Usar la fecha de hoy | Las reglas, los límites y las ubicaciones son de esas fechas. Con la de hoy quedarían fuera de todos los períodos. |
 | Los casos se buscan en los datos cargados | Dejar fijos los del ejemplo | Esos conductores pueden no estar en otros datos |
 | Cada caso muestra un solo problema y usa otro conductor | Usar el mismo conductor en varios | Se entiende qué regla actuó, y un pedido no cambia el resultado de otro |
 | El Conductor ve una sola estación, ya elegida | Mostrarle todas las de su zona | Es menos para leer en el celular. Las otras están en "Cambiar estación". |
@@ -265,6 +269,8 @@ Quien pone una regla no debería ser el mismo que decide cuándo se la puede sal
 | Vehículos, Conductores y Tarjetas van cada uno en el menú | Pestañas dentro de una sección Flota | Quien busca una tarjeta no tiene que adivinar que está adentro de Flota |
 | La sección de los asientos se llama "Contabilidad" | "Cierre" | Es la palabra que usa quien va a buscar el archivo |
 | El Dashboard muestra las cinco cargas más urgentes, con un botón "Revisar" en cada una | Solo los contadores, o la lista completa | Con el contador había que entrar a la lista para saber por dónde empezar. La lista completa ya está en Cargas. |
+| Un pedido nuevo se avisa en una campanita, en todas las pantallas | Una tarjeta fija en el Dashboard | Un aviso se lee y se cierra. La tarjeta ocupaba lugar aunque no hubiera nada que hacer. |
+| El recorrido de una carga va en el orden en que pasó cada cosa | Un orden fijo: pedido, cobro, recibo y factura | La factura puede llegar antes que el cobro. El orden fijo no coincidía con las fechas. |
 | Primero va quien espera en la estación y después, lo más viejo | Ordenar por importe | Hay una persona parada. Entre las demás, la más vieja es la que más demora el cierre. |
 | Las reglas se agrupan por lo que controlan: límite de carga, dónde y qué se puede comprar, quién carga y con qué, y consumo raro | Agruparlas por lo que hacen, rechazar o avisar | Quien busca una regla piensa en el tema. Una etiqueta dice si rechaza o avisa. |
 | Cada tarjeta y cada estación tiene su página | Cambiar todo desde la lista | Bloquear una tarjeta o cambiar un precio se decide mirando su gasto y sus cargas |
@@ -296,6 +302,11 @@ Quien pone una regla no debería ser el mismo que decide cuándo se la puede sal
 |---|---|---|
 | "Esperando documentos" y "Esperando cobro" van separados | Un solo grupo, "Esperando" | El cobro llega solo. Un recibo que falta se le puede pedir al conductor, y eso sí es una tarea. |
 | Contabilidad muestra cinco cargas de cada grupo | La lista completa de cada uno | El archivo es lo principal de esa pantalla. "Ver las 25" abre Cargas ya filtrada. |
+| Lo que ya se descargó pasa a "Exportadas" | Llamarlas "Contabilizadas", o dejarlas en "Listas" | La app sabe que se descargó un archivo, pero no si se cargó en el sistema contable. Si quedaran en "Listas", se podrían contabilizar dos veces. |
+| Hay un historial, y un archivo se puede devolver a la lista | Que exportar sea definitivo | Un archivo se puede perder o no cargarse. La nota "Ya exportada antes" avisa que hay que comprobarlo. |
+| Una carga exportada no cambia hasta que vuelve a la lista | Dejar cambiar la respuesta | El archivo ya descargado diría otra cosa |
+| El botón dice "Exportar asientos contables" | "Exportar cargas" | Es la palabra que usa quien lleva la contabilidad. Una línea explica qué es y cómo se llama en México. |
+| En Reportes, cada fila es una carga completa, y la pantalla lo dice | Una fila por cada paso | Pedido, cobro y factura son partes de la misma compra |
 | Los asientos y las transacciones son dos archivos, en dos secciones | Un solo archivo | Los asientos llevan solo lo que está listo, para contabilizar. Las transacciones llevan todo, para comparar o pasar a otro sistema. |
 | Las transacciones se descargan en CSV, y en Excel en la parte 2 | Las dos cosas desde el principio | Un CSV se abre en Excel y en casi cualquier sistema |
 | Una transacción es una fila, también si fue rechazada | Solo las cobradas | Un rechazo también es algo que pasó, y quien compara necesita verlo |
@@ -449,7 +460,7 @@ Se presenta como una pantalla más de la app de Clara que ya usa, no como una ap
 | **Conductores** | La lista y un panel con sus cargas, sus pedidos nuevos y sus tarjetas, y cuánto gastó con cada una | Buscar por nombre, placa o tarjeta. Filtrar por turno, sin vehículo, sin tarjeta o con tarjeta compartida. |
 | **Tarjetas** | La lista y la página de cada una: tipo, conductor, vehículo, estado, límite, gasto en el tiempo y cargas | Buscar y filtrar por tipo, estado, compartida o sin uso. Cambiar el límite. Bloquear o desbloquear. |
 | **Estaciones y precios** | La lista y la página de cada una: precio de lista, negociado con su vencimiento, cargas, litros, gasto, lo que cobró de más y qué flotas la bloquean | Buscar por nombre o ciudad. Filtrar por combustible, precio o bloqueo. Agregar o quitar un combustible, y cambiar o renovar un precio negociado. |
-| **Contabilidad** | Cargas listas, para revisar, esperando documentos y esperando cobro, con sus días de espera, y las diferencias para reclamar | Descargar los asientos. Ver todas las de un grupo. Anotar que una estación ya devolvió la diferencia. |
+| **Contabilidad** | Cargas listas, para revisar, esperando documentos y esperando cobro, con sus días de espera, y las diferencias para reclamar | Exportar los asientos contables. Volver a descargar un archivo ya exportado o devolver sus cargas a la lista. Ver todas las de un grupo. Anotar que una estación ya devolvió la diferencia. |
 | **Reportes** | Una vista previa de todas las transacciones | Descargarlas en CSV, por flota y período |
 | **Reglas** | Todas las reglas de una flota | Cambiar un valor, bloquear o permitir una estación y aplicarlo a otras flotas |
 | **Costos** (V3, parte 2) | Combustible, taller y peajes, adentro de cada vehículo y conductor | Ver qué gastos forman cada total |
@@ -529,11 +540,22 @@ Se presenta como una pantalla más de la app de Clara que ya usa, no como una ap
 | **Esperando documentos** | Falta el recibo o la factura. Se le puede pedir el recibo al conductor. | 4 |
 | **Esperando cobro** | La compra se autorizó y el cobro todavía no llegó. No hay que hacer nada. | 3 |
 | **Listas** | Se pueden contabilizar | 288 |
+| **Exportadas** | Ya salieron en un archivo de asientos. El filtro aparece cuando hay alguna. | 0 al empezar |
 
 - **En las cargas del historial** se muestran los hechos, por ejemplo "Se pagó igual. El vehículo estaba retirado desde el 10/3". No se dice que la app las hubiera rechazado: eso no ayuda a decidir qué hacer hoy.
 - **Los pedidos nuevos** aparecen arriba de todo, marcados como "Nuevo", con "Aprobada" o "Rechazada".
 - **Al elegir "Para revisar"** aparecen los motivos, y cada uno filtra la lista.
 - **Cobro, recibo y factura** tienen una ayuda con su nombre en Brasil: el recibo es "comprovante" o "cupom" y la factura, "nota fiscal eletrônica (NF-e)". La ayuda no dice reglas fiscales.
+
+### Exportar los asientos contables
+
+- **El botón** dice "Exportar asientos contables" y aclara que en México se llaman pólizas.
+- **Al exportar,** se descarga el archivo y sus cargas pasan de "Listas" a "Exportadas". Si la descarga falla, nada cambia.
+- **"Ver el archivo"** solo lo muestra.
+- **Historial de exportaciones:** archivo, fecha, quién lo hizo, cantidad de cargas e importe. Se puede descargar otra vez el mismo archivo.
+- **"Devolver a la lista"** es para un archivo que no se cargó en el sistema contable. Se hace con todo el archivo o con una sola carga, y pide confirmar.
+- **Las que vuelven** quedan con la nota "Ya exportada antes", y Contabilidad avisa cuántas son.
+- **Una carga exportada no se puede cambiar.** Para corregir una respuesta, primero se devuelve a la lista.
 
 ### Reportes
 
@@ -781,7 +803,7 @@ Los límites conocidos y cómo se comprobaron los números están en [Checks and
 9. Cambiar el período y ver que cambian la lista y las métricas, pero que lo que está para revisar sigue a la vista.
 10. Ver el gasto por día y acumulado, y qué flotas y vehículos gastan más.
 11. Abrir una carga y ver qué se sabía al decidir, qué llegó después, cuánto costó y sus dos etiquetas.
-12. Resolver una carga en duda con un motivo, descargar los asientos y comprobar que suman cero y que no hay cargas sin resolver.
+12. Resolver una carga en duda con un motivo, exportar los asientos y comprobar que suman cero y que no hay cargas sin resolver. Sus cargas pasan a "Exportadas", y al devolver una vuelve a "Listas" con la nota "Ya exportada antes".
 13. Distinguir qué es real y qué es simulado.
 14. Usar la app en portugués, español o inglés.
 15. Ver en el Dashboard las cinco cargas más urgentes, con los pedidos que esperan en la estación primero, y abrir cada una con un toque.

@@ -1,4 +1,6 @@
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { giveBack, withExport } from './closing/exports'
+import { closingLists } from './closing/pending'
 import { type Answer, type Question, withInvoiceOwner, withoutResolution, withResolution } from './closing/resolve'
 import { buildModel, type Model, withWork } from './data/model'
 import { readFiles } from './data/read-files'
@@ -21,7 +23,7 @@ export interface View {
   /** Fleet of the Summary. The list has its own, so a pending purchase never goes missing. */
   summaryFleet: string
   fleetId: string
-  state: 'all' | 'review' | 'documents' | 'charge' | 'ready'
+  state: 'all' | 'review' | 'documents' | 'charge' | 'ready' | 'exported'
   reason: string
 }
 
@@ -71,6 +73,10 @@ interface AppState {
   answer: (requestId: string, granted: boolean, reason: Reason) => void
   /** The charge, the receipt and the invoice of a request arrive, or (false) they are taken back */
   simulatePayment: (requestId: string, paid: boolean) => void
+  /** The journal entries of the period were downloaded: their purchases leave the list */
+  addExport: (file: string, text: string) => void
+  /** The file wasn't loaded: one of its purchases, or all, go back to the list */
+  returnExported: (n: number, purchaseId?: string) => void
   /** Notices the Admin read, and the ones that already popped up, by request */
   markRead: (seen: string[], told: string[]) => void
   /** Null goes back to the example */
@@ -135,8 +141,8 @@ export function AppProvider(props: { children: ReactNode; loading: ReactNode; fa
   }, [])
 
   const model = useMemo(
-    () => loaded && withWork(loaded.model, work.resolutions, work.rules, work.fleet, work.requests),
-    [loaded, work.resolutions, work.rules, work.fleet, work.requests],
+    () => loaded && withWork(loaded.model, work.resolutions, work.rules, work.fleet, work.requests, work.exports),
+    [loaded, work.resolutions, work.rules, work.fleet, work.requests, work.exports],
   )
 
   const state = useMemo<AppState | null>(() => {
@@ -262,6 +268,11 @@ export function AppProvider(props: { children: ReactNode; loading: ReactNode; fa
         const requests = work.requests.map((r) => (r.id === requestId ? { ...r, paid: undefined } : r))
         update({ ...withoutMarks(work, [requestId]), requests })
       },
+      addExport: (file, text) => {
+        const { ready } = closingLists(model, view.period)
+        update({ ...work, exports: withExport(work.exports, { at: original.closing, period: view.period, file, text }, ready) })
+      },
+      returnExported: (n, purchaseId) => update({ ...work, exports: giveBack(work.exports, n, purchaseId) }),
       markRead: (seen, told) => {
         const requests = markNotices(work.requests, seen, told)
         if (requests !== work.requests) update({ ...work, requests })

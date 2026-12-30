@@ -1,4 +1,5 @@
 import { type IDBPDatabase, openDB } from 'idb'
+import { type Export, withoutIds } from '../closing/exports'
 import type { Resolution } from '../closing/resolve'
 import type { RuleChanges } from '../rules/changes'
 import { type FleetChanges, hasFleetChanges, noFleetChanges } from '../rules/fleet-changes'
@@ -21,6 +22,8 @@ export interface Work {
   driverAsks: string[]
   /** Claimed differences the station already gave back */
   refunds: string[]
+  /** The files of journal entries that were downloaded, from the first one */
+  exports: Export[]
   /** Vehicles, cards and prices the Admin changed. They apply to new requests only. */
   fleet: FleetChanges
 }
@@ -40,6 +43,7 @@ export const emptyWork = (): Work => ({
   receiptAsks: [],
   driverAsks: [],
   refunds: [],
+  exports: [],
   fleet: noFleetChanges(),
 })
 
@@ -53,12 +57,13 @@ export function withoutMarks(w: Work, ids: string[]): Work {
     receiptAsks: keep(w.receiptAsks),
     driverAsks: keep(w.driverAsks),
     refunds: keep(w.refunds),
+    exports: withoutIds(w.exports, ids),
   }
 }
 
 /** Whether there is anything to erase */
 export const hasWork = (w: Work) =>
-  [w.requests, w.resolutions, w.reviewed, w.receiptAsks, w.driverAsks, w.refunds].some((list) => list.length > 0) ||
+  [w.requests, w.resolutions, w.reviewed, w.receiptAsks, w.driverAsks, w.refunds, w.exports].some((list) => list.length > 0) ||
   hasFleetChanges(w.fleet) ||
   [w.limits, w.rules.values, w.rules.sites].some((changes) => Object.keys(changes).length > 0)
 

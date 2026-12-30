@@ -1,6 +1,6 @@
-import { Ban, Check, Clock, Eye, Minus } from 'lucide-react'
+import { Ban, Check, Clock, Eye, FileCheck, Minus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import type { State } from '@/closing/labels'
+import type { Purchase } from '@/data/model'
 import { type Stage, stageOf } from '@/rules/exception'
 import type { NewRequest } from '@/rules/new-request'
 import { Badge } from './ui'
@@ -9,6 +9,7 @@ const LOOK = {
   review: { tone: 'warning', icon: Eye },
   waiting: { tone: 'neutral', icon: Clock },
   ready: { tone: 'success', icon: Check },
+  exported: { tone: 'info', icon: FileCheck },
   void: { tone: 'neutral', icon: Minus },
   approved: { tone: 'success', icon: Check },
   rejected: { tone: 'destructive', icon: Ban },
@@ -18,7 +19,7 @@ const LOOK = {
 } as const
 
 /** The state of a purchase, or the one of a new request. */
-export function StateBadge({ state, forDriver }: { state: State | Stage; forDriver?: boolean }) {
+export function StateBadge({ state, forDriver }: { state: Purchase['state'] | Stage; forDriver?: boolean }) {
   const { t } = useTranslation()
   return <Badge {...LOOK[state]}>{t(forDriver && state === 'asked' ? 'driver.asked' : `state.${state}`)}</Badge>
 }

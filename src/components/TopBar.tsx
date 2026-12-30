@@ -107,7 +107,7 @@ function Help() {
           </dl>
           <p className="text-[13px] text-subtle-foreground">{t('help.after')}</p>
           <dl className="grid gap-3">
-            {(['review', 'waiting', 'ready', 'void'] as const).map((s) => (
+            {(['review', 'waiting', 'ready', 'exported', 'void'] as const).map((s) => (
               <div key={s}>{state(<StateBadge state={s} />, t(`help.${s}`))}</div>
             ))}
           </dl>

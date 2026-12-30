@@ -1,0 +1,10 @@
+import { readFileSync } from 'node:fs';
+import { FILE_NAMES, readFiles } from '../src/data/read-files';
+export const SAMPLE_DIR = new URL('../public/sample-data/', import.meta.url);
+export const filesIn = (dir) => FILE_NAMES.map((name) => ({ name, text: readFileSync(new URL(name, dir), 'utf8') }));
+export function read(files) {
+    const result = readFiles(files);
+    if (!result.ok)
+        throw new Error(JSON.stringify(result.problems));
+    return result;
+}
