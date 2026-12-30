@@ -1,6 +1,6 @@
 import type { Model } from '../data/model'
 import { shift } from '../data/operations'
-import { decide } from './decide'
+import { decide, type Finding } from './decide'
 import { type Earlier, runCase } from './demo-cases'
 import { type NewRequest, nextId, type RequestForm } from './new-request'
 import { withPayment } from './payment'
@@ -16,6 +16,8 @@ export interface Waiting {
   /** The test case it was made for, and the fill-ups that case needs before */
   test?: string
   earlier?: Earlier[]
+  /** What the phone found when it was made, with the data it had then. What the Admin changes later isn't there. */
+  phone?: { found: Finding[]; limits: Record<string, number> }
 }
 
 const PREFIX = 'espera-'
@@ -24,10 +26,19 @@ const PREFIX = 'espera-'
 const WITHOUT_SIGNAL = 60
 
 /** `sent` are the requests made before: none of them can share the name of one that waits. */
-export function wait(list: Waiting[], sent: NewRequest[], closing: string, x: Pick<Waiting, 'form' | 'test' | 'earlier'>): Waiting[] {
+export function wait(
+  model: Model,
+  list: Waiting[],
+  sent: NewRequest[],
+  limits: Record<string, number>,
+  x: Pick<Waiting, 'form' | 'test' | 'earlier'>,
+): Waiting[] {
   const others = x.test ? list.filter((w) => w.test !== x.test) : list
   const n = Math.max(0, ...[...list, ...sent.flatMap((r) => r.offline ?? [])].map((w) => Number(w.id.slice(PREFIX.length)) || 0)) + 1
-  return [...others, { ...x, id: `${PREFIX}${n}`, at: shift(closing, -WITHOUT_SIGNAL), paid: false }]
+  // The phone also knows what was paid and is still waiting.
+  const known = deliver(model, others.filter((w) => w.paid), x.test ? sent.filter((r) => r.test !== x.test) : sent, limits)
+  const { findings } = runCase(model, { form: x.form, earlier: x.earlier ?? [] }, known, limits).request.decision
+  return [...others, { ...x, id: `${PREFIX}${n}`, at: shift(model.closing, -WITHOUT_SIGNAL), paid: false, phone: { found: findings, limits } }]
 }
 
 /**

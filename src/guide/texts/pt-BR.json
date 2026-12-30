@@ -137,14 +137,16 @@
       "title": "Pedir sem sinal",
       "intro": "Há postos sem cobertura. O pedido fica guardado no celular e é enviado quando o sinal volta.",
       "steps": [
-        "Toque em [[signal.on]], no alto do celular, para simular que o sinal caiu.",
-        "Preencha o pedido e toque em [[signal.keep]]. Ele fica como [[signal.pending]].",
-        "Se já pagou sem esperar, toque em [[signal.pay]].",
+        "Escolha o caso [[driver.case.no-signal]]. A demo desliga o sinal.",
+        "Toque em [[signal.keep]]. O celular confere o pedido com os últimos dados que guardou.",
+        "Se disser [[signal.can]] e você pagou, toque em [[signal.pay]].",
         "Toque em [[signal.back]]. O pedido é enviado, a resposta chega e não há cobrança dupla."
       ],
       "more": [
-        "**Um pedido pendente não está aprovado.** Ninguém revisou ainda, e o app diz isso.",
-        "**Se o motorista pagou sem esperar,** escolha [[signal.pay]]. Quando o sinal volta, o pedido se une a esse pagamento e não é cobrado duas vezes.",
+        "**[[signal.can]] não é uma aprovação.** O cartão pode ter sido bloqueado depois, e a rede decide quando você paga. Por isso o pedido continua [[signal.pending]].",
+        "**O celular confere cinco coisas:** o posto, o combustível, o cartão, o limite e o tanque. Se algo não atende, diz [[signal.cannot]] e por quê.",
+        "**[[signal.didNot]]** apaga o pedido: nada é enviado.",
+        "**Você pode desligar o sinal em qualquer caso** com [[signal.on]], no alto do celular.",
         "**Sem o pedido, a rede ainda confere** o cartão, o valor e o posto. Se algo disso não estiver certo, não há pagamento.",
         "O sinal e esse pagamento são simulados. O app não olha o sinal do seu celular."
       ]
@@ -259,6 +261,7 @@
           ["[[evidence.back]]", "O hodômetro marca menos que na vez anterior"],
           ["[[evidence.overBadge]]", "O posto cobrou acima do combinado"]
         ] } },
+        "**Na página do veículo** estão o último hodômetro, a última localização, o quanto rodou e os abastecimentos com avisos.",
         "**Um aviso não prova uma fraude.** Diz o que vale a pena revisar.",
         "Os limites mudam em [[nav.rules]]. O que falta nos arquivos, o app diz e não inventa."
       ]
@@ -347,18 +350,19 @@
       "title": "Saber quanto custa cada veículo",
       "intro": "O custo soma o que foi cobrado de combustível, oficina e pedágios. Está na lista, na página de cada veículo e em um relatório.",
       "steps": [
-        "Em [[nav.vehicles]], toque em [[cost.sort]].",
+        "Em [[nav.vehicles]] estão o total e suas partes. Em [[cost.sort]], escolha [[cost.order.high]].",
         "Abra um veículo: em [[cost.title]] está cada gasto, com a data.",
         "Em [[nav.reports]], escolha [[cost.byVehicle]] para baixar todos."
       ],
       "more": [
         { "table": { "head": ["O quê", "Como conta"], "rows": [
-          ["Um abastecimento sem veículo", "À parte, em [[cost.noVehicleRow]]. Soma quando você responde"],
+          ["Um abastecimento sem veículo", "Está no total e em um aviso amarelo. [[cost.answer]] abre os que faltam"],
           ["Um abastecimento com o veículo em dúvida", "Conta nesse veículo, com um aviso, até você responder"],
           ["Um abastecimento sem cobrança", "Ainda não soma"],
           ["Combustível do tanque próprio", "Você vê os litros. Não soma, porque os arquivos não dizem quanto custou"]
         ] } },
         "**No painel do motorista** estão o que foi cobrado pelos abastecimentos que ele pediu e, à parte, a oficina e os pedágios do veículo atribuído. Não são somados, porque os arquivos não dizem quem dirigia.",
+        "**Nos relatórios** você também escolhe a ordem, e o arquivo é baixado assim.",
         "**Não inclui** seguros, impostos, salários nem a compra do veículo: não estão nos arquivos."
       ]
     },

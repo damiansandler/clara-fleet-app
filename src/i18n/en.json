@@ -271,7 +271,8 @@
     "group": {
       "approved": "Gets approved",
       "exception": "Gets rejected; can ask for authorization",
-      "never": "Gets rejected, no exceptions"
+      "never": "Gets rejected, no exceptions",
+      "offline": "No signal: the phone checks"
     },
     "case": {
       "approved": "An ordinary request",
@@ -282,11 +283,13 @@
       "fillups-per-day": "Over the maximum fill-ups per day",
       "tank-liters": "More liters than the tank",
       "card-blocked": "A blocked card",
-      "vehicle-retired": "A retired vehicle"
+      "vehicle-retired": "A retired vehicle",
+      "no-signal": "No signal at the station"
     },
     "caseDetail": {
       "odometer": "With an alert for the Admin",
-      "expired-price": "Pays the list price"
+      "expired-price": "Pays the list price",
+      "no-signal": "Choosing it turns the signal off in the demo"
     },
     "setup_one": "For this case, the demo first makes {{n}} fill-up on the same day, at {{times}}. The Admin sees it in Fill-ups.",
     "setup_other": "For this case, the demo first makes {{n}} fill-ups on the same day, at {{times}}. The Admin sees them in Fill-ups.",
@@ -300,7 +303,8 @@
     "restart": "Start over",
     "restartTitle": "Start over?",
     "restartText": "This erases the requests made in the demo. The rules, cards and prices you changed stay the same.",
-    "thirdFillup": "The third fill-up of the day"
+    "thirdFillup": "The third fill-up of the day",
+    "details": "Request details"
   },
   "reject": {
     "card-limit": { "why": "The fill-up is {{value}} and your card allows up to {{limit}}.", "do": "Request fewer liters or talk to your manager." },
@@ -1387,22 +1391,35 @@
     "switch": "Phone signal (simulated)",
     "on": "Signal",
     "off": "No signal",
-    "keep": "Save the request",
+    "keep": "Check if I can fill up",
     "pending": "Waiting to be sent",
-    "pendingText": "You have no signal. We saved the request on the phone, and it's sent on its own when the signal is back.",
-    "notApproved": "It isn't approved yet",
-    "notApprovedText": "Nobody has checked it. We'll tell you the answer once it's sent.",
     "paidTitle": "You already paid",
     "paidText": "When the signal is back, the request joins that payment. You aren't charged twice.",
     "made": "Made",
-    "demo": "Simulated: choose what happens while there is no signal.",
-    "pay": "They paid without waiting for the answer",
-    "notPaid": "They didn't pay, they wait for the answer",
+    "demo": "The lack of signal is simulated.",
+    "pay": "I already paid",
+    "notPaid": "My mistake, I haven't paid yet",
     "back": "Simulate that the signal is back",
     "sent": "Sent when the signal came back",
     "sentText": "You made it on {{date}}, without signal.",
     "joined": "You made it on {{date}}, without signal, and you had already paid. We joined it to that payment.",
-    "joinedDemo": "Simulated: the demo made the payment without signal and the papers that arrived later."
+    "joinedDemo": "Simulated: the demo made the payment without signal and the papers that arrived later.",
+    "can": "You can fill up",
+    "canText": "Your phone checked the request with the last data it saved.",
+    "cannot": "Don't fill up here",
+    "notSure": "It isn't an approval",
+    "notSureText": "The card may have been blocked after the data was saved. The network decides when you pay.",
+    "askLater": "When the signal is back, you can ask your manager for authorization.",
+    "checked": "What your phone checked",
+    "check": { "station": "Station", "fuel": "Fuel", "card": "Card", "limit": "Limit per fill-up", "tank": "Tank", "vehicle": "Vehicle", "day": "Fill-ups today", "other": "Another rule" },
+    "good": { "station": "Allowed", "card": "Active", "limit": "Up to {{amount}}", "tank": "Up to {{n}} liters" },
+    "bad": { "station": "Blocked", "card": "Blocked", "vehicle": "Retired", "day": "At the maximum", "other": "Not met" },
+    "passed": "OK",
+    "failed": "Not met",
+    "payAnyway": "I paid anyway",
+    "didNot": "I didn't fill up",
+    "dropped": "We deleted the request",
+    "droppedText": "You didn't fill up, so nothing is sent. You can make another one."
   },
   "track": { "title": "Odometer and location", "about": "The odometer comes from the requests, and the location from the vehicle's last signal. Each fill-up has the full comparison at the time of payment.", "odometer": "Last odometer", "odometerNote": "On {{date}}, in {{id}}", "noOdometer": "No request brought the odometer", "driven": "Driven in the period", "drivenNote": "From {{n}} km, at the start of the data", "drivenFirst": "From {{n}} km, at the first fill-up", "noDriven": "It takes more than one odometer to work it out", "back": "The last odometer is lower than the first one", "place": "Last location", "placeNote": "{{km}} km from {{site}}. Signal on {{date}}", "placeAlone": "Signal on {{date}}", "near": "Near {{city}}", "noPlace": "The vehicle sent no signal", "unknown": "No data", "none": "No fill-up has alerts for location, odometer or price.", "alerts_one": "{{n}} fill-up with alerts", "alerts_other": "{{n}} fill-ups with alerts", "far": "Far from the station", "goesBack": "Odometer lower than the last one", "over": "Paid above negotiated", "away": "{{km}} km from {{city}}" }
 }

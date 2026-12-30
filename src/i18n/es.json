@@ -271,7 +271,8 @@
     "group": {
       "approved": "Se aprueba",
       "exception": "Se rechaza; puede pedir autorización",
-      "never": "Se rechaza, sin excepción"
+      "never": "Se rechaza, sin excepción",
+      "offline": "Sin señal: revisa el celular"
     },
     "case": {
       "approved": "Un pedido normal",
@@ -282,11 +283,13 @@
       "fillups-per-day": "Pasa el máximo de cargas por día",
       "tank-liters": "Más litros que el tanque",
       "card-blocked": "Una tarjeta bloqueada",
-      "vehicle-retired": "Un vehículo retirado"
+      "vehicle-retired": "Un vehículo retirado",
+      "no-signal": "Sin señal en la estación"
     },
     "caseDetail": {
       "odometer": "Con un aviso al Admin",
-      "expired-price": "Paga el precio de lista"
+      "expired-price": "Paga el precio de lista",
+      "no-signal": "Al elegirlo, la demo corta la señal"
     },
     "setup_one": "Para este caso, la demo hace antes {{n}} carga del mismo día, a las {{times}}. El Admin la ve en Cargas.",
     "setup_other": "Para este caso, la demo hace antes {{n}} cargas del mismo día, a las {{times}}. El Admin las ve en Cargas.",
@@ -300,7 +303,8 @@
     "restart": "Empezar de nuevo",
     "restartTitle": "¿Empezar de nuevo?",
     "restartText": "Se borran los pedidos hechos en la demo. Las reglas, las tarjetas y los precios que cambiaste siguen igual.",
-    "thirdFillup": "La tercera carga del día"
+    "thirdFillup": "La tercera carga del día",
+    "details": "Detalle del pedido"
   },
   "reject": {
     "card-limit": { "why": "La carga es de {{value}} y tu tarjeta permite hasta {{limit}}.", "do": "Pide menos litros o habla con tu gerente." },
@@ -1387,22 +1391,35 @@
     "switch": "Señal del celular (simulada)",
     "on": "Con señal",
     "off": "Sin señal",
-    "keep": "Guardar el pedido",
+    "keep": "Revisar si puedo cargar",
     "pending": "Pendiente de enviar",
-    "pendingText": "No tienes señal. Guardamos el pedido en el celular y se envía solo cuando vuelva.",
-    "notApproved": "Todavía no está aprobado",
-    "notApprovedText": "Nadie lo revisó. Te avisamos la respuesta cuando se envíe.",
     "paidTitle": "Ya pagaste",
     "paidText": "Cuando vuelva la señal, el pedido se une a ese pago. No se cobra dos veces.",
     "made": "Hecho",
-    "demo": "Simulado: elige qué pasa mientras no hay señal.",
-    "pay": "Pagó sin esperar la respuesta",
-    "notPaid": "No pagó, espera la respuesta",
+    "demo": "La falta de señal es simulada.",
+    "pay": "Ya pagué",
+    "notPaid": "Me equivoqué, todavía no pagué",
     "back": "Simular que volvió la señal",
     "sent": "Se envió al volver la señal",
     "sentText": "Lo hiciste el {{date}}, sin señal.",
     "joined": "Lo hiciste el {{date}}, sin señal, y ya habías pagado. Lo unimos a ese pago.",
-    "joinedDemo": "Simulado: el pago sin señal y los documentos que llegaron después los creó la demo."
+    "joinedDemo": "Simulado: el pago sin señal y los documentos que llegaron después los creó la demo.",
+    "can": "Puedes cargar",
+    "canText": "Tu celular revisó el pedido con los últimos datos que guardó.",
+    "cannot": "No cargues aquí",
+    "notSure": "No es una aprobación",
+    "notSureText": "La tarjeta pudo bloquearse después de que se guardaron los datos. La red decide cuando pagas.",
+    "askLater": "Cuando vuelva la señal, puedes pedir autorización a tu gerente.",
+    "checked": "Lo que revisó tu celular",
+    "check": { "station": "Estación", "fuel": "Combustible", "card": "Tarjeta", "limit": "Límite por carga", "tank": "Tanque", "vehicle": "Vehículo", "day": "Cargas de hoy", "other": "Otra regla" },
+    "good": { "station": "Permitida", "card": "Activa", "limit": "Hasta {{amount}}", "tank": "Hasta {{n}} litros" },
+    "bad": { "station": "Bloqueada", "card": "Bloqueada", "vehicle": "Retirado", "day": "Llegó al máximo", "other": "No se cumple" },
+    "passed": "Bien",
+    "failed": "No cumple",
+    "payAnyway": "Ya pagué de todos modos",
+    "didNot": "No cargué",
+    "dropped": "Borramos el pedido",
+    "droppedText": "No cargaste, así que no se envía nada. Puedes hacer otro."
   },
   "track": { "title": "Odómetro y ubicación", "about": "El odómetro sale de los pedidos y la ubicación, de la última señal del vehículo. En cada carga está la comparación completa del momento del pago.", "odometer": "Último odómetro", "odometerNote": "El {{date}}, en {{id}}", "noOdometer": "Ningún pedido trajo el odómetro", "driven": "Recorrido en el período", "drivenNote": "Desde {{n}} km, al empezar los datos", "drivenFirst": "Desde {{n}} km, en la primera carga", "noDriven": "Hace falta más de un odómetro para calcularlo", "back": "El último odómetro es menor que el del inicio", "place": "Última ubicación", "placeNote": "A {{km}} km de {{site}}. Señal del {{date}}", "placeAlone": "Señal del {{date}}", "near": "Cerca de {{city}}", "noPlace": "El vehículo no envió ninguna señal", "unknown": "Sin datos", "none": "Ninguna carga tiene avisos de ubicación, odómetro o precio.", "alerts_one": "{{n}} carga con avisos", "alerts_other": "{{n}} cargas con avisos", "far": "Lejos de la estación", "goesBack": "Odómetro menor al anterior", "over": "Pagó más que lo negociado", "away": "A {{km}} km de {{city}}" }
 }

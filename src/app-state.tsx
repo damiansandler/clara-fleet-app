@@ -170,8 +170,8 @@ export function AppProvider(props: { children: ReactNode; loading: ReactNode; fa
     /** Back to the whole list, so that a filter left on doesn't hide the new request. */
     const showAll = () => setViewState((v) => ({ ...v!, state: 'all', reason: '', fleetId: '' }))
     /** Without signal nothing is sent: it waits on the phone. */
-    const keep = (x: Parameters<typeof wait>[3]) => {
-      const outbox = wait(work.outbox, work.requests, original.closing, x)
+    const keep = (x: Parameters<typeof wait>[4]) => {
+      const outbox = wait(model, work.outbox, work.requests, work.limits, x)
       update({ ...work, outbox })
       return outbox.at(-1)!.id
     }

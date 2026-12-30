@@ -137,14 +137,16 @@
       "title": "Ask without signal",
       "intro": "Some stations have no coverage. The request is saved on the phone and sent when the signal is back.",
       "steps": [
-        "Tap [[signal.on]], at the top of the phone, to simulate that it's lost.",
-        "Fill in the request and tap [[signal.keep]]. It stays as [[signal.pending]].",
-        "If they already paid without waiting, tap [[signal.pay]].",
+        "Choose the case [[driver.case.no-signal]]. The demo turns the signal off.",
+        "Tap [[signal.keep]]. The phone checks the request with the last data it saved.",
+        "If it says [[signal.can]] and you paid, tap [[signal.pay]].",
         "Tap [[signal.back]]. The request is sent, the answer arrives and nothing is charged twice."
       ],
       "more": [
-        "**A request that is waiting isn't approved.** Nobody has checked it yet, and the app says so.",
-        "**If the driver paid without waiting,** choose [[signal.pay]]. When the signal is back, the request joins that payment and nothing is charged twice.",
+        "**[[signal.can]] isn't an approval.** The card may have been blocked later, and the network decides when you pay. That's why the request is still [[signal.pending]].",
+        "**The phone checks five things:** the station, the fuel, the card, the limit and the tank. If something is wrong, it says [[signal.cannot]] and why.",
+        "**[[signal.didNot]]** deletes the request: nothing is sent.",
+        "**You can turn the signal off in any case** with [[signal.on]], at the top of the phone.",
         "**Without the request, the network still checks** the card, the amount and the station. If any of them is wrong, there is no payment.",
         "The signal and that payment are simulated. The app doesn't look at the signal of your phone."
       ]
@@ -259,6 +261,7 @@
           ["[[evidence.back]]", "The odometer reads less than the time before"],
           ["[[evidence.overBadge]]", "The station charged above what was agreed"]
         ] } },
+        "**The page of the vehicle** has its last odometer, its last location, how far it drove and its fill-ups with alerts.",
         "**An alert doesn't prove fraud.** It says what is worth checking.",
         "The limits are changed in [[nav.rules]]. If something is missing in the files, the app says so and doesn't make it up."
       ]
@@ -347,18 +350,19 @@
       "title": "Know what each vehicle costs",
       "intro": "The cost adds what was charged for fuel, workshop and tolls. It's in the list, on the page of each vehicle and in a report.",
       "steps": [
-        "In [[nav.vehicles]], tap [[cost.sort]].",
+        "[[nav.vehicles]] has the total and its parts. In [[cost.sort]], choose [[cost.order.high]].",
         "Open a vehicle: [[cost.title]] has each expense, with its date.",
         "In [[nav.reports]], choose [[cost.byVehicle]] to download them all."
       ],
       "more": [
         { "table": { "head": ["What", "How it counts"], "rows": [
-          ["A fill-up without a vehicle", "Apart, in [[cost.noVehicleRow]]. It's added when you answer it"],
+          ["A fill-up without a vehicle", "It's in the total and in a yellow notice. [[cost.answer]] opens the ones left"],
           ["A fill-up whose vehicle is in doubt", "It counts for that vehicle, with a notice, until you answer it"],
           ["A fill-up without a charge", "It isn't added yet"],
           ["Fuel from the company's own tank", "You see the liters. It isn't added, because the files don't say what it cost"]
         ] } },
         "**The driver's panel** has what was charged for the fill-ups they asked for and, apart, the workshop and tolls of their assigned vehicle. They aren't added together, because the files don't say who was driving.",
+        "**In the reports** you choose the order too, and the file is downloaded that way.",
         "**It doesn't include** insurance, taxes, salaries or buying the vehicle: they aren't in the files."
       ]
     },

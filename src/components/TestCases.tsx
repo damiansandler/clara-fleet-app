@@ -1,19 +1,19 @@
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, WifiOff } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
 import { cn } from '@/lib/cn'
 import { hour, longDate, number } from '@/lib/format'
 import { matches } from '@/lib/search'
-import { type CaseCode, type CaseGroup, type DemoCase, groupOf, runCase } from '@/rules/demo-cases'
+import { type CaseCode, type CaseGroup, type DemoCase, groupOf, isRejected, runCase } from '@/rules/demo-cases'
 import { stageOf } from '@/rules/exception'
 import type { drivers, NewRequest } from '@/rules/new-request'
 import { StateBadge } from './state-badge'
-import { Actions, Button, Dialog, Field, LinkButton, Plate } from './ui'
+import { Actions, Badge, Button, Dialog, Field, LinkButton, Plate } from './ui'
 
-const GROUPS: CaseGroup[] = ['approved', 'exception', 'never']
-/** Approved, but with something worth saying beforehand */
-const DETAIL: CaseCode[] = ['odometer', 'expired-price']
+const GROUPS: CaseGroup[] = ['approved', 'exception', 'never', 'offline']
+/** With something worth saying beforehand */
+const DETAIL: CaseCode[] = ['odometer', 'expired-price', 'no-signal']
 const SHOWN = 6
 
 type People = ReturnType<typeof drivers>
@@ -39,8 +39,8 @@ export function TestCases(props: {
   const { cases, current } = props
 
   const requestOf = (code: string) => work.requests.find((r) => r.test === code && !r.setup)
-  const state = (r: NewRequest | undefined) =>
-    r ? <StateBadge state={stageOf(r)} forDriver /> : <span className="text-[13px] whitespace-nowrap text-subtle-foreground">{t('driver.untried')}</span>
+  const state = (r: NewRequest | undefined, code: string) =>
+    work.outbox.some((w) => w.test === code) ? <Badge tone="warning" icon={WifiOff}>{t('signal.pending')}</Badge> : r ? <StateBadge state={stageOf(r)} forDriver /> : <span className="text-[13px] whitespace-nowrap text-subtle-foreground">{t('driver.untried')}</span>
 
   /** With the rules as they are now the answer may be another one. Unless the request is no longer the one of the case. */
   const changed = (c: DemoCase, r: NewRequest | undefined) => {
@@ -48,7 +48,7 @@ export function TestCases(props: {
     if (!same) return t('driver.edited')
     const others = work.requests.filter((other) => other.test !== c.code)
     const now = (r ?? runCase(model, c, others, work.limits).request).decision.outcome === 'rejected'
-    const original = groupOf(c.code) !== 'approved'
+    const original = isRejected(c.code)
     return now === original ? null : t(original ? 'driver.wasRejected' : 'driver.wasApproved')
   }
   const name = (c: DemoCase) => t(c.earlier.length === 2 ? 'driver.thirdFillup' : `driver.case.${c.code}`)
@@ -70,7 +70,7 @@ export function TestCases(props: {
           <span className="block text-xs text-subtle-foreground">{t('driver.casesTitle')}</span>
           <b className="block font-semibold">{chosen ? name(chosen) : t('driver.free')}</b>
         </span>
-        {chosen && state(requestOf(chosen.code))}
+        {chosen && state(requestOf(chosen.code), chosen.code)}
         <ChevronDown className={cn('size-5 shrink-0', open && 'rotate-180')} strokeWidth={1.5} aria-hidden />
       </button>
 
@@ -106,7 +106,7 @@ export function TestCases(props: {
                           )}
                           {note && <span className="block text-[13px] text-subtle-foreground">{note}</span>}
                         </span>
-                        {state(request)}
+                        {state(request, c.code)}
                       </button>
                       {request && (
                         <LinkButton
