@@ -1,6 +1,7 @@
 import { dayOf, time } from '../data/operations'
 import type { Card, Dataset, Site, Vehicle } from '../data/types'
 import { isValidAt } from './assignments'
+import { takes } from './fuels'
 import { type Action, actionOf, numericRule, policiesOn } from './policies'
 
 /**
@@ -194,7 +195,7 @@ function checkVehicle(
     }
   }
 
-  if (vehicle?.fuel && request.fuel && vehicle.fuel !== request.fuel) {
+  if (vehicle?.fuel && request.fuel && !takes(vehicle.fuel, request.fuel)) {
     found.push({ code: 'fuel', action: 'warn', text: request.fuel })
   }
   const assigned = data.assignments.some(

@@ -4,6 +4,7 @@ import { useApp } from '@/app-state'
 import { Actions, Button, Dialog, Field, Select } from '@/components/ui'
 import type { Site } from '@/data/types'
 import { capital, money, number, parseNumber, word } from '@/lib/format'
+import { fuelsFor } from '@/rules/fuels'
 import { priceOn } from '@/rules/prices'
 import { fuelsOf, upcoming } from '@/rules/stations'
 
@@ -22,7 +23,7 @@ function PriceForm({ site, fuel, onClose }: { site: Site; fuel: string; onClose:
   const { t } = useTranslation()
   const { model, setPrice } = useApp()
   const today = model.closing.slice(0, 10)
-  const missing = [...new Set([...model.data.sites.flatMap(fuelsOf), ...model.data.vehicles.map((v) => v.fuel)])].filter(
+  const missing = [...new Set([...model.data.sites.flatMap(fuelsOf), ...model.data.vehicles.flatMap((v) => fuelsFor(v.fuel))])].filter(
     (f) => f && !fuelsOf(site).includes(f),
   )
   const next = fuel ? upcoming(site, fuel, today) : null

@@ -30,6 +30,7 @@ The tests run on every push, in [ci.yml](../.github/workflows/ci.yml).
 - Changing a price, a card or a vehicle applies to new requests only, and the station isn't told.
 - The invoice key has 44 digits. A spreadsheet that opens a file by double click can round it. Import that column as text.
 - When every date in the CSV files could be read both ways, such as 03/04/2026, the app takes the day first and says so.
+- A vehicle marked as flex can take gasoline or ethanol, and the driver chooses. The files don't say how much of each is in the tank, so the fuel efficiency doesn't tell them apart.
 - The amounts are always shown in reais: the files don't say the currency.
 - A wrong date far in the future moves the date of the demo, because it's the last one in the files. The app shows the dates it found before replacing the data.
 - The app only knows the rules in the case files. If a folder brings another one, it says so and doesn't apply it.

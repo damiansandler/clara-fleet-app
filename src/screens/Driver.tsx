@@ -10,10 +10,11 @@ import { TestCases } from '@/components/TestCases'
 import { TopBar } from '@/components/TopBar'
 import { Alert, Button, Field, linkStyle, Plate, Select, Simulated } from '@/components/ui'
 import { cn } from '@/lib/cn'
-import { day, hour, list, money, number, parseNumber, requestName } from '@/lib/format'
+import { capital, day, hour, list, money, number, parseNumber, requestName, word } from '@/lib/format'
 import { go, href } from '@/lib/router'
 import { findDemoCases } from '@/rules/demo-cases'
 import { admitsException, canPay, stageOf } from '@/rules/exception'
+import { fuelsFor } from '@/rules/fuels'
 import { drivers, lastOdometer, type NewRequest, type RequestForm, stationsFor, usualStation } from '@/rules/new-request'
 import { priceOn } from '@/rules/prices'
 
@@ -204,6 +205,7 @@ function Form({ driver, start, note, onSend }: {
   const startAt = driver.options.findIndex((o) => o.cardId === start?.cardId && o.vehicleId === start?.vehicleId)
   const [chosen, setChosen] = useState(Math.max(startAt, 0))
   const [siteId, setSiteId] = useState(start?.siteId ?? '')
+  const [pickedFuel, setPickedFuel] = useState(start?.fuel ?? '')
   const [liters, setLiters] = useTyped(start ? number(start.liters) : '')
   // Null while nobody has typed it: the app works it out from the price.
   const [typedAmount, setTypedAmount] = useTyped<string | null>(start?.amount != null ? number(start.amount, 2, 2) : null, 2)
@@ -214,11 +216,14 @@ function Form({ driver, start, note, onSend }: {
   const card = model.look.cards.get(cardId)!
   const vehicle = model.look.vehicles.get(vehicleId)!
   const limit = work.limits[cardId] ?? card.limit
-  const stations = useMemo(() => stationsFor(model, cardId, vehicle.fuel), [model, cardId, vehicle.fuel])
+  // Only a flex vehicle has more than one to choose, and only what some station sells is offered.
+  const fuels = fuelsFor(vehicle.fuel).filter((f, _, all) => all.length === 1 || usualStation(model, cardId, f))
+  const fuel = fuels.includes(pickedFuel) ? pickedFuel : (fuels[0] ?? vehicle.fuel)
+  const stations = useMemo(() => stationsFor(model, cardId, fuel), [model, cardId, fuel])
   const site =
-    [...stations.near, ...stations.rest].find((s) => s.id === siteId) ?? usualStation(model, cardId, vehicle.fuel)
+    [...stations.near, ...stations.rest].find((s) => s.id === siteId) ?? usualStation(model, cardId, fuel)
 
-  const price = site && priceOn(site, vehicle.fuel, today)
+  const price = site && priceOn(site, fuel, today)
   const perLiter = price?.agreed ?? price?.list ?? null
   const litersValue = parseNumber(liters)
   const worked = litersValue && perLiter ? Math.round(litersValue * perLiter * 100) / 100 : null
@@ -245,7 +250,7 @@ function Form({ driver, start, note, onSend }: {
       liters: litersValue,
       amount: amountValue,
       odometer: odometerValue,
-      fuel: vehicle.fuel,
+      fuel,
     })
   }
 
@@ -290,13 +295,31 @@ function Form({ driver, start, note, onSend }: {
           </span>
         </div>
 
+        {fuels.length > 1 && (
+          <Select
+            id="fuel"
+            label={t('fleet.fuel')}
+            className="[&_select]:h-12 [&_select]:text-base"
+            value={fuel}
+            onChange={(e) => {
+              setPickedFuel(e.target.value)
+              setSiteId('')
+              setTypedAmount(null)
+            }}
+          >
+            {fuels.map((f) => (
+              <option key={f} value={f}>{capital(word('fuel', f))}</option>
+            ))}
+          </Select>
+        )}
+
         {site ? (
           <StationPicker
-            key={cardId + vehicleId}
+            key={cardId + vehicleId + fuel}
             site={site}
             stations={stations}
             cardId={cardId}
-            fuel={vehicle.fuel}
+            fuel={fuel}
             onChange={(id) => {
               setSiteId(id)
               setTypedAmount(null)

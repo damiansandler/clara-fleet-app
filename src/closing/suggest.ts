@@ -3,6 +3,7 @@ import { time } from '../data/operations'
 import type { Assignment } from '../data/types'
 import { inForceOn, isValidAt } from '../rules/assignments'
 import { distanceKm, type Lookup } from '../rules/decide'
+import { takes } from '../rules/fuels'
 import type { Positions } from '../rules/history'
 import { fuelItems, fuelOf } from '../rules/prices'
 
@@ -58,7 +59,7 @@ export function suggestVehicle(op: Operation, operations: Operation[], look: Loo
   const ruledOut = (a: Assignment): 'shift' | 'fuel' | null => {
     if (!isValidAt(a, op.at)) return 'shift'
     const uses = look.vehicles.get(a.vehicleId)!.fuel
-    return line && uses && fuelOf(line.name, uses) !== uses ? 'fuel' : null
+    return line && uses && !takes(uses, fuelOf(line.name, uses)) ? 'fuel' : null
   }
   const left = assigned.filter((a) => !ruledOut(a))
   const others = assigned.flatMap((a) => {
