@@ -304,7 +304,7 @@ El motivo de cada una está en la [sección 3](#3-las-decisiones-clave).
 | Antes | Ahora | Por qué cambió |
 |---|---|---|
 | La lista de cargas tenía dos filas de filtros: el estado y qué hubiera decidido la app | Una sola fila: Todas, Para revisar, Esperando documentos, Esperando cobro y Listas | Mezclaba dos preguntas y confundía. El Admin necesita saber qué hacer hoy. |
-| La app mostraba qué hubiera decidido en cada carga vieja | Esa comparación va en la presentación | Muestra el valor del producto, pero no ayuda en el trabajo diario del Admin |
+| La app mostraba qué hubiera decidido en cada carga vieja | Esa comparación está en el [apéndice G](#apéndice-g-hallazgos-en-los-datos), hallazgo 4 | Muestra el valor del producto, pero no ayuda en el trabajo diario del Admin |
 | Una carga que no pasaba decía "Bloqueada" | Dice "Rechazada". "Bloqueada" queda para tarjetas y estaciones. | Una misma palabra nombraba dos cosas distintas |
 | Las reglas se editaban en la V4 | Se editan en la V2 | Ver una regla, cambiarla y autorizar una excepción son parte de lo mismo |
 | El rol Contador y exportar las cargas entraban en la V2 | Exportar está en la parte 1 de la V3, como Reportes. El Contador va en la parte 2. | Hacer lugar a la edición de reglas. Son útiles, pero no cambian la historia principal. |
@@ -780,7 +780,7 @@ El **dato** se puede comprobar en los archivos. La **hipótesis** es una interpr
 
 - **Dato:** 386 de 954 vehículos contratados no cargaron en la semana. 270 de ellos, el 70%, están en F09, F10, F11 y F12. F09 y F11 tienen 176 tarjetas entregadas y ninguna primera carga. F12 no recibió tarjetas. En F10, 37 de 40 vehículos cargaron alguna vez, pero solo 4 esa semana.
 - **Hipótesis:** son tres problemas distintos: entrega de tarjetas (F12), puesta en marcha (F09 y F11) y uso continuo (F10).
-- **A qué llevó:** no entra en la app. Sirve para la propuesta comercial.
+- **A qué llevó:** no entra en la app.
 
 ### 2. F03 necesita mucho más trabajo manual · Base 1
 
@@ -801,7 +801,7 @@ El **dato** se puede comprobar en los archivos. La **hipótesis** es una interpr
 - **Dato:** un liviano activo genera R$ 3,63 de ingreso por pagos por semana. Un pesado, sin contar F03, genera R$ 21,02.
 - **Escenarios:** según quién pague los costos, a Clara le quedarían entre −R$ 0,78 y R$ 2,43 por liviano, y entre R$ 12,88 y R$ 16,98 por pesado sin F03. También supone que el ingreso es de Clara. No incluye riesgo de crédito, venta ni soporte.
 - **Hipótesis:** solo con el 1,1% del combustible, un liviano deja menos que un pesado. Con un fijo por vehículo se puede empezar por flotas livianas y mixtas.
-- **A qué llevó:** no cambia la app. Por esto la propuesta comercial cobra un fijo por vehículo y empieza por livianas y mixtas.
+- **A qué llevó:** no cambia la app. La propuesta comercial también cobra un fijo por vehículo y empieza por flotas livianas, pero se apoya en fuentes públicas y supuestos propios, no en estos datos.
 
 ### 4. El sistema actual aprobó cargas con motivos para frenarlas · Base 2
 

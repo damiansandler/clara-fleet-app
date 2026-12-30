@@ -97,7 +97,7 @@ The first research was good on customers and competitors, and weak on numbers. T
 > Un aspecto especialmente importante es determinar si Clara puede ofrecer financiación competitiva sin destruir el margen del negocio.
 
 **What happened:** the report assumed that Clara earns 1.7% on each payment in Brazil, and the case data shows 1.1%.
-**What changed:** the presentation uses the case data, and the break-even price went from R$ 6 to R$ 23 per vehicle a month.
+**What changed:** the first version of the presentation used the case data, and the break-even price went from R$ 6 to R$ 23 per vehicle a month. The published version doesn't use the case data.
 
 **Refined version:** written afterwards with Claude, to show how I would ask it now.
 
