@@ -379,7 +379,7 @@
         "**Com [[prices.all]] você vê cada posto com o preço de todos os seus combustíveis.** A seta verde marca o mais barato da cidade, e a laranja, o mais caro. Se escolher um combustível, a lista soma o preço de tabela e quanto você economiza.",
         "**O posto mostra se cobrou a mais.** Compara o preço do comprovante com o negociado que valia naquele dia.",
         "**Se o preço está vencido,** o motorista vê e paga o de tabela. O abastecimento não é recusado por isso.",
-        "**[[station.addFuel]] e [[station.remove]]** mudam quais combustíveis o posto oferece aos seus motoristas.",
+        "**[[station.addFuel]] e [[station.remove]]** mudam quais combustíveis o posto oferece aos seus motoristas. Remover é o ícone da lixeira, no fim de cada linha.",
         "O app não avisa o posto. O acordo é feito por você."
       ]
     },

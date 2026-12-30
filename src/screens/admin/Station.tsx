@@ -1,4 +1,4 @@
-import { Ban, Check } from 'lucide-react'
+import { Ban, Check, Trash2 } from 'lucide-react'
 import { type ReactNode, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
@@ -122,9 +122,17 @@ export function Station({ id }: { id: string }) {
                     {line('prices.savingName', <Saving price={price} />)}
                     {line('prices.place', <Place price={price} city={site.city} />)}
                     <td className={CELL}>
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 md:justify-end">
-                        <Button variant="secondary" size="small" aria-label={`${action}: ${name}`} onClick={() => setEditing(fuel)}>{action}</Button>
-                        <LinkButton aria-label={`${t('station.remove')}: ${name}`} onClick={() => setPrice(id, { fuel, removed: true })}>{t('station.remove')}</LinkButton>
+                      <div className="flex items-center justify-end gap-1">
+                        <Button variant="secondary" size="small" className="min-h-8 px-3 whitespace-nowrap" aria-label={`${action}: ${name}`} onClick={() => setEditing(fuel)}>{action}</Button>
+                        <button
+                          type="button"
+                          title={t('station.remove')}
+                          aria-label={`${t('station.remove')}: ${name}`}
+                          onClick={() => setPrice(id, { fuel, removed: true })}
+                          className="grid size-8 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-destructive-bg hover:text-destructive max-md:size-11"
+                        >
+                          <Trash2 className="size-4" strokeWidth={1.75} aria-hidden />
+                        </button>
                       </div>
                     </td>
                   </tr>
