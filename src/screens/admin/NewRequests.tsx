@@ -8,12 +8,13 @@ import { dayHour, money, requestName } from '@/lib/format'
 import { href, withReturn } from '@/lib/router'
 import { stageOf } from '@/rules/exception'
 import type { NewRequest } from '@/rules/new-request'
+import { unpaid } from '@/rules/payment'
 
 /** The requests made in the app, above the purchases of the files. Whoever waits for an answer goes first. */
 export function NewRequests({ test }: { test: (r: NewRequest) => boolean }) {
   const { t } = useTranslation()
   const { model, work } = useApp()
-  const list = work.requests.filter(test).reverse()
+  const list = unpaid(work.requests).filter(test).reverse()
   list.sort((a, b) => Number(stageOf(b) === 'asked') - Number(stageOf(a) === 'asked'))
   if (!list.length) return null
   return (

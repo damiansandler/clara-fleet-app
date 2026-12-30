@@ -178,6 +178,8 @@
   "driver": {
     "nextCase": "Testar outro caso",
     "seeAsAdmin": "Ver como Admin",
+    "paidText": "Você pagou {{amount}}. A cobrança, o comprovante e a nota fiscal já chegaram.",
+    "paidSimulated": "Simulado: o Admin simulou o pagamento deste abastecimento.",
     "replaces": "Ao enviar, substitui o pedido {{id}} deste caso.",
     "title": "Pedir um abastecimento",
     "intro": "Peça antes de pagar e dizemos se você pode.",
@@ -309,7 +311,7 @@
   "price": { "title": "Foi cobrado mais que o preço negociado", "text": "Foram pagos {{paid}} por litro e o preço negociado era {{agreed}}. São {{amount}} a mais." },
   "period": {
     "onlyRequests": "Ainda não há abastecimentos pagos",
-    "onlyRequestsText": "Os pedidos novos somam aqui quando chega a cobrança, que vem nos arquivos.",
+    "onlyRequestsText": "Os pedidos aprovados somam aqui quando são pagos. Para testar, abra um em Abastecimentos e toque em “Simular o pagamento”.",
     "noPurchases": "Ainda não há abastecimentos",
     "noPurchasesText": "Estes dados não trazem nenhum. Entre como Motorista e peça um.",
     "from": "De",
@@ -526,7 +528,6 @@
     "alertsText": "O motorista pode pagar. Ficam anotados para você ver.",
     "rejectReason": "Motivo da recusa",
     "docs": "Cobrança, comprovante e nota fiscal",
-    "docsNew": "Simulado: um pedido da demo não chega a ser cobrado.",
     "nothing": "Nada a fazer",
     "nothingText": "O app aprovou o pedido com as regras da frota.",
     "odometer": "hodômetro {{n}} km",
@@ -917,6 +918,9 @@
     "preview": "Prévia",
     "previewText": "As {{n}} mais recentes de {{total}}, com as {{columns}} colunas do arquivo.",
     "previewAll": "Estão todas, com as {{columns}} colunas do arquivo.",
+    "rowText": "Cada linha é um abastecimento completo. Também estão os que esperam a cobrança e os pagamentos sem pedido.",
+    "moreColumns": "Ver mais colunas",
+    "firstColumns": "Voltar às primeiras",
     "file": "transacoes",
     "match": "Batem",
     "solved": "Resolvido pelo Admin",
@@ -978,7 +982,16 @@
     "answer": "Responder",
     "see": "Ver"
   },
+  "payment": {
+    "simulate": "Simular o pagamento",
+    "about": "Só na demo: a cobrança, o comprovante e a nota fiscal chegam juntos e pelo mesmo que foi pedido. Em um produto real chegam sozinhos.",
+    "done": "Simulado: a cobrança, o comprovante e a nota fiscal foram criados pela demo. O abastecimento soma no Dashboard, em Contabilidade e em Relatórios.",
+    "undo": "Remover o pagamento simulado",
+    "tag": "Pagamento simulado",
+    "mark": "Simulado"
+  },
   "ticket": {
+    "noteDemo": "Comprovante simulado para a demo, com os dados do pedido.",
     "see": "Ver o comprovante",
     "title": "Dados lidos do comprovante",
     "plate": "Placa {{plate}}",

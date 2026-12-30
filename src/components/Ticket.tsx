@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
 import type { Operation } from '@/data/operations'
 import { cn } from '@/lib/cn'
+import { NEW } from '@/rules/new-request'
 import { hour, longDate, money, number } from '@/lib/format'
 
 /** The receipt, drawn from what was read of it. The files bring no photos, so it says it isn't one. */
@@ -51,7 +52,7 @@ export function Ticket({ op, plate }: { op: Operation; /** Plate of the vehicle,
           <p className="mt-3 text-[11px]/4 break-all text-subtle-foreground">{t('ticket.invoice', { key: receipt.fiscalKey })}</p>
         )}
       </div>
-      <figcaption className="mt-2 px-1 text-xs text-subtle-foreground">{t('ticket.note')}</figcaption>
+      <figcaption className="mt-2 px-1 text-xs text-subtle-foreground">{t(op.id.startsWith(NEW) ? 'ticket.noteDemo' : 'ticket.note')}</figcaption>
     </figure>
   )
 }

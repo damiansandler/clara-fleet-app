@@ -1,4 +1,4 @@
-import type { Model } from '../data/model'
+import type { Model, Unsettled } from '../data/model'
 import type { Site } from '../data/types'
 import { inForceOn } from './assignments'
 import { type Decision, decide, distanceKm, type Previous } from './decide'
@@ -25,6 +25,8 @@ export interface NewRequest {
   asked?: { reason: Reason; at: string }
   /** What the Admin answered. It's for this request only. */
   answer?: { granted: boolean; reason: Reason; at: string }
+  /** The simulated charge, receipt and invoice, with which it becomes one more purchase */
+  paid?: Unsettled
   /** How it stood when the Admin read its notice, and when the notice popped up */
   seen?: Stage
   told?: Stage
@@ -34,7 +36,7 @@ export interface NewRequest {
   setup?: boolean
 }
 
-export type RequestForm = Omit<NewRequest, 'id' | 'at' | 'decision' | 'noLocation' | 'asked' | 'answer' | 'seen' | 'told' | 'test' | 'setup'>
+export type RequestForm = Omit<NewRequest, 'id' | 'at' | 'decision' | 'noLocation' | 'asked' | 'answer' | 'paid' | 'seen' | 'told' | 'test' | 'setup'>
 
 export function submitRequest(
   model: Model,
@@ -111,7 +113,8 @@ export function stationsFor(model: Model, cardId: string, fuel: string) {
   const selling = model.data.sites.filter((s) => s.type !== 'tank' && s.prices.some((p) => p.fuel === fuel))
   const fleetId = model.look.cards.get(cardId)?.fleetId
   const citiesOf = (test: (p: Model['purchases'][number]) => boolean) =>
-    new Set(model.purchases.filter(test).map((p) => model.look.sites.get(p.op.siteId)?.city))
+    // Those paid in the demo don't count: the station offered would change after paying.
+    new Set(model.purchases.filter((p) => !p.stage && test(p)).map((p) => model.look.sites.get(p.op.siteId)?.city))
   const inCities = (cities: Set<string | undefined>) => selling.filter((s) => cities.has(s.city))
 
   let near = inCities(citiesOf((p) => p.op.cardId === cardId))

@@ -4,6 +4,7 @@ import { dayOf, netCharge } from '../data/operations'
 import { inPeriod, type Period } from '../metrics/spending'
 import { canPay, type Stage, stageOf } from '../rules/exception'
 import type { NewRequest } from '../rules/new-request'
+import { unpaid } from '../rules/payment'
 import { notesOf } from './pending'
 
 export const COLUMNS = [
@@ -53,7 +54,7 @@ export function transactions(model: Model, requests: NewRequest[], period: Perio
     costCenter: fleets.get(x.fleetId)?.costCenter ?? '',
     fleetId: x.fleetId,
   })
-  const asked = requests.map((r): Transaction => ({
+  const asked = unpaid(requests).map((r): Transaction => ({
     ...names({ ...r, fleetId: cards.get(r.cardId)?.fleetId ?? '' }),
     at: r.at, id: r.id, paid: canPay(r), card: r.cardId, fuel: r.fuel, liters: r.liters, odometer: r.odometer,
     amount: r.amount, charged: null, decision: stageOf(r), papers: canPay(r) ? ['no-charge'] : 'none', invoice: '',
@@ -67,7 +68,7 @@ export function transactions(model: Model, requests: NewRequest[], period: Perio
       at: op.at, id: op.id, paid: !rejected, card: op.cardId, fuel: op.request?.fuel ?? '',
       liters: op.receipt?.liters ?? op.request?.liters ?? null, odometer: op.request?.odometer ?? null,
       amount: p.amount, charged: netCharge(op),
-      decision: rejected ? 'rejected' : p.state === 'void' ? 'void' : 'approved',
+      decision: rejected ? 'rejected' : p.state === 'void' ? 'void' : (p.stage ?? 'approved'),
       papers: rejected || p.state === 'void' ? 'none' : notes.length ? notes : p.settled.answers.length ? 'solved' : 'match',
       invoice: op.invoice?.fiscalKey || op.receipt?.fiscalKey || '',
     }

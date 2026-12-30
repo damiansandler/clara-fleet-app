@@ -10,6 +10,7 @@ import { cn } from '@/lib/cn'
 import { day, dayHour, money, number, requestName } from '@/lib/format'
 import { go, href } from '@/lib/router'
 import { stageOf } from '@/rules/exception'
+import { unpaid } from '@/rules/payment'
 import { inPeriod } from '@/metrics/spending'
 import { notesOf, reasonsOf, waitsFor } from '@/closing/pending'
 import { AskReceipt } from './AskReceipt'
@@ -35,7 +36,7 @@ export function Purchases() {
   const pending = (p: Purchase) => p.state === 'review' || p.state === 'waiting'
   // Pending purchases are always in sight, whatever the dates.
   const visible = useMemo(() => inFleet.filter((p) => pending(p) || inPeriod(p.op.at, period)), [inFleet, period])
-  const requests = work.requests.filter((r) => !fleetId || model.look.cards.get(r.cardId)?.fleetId === fleetId).reverse()
+  const requests = unpaid(work.requests).filter((r) => !fleetId || model.look.cards.get(r.cardId)?.fleetId === fleetId).reverse()
   // Someone is standing at the station: those go first.
   requests.sort((a, b) => Number(stageOf(b) === 'asked') - Number(stageOf(a) === 'asked'))
 
@@ -57,6 +58,8 @@ export function Purchases() {
   const news = state === 'all' ? requests : []
   // What is pending shows anyway, so the list may not be empty
   const noneInside = (state === 'all' || state === 'ready') && ![...shown.map((p) => p.op), ...news].some((x) => inPeriod(x.at, period))
+
+  const newTag = <Badge tone="info" icon={Sparkles}>{t('purchases.new')}</Badge>
 
   return (
     <Layout section="purchases">
@@ -128,7 +131,7 @@ export function Purchases() {
                 key={r.id}
                 id={r.id}
                 date={day(r.at)}
-                tag={<Badge tone="info" icon={Sparkles}>{t('purchases.new')}</Badge>}
+                tag={newTag}
                 plate={model.look.vehicles.get(r.vehicleId)?.plate}
                 driver={driverName(model.data.assignments, r.driverId)}
                 station={model.look.sites.get(r.siteId)?.name ?? r.siteId}
@@ -145,12 +148,14 @@ export function Purchases() {
                   key={op.id}
                   id={op.id}
                   date={dayHour(op.at)}
+                  tag={p.stage && newTag}
                   plate={vehicle?.plate}
                   driver={op.request ? driverName(model.data.assignments, op.request.driverId) : t('driver.card', { id: op.cardId })}
                   station={model.look.sites.get(op.siteId)?.name ?? op.siteId}
                   amount={p.amount}
                   badge={<StateBadge state={p.state} />}
                   note={[
+                    ...(p.stage ? [t('payment.tag')] : []),
                     ...notesOf(p).map((r) => t(`reason.${r}`)),
                     ...(p.state === 'ready' && p.settled.answers.length ? [t('detail.resolved')] : []),
                     ...(work.reviewed.includes(op.id) ? [t('detail.reviewed')] : []),

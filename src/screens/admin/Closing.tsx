@@ -9,7 +9,7 @@ import { Actions, Alert, Badge, Button, Card, Dialog, InfoTip, linkStyle, LinkBu
 import type { Purchase } from '@/data/model'
 import { round2 } from '@/data/operations'
 import { cn } from '@/lib/cn'
-import { day, longDate, money, number } from '@/lib/format'
+import { day, longDate, money, number, requestName } from '@/lib/format'
 import { go, href, withReturn } from '@/lib/router'
 import { saveFile } from '@/lib/save-file'
 import { AskReceipt } from './AskReceipt'
@@ -52,6 +52,7 @@ function Ready({ purchases, outside }: { purchases: Purchase[]; outside: number 
   const csv = () =>
     entriesCsv(lines, {
       columns: t('closing.columns', { returnObjects: true }) as string[],
+      id: requestName,
       account: (l) => (l.adjustment ? t('closing.adjustment', { account: account(l) }) : account(l)),
     })
   const file = `${t('closing.file')}_${view.period.from}_${view.period.to}.csv`
@@ -185,7 +186,7 @@ function ToClaim() {
               className="max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-x-3 max-md:gap-y-1.5 max-md:rounded-xl max-md:border max-md:px-4 max-md:py-3.5 md:border-b"
             >
               <td className={cell}>
-                <a href={href(withReturn(`admin/cargas/${encodeURIComponent(op.id)}`))} className={linkStyle}>{op.id}</a>{' '}
+                <a href={href(withReturn(`admin/cargas/${encodeURIComponent(op.id)}`))} className={linkStyle}>{requestName(op.id)}</a>{' '}
                 <span className="text-[13px] text-subtle-foreground tabular-nums">{day(op.at)}</span>
               </td>
               <td className={cn(cell, 'max-md:order-3')}>
@@ -207,7 +208,7 @@ function ToClaim() {
                 <Button
                   variant="secondary"
                   size="small"
-                  aria-label={`${t(returned ? 'claims.undo' : 'claims.returned')}: ${op.id}`}
+                  aria-label={`${t(returned ? 'claims.undo' : 'claims.returned')}: ${requestName(op.id)}`}
                   onClick={() => setRefunded(op.id, !returned)}
                 >
                   {t(returned ? 'claims.undo' : 'claims.returned')}
@@ -269,7 +270,7 @@ function Pending({ title, text, purchases, filter }: { title: string; text: Reac
                 >
                   <td className={cell}>
                     <a href={href(path)} className={linkStyle} onClick={(e) => e.stopPropagation()}>
-                      {p.op.id}
+                      {requestName(p.op.id)}
                     </a>{' '}
                     <span className="text-[13px] text-subtle-foreground tabular-nums">{day(p.op.at)}</span>
                   </td>

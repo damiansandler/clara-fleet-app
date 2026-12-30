@@ -3,6 +3,8 @@ import { settle, type Resolution, type Settled } from '../closing/resolve'
 import type { Period } from '../metrics/spending'
 import { type RuleChanges, withChanges } from '../rules/changes'
 import { applyFleetChanges, type FleetChanges, newAssignment, noFleetChanges } from '../rules/fleet-changes'
+import { type Stage, stageOf } from '../rules/exception'
+import type { NewRequest } from '../rules/new-request'
 import { type Decision, lookup, type Lookup } from '../rules/decide'
 import { Positions, reviewOperation, VehicleLog } from '../rules/history'
 import { fuelItems, fuelOf, overcharge } from '../rules/prices'
@@ -20,6 +22,8 @@ export interface Purchase {
   overcharge: ReturnType<typeof overcharge>
   /** What it cost, or what was authorized while the charge hasn't arrived */
   amount: number
+  /** Only if it was requested in the demo and its payment simulated: what the app or the Admin had answered */
+  stage?: Stage
 }
 
 /** Everything the screens need, worked out once per dataset. */
@@ -78,7 +82,7 @@ export function buildModel(data: Dataset): Model {
   }
 }
 
-type Unsettled = Omit<Purchase, 'settled' | 'state'>
+export type Unsettled = Omit<Purchase, 'settled' | 'state'>
 
 function settled(purchases: Unsettled[], resolutions: Resolution[]): Purchase[] {
   const byId = new Map(purchases.map((p) => [p.op.id, p]))
@@ -89,19 +93,24 @@ function settled(purchases: Unsettled[], resolutions: Resolution[]): Purchase[] 
 }
 
 /**
- * The model with what the Admin did on top: answers to the purchases to review, and changed rules, vehicles, cards and prices.
+ * The model with what was done on top: the requests of the demo already paid, the answers to the purchases to review,
+ * and changed rules, vehicles, cards and prices.
  * The decisions of the history were already made with the rules of their day, so they stay the same.
  */
 export function withWork(
   model: Model, resolutions: Resolution[], rules: RuleChanges, fleet: FleetChanges = noFleetChanges(),
+  requests: NewRequest[] = [],
 ): Model {
-  const purchases = resolutions.length ? settled(model.purchases, resolutions) : model.purchases
+  const paid = requests.flatMap((r) => (r.paid ? [{ ...r.paid, stage: stageOf(r) }] : []))
+  const all = paid.length ? [...model.purchases, ...paid].sort((a, b) => time(a.op.at) - time(b.op.at)) : model.purchases
+  const purchases = resolutions.length || paid.length ? settled(all, resolutions) : model.purchases
+  const byId = purchases === model.purchases ? model.byId : new Map(purchases.map((p) => [p.op.id, p]))
   const policies = withChanges(model.data.policies, rules, dayOf(model.closing))
   const assigned = resolutions.flatMap((r) => {
-    const request = r.question === 'card' && r.choice === 'assign' && model.byId.get(r.purchaseId)?.op.request
+    const request = r.question === 'card' && r.choice === 'assign' && byId.get(r.purchaseId)?.op.request
     if (!request) return []
     const driver = model.data.assignments.find((a) => a.driverId === request.driverId)
-    return [newAssignment({ ...request, driverName: driver?.driverName ?? request.driverId, cardId: model.byId.get(r.purchaseId)!.op.cardId, purchaseId: r.purchaseId }, model.closing)]
+    return [newAssignment({ ...request, driverName: driver?.driverName ?? request.driverId, cardId: byId.get(r.purchaseId)!.op.cardId, purchaseId: r.purchaseId }, model.closing)]
   })
   const changed = applyFleetChanges(model.data, fleet, assigned)
   const data = policies === model.data.policies ? changed : { ...changed, policies }
@@ -110,7 +119,7 @@ export function withWork(
     data,
     look: data === model.data ? model.look : lookup(data),
     purchases,
-    byId: purchases === model.purchases ? model.byId : new Map(purchases.map((p) => [p.op.id, p])),
+    byId,
   }
 }
 
