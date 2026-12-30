@@ -84,7 +84,7 @@ export class Unknowns {
     if (before) before.count++
     else if (this.found.size < MOST) {
       const text = typeof sample === 'string' ? sample : JSON.stringify(glance(sample))
-      this.found.set(key, { kind, name: cut(cleanText(name), 60), file, count: 1, sample: cut(cleanText(text), 300) })
+      this.found.set(key, { kind, name: cut(cleanText(name), 60), file, count: 1, sample: cut(cleanText(text), 500) })
     }
   }
 

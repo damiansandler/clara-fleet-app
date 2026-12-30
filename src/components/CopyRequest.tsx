@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button } from '@/components/ui'
+import { Button, InfoTip } from '@/components/ui'
 import type { Unknown } from '@/data/unknown'
 import { changeRequest } from '@/lib/change-request'
 
@@ -19,9 +19,12 @@ export function CopyRequest({ items }: { items: Unknown[] }) {
   }
   return (
     <div className="grid justify-items-start gap-2">
-      <Button variant="secondary" size="small" onClick={copy}>
-        {t('unknown.copy')}
-      </Button>
+      <div className="flex items-center gap-1">
+        <Button variant="secondary" size="small" onClick={copy}>
+          {t('unknown.copy')}
+        </Button>
+        <InfoTip what={t('unknown.copy')}>{t('unknown.copyTip')}</InfoTip>
+      </div>
       <p role="status" className="text-[13px] text-subtle-foreground">
         {t(copied == null ? 'unknown.copyHelp' : copied ? 'unknown.copied' : 'unknown.notCopied')}
       </p>
