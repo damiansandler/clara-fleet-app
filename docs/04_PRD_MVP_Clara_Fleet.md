@@ -163,7 +163,7 @@ No están en ninguna versión todavía. Las primeras tres son las que más traba
 
 | Mejora | Para qué sirve | Por qué queda para después |
 |---|---|---|
-| El conductor manda la foto del recibo desde el celular | Que "Esperando documentos" se resuelva sin que nadie persiga un papel | Hace falta leer la foto y controlar que se leyó bien. En los archivos del caso, el recibo ya llega leído. |
+| El conductor manda la foto del recibo desde el celular | Que "Esperando documentos" se resuelva sin que nadie persiga un papel | Hace falta guardar la foto y unirla a su carga. Leerla sola es el paso siguiente, más abajo. |
 | La factura llega directo del organismo fiscal | No depender de que la estación o el conductor la manden | Cada país tiene su sistema y sus permisos, y hay que confirmarlos |
 | Conexión con el sistema contable, que confirma o rechaza cada asiento | Saber qué se contabilizó de verdad. Hoy la app solo sabe qué se exportó. | Cada empresa usa un sistema distinto. Un archivo sirve para casi todos. |
 | [Permisos por rol](#permisos-por-rol-próximo-paso) | Que quien pone una regla no sea quien decide cuándo se la puede saltar | Hace falta que cada persona ingrese con su usuario |
@@ -171,6 +171,15 @@ No están en ninguna versión todavía. Las primeras tres son las que más traba
 | Avisarle a la estación de un reclamo | Que el Admin no tenga que hacerlo por fuera | Hay que acordar el canal con cada estación |
 | Atajos de fechas y un aviso cuando el período está incompleto | Elegir "Mes pasado" con un toque, y no comparar un mes entero con medio | Los datos del caso cubren dos semanas |
 | Un panel para el equipo interno de Clara | Ver qué clientes necesitan ayuda | Es otro usuario y otro producto |
+
+**Con inteligencia artificial.** Hoy la app decide con reglas, que se pueden explicar y corregir. Estas mejoras se suman a las reglas y no las reemplazan.
+
+| Mejora | Para qué sirve | Por qué queda para después |
+|---|---|---|
+| Leer la foto del recibo | Que nadie copie importe, litros y placa a mano. Es la segunda parte de recibir la foto del conductor. | En los archivos del caso, el recibo ya llega leído. Hacen falta fotos reales para medir cuánto se equivoca. |
+| Preguntarle a la flota | Escribir "¿qué vehículo gastó más este mes?" y recibir la respuesta con sus cargas | Primero tienen que estar los costos por vehículo y conductor |
+| Avisar un posible robo de combustible | Mira el patrón y no una sola carga: muy seguidas, a horas raras, lejos del vehículo o con más litros de los que gasta | Hacen falta meses de datos para saber qué es normal, y el caso trae dos semanas. Es una señal para mirar y no una prueba contra una persona. |
+| Avisar que un vehículo puede necesitar taller | Detecta que gasta más por kilómetro que antes, o que otros iguales, antes de que se rompa | Necesita la misma historia de varios meses |
 
 ### Los nueve puntos, versión por versión
 
