@@ -57,13 +57,14 @@ Son datos inventados de una sola empresa: muestran dónde está el valor, no cu�
 
 **Qué hace hoy:**
 
-- **El conductor pide la carga antes de pagar.** Ve el precio de cada estación y recibe una respuesta con el motivo. En algunos rechazos puede pedir una excepción.
+- **El conductor pide la carga antes de pagar.** Ve el precio de cada estación y recibe una respuesta con el motivo. En algunos rechazos puede pedir una excepción. También puede pedir con un mensaje, por voz o sin señal.
 - **El Admin ve primero lo que tiene que resolver,** con las cinco cargas más urgentes, y después cómo viene el gasto. Autoriza excepciones, cambia reglas, límites y precios, y contesta las cargas dudosas.
 - **La app compara el cobro, el recibo y la factura.** Si coinciden y se sabe qué vehículo cargó, la carga queda lista. Si no, hace una pregunta concreta y, cuando los datos alcanzan, sugiere la respuesta con su nivel de seguridad.
 - **El Admin descarga un archivo para la contabilidad,** solo con lo que está bien o lo que resolvió una persona. Otro archivo, en Reportes, trae todas las transacciones.
+- **El Admin ve cuánto cuesta cada vehículo y cada conductor,** con combustible, taller y peajes, y lleva la cuenta de los tanques propios.
 - **Funciona con otros datos.** Se puede subir otra carpeta con los mismos archivos.
 
-**Qué se simula:** la red de tarjetas, el pago de un pedido nuevo, el aviso al celular del gerente, el envío de un pedido de recibo o de una pregunta al conductor, la conexión con el sistema contable y el ingreso, que no pide contraseña. Las reglas y los cálculos son reales.
+**Qué se simula:** la falta de señal, una voz de ejemplo para probar sin micrófono, la red de tarjetas, el pago de un pedido nuevo, el aviso al celular del gerente, el envío de un pedido de recibo o de una pregunta al conductor, la conexión con el sistema contable y el ingreso, que no pide contraseña. Las reglas y los cálculos son reales.
 
 **Qué queda afuera:**
 
