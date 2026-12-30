@@ -101,6 +101,7 @@ function Price({ x }: { x: Evidence['price'] }) {
         x.list != null && t('evidence.list', { price: money(x.list) }),
         x.extra !== 0 && t(x.extra > 0 ? 'evidence.over' : 'evidence.under', { amount: money(Math.abs(x.extra)) }),
         x.from === 'request' && t('evidence.fromRequest'),
+        x.from === 'charge' && t('evidence.fromCharge'),
       ].filter(Boolean).join(' ')}
     </Row>
   )

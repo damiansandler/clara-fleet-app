@@ -42,7 +42,9 @@ function operationOf(model: Model, r: NewRequest, outcome: Outcome): Operation {
   const name = LINE[r.fuel] ?? r.fuel.replaceAll('_', ' ').toUpperCase()
   const extra = round2(amount * EXTRA)
   const documented = outcome === 'amount' ? round2(amount - extra) : amount
-  const fuel = { name, category: 'fuel', liters, amount: outcome === 'shop' ? round2(amount - extra) : documented }
+  // With something from the shop, less fuel went in: the price per liter is the same.
+  const poured = outcome === 'shop' ? round2(liters * (1 - EXTRA)) : liters
+  const fuel = { name, category: 'fuel', liters: poured, amount: outcome === 'shop' ? round2(amount - extra) : documented }
   const items = outcome === 'shop' ? [fuel, { name: SHOP, category: 'shop', liters: null, amount: extra }] : [fuel]
   const plate = (outcome === 'plate' && otherPlate(model, r)) || (model.look.vehicles.get(r.vehicleId)?.plate ?? '')
   const papers = outcome !== 'no-documents'
@@ -58,7 +60,7 @@ function operationOf(model: Model, r: NewRequest, outcome: Outcome): Operation {
     clearing: charged ? { at: known, amount, deliveries: outcome === 'twice' ? 2 : 1 } : null,
     adjustments: [],
     reversal: outcome === 'cancelled' ? { at: known } : null,
-    receipt: papers ? { at: decided, availableAt: known, fiscalKey, plate, liters, amount: documented, items, confidence: null } : null,
+    receipt: papers ? { at: decided, availableAt: known, fiscalKey, plate, liters: poured, amount: documented, items, confidence: null } : null,
     invoice: papers ? { at: known, fiscalKey, amount: documented } : null,
   }
 }

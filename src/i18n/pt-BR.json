@@ -1398,7 +1398,8 @@
     "overBadge": "Acima do negociado",
     "underBadge": "Abaixo do negociado",
     "none": "Sem negociar",
-    "noLiters": "Não há litros para calcular."
+    "noLiters": "Não há litros para calcular.",
+    "fromCharge": "Vem da cobrança, porque o comprovante traz outro valor."
   },
   "tanks": {
     "go": "Ver os tanques",

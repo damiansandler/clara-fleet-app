@@ -6,6 +6,7 @@ import { buildModel, type Model, withWork } from '../src/data/model'
 import { emptyWork, withoutMarks } from '../src/data/storage'
 import { spending } from '../src/metrics/spending'
 import { findDemoCases, runCase } from '../src/rules/demo-cases'
+import { evidenceOf } from '../src/rules/evidence'
 import { answerException, askException } from '../src/rules/exception'
 import type { NewRequest } from '../src/rules/new-request'
 import { OUTCOMES, outcomesFor, unpaid, withPayment } from '../src/rules/payment'
@@ -96,4 +97,19 @@ test('when what was missing arrives, it is ready with the same number', () => {
   const done = withPayment(model, waiting, 'complete')
   expect(done).toMatchObject({ id: waiting.id, outcome: 'complete' })
   expect(on(done).byId.get(done.id)?.state).toBe('ready')
+})
+
+test('the price per liter says what was paid, so it never contradicts a difference with the papers', () => {
+  const request = send('approved')
+  const price = (o: (typeof OUTCOMES)[number]) => {
+    const now = on(withPayment(model, request, o))
+    return evidenceOf(now, now.byId.get(request.id)!).price
+  }
+  expect(price('complete')).toMatchObject({ from: 'receipt', state: 'same', extra: 0 })
+  expect(price('amount')).toMatchObject({ from: 'charge', state: 'same', extra: 0 })
+  expect(price('shop')).toMatchObject({ from: 'receipt', state: 'same', extra: 0 })
+  // In the files: charged R$ 184.06 for 28.76 liters, with a receipt for R$ 144.30
+  const inFiles = evidenceOf(model, model.byId.get('OP010034')!).price
+  expect(inFiles).toMatchObject({ from: 'charge' })
+  expect('paid' in inFiles && inFiles.paid).toBeCloseTo(6.4, 2)
 })

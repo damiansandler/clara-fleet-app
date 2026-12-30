@@ -1,5 +1,5 @@
 import type { Model, Purchase } from '../data/model'
-import { dayOf, round2, time } from '../data/operations'
+import { dayOf, netCharge, round2, time } from '../data/operations'
 import { distanceKm } from './decide'
 import { knownPurchases, NEW, type NewRequest } from './new-request'
 import { numericRule } from './policies'
@@ -16,9 +16,9 @@ export interface Evidence {
     | { missing: 'request' | 'value' }
   price:
     | {
-        /** Per liter. Until the receipt arrives, what was asked for divided by its liters. */
+        /** Per liter. Until the receipt arrives, what was asked for divided by its liters. If the charge and the receipt differ, what was charged. */
         paid: number
-        from: 'receipt' | 'request'
+        from: 'receipt' | 'request' | 'charge'
         agreed: number | null
         list: number | null
         expiredOn: string | null
@@ -39,18 +39,20 @@ interface Fill {
   /** Null when there was no request */
   asked: { liters: number; amount: number; odometer: number | null } | null
   receipt: Purchase['op']['receipt']
+  /** With its adjustments */
+  charged: number | null
 }
 
 export const evidenceOf = (model: Model, { op, settled }: Purchase, requests: NewRequest[] = []) =>
   evidence(model, {
     id: op.id, at: op.authorization?.at ?? op.at, siteId: op.siteId, fleetId: op.fleetId, vehicleId: settled.vehicleId,
-    fuel: op.request?.fuel ?? '', asked: op.request, receipt: op.receipt,
+    fuel: op.request?.fuel ?? '', asked: op.request, receipt: op.receipt, charged: netCharge(op),
   }, requests)
 
 export const evidenceOfRequest = (model: Model, r: NewRequest, requests: NewRequest[]) =>
   evidence(model, {
     id: r.id, at: r.at, siteId: r.siteId, fleetId: model.look.cards.get(r.cardId)?.fleetId ?? '', vehicleId: r.vehicleId,
-    fuel: r.fuel, asked: r, receipt: null,
+    fuel: r.fuel, asked: r, receipt: null, charged: null,
   }, requests)
 
 function evidence(model: Model, x: Fill, requests: NewRequest[]): Evidence {
@@ -92,11 +94,14 @@ function odometer(model: Model, x: Fill, requests: NewRequest[]): Evidence['odom
 
 function price(model: Model, x: Fill): Evidence['price'] {
   const lines = x.receipt ? fuelItems({ receipt: x.receipt } as Purchase['op']) : []
-  const from = lines.length ? 'receipt' : 'request'
-  const [liters, amount] = lines.length
+  const [liters, documented] = lines.length
     ? [lines.reduce((s, i) => s + i.liters, 0), lines.reduce((s, i) => s + i.amount, 0)]
     : [x.asked?.liters ?? 0, x.asked?.amount ?? 0]
   if (!liters) return { missing: 'liters' }
+  // The receipt says one amount and the card was charged another: what was paid is the charge, without what isn't fuel.
+  const over = lines.length && x.charged != null ? round2(x.charged - x.receipt!.amount) : 0
+  const amount = documented + over > 0 ? documented + over : documented
+  const from = !lines.length ? 'request' : amount === documented ? 'receipt' : 'charge'
   const site = model.look.sites.get(x.siteId)
   const fuel = lines.length ? fuelOf(lines[0].name, x.fuel) : x.fuel
   const at = site && priceOn(site, fuel, dayOf(x.at))

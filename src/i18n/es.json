@@ -1398,7 +1398,8 @@
     "overBadge": "Más que el negociado",
     "underBadge": "Menos que el negociado",
     "none": "Sin negociar",
-    "noLiters": "No hay litros con qué calcularlo."
+    "noLiters": "No hay litros con qué calcularlo.",
+    "fromCharge": "Sale del cobro, porque el recibo dice otro importe."
   },
   "tanks": {
     "go": "Ver los tanques",

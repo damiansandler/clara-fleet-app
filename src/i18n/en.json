@@ -1398,7 +1398,8 @@
     "overBadge": "Above negotiated",
     "underBadge": "Below negotiated",
     "none": "Not negotiated",
-    "noLiters": "There are no liters to work it out with."
+    "noLiters": "There are no liters to work it out with.",
+    "fromCharge": "It comes from the charge, because the receipt has another amount."
   },
   "tanks": {
     "go": "See the tanks",
