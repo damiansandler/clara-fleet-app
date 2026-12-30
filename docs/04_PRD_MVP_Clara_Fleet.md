@@ -275,7 +275,7 @@ Quien pone una regla no debería ser el mismo que decide cuándo se la puede sal
 | Todo gira alrededor de la carga | Partir del vehículo | En cada carga sale la plata, y de ahí se llega al vehículo, al conductor y a la tarjeta |
 | El Dashboard tiene dos tarjetas: "Qué tengo que resolver" y "Resumen" | Mostrar todo en una pantalla | Que se entienda de un vistazo qué hacer |
 | Lo que hay para resolver no cambia con el período | Filtrar todo por fecha | Una carga vieja sin resolver no puede desaparecer |
-| El período se elige con desde y hasta | Botones de 7, 30 y 90 días, como en Mobility | Los datos traen solo dos semanas, y las fechas salen de los archivos |
+| El período se elige con desde y hasta, sin límite de fechas | Botones de 7, 30 y 90 días, como en Mobility | Los datos traen solo dos semanas, y las fechas salen de los archivos |
 | Tres métricas: gasto en cargas, precio por litro y vehículos con cargas | Gasto promedio por carga y comparación con el período anterior | El promedio mezcla camiones y autos, y no hay un período anterior en los datos |
 | "Gasto en cargas" en lugar de "Gasto en combustible" | Restar las compras de tienda | Incluye R$ 102,91 de tienda, así que el otro nombre no sería exacto |
 | "Mayor gasto" se muestra por flota | Mostrarlo por vehículo | Por vehículo las barras salen casi iguales |
@@ -458,7 +458,7 @@ Se presenta como una pantalla más de la app de Clara que ya usa, no como una ap
 - **Vehículos con cargas:** los que tuvieron al menos una carga cobrada, sobre los que estaban en uso o cargaron. No cuenta los que solo usan el tanque propio ni las 10 cargas sin pedido, porque no se sabe con seguridad cuál cargó.
 - **Lo que no se muestra:** el gasto promedio por carga, porque mezcla camiones y autos, y la comparación con el período anterior, porque hay solo dos semanas.
 
-**Gasto en el tiempo.** Se ve por día o acumulado, según la fecha de la carga.
+**Gasto en el tiempo.** Se ve por día o acumulado, según la fecha de la carga. Con más de dos meses, las barras son por semana, y con más de seis, por mes.
 
 | Día de marzo | Gasto del día | Acumulado |
 |---|---|---|
@@ -492,7 +492,9 @@ Se presenta como una pantalla más de la app de Clara que ya usa, no como una ap
 
 ### Período
 
-- Se elige con desde y hasta, dentro de las fechas de los datos. **Ver todo** vuelve al período completo.
+- Se elige con desde y hasta. Se puede elegir cualquier fecha, y debajo se ve de qué día a qué día hay datos. **Ver todo** vuelve al período completo.
+- Al subir otros datos, el período pasa a ser el de esos archivos.
+- **Si no hay nada en esas fechas,** la pantalla lo dice, muestra hasta dónde llegan los datos y ofrece "Ver todos los datos". No deja descargar un archivo vacío.
 - Usa la fecha de la carga, no la del cobro.
 - **Lo que hay para resolver se ve siempre,** aunque sea de otra fecha. También los pedidos nuevos, los tanques y las reglas.
 - En Contabilidad, el archivo lleva las cargas listas del período, y la app avisa cuántas quedaron afuera.
@@ -771,6 +773,7 @@ Los límites conocidos y cómo se comprobaron los números están en [Checks and
 21. Renovar un precio negociado y verlo en la pantalla del Conductor.
 22. Buscar y filtrar vehículos, conductores, tarjetas y estaciones, abrir uno y volver a la lista como estaba.
 23. Marcar una diferencia para reclamar y anotar cuando la estación la devuelve.
+24. Elegir fechas sin datos y ver el aviso, y volver a ver todo con un toque. Con un año de datos, el gráfico se ve por mes.
 
 ### Los números que tienen que dar
 
