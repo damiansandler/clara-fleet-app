@@ -21,9 +21,12 @@ beforeAll(async () => {
 afterAll(() => void server.close())
 
 /** Sends the path as it is: fetch would clean the ".." before sending it. */
-const get = (path: string, password?: string, method = 'GET') =>
+const get = (path: string, password?: string, method = 'GET', range?: string) =>
   new Promise<{ status?: number; text: string }>((resolve, reject) => {
-    const headers = password == null ? {} : { authorization: `Basic ${Buffer.from(`clara:${password}`).toString('base64')}` }
+    const headers = {
+      ...(password != null && { authorization: `Basic ${Buffer.from(`clara:${password}`).toString('base64')}` }),
+      ...(range && { range }),
+    }
     request({ port: (server.address() as AddressInfo).port, host: '127.0.0.1', path, method, headers }, (r) => {
       let text = ''
       r.on('data', (part) => (text += part)).on('end', () => resolve({ status: r.statusCode, text }))
@@ -45,4 +48,14 @@ test('gives the app with the password, and nothing outside its folder', async ()
     expect((await get(path, good)).status, path).toBe(404)
   expect((await get('/%', good)).status).toBe(400)
   expect((await get('/', good, 'POST')).status).toBe(405)
+})
+
+test('gives a film in pieces, which is how Safari asks for it', async () => {
+  const piece = (range: string) => get('/assets/a.js', 'clave ñ: 1', 'GET', range)
+  expect(await piece('bytes=0-1')).toEqual({ status: 206, text: 'co' })
+  expect(await piece('bytes=2-')).toEqual({ status: 206, text: 'de' })
+  expect(await piece('bytes=2-99')).toEqual({ status: 206, text: 'de' })
+  expect(await piece('bytes=-3')).toEqual({ status: 206, text: 'ode' })
+  expect((await piece('bytes=9-')).status).toBe(416)
+  for (const whole of ['bytes=0-0,2-3', 'bytes=3-1', 'lines=1-2']) expect(await piece(whole), whole).toEqual({ status: 200, text: 'code' })
 })
