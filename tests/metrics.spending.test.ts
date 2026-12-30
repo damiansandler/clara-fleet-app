@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { buildModel, vehiclesOf } from '../src/data/model'
-import { type Period, spending } from '../src/metrics/spending'
+import { type Period, spending, stepOf, steps } from '../src/metrics/spending'
 import { filesIn, read, SAMPLE_DIR } from './helpers'
 
 const model = buildModel(read(filesIn(SAMPLE_DIR)).dataset)
@@ -28,10 +28,10 @@ test('from March 9 to 15', () => {
 })
 
 test('spending over time adds up to the total, and days without purchases are zero', () => {
-  expect(all.byDay).toHaveLength(14)
-  expect(all.byDay.find((d) => d.day === '2026-03-04')).toEqual({ day: '2026-03-04', amount: 0, accumulated: 66592.38 })
-  expect(all.byDay.find((d) => d.day === '2026-03-11')!.amount).toBe(43227.88)
-  expect(all.byDay.at(-1)!.accumulated).toBe(277165.74)
+  expect(all.overTime).toHaveLength(14)
+  expect(all.overTime.find((d) => d.from === '2026-03-04')).toEqual({ from: '2026-03-04', to: '2026-03-04', amount: 0, accumulated: 66592.38 })
+  expect(all.overTime.find((d) => d.from === '2026-03-11')!.amount).toBe(43227.88)
+  expect(all.overTime.at(-1)!.accumulated).toBe(277165.74)
 })
 
 test('spending by fleet, with the card deciding the fleet', () => {
@@ -48,4 +48,31 @@ test('spending by fleet, with the card deciding the fleet', () => {
 
 test('a day with no purchases gives no price instead of a zero', () => {
   expect(run({ from: '2026-03-04', to: '2026-03-04' })).toMatchObject({ total: 0, purchases: 0, prices: [] })
+})
+
+test('the chart goes by day up to two months, by week up to six, and by month after that', () => {
+  expect(stepOf({ from: '2026-07-01', to: '2026-08-31' })).toBe('day')
+  expect(stepOf({ from: '2026-07-01', to: '2026-09-01' })).toBe('week')
+  expect(stepOf({ from: '2026-07-01', to: '2026-12-31' })).toBe('week')
+  expect(stepOf({ from: '2026-01-01', to: '2026-12-31' })).toBe('month')
+  expect(steps({ from: '2026-01-15', to: '2027-02-10' }, 'month')).toHaveLength(14)
+  // Weeks start on Monday and don't go past the dates chosen
+  expect(steps({ from: '2026-12-30', to: '2027-01-12' }, 'week')).toEqual([
+    { from: '2026-12-30', to: '2027-01-03' }, { from: '2027-01-04', to: '2027-01-10' }, { from: '2027-01-11', to: '2027-01-12' },
+  ])
+})
+
+test('grouping by week or month keeps the same total', () => {
+  for (const step of ['week', 'month'] as const) {
+    const sum = steps(model.period, step).reduce((s, p) => s + run(p).total, 0)
+    expect(sum).toBeCloseTo(277165.74, 2)
+  }
+})
+
+test('any dates can be chosen: the chart keeps to those with data, and outside them there is nothing', () => {
+  const years = { from: '2000-01-01', to: '2099-12-31' }
+  const wide = spending(model.data, model.purchases.map((p) => p.op), vehiclesOf(model.purchases), years, '', model.period)
+  expect(wide).toMatchObject({ total: 277165.74, step: 'day', overTime: all.overTime })
+  const away = spending(model.data, model.purchases.map((p) => p.op), vehiclesOf(model.purchases), { from: '2026-04-01', to: '2026-04-30' }, '', model.period)
+  expect(away).toMatchObject({ total: 0, charged: 0, overTime: [] })
 })

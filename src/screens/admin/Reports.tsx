@@ -12,6 +12,7 @@ import { capital, day, money, number, requestName, word } from '@/lib/format'
 import { href } from '@/lib/router'
 import { saveFile } from '@/lib/save-file'
 import { Layout } from './Layout'
+import { NoData } from './NoData'
 import { PeriodPicker } from './PeriodPicker'
 
 const SHOWN = 10
@@ -74,18 +75,18 @@ export function Reports() {
             ))}
           </Select>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t pt-4">
+        {list.length > 0 && <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t pt-4">
           <p className="tabular-nums">
             <b className="text-base font-semibold">{t('reports.count', { count: list.length, n: number(list.length) })}</b>
             {' · '}
             {t('reports.charged', { amount: money(charged) })}
             {rejected > 0 && ` · ${t('reports.rejected', { count: rejected, n: number(rejected) })}`}
           </p>
-          <Button disabled={!list.length} onClick={download} className="max-md:w-full">
+          <Button onClick={download} className="max-md:w-full">
             <Download className="size-[18px]" strokeWidth={1.5} aria-hidden />
             {t('reports.export')}
           </Button>
-        </div>
+        </div>}
         <div role="status" className="empty:hidden">
           {saved?.ok && (
             <p className="flex items-center gap-1.5 text-success">
@@ -97,7 +98,7 @@ export function Reports() {
         </div>
       </Card>
       {list.length === 0 ? (
-        <p>{t('reports.none')}</p>
+        <NoData />
       ) : (
         <section className="grid min-w-0 gap-3">
           <div>

@@ -9,6 +9,9 @@ export interface Period {
 
 export const inPeriod = (at: string, p: Period) => dayOf(at) >= p.from && dayOf(at) <= p.to
 
+/** How the chart groups the days: a year of bars, one per day, can't be read. */
+export type Step = 'day' | 'week' | 'month'
+
 export interface Spending {
   /** Charges plus adjustments */
   total: number
@@ -21,7 +24,9 @@ export interface Spending {
   vehiclesWithPurchases: number
   vehiclesInUse: number
   yardVehicles: number
-  byDay: { day: string; amount: number; accumulated: number }[]
+  step: Step
+  /** The chart's bars. A week starts on Monday, and the first and last ones may be cut by the dates chosen. */
+  overTime: (Period & { amount: number; accumulated: number })[]
   byFleet: Slice[]
   byVehicle: Slice[]
   /** Spending with no known vehicle */
@@ -43,6 +48,8 @@ export function spending(
   vehicleOf: Map<string, string | null>,
   period: Period,
   fleetId = '',
+  /** The dates of the files. The chart doesn't draw what is outside them. */
+  dates = period,
 ): Spending {
   const all = operations.filter((op) => inPeriod(op.at, period) && (!fleetId || op.fleetId === fleetId))
   const charged = all.flatMap((op) => {
@@ -79,11 +86,14 @@ export function spending(
   const days = new Map<string, number>()
   for (const { op, amount } of charged) days.set(dayOf(op.at), (days.get(dayOf(op.at)) ?? 0) + amount)
   let accumulated = 0
-  const byDay = daysBetween(period).map((day) => {
-    const amount = round2(days.get(day) ?? 0)
+  const seen = { from: max(period.from, dates.from), to: min(period.to, dates.to) }
+  const step = stepOf(seen)
+  const overTime: Spending['overTime'] = []
+  for (const { from, to } of steps(seen, step)) {
+    const amount = round2(daysBetween({ from, to }).reduce((s, day) => s + (days.get(day) ?? 0), 0))
     accumulated = round2(accumulated + amount)
-    return { day, amount, accumulated }
-  })
+    overTime.push({ from, to, amount, accumulated })
+  }
 
   return {
     total,
@@ -98,7 +108,8 @@ export function spending(
     vehiclesInUse: inUse.size,
     yardVehicles: [...yard].filter((id) => !fleetId || data.vehicles.some((v) => v.id === id && v.fleetId === fleetId))
       .length,
-    byDay,
+    step,
+    overTime,
     byFleet: slices(charged.map((c) => [c.op.fleetId, c.amount]), total),
     byVehicle: slices(charged.filter((c) => c.vehicleId).map((c) => [c.vehicleId, c.amount]), total),
     noVehicle: round2(charged.filter((c) => !c.vehicleId).reduce((s, c) => s + c.amount, 0)),
@@ -126,6 +137,26 @@ function slices(entries: [string, number][], total: number): Slice[] {
   return [...map.values()]
     .map((s) => ({ ...s, amount: round2(s.amount), share: total ? s.amount / total : 0 }))
     .sort((a, b) => b.amount - a.amount || a.id.localeCompare(b.id))
+}
+
+const max = (a: string, b: string) => (a > b ? a : b)
+const min = (a: string, b: string) => (a < b ? a : b)
+
+/** Up to two months, by day. Up to six, by week. More than that, by month. */
+export function stepOf(period: Period): Step {
+  const days = (Date.parse(period.to) - Date.parse(period.from)) / 864e5 + 1
+  return days <= 62 ? 'day' : days <= 184 ? 'week' : 'month'
+}
+
+/** The days of a period in groups, without leaving out the empty ones. */
+export function steps(period: Period, step: Step): Period[] {
+  const out: Period[] = []
+  for (const day of daysBetween(period)) {
+    const starts = step === 'day' || (step === 'week' ? new Date(day).getUTCDay() === 1 : day.endsWith('-01'))
+    if (starts || !out.length) out.push({ from: day, to: day })
+    else out[out.length - 1].to = day
+  }
+  return out
 }
 
 export function daysBetween({ from, to }: Period): string[] {

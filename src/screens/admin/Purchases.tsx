@@ -14,6 +14,7 @@ import { inPeriod } from '@/metrics/spending'
 import { notesOf, reasonsOf, waitsFor } from '@/closing/pending'
 import { AskReceipt } from './AskReceipt'
 import { Layout } from './Layout'
+import { NoData } from './NoData'
 import { PeriodPicker } from './PeriodPicker'
 
 const PAGE = 100
@@ -53,6 +54,8 @@ export function Purchases() {
   const [limit, setLimit] = useState(PAGE)
   useEffect(() => setLimit(PAGE), [state, reason, fleetId, period])
   const news = state === 'all' ? requests : []
+  // What is pending shows anyway, so the list may not be empty
+  const noneInside = (state === 'all' || state === 'ready') && !shown.some((p) => inPeriod(p.op.at, period))
 
   return (
     <Layout section="purchases">
@@ -94,7 +97,7 @@ export function Purchases() {
       {state === 'review' && reasons.size > 0 && (
         <Reasons reasons={reasons} chosen={reason} onChoose={(r) => setView({ reason: r })} />
       )}
-      {(state === 'documents' || state === 'charge' || state === 'ready') && (
+      {(state === 'documents' || state === 'charge' || (state === 'ready' && shown.length > 0)) && (
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-xl border bg-card px-4 py-3">
           <p className="flex-[1_1_320px]">
             <b className="font-semibold">{t(`purchases.next.${state}`)}</b>{' '}
@@ -103,10 +106,11 @@ export function Purchases() {
           {state === 'ready' && <Button onClick={() => go('admin/contabilidad')}>{t('closing.download')}</Button>}
         </div>
       )}
+      {noneInside && <NoData />}
       {outside && <p className="text-subtle-foreground">{t('purchases.always')}</p>}
 
       {news.length + shown.length === 0 ? (
-        <p className="py-6">{t('purchases.none')}</p>
+        !noneInside && <p className="py-6">{t('purchases.none')}</p>
       ) : (
         <table className="w-full border-collapse max-md:block">
           <thead className="max-md:hidden">

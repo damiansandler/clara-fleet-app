@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Area, Bar, CartesianGrid, ComposedChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Card } from '@/components/ui'
 import { cn } from '@/lib/cn'
-import { dateRange, day, money, number } from '@/lib/format'
+import { capital, dateRange, day, longMonth, money, number, shortMonth } from '@/lib/format'
 import type { Period, Spending } from '@/metrics/spending'
 
 const axis = { fontSize: 12, fill: 'var(--muted-foreground)' }
@@ -13,7 +13,11 @@ export function SpendingOverTime({ data, period }: { data: Spending; period: Per
   const { t } = useTranslation()
   const [mode, setMode] = useState<'daily' | 'accumulated'>('daily')
   const range = dateRange(period.from, period.to)
-  const top = data.byDay.reduce((a, b) => (b.amount > a.amount ? b : a))
+  const { step } = data
+  /** Short, for the axis, and complete, with the year, for the rest */
+  const mark = (from: string) => (step === 'month' ? shortMonth(from) : day(from))
+  const name = (d: Period) => (step === 'day' ? day(d.from) : step === 'week' ? dateRange(d.from, d.to) : longMonth(d.from))
+  const top = data.overTime.reduce((a, b) => (b.amount > a.amount ? b : a))
   const accumulated = mode === 'accumulated'
   const short = (n: number) => (n >= 1000 ? t('units.thousand', { n: number(n / 1000, 1) }) : number(n, 0))
 
@@ -34,7 +38,7 @@ export function SpendingOverTime({ data, period }: { data: Spending; period: Per
               )}
             >
               {mode === m && <Check className="size-3.5" aria-hidden />}
-              {t(`dashboard.${m}`)}
+              {t(m === 'daily' ? `dashboard.by.${step}` : 'dashboard.accumulated')}
             </button>
           ))}
         </div>
@@ -42,22 +46,22 @@ export function SpendingOverTime({ data, period }: { data: Spending; period: Per
       <p className="text-subtle-foreground tabular-nums">
         {accumulated
           ? t('dashboard.totalIn', { amount: money(data.total), range })
-          : t('dashboard.top', { day: day(top.day), amount: money(top.amount) })}
+          : t(`dashboard.top.${step}`, { when: name(top), amount: money(top.amount) })}
       </p>
       <div role="img" aria-label={t('dashboard.chartLabel', { range })} className="h-60 [&_*:focus]:outline-none">
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={data.byDay} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} accessibilityLayer={false}>
+          <ComposedChart data={data.overTime} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} accessibilityLayer={false}>
             <CartesianGrid vertical={false} stroke="var(--border)" />
-            <XAxis dataKey="day" tickFormatter={day} tick={axis} tickLine={false} axisLine={{ stroke: 'var(--border-strong)' }} interval="equidistantPreserveStart" minTickGap={8} />
+            <XAxis dataKey="from" tickFormatter={mark} tick={axis} tickLine={false} axisLine={{ stroke: 'var(--border-strong)' }} interval="equidistantPreserveStart" minTickGap={8} />
             <YAxis tickFormatter={short} tick={axis} tickLine={false} axisLine={false} width={58} />
             <Tooltip
               cursor={accumulated ? { stroke: 'var(--foreground)' } : { fill: 'var(--accent)' }}
               content={({ active, payload }) => {
-                const d = active && (payload?.[0]?.payload as Spending['byDay'][number] | undefined)
+                const d = active && (payload?.[0]?.payload as Spending['overTime'][number] | undefined)
                 if (!d) return null
                 return (
                   <div className="grid gap-0.5 rounded-md border border-border-strong bg-white px-3 py-2 text-xs tabular-nums shadow-menu">
-                    <b>{day(d.day)}</b>
+                    <b>{capital(name(d))}</b>
                     <Line label={t('dashboard.amount')} value={money(d.amount)} />
                     <Line label={t('dashboard.accumulated')} value={money(d.accumulated)} />
                   </div>
@@ -72,7 +76,7 @@ export function SpendingOverTime({ data, period }: { data: Spending; period: Per
                 strokeWidth={2}
                 fill="var(--chart-1)"
                 fillOpacity={0.12}
-                dot={data.byDay.length === 1}
+                dot={data.overTime.length === 1}
                 isAnimationActive={false}
               />
             ) : (
@@ -86,15 +90,15 @@ export function SpendingOverTime({ data, period }: { data: Spending; period: Per
         <table className="w-full text-[13px] tabular-nums">
           <thead>
             <tr className="border-b">
-              <th className="py-1.5 text-left font-semibold">{t('dashboard.day')}</th>
+              <th className="py-1.5 text-left font-semibold">{t(`dashboard.step.${step}`)}</th>
               <th className="py-1.5 text-right font-semibold">{t('dashboard.amount')}</th>
               <th className="py-1.5 text-right font-semibold">{t('dashboard.accumulated')}</th>
             </tr>
           </thead>
           <tbody>
-            {data.byDay.map((d) => (
-              <tr key={d.day} className="border-b">
-                <td className="py-1.5">{day(d.day)}</td>
+            {data.overTime.map((d) => (
+              <tr key={d.from} className="border-b">
+                <td className="py-1.5">{capital(name(d))}</td>
                 <td className="py-1.5 text-right">{money(d.amount)}</td>
                 <td className="py-1.5 text-right">{money(d.accumulated)}</td>
               </tr>

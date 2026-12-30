@@ -4,7 +4,7 @@ import { useApp, type View } from '@/app-state'
 import { findingTitle } from '@/components/finding-text'
 import { reasonText } from '@/components/ReasonPicker'
 import { daysWaiting, mostUrgent, notesOf, type Urgent, waitsFor } from '@/closing/pending'
-import { Button, Card, Dialog, InfoTip, LinkButton, Plate, Select } from '@/components/ui'
+import { Button, Dialog, InfoTip, LinkButton, Plate, Select } from '@/components/ui'
 import { vehiclesOf } from '@/data/model'
 import { round2 } from '@/data/operations'
 import { cn } from '@/lib/cn'
@@ -15,6 +15,7 @@ import { type Tank, tanks } from '@/metrics/tanks'
 import { stageOf } from '@/rules/exception'
 import { Layout } from './Layout'
 import { driverName } from './Purchases'
+import { NoData } from './NoData'
 import { PeriodPicker } from './PeriodPicker'
 import { SpendingByFleet } from './SpendingByFleet'
 import { SpendingOverTime } from './SpendingOverTime'
@@ -239,7 +240,7 @@ function Summary() {
   const operations = useMemo(() => model.purchases.map((p) => p.op), [model])
   const vehicleOf = useMemo(() => vehiclesOf(model.purchases), [model])
   const data = useMemo(
-    () => spending(model.data, operations, vehicleOf, view.period, view.summaryFleet),
+    () => spending(model.data, operations, vehicleOf, view.period, view.summaryFleet, model.period),
     [model, operations, vehicleOf, view.period, view.summaryFleet],
   )
   const fleets = model.data.fleets.filter((f) => operations.some((o) => o.fleetId === f.id))
@@ -267,10 +268,7 @@ function Summary() {
         </div>
       </div>
       {data.charged === 0 ? (
-        <Card>
-          <b className="font-semibold">{t('dashboard.empty')}</b>
-          <p className="text-subtle-foreground">{t('dashboard.emptyText')}</p>
-        </Card>
+        <NoData />
       ) : (
         <>
           <Metrics data={data} />
