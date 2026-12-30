@@ -87,6 +87,50 @@ The app had the information to resolve each case, but the screen did not show it
 | 25 | Changing the dates | I could not choose dates outside the file | Any date can be chosen. If there is no data, it says so and offers to see everything. Long periods are shown by week or by month | Done |
 | 30 | Going back to all the dates | The button was there even when nothing had changed | It shows only after changing the dates, and says “Back to all dates” | Done |
 
+## Trying to break it
+
+I wanted to know what happens with files that aren’t the ones of the case. So I asked Claude to invent companies, damage their files and then attack the app with files made on purpose to stop it or to make it count wrong: 16 companies and 81 folders in all. They turned up 25 problems. Each one is now corrected, or named before the data is loaded. These are the ones that matter.
+
+To try one, download it, unzip it and choose the folder in “Upload data”, on the first screen of the [app](https://clara-fleet.up.railway.app/). All the data is invented.
+
+### Other companies
+
+| # | What I tried | What happened | What changed | File |
+|---|---|---|---|---|
+| A1 | Sixteen companies, from 5 to 504 vehicles, with problems placed on purpose | The spending matched the total worked out apart in all of them, and the problems showed up with the right reason | Nothing | [One company](https://clara-fleet.up.railway.app/case/assets/test-files/another-company.zip), [light vehicles](https://clara-fleet.up.railway.app/case/assets/test-files/light-vehicles.zip), [504 vehicles](https://clara-fleet.up.railway.app/case/assets/test-files/504-vehicles.zip) |
+| A2 | Two days in which most fill-ups have something wrong | Each one landed where it should: 30 ready, 6 to review, 3 waiting and 2 cancelled | Nothing | [Mostly wrong](https://clara-fleet.up.railway.app/case/assets/test-files/mostly-wrong.zip) |
+| A3 | Flex vehicles, which take gasoline or ethanol | The app didn’t know them: 98 of 248 fill-ups went to review | Both fuels are right and the driver chooses. It went down to 7 | [Flex vehicles](https://clara-fleet.up.railway.app/case/assets/test-files/flex-vehicles.zip) |
+
+### Files saved another way
+
+| # | What I tried | What happened | What changed | File |
+|---|---|---|---|---|
+| B1 | Decimal commas and dates such as 15/03/2026, as a spreadsheet saves them | It lost 21 of 35 vehicles, or sent almost every fill-up to review | It reads them, and says in which order it read the dates | [Spreadsheet copy](https://clara-fleet.up.railway.app/case/assets/test-files/spreadsheet-copy.zip) |
+| B2 | Capitals, and numbers between quotes | It rejected 246 of 248 fill-ups, or the spending was zero | It reads them the same | The same file |
+| B3 | Repeated rows, and names such as “fleets (1).csv” | It showed twice the vehicles, or refused the files | Each row counts once, and the names are accepted | The same file |
+
+### Files made to stop the app
+
+| # | What I tried | What happened | What changed | File |
+|---|---|---|---|---|
+| C1 | A date in the year 9999 | The chart worked out 95,669 bars and took about 4 seconds | The row is left out, and the app says which one | [Made to break](https://clara-fleet.up.railway.app/case/assets/test-files/made-to-break.zip) |
+| C2 | A quote that never closes | 32 of 35 vehicles disappeared, and it only spoke of one row | Only that row is lost | The same file |
+| C3 | A name with 50,000 letters | It pushed most screens out of shape | It is cut | The same file |
+| C4 | A vehicle with a code the browser keeps for itself | Its page showed an error | It is left out, and the app says so | The same file |
+| C5 | Code and spreadsheet formulas hidden in names | Nothing ran, and the formulas were already switched off in the downloads | Nothing | The same file |
+
+### Files made to miscount
+
+| # | What I tried | What happened | What changed | File |
+|---|---|---|---|---|
+| D1 | A negative charge, and a gigantic one | The spending went down, or became infinite | They are left out, and the app says so | [Made to miscount](https://clara-fleet.up.railway.app/case/assets/test-files/made-to-miscount.zip), and the gigantic one in [Made to break](https://clara-fleet.up.railway.app/case/assets/test-files/made-to-break.zip) |
+| D2 | A charge with no fill-up number, or with its type misspelled | It was missing from the spending, with no warning | It is named before the data is loaded | The same file |
+| D3 | The same charge with two amounts | It used the first one and said nothing | It still uses the first one, and asks to check that fill-up | The same file |
+| D4 | The same vehicle twice, with different data | It called it a repeated row | It says the data is different and which one it used | The same file |
+| D5 | A refund larger than its charge | The spending went down, with no warning | It still counts, with a warning | The same file |
+
+What no file can show is a false charge with a believable amount. It counts in the spending, and it only goes to review if its papers don’t match.
+
 ## What is left to test
 
 - The 28 changes, on the new version
