@@ -439,7 +439,7 @@ Un pedido nuevo llega hasta el paso 3. Para verlo seguir está **Simular**, con 
 ### Portada e ingreso
 
 - Dos tarjetas del mismo tamaño, con distinto fondo: primero **Entrar como Admin**, que es el usuario principal, y después **Entrar como Conductor**. Al final, un link para **Subir datos**. El Contador está pendiente.
-- Arriba, el logo completo y la etiqueta que aclara que es un prototipo y no un producto oficial. Adentro de la app va solo el símbolo.
+- Arriba, el logo completo, que lleva al sitio que presenta la app, y la etiqueta que aclara que es un prototipo y no un producto oficial. Adentro de la app va solo el símbolo.
 - No pide contraseña.
 - Un botón borra lo hecho y vuelve a los datos de ejemplo.
 
@@ -449,7 +449,7 @@ Un pedido nuevo llega hasta el paso 3. Para verlo seguir está **Simular**, con 
 - **Barra de arriba:** empresa, idioma, notificaciones (solo el Admin), ayuda y quién usa la app: "Admin", o el nombre del conductor que está en el celular. La empresa son las palabras con las que empiezan todas las razones sociales, si son dos o más. Si no, dice cuántas empresas hay.
 - **Ayuda:** una guía dentro de la app, en los tres idiomas, con tres partes.
   - "Qué es Clara Fleet": el recorrido de una carga y quién hace cada paso, qué cambia para la empresa, qué es para cada persona, y qué es real y qué es simulado en la demo.
-  - "Cómo funciona": doce temas con sus pasos y un video corto de la app en once de ellos. El video se reproduce solo cuando está a la vista, sin sonido, y se puede pausar, ampliar o llevar a un paso. Si el dispositivo pide menos movimiento, espera a que lo toquen.
+  - "Cómo funciona": diecisiete temas con sus pasos y un video corto de la app en dieciséis de ellos. El video se reproduce solo cuando está a la vista, sin sonido, y se puede pausar, ampliar o llevar a un paso. Si el dispositivo pide menos movimiento, espera a que lo toquen.
   - "Para consultar": roles y permisos, secciones, estados, reglas, números y palabras.
   - "Volver a la app" lleva a la pantalla desde donde se abrió.
 - **Notificaciones:** la campanita del Admin, con el número de las que no leyó. Hay una por cada pedido nuevo: "Necesita tu respuesta", "Aprobada automáticamente" o "Rechazada automáticamente", con conductor, importe, estación y motivo.
@@ -832,7 +832,7 @@ La app no reclama ni le cobra a nadie. Deja el importe en una cuenta aparte, par
 ### Costos
 
 - **Qué suma:** combustible cobrado con sus ajustes, taller (repuestos y mano de obra) y peajes. En los datos son R$ 277.165,74, R$ 39.621,58 y R$ 2.789,10. Los eventos repetidos se cuentan una vez.
-- **Por conductor:** los peajes y el taller no dicen quién manejaba. Se usa el conductor asignado en esa fecha y turno, y se muestra como "asignado, no confirmado". Un gasto de taller no significa que esa persona lo haya causado.
+- **Por conductor:** los peajes y el taller no dicen quién manejaba. Se usa el conductor asignado en esa fecha y turno, y se muestra como "Conductor asignado", con una aclaración: los archivos no dicen quién manejaba. Un gasto de taller no significa que esa persona lo haya causado.
 - **Litros del tanque propio:** van aparte y sin importe, porque los datos no traen su precio. Los usan seis tractores de patio, tres en F01 y tres en F03: 12.833,2 litros en el período.
 
 ### Tanques
@@ -996,7 +996,7 @@ El **dato** se puede comprobar en los archivos. La **hipótesis** es una interpr
 
 - **Dato:** es un tanque de la empresa, que usa la flota F03 y no se paga con tarjeta. Había 6.900 litros, entraron 9.000 y salieron 6.299,3. Deberían quedar 9.600,7 y se midieron 9.214,6. La tolerancia de la empresa es de 60 litros. En el tanque de Campinas, que usa F01, faltan 34, dentro de lo aceptado.
 - **Hipótesis:** puede ser un despacho sin registrar, un error de medición o una pérdida. Con una sola medición por tanque no se puede saber.
-- **A qué llevó:** al aviso del Dashboard y a la sección Tanques de la V3.
+- **A qué llevó:** al aviso del Dashboard y a la sección Tanques propios de la V3.
 
 ### Cuidados al usar estos números
 
