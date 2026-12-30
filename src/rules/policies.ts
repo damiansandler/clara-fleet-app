@@ -36,6 +36,10 @@ export function policyOn(policies: Policy[], fleetId: string, rule: string, day:
 export const policiesOn = (policies: Policy[], fleetId: string, rule: string, day: string) =>
   policies.filter((p) => p.fleetId === fleetId && p.rule === rule && inForce(p, day))
 
+/** Rules in force that day that came in the files and the app doesn't know how to check */
+export const unknownPoliciesOn = (policies: Policy[], fleetId: string, day: string) =>
+  policies.filter((p) => p.fleetId === fleetId && !KNOWN_RULES.includes(p.rule) && inForce(p, day))
+
 /** The numeric value of a rule, or null if there is no rule or its value isn't a number. */
 export function numericRule(policies: Policy[], fleetId: string, rule: string, day: string) {
   const policy = policyOn(policies, fleetId, rule, day)

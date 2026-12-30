@@ -1,11 +1,13 @@
 import { type ReactNode, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
+import { CopyRequest } from '@/components/CopyRequest'
 import { Actions, Alert, Button, Dialog } from '@/components/ui'
 import { buildModel, type Model } from '@/data/model'
 import { netCharge } from '@/data/operations'
-import { FILE_NAMES, readFiles, type SkippedRows, type ReadProblem, type ReadResult } from '@/data/read-files'
+import { baseName, FILE_NAMES, readFiles, type SkippedRows, type ReadProblem, type ReadResult } from '@/data/read-files'
 import { readChosen } from '@/data/sample'
+import { extraFiles, type Unknown } from '@/data/unknown'
 import { dateRange, list, number } from '@/lib/format'
 
 type Good = Extract<ReadResult, { ok: true }>
@@ -35,8 +37,10 @@ export function UploadDialog({ open, onClose }: { open: boolean; onClose: () => 
     try {
       const result = readFiles(await readChosen(files))
       // The new data is worked out before touching the current one. If something fails, nothing changed.
-      if (result.ok) setStep({ name: 'confirm', result, model: buildModel(result.dataset) })
-      else setStep({ name: 'bad', problems: result.problems, zip: files.some((f) => /\.(zip|rar|7z)$/i.test(f.name)) })
+      if (result.ok) {
+        result.unknown.push(...extraFiles(files.map((f) => baseName(f.name)), FILE_NAMES))
+        setStep({ name: 'confirm', result, model: buildModel(result.dataset) })
+      } else setStep({ name: 'bad', problems: result.problems, zip: files.some((f) => /\.(zip|rar|7z)$/i.test(f.name)) })
     } catch {
       setStep({ name: 'bad', problems: null })
     }
@@ -112,7 +116,7 @@ export function UploadDialog({ open, onClose }: { open: boolean; onClose: () => 
 
       {step.name === 'confirm' && (
         <>
-          <p>{t([step.result.skipped, step.result.clashes, step.result.unknownTypes, step.result.emptyFiles].some((x) => x.length) ? 'upload.foundPartly' : 'upload.found')}</p>
+          <p>{t([step.result.skipped, step.result.clashes, step.result.unknown, step.result.emptyFiles].some((x) => x.length) ? 'upload.foundPartly' : 'upload.found')}</p>
           <Found {...step} />
           <Alert tone="warning">
             <p>{t('upload.deletes')}</p>
@@ -127,7 +131,7 @@ export function UploadDialog({ open, onClose }: { open: boolean; onClose: () => 
                 setStep({ ...step, name: 'done' })
               }}
             >
-              {t('upload.replace')}
+              {t(step.result.unknown.length ? 'unknown.ignore' : 'upload.replace')}
             </Button>
           </Actions>
         </>
@@ -162,11 +166,12 @@ function Found({ result, model }: { result: Good; model: Model }) {
       first && t(first.column ? 'upload.skippedValue' : 'upload.skippedLine', { line: number(first.line), column: first.column, value: first.value || t('upload.blank') }),
     ].filter(Boolean).join(' ')
   const few = (names: string[]) => list(names.slice(0, 5).map((n) => (n.length > 40 ? `${n.slice(0, 40)}…` : n)).concat(names.length > 5 ? ['…'] : []))
+  const kinds = [...new Set(result.unknown.map((x) => x.kind))]
+  const named = (kind: Unknown['kind']) => few([...new Set(result.unknown.filter((x) => x.kind === kind).map((x) => x.name))])
   const below = model.purchases.filter((p) => (netCharge(p.op) ?? 0) < 0).length
   const warnings = [
     ...result.skipped.map(left),
     ...result.clashes.map((x) => t(x.file === 'events.jsonl' ? 'upload.clashEvents' : 'upload.clash', { count: x.count, n: number(x.count), file: x.file })),
-    ...(result.unknownTypes.length ? [t('upload.unknownTypes', { types: few(result.unknownTypes) })] : []),
     ...(below ? [t('upload.belowZero', { count: below, n: number(below) })] : []),
     ...result.emptyFiles.map((file) => t('upload.emptyFile', { file })),
   ]
@@ -175,7 +180,6 @@ function Found({ result, model }: { result: Good; model: Model }) {
     ...(result.dateOrder ? [t(`upload.${result.dateOrder}`)] : []),
     ...result.unknownCodes.map((x) => t('upload.unknownCodes', { count: x.count, n: number(x.count), file: x.file })),
     ...result.missingOptional.map((file) => t('upload.optional', { file })),
-    ...(result.unknownRules.length ? [t('upload.unknownRules', { rules: few(result.unknownRules) })] : []),
     ...(empty.length
       ? [t('upload.emptyFleets', { count: empty.length, n: number(empty.length), list: few(empty.map((f) => f.name)) })]
       : []),
@@ -196,6 +200,23 @@ function Found({ result, model }: { result: Good; model: Model }) {
             ))}
           </ul>
         </Alert>
+      )}
+      {kinds.length > 0 && (
+        <section className="grid gap-3 rounded-lg border px-4 py-3.5">
+          <div>
+            <h3 className="font-semibold">{t('unknown.title')}</h3>
+            <p className="text-[13px] text-subtle-foreground">{t('unknown.text')}</p>
+          </div>
+          <ul className="grid gap-2.5 wrap-anywhere">
+            {kinds.map((kind) => (
+              <li key={kind}>
+                <b className="font-semibold">{t(`unknown.${kind}.label`)}:</b> {named(kind)}
+                <div className="text-[13px] text-subtle-foreground">{t(`unknown.${kind}.effect`)}</div>
+              </li>
+            ))}
+          </ul>
+          <CopyRequest items={result.unknown} />
+        </section>
       )}
       {notes.length > 0 && (
         <ul className="grid gap-1 text-[13px] text-subtle-foreground wrap-anywhere">

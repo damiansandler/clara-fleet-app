@@ -20,8 +20,8 @@ const without = Math.round((total(files) - (charge.data.amount_brl as number)) *
 const left = (input: typeof files) => read(input).skipped.map((s) => [s.file, s.count, s.first?.column])
 
 test('the files of the case bring nothing of this', () => {
-  const { skipped, clashes, unknownTypes } = read(files)
-  expect({ skipped, clashes, unknownTypes }).toEqual({ skipped: [], clashes: [], unknownTypes: [] })
+  const { skipped, clashes, unknown } = read(files)
+  expect({ skipped, clashes, unknown }).toEqual({ skipped: [], clashes: [], unknown: [] })
 })
 
 test('a charge that is negative, huge or without its number is left out, and the total stays right', () => {
@@ -61,7 +61,7 @@ test('a vehicle that comes twice with different data is not called a repeated ro
 })
 
 test('names the types of event it does not know', () => {
-  expect(read(events(swap({ type: 'cleering' }))).unknownTypes).toEqual(['cleering'])
+  expect(read(events(swap({ type: 'cleering' }))).unknown).toMatchObject([{ kind: 'event', name: 'cleering', count: 1 }])
   expect(total(events(swap({ type: ' Clearing ' })))).toBe(total(files))
 })
 
