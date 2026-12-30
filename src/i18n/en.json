@@ -951,6 +951,7 @@
     "rejected_one": "{{n}} not allowed to pay",
     "rejected_other": "{{n}} not allowed to pay",
     "export": "Export to CSV",
+    "saved": "File downloaded: {{file}}.",
     "notSaved": "The download didn't work. Try again and accept the download.",
     "preview": "Preview",
     "previewText": "The {{n}} newest of {{total}}, with the {{columns}} columns of the file.",

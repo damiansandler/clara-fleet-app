@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from 'node:fs'
 import { afterEach, expect, test } from 'vitest'
 import { ACCOUNTS } from '../src/closing/entries'
 import type { PapersReason, State, VehicleReason } from '../src/closing/labels'
@@ -113,4 +114,17 @@ test('the Spanish texts say "tú", which is also read in Mexico', () => {
   const words = /(?<![\p{L}])(vos|sos|acá|patentes?|\p{L}*(?:[^aeiou\W]ás|[^aeiou\W]és|ís|[^aeiou\W]á))(?![\p{L}])/giu
   const fine = ['estás', 'más', 'después', 'está', 'atrás', 'país', 'además', 'pasará']
   expect(texts(es).flatMap(([, v]) => v.match(words) ?? []).filter((w) => !fine.includes(w.toLowerCase()))).toEqual([])
+})
+
+test('every text a screen asks for by name exists, and the ones with a plural get their count', () => {
+  const files = readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((f) => /\.tsx?$/.test(f))
+  const has = (key: string) => key.split('.').reduce<unknown>((o, k) => (o as Record<string, unknown> | undefined)?.[k], es) !== undefined
+  const wrong: string[] = []
+  for (const f of files) {
+    for (const [, key, rest] of readFileSync(`src/${f}`, 'utf8').matchAll(/\bt\('([\w.-]+)'([^;]{0,160})/g)) {
+      if (has(key)) continue
+      if (!has(`${key}_other`) || !/count/.test(rest)) wrong.push(`${f}: ${key}`)
+    }
+  }
+  expect(wrong).toEqual([])
 })
