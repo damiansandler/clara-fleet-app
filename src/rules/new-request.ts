@@ -2,7 +2,7 @@ import type { Model } from '../data/model'
 import type { Site } from '../data/types'
 import { inForceOn } from './assignments'
 import { type Decision, decide, distanceKm, type Previous } from './decide'
-import { canPay, type Reason } from './exception'
+import { canPay, type Reason, type Stage } from './exception'
 import { actionOf, numericRule, policiesOn } from './policies'
 import { priceOn } from './prices'
 
@@ -25,13 +25,16 @@ export interface NewRequest {
   asked?: { reason: Reason; at: string }
   /** What the Admin answered. It's for this request only. */
   answer?: { granted: boolean; reason: Reason; at: string }
+  /** How it stood when the Admin read its notice, and when the notice popped up */
+  seen?: Stage
+  told?: Stage
   /** The test case it was made for */
   test?: string
   /** The app made it on its own, because the test case needs it before */
   setup?: boolean
 }
 
-export type RequestForm = Omit<NewRequest, 'id' | 'at' | 'decision' | 'noLocation' | 'asked' | 'answer' | 'test' | 'setup'>
+export type RequestForm = Omit<NewRequest, 'id' | 'at' | 'decision' | 'noLocation' | 'asked' | 'answer' | 'seen' | 'told' | 'test' | 'setup'>
 
 export function submitRequest(
   model: Model,

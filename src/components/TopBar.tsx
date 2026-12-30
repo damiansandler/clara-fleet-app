@@ -8,6 +8,7 @@ import { cn } from '@/lib/cn'
 import { number } from '@/lib/format'
 import { LanguageMenu } from './LanguageMenu'
 import type { Role } from './DemoStrip'
+import { Notifications } from './Notifications'
 import { StateBadge } from './state-badge'
 import { Dialog } from './ui'
 
@@ -37,6 +38,7 @@ export function TopBar({ role, name, beside }: { role: Role; name?: string; besi
       <CompanyName className={beside ? 'lg:pl-6' : 'lg:pl-3'} />
       <div className="ml-auto flex shrink-0 items-center lg:gap-1">
         <LanguageMenu className={cn(action, 'lg:font-medium lg:text-link')} />
+        {role === 'admin' && <Notifications className={action} />}
         <Help />
         <UserName name={name || t(role === 'admin' ? 'bar.admin' : 'entry.driver')} />
       </div>

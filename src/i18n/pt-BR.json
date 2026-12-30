@@ -35,6 +35,23 @@
     "user": "Usuário:",
     "admin": "Admin"
   },
+  "notices": {
+    "title": "Notificações",
+    "unread_one": "{{n}} não lida",
+    "unread_other": "{{n}} não lidas",
+    "readAll": "Marcar todas como lidas",
+    "new": "Não lida",
+    "none": "Ainda não há nenhuma. Quando um motorista pedir um abastecimento, ela aparece aqui.",
+    "asked": "Precisa da sua resposta",
+    "approved": "Aprovado automaticamente",
+    "rejected": "Recusado automaticamente",
+    "granted": "Você autorizou desta vez",
+    "denied": "Você não autorizou",
+    "who": "{{driver}} pediu {{amount}} em {{site}}.",
+    "withAlert": "Com um aviso para você ver: {{what}}.",
+    "several": "{{n}} notificações novas",
+    "see": "Ver as notificações"
+  },
   "help": {
     "title": "Ajuda",
     "try": "Como testar o app",
@@ -303,8 +320,6 @@
     "allFleets": "Todas as frotas"
   },
   "dashboard": {
-    "newAll": "Ver os {{n}}",
-    "newText": "São os que o Motorista pediu nesta demo. Ainda não têm cobrança, então não somam ao gasto.",
     "intro": "O que você precisa resolver e como está o gasto.",
     "todo": "O que preciso resolver",
     "todoInfo": "São abastecimentos que ainda não podem ser contabilizados, e pedidos ou tanques que precisam de você. O valor não é uma perda. Aparecem sempre, mesmo que você mude as datas do Resumo.",
@@ -501,9 +516,9 @@
       "receipt-fuel": "O comprovante diz {{receipt}} e este veículo usa {{uses}}. Pode danificar o motor, ou foi outro veículo que abasteceu."
     },
     "otherFleet": "O veículo é de outra frota: {{fleet}}. O gasto vai para a frota do cartão.",
-    "approvedBefore": "Aprovado antes de pagar",
-    "rejectedBefore": "Recusado antes de pagar",
-    "allGood": "Não quebra nenhuma regra da frota.",
+    "approvedBefore": "Aprovado automaticamente",
+    "rejectedBefore": "Recusado automaticamente",
+    "allGood": "Cumpre todas as regras da frota.",
     "alerts": "Avisos",
     "alertsText": "O motorista pode pagar. Ficam anotados para você ver.",
     "rejectReason": "Motivo da recusa",

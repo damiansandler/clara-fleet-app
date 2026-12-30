@@ -41,7 +41,7 @@ test('every code the rules can return has its words', () => {
     ...[...PAPERS, ...VEHICLE, 'assignment'].map((c) => `reason.${c}`),
     ...STATES.map((c) => `state.${c}`),
     ...CASES.flatMap((c) => [`driver.case.${c}`, `driver.group.${groupOf(c)}`]),
-    ...STAGES.flatMap((c) => [`state.${c}`, `help.${c}`, `driver.${c}`, `driver.${c}Text`]),
+    ...STAGES.flatMap((c) => [`state.${c}`, `help.${c}`, `driver.${c}`, `driver.${c}Text`, `notices.${c}`]),
     ...Object.keys(ACCOUNTS).map((c) => `closing.accounts.${c}`),
     ...Object.values(EDITABLE).flat().map((c) => `ruleEdit.label.${c}`),
   ]

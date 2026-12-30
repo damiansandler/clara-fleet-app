@@ -12,6 +12,7 @@ import { type DemoCase, runCase } from './rules/demo-cases'
 import { answerException, askException, type Reason } from './rules/exception'
 import { type FleetChanges, type PriceChange, withPrice } from './rules/fleet-changes'
 import { type NewRequest, type RequestForm, submitRequest } from './rules/new-request'
+import { markNotices } from './rules/notices'
 
 /** What the Admin has chosen to look at. It survives going into a purchase and back. */
 export interface View {
@@ -67,6 +68,8 @@ interface AppState {
   ask: (requestId: string, reason: Reason) => void
   /** The Admin authorizes it, or doesn't, for that request only */
   answer: (requestId: string, granted: boolean, reason: Reason) => void
+  /** Notices the Admin read, and the ones that already popped up, by request */
+  markRead: (seen: string[], told: string[]) => void
   /** Null goes back to the example */
   replaceData: (dataset: Dataset | null) => Promise<void>
 }
@@ -250,6 +253,10 @@ export function AppProvider(props: { children: ReactNode; loading: ReactNode; fa
       ask: (requestId, reason) => change(requestId, (r) => askException(r, reason, original.closing)),
       answer: (requestId, granted, reason) =>
         change(requestId, (r) => answerException(r, granted, reason, original.closing)),
+      markRead: (seen, told) => {
+        const requests = markNotices(work.requests, seen, told)
+        if (requests !== work.requests) update({ ...work, requests })
+      },
       replaceData: async (dataset) => {
         const next = buildModel(dataset ?? (await sample()))
         if (persistent) {

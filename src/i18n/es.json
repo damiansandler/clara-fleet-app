@@ -35,6 +35,23 @@
     "user": "Usuario:",
     "admin": "Admin"
   },
+  "notices": {
+    "title": "Notificaciones",
+    "unread_one": "{{n}} sin leer",
+    "unread_other": "{{n}} sin leer",
+    "readAll": "Marcar todas como leídas",
+    "new": "Sin leer",
+    "none": "Todavía no hay ninguna. Cuando un conductor pida una carga, aparece aquí.",
+    "asked": "Necesita tu respuesta",
+    "approved": "Aprobada automáticamente",
+    "rejected": "Rechazada automáticamente",
+    "granted": "La autorizaste esta vez",
+    "denied": "No la autorizaste",
+    "who": "{{driver}} pidió {{amount}} en {{site}}.",
+    "withAlert": "Con un aviso para que lo mires: {{what}}.",
+    "several": "{{n}} notificaciones nuevas",
+    "see": "Ver las notificaciones"
+  },
   "help": {
     "title": "Ayuda",
     "try": "Cómo probar la app",
@@ -303,8 +320,6 @@
     "allFleets": "Todas las flotas"
   },
   "dashboard": {
-    "newAll": "Ver los {{n}}",
-    "newText": "Son los que pidió el Conductor en esta demo. Todavía no tienen cobro, así que no suman al gasto.",
     "intro": "Qué tienes que resolver y cómo viene el gasto.",
     "todo": "Qué tengo que resolver",
     "todoInfo": "Son cargas que todavía no se pueden contabilizar, y pedidos o tanques que te necesitan. El importe no es una pérdida. Se ven siempre, aunque cambies las fechas del Resumen.",
@@ -501,9 +516,9 @@
       "receipt-fuel": "El recibo dice {{receipt}} y este vehículo usa {{uses}}. Puede dañar el motor, o la carga fue de otro vehículo."
     },
     "otherFleet": "El vehículo es de otra flota: {{fleet}}. El gasto va a la flota de la tarjeta.",
-    "approvedBefore": "Aprobada antes de pagar",
-    "rejectedBefore": "Rechazada antes de pagar",
-    "allGood": "No rompe ninguna regla de la flota.",
+    "approvedBefore": "Aprobada automáticamente",
+    "rejectedBefore": "Rechazada automáticamente",
+    "allGood": "Cumple todas las reglas de la flota.",
     "alerts": "Avisos",
     "alertsText": "El conductor puede pagar. Quedan anotados para que los mires.",
     "rejectReason": "Motivo del rechazo",

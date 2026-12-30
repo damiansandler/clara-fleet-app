@@ -15,7 +15,6 @@ import { type Tank, tanks } from '@/metrics/tanks'
 import { stageOf } from '@/rules/exception'
 import { Layout } from './Layout'
 import { driverName } from './Purchases'
-import { NewRequests } from './NewRequests'
 import { NoData } from './NoData'
 import { PeriodPicker } from './PeriodPicker'
 import { SpendingByFleet } from './SpendingByFleet'
@@ -31,7 +30,6 @@ export function Dashboard() {
         <h1 tabIndex={-1}>{t('nav.dashboard')}</h1>
         <p className="text-subtle-foreground">{t('dashboard.intro')}</p>
       </div>
-      <NewRequests onDashboard />
       <ToDo />
       <Summary />
     </Layout>
