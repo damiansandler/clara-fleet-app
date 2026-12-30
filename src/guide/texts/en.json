@@ -241,7 +241,8 @@
         "**The suggested vehicle is an inference,** not proof. The app says what it's based on and how sure it is, and nothing changes until you accept it.",
         "**Every answer keeps a reason,** who answered and when. With [[resolve.undo]] you can change it, unless the fill-up was already exported.",
         "**If you claim a difference,** it stays in the [[claims.title]] list, in [[nav.closing]]. The app doesn't tell the station.",
-        "**If the receipt is missing,** there is nothing to decide: tap [[receipt.ask]]. In the demo the message is simulated."
+        "**If the receipt is missing,** there is nothing to decide: tap [[receipt.ask]]. In the demo the message is simulated.",
+        "**When you leave a fill-up, you go back to where you were:** the same list, at the same height. You can also go straight to the next one."
       ]
     },
     "evidencia": {
@@ -370,11 +371,12 @@
       "title": "Renew a negotiated price",
       "intro": "The station sets the list price. You set the negotiated one, and it's what the driver sees when requesting.",
       "steps": [
-        "In [[nav.stations]], filter by price [[filters.vencido]] and open a station.",
+        "In [[nav.stations]], choose a fuel, filter by price [[filters.vencido]] and open a station.",
         "Tap [[station.renew]] on the fuel that expired.",
         "Set the price and until when it's valid, and save."
       ],
       "more": [
+        "**The list compares one fuel at a time.** It says what you pay today, what you save against the list price, and which station is the cheapest and the most expensive in each city.",
         "**The station shows if it overcharged.** It compares the price on the receipt with the negotiated one valid that day.",
         "**If the price has expired,** the driver sees it and pays the list price. The fill-up isn't rejected for that.",
         "**[[station.addFuel]] and [[station.remove]]** change which fuels the station offers your drivers.",

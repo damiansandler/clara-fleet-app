@@ -241,7 +241,8 @@
         "**O veículo sugerido é uma dedução,** não uma prova. O app diz em que se baseia e quanta certeza tem, e nada muda até você aceitar.",
         "**Cada resposta guarda um motivo,** quem respondeu e quando. Com [[resolve.undo]] você pode mudar, a menos que o abastecimento já tenha sido exportado.",
         "**Se você reclamar uma diferença,** ela fica na lista [[claims.title]], em [[nav.closing]]. O app não avisa o posto.",
-        "**Se falta o comprovante,** não há nada para decidir: toque em [[receipt.ask]]. Na demo o envio é simulado."
+        "**Se falta o comprovante,** não há nada para decidir: toque em [[receipt.ask]]. Na demo o envio é simulado.",
+        "**Ao sair de um abastecimento, você volta para onde estava:** a mesma lista, na mesma altura. Também pode ir direto para o próximo."
       ]
     },
     "evidencia": {
@@ -370,11 +371,12 @@
       "title": "Renovar um preço negociado",
       "intro": "O preço de tabela é do posto. O negociado é você quem define, e é o que o motorista vê ao pedir.",
       "steps": [
-        "Em [[nav.stations]], filtre por preço [[filters.vencido]] e abra um posto.",
+        "Em [[nav.stations]], escolha um combustível, filtre por preço [[filters.vencido]] e abra um posto.",
         "Toque em [[station.renew]] no combustível que venceu.",
         "Coloque o preço e até que data vale, e salve."
       ],
       "more": [
+        "**A lista compara um combustível por vez.** Diz quanto você paga hoje, quanto economiza em relação ao preço de tabela e qual é o posto mais barato e o mais caro de cada cidade.",
         "**O posto mostra se cobrou a mais.** Compara o preço do comprovante com o negociado que valia naquele dia.",
         "**Se o preço está vencido,** o motorista vê e paga o de tabela. O abastecimento não é recusado por isso.",
         "**[[station.addFuel]] e [[station.remove]]** mudam quais combustíveis o posto oferece aos seus motoristas.",

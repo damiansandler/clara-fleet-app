@@ -17,8 +17,9 @@ const LANGUAGES = [['es', 'es-MX'], ['en', 'en-US'], ['pt-BR', 'pt-BR']].filter(
 const times = new URL('src/guide/films.json', root)
 const known = JSON.parse(await readFile(times, 'utf8').catch(() => '{}'))
 
+const asked = names.length ? names : Object.keys(FILMS)
 const jobs = LANGUAGES.flatMap(([language, locale]) =>
-  (names.length ? names : Object.keys(FILMS)).map((name) => ({ language, locale, name })),
+  asked.map((name) => ({ language, locale, name })),
 )
 let failed = 0
 async function worker() {
@@ -59,6 +60,9 @@ async function worker() {
   }
 }
 await Promise.all(Array.from({ length: Number(process.env.WORKERS ?? 4) }, worker))
-const sorted = Object.fromEntries(Object.keys(FILMS).filter((n) => known[n]).map((n) => [n, known[n]]))
+// Read again: another run may have finished with another language in the meantime.
+const now = JSON.parse(await readFile(times, 'utf8').catch(() => '{}'))
+for (const name of asked) for (const [l] of LANGUAGES) if (known[name]?.[l]) now[name] = { ...now[name], [l]: known[name][l] }
+const sorted = Object.fromEntries(Object.keys(FILMS).filter((n) => now[n]).map((n) => [n, now[n]]))
 await writeFile(times, `${JSON.stringify(sorted, null, 2)}\n`)
 process.exit(failed ? 1 : 0)
