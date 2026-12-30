@@ -207,13 +207,13 @@ function Found({ result, model }: { result: Good; model: Model }) {
         {fact(t('upload.dates'), dateRange(model.period.from, model.period.to))}
       </dl>
       {warnings.length > 0 && (
-        <Alert tone="warning" title={t('upload.check')}>
-          <ul className="grid gap-1 wrap-anywhere">
+        <Warning title={t('upload.check')}>
+          <ul className="divide-y border-t wrap-anywhere">
             {warnings.map((w) => (
-              <li key={w}>{w}</li>
+              <li key={w} className="px-5 py-3 text-muted-foreground">{w}</li>
             ))}
           </ul>
-        </Alert>
+        </Warning>
       )}
       {notes.length > 0 && (
         <ul className="grid gap-1 text-[13px] text-subtle-foreground wrap-anywhere">
@@ -226,6 +226,22 @@ function Found({ result, model }: { result: Good; model: Model }) {
   )
 }
 
+/** A white card with an amber mark: the color points at the title, and the rest reads like any other text. */
+const Warning = ({ title, text, children }: { title: string; text?: string; children: ReactNode }) => (
+  <section className="overflow-hidden rounded-xl border">
+    <div className="flex items-center gap-3.5 px-5 py-4 max-md:items-start">
+      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#fff1d6] text-[#b45309]">
+        <TriangleAlert className="size-5" strokeWidth={1.75} aria-hidden />
+      </span>
+      <div>
+        <h3 className="font-semibold">{title}</h3>
+        {text && <p className="text-muted-foreground">{text}</p>}
+      </div>
+    </div>
+    {children}
+  </section>
+)
+
 /** The most names of each kind that are shown. The rest is counted. */
 const NAMES = 5
 
@@ -233,21 +249,14 @@ const NAMES = 5
 function NotKnown({ items }: { items: Unknown[] }) {
   const { t } = useTranslation()
   const kinds = [...new Set(items.map((x) => x.kind))]
-  const columns = 'grid gap-x-6 gap-y-1 px-4 md:grid-cols-[1fr_1fr]'
+  const columns = 'grid gap-x-6 gap-y-1 px-5 md:grid-cols-[1fr_1fr]'
   return (
-    <section className="overflow-hidden rounded-xl border border-warning/30">
-      <div className="flex gap-3 bg-warning-bg px-4 py-3.5 text-warning">
-        <TriangleAlert className="mt-0.5 size-5 shrink-0" strokeWidth={2} aria-hidden />
-        <div>
-          <h3 className="font-semibold">{t('unknown.title')}</h3>
-          <p>{t('unknown.text')}</p>
-        </div>
-      </div>
-      <div aria-hidden className={cn(columns, 'border-b py-2.5 text-[13px] font-semibold text-muted-foreground max-md:hidden')}>
+    <Warning title={t('unknown.title')} text={t('unknown.text')}>
+      <div aria-hidden className={cn(columns, 'border-t bg-muted py-2 text-[13px] font-medium text-muted-foreground max-md:hidden')}>
         <span>{t('unknown.what')}</span>
         <span>{t('unknown.then')}</span>
       </div>
-      <ul className="divide-y">
+      <ul className="divide-y border-t">
         {kinds.map((kind) => {
           const names = [...new Set(items.filter((x) => x.kind === kind).map((x) => x.name))]
           return (
@@ -256,7 +265,7 @@ function NotKnown({ items }: { items: Unknown[] }) {
                 <b className="font-semibold">{t(`unknown.${kind}.label`)}</b>
                 <div className="flex flex-wrap gap-1.5">
                   {names.slice(0, NAMES).map((name) => (
-                    <span key={name} className="rounded-sm bg-neutral-bg px-2 py-0.5 text-[13px] text-neutral">
+                    <span key={name} className="rounded-full bg-accent px-2.5 py-0.5 text-[13px] text-foreground">
                       {name.length > 40 ? `${name.slice(0, 40)}…` : name}
                     </span>
                   ))}
@@ -268,9 +277,9 @@ function NotKnown({ items }: { items: Unknown[] }) {
           )
         })}
       </ul>
-      <div className="border-t bg-muted px-4 py-3.5">
+      <div className="border-t px-5 py-4">
         <CopyRequest items={items} />
       </div>
-    </section>
+    </Warning>
   )
 }
