@@ -13,20 +13,20 @@ export function How() {
   const g = useGuide()
   return (
     <>
-      <div className="grid max-w-[46em] gap-2 text-base text-muted-foreground">
+      <div className="grid max-w-[46em] gap-2 text-lg/relaxed text-muted-foreground">
         <p><Rich>{g.how.text}</Rich></p>
-        <p className="text-sm text-subtle-foreground"><Rich>{g.how.films}</Rich></p>
+        <p className="text-base text-subtle-foreground"><Rich>{g.how.films}</Rich></p>
       </div>
       <div className="grid gap-4 lg:grid-cols-3">
         {GROUPS.map((group) => (
           <Card key={group} className="grid content-start gap-2">
-            <p className="text-xs font-semibold text-link">{g.groups[group].when}</p>
-            <h2>{g.groups[group].title}</h2>
+            <p className="text-sm font-semibold text-link">{g.groups[group].when}</p>
+            <h2 className="text-lg">{g.groups[group].title}</h2>
             <p className="text-muted-foreground"><Rich>{g.groups[group].text}</Rich></p>
             <ul className="mt-1 grid">
               {TOPICS.filter((x) => x.group === group).map((x) => (
                 <li key={x.id}>
-                  <a href={href(`ayuda/como-funciona/${x.id}`)} className="flex min-h-8 items-center gap-2 font-semibold text-link hover:underline max-md:min-h-11">
+                  <a href={href(`ayuda/como-funciona/${x.id}`)} className="flex min-h-8 items-center gap-2 py-1 leading-snug font-semibold text-link hover:underline max-md:min-h-11">
                     <span className="w-5 shrink-0 text-subtle-foreground tabular-nums">{TOPICS.indexOf(x) + 1}</span>
                     {g.topics[x.id].title}
                   </a>
@@ -49,7 +49,7 @@ export function How() {
       </details>
       {GROUPS.map((group) => (
         <section key={group} aria-labelledby={`group-${group}`} className="grid gap-5">
-          <h2 id={`group-${group}`} className="border-b pb-2 text-xl">{g.groups[group].title}</h2>
+          <h2 id={`group-${group}`} className="border-b pb-2 text-2xl">{g.groups[group].title}</h2>
           {TOPICS.filter((x) => x.group === group).map((x) => {
             const topic = g.topics[x.id]
             return (

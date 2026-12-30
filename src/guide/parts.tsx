@@ -26,7 +26,7 @@ export function Table({ text, label }: { text: TableText; label?: string }) {
   return (
     <div className="overflow-hidden rounded-lg border bg-card">
       <table className="w-full border-collapse text-left max-md:block" aria-label={label}>
-        <thead className="bg-muted text-[13px] max-md:sr-only">
+        <thead className="bg-muted text-[15px] max-md:sr-only">
           <tr>
             {[first, ...others].map((h, i) => (
               <th key={i} scope="col" className="px-4 py-2.5 font-semibold">{h}</th>
@@ -41,7 +41,7 @@ export function Table({ text, label }: { text: TableText; label?: string }) {
               </th>
               {cells.map((cell, n) => (
                 <td key={n} className="text-muted-foreground max-md:mt-1 max-md:block md:px-4 md:py-3">
-                  {others.length > 1 && <span className="block text-xs text-subtle-foreground md:hidden">{others[n]}</span>}
+                  {others.length > 1 && <span className="block text-sm text-subtle-foreground md:hidden">{others[n]}</span>}
                   <Rich>{cell}</Rich>
                 </td>
               ))}
@@ -58,7 +58,7 @@ export function Part({ id, title, level = 2, children, className }: { id: string
   const Title = `h${level}` as const
   return (
     <section id={id} aria-labelledby={`${id}-title`} className={cn('grid scroll-mt-6 gap-4', className)}>
-      <Title id={`${id}-title`} tabIndex={-1} className="text-xl font-semibold text-balance outline-none">
+      <Title id={`${id}-title`} tabIndex={-1} className="text-2xl font-semibold text-balance outline-none">
         {title}
       </Title>
       {children}

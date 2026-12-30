@@ -23,7 +23,7 @@ export function Reference() {
   const r = g.reference
   return (
     <>
-      <p className="max-w-[46em] text-base text-muted-foreground"><Rich>{r.text}</Rich></p>
+      <p className="max-w-[46em] text-lg/relaxed text-muted-foreground"><Rich>{r.text}</Rich></p>
       <Part id="roles" title={r.sections.roles}>
         <Roles />
       </Part>
@@ -63,7 +63,7 @@ function Roles() {
       <p className="max-w-[46em] text-muted-foreground"><Rich>{text.text}</Rich></p>
       <div className="overflow-hidden rounded-lg border bg-card">
         <table className="w-full border-collapse text-left">
-          <thead className="bg-muted text-[13px]">
+          <thead className="bg-muted text-[15px]">
             <tr>
               <th scope="col" className="px-4 py-2.5 font-semibold">{text.can}</th>
               <th scope="col" className="w-20 px-2 py-2.5 text-center font-semibold md:w-32">{g.who.admin}</th>
