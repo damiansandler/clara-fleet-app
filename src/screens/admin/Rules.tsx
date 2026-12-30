@@ -3,23 +3,28 @@ import { Ban, Bell } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
+import { BackLink } from '@/components/BackLink'
+import { Frame, HEAD, ROW, TABLE, TH } from '@/components/Frame'
+import { Named } from '@/components/Tip'
 import { Alert, Badge, Button, LinkButton, linkStyle, Select } from '@/components/ui'
 import type { Model } from '@/data/model'
 import { cn } from '@/lib/cn'
-import { day, list, longDate, money, moneyShort, number, requestName, word } from '@/lib/format'
-import { go, href } from '@/lib/router'
+import { day, list, longDate, money, moneyShort, number, word } from '@/lib/format'
+import { go, href, returnPath, useRoute, withReturn } from '@/lib/router'
 import { changeKey, originalValue } from '@/rules/changes'
 import type { FindingCode } from '@/rules/decide'
 import { EXCEPTIONS } from '@/rules/exception'
 import { EDITABLE, fleetsWithRules, GROUPS, type RuleCode, type RuleGroup, type RuleRow, rulesOf } from '@/rules/overview'
 import { policiesOn } from '@/rules/policies'
+import { SectionTitle } from './Kind'
 import { Layout } from './Layout'
 import { LimitDialog } from './LimitDialog'
 import { RuleDialog, showRuleValue } from './RuleDialog'
 import { UnknownRules } from './UnknownRules'
 
-export function Rules({ fleetId, rule, from }: { fleetId: string; rule: string; from: string }) {
+export function Rules({ fleetId, rule }: { fleetId: string; rule: string }) {
   const { t } = useTranslation()
+  const back = returnPath(useRoute().query)
   const { model, original, work, resetLimits, setStations } = useApp()
   const [editing, setEditing] = useState<RuleCode | null>(null)
   const fleets = fleetsWithRules(model)
@@ -32,7 +37,7 @@ export function Rules({ fleetId, rule, from }: { fleetId: string; rule: string; 
   if (!fleet) {
     return (
       <Layout section="rules">
-        <h1 tabIndex={-1}>{t('nav.rules')}</h1>
+        <SectionTitle of="rules" />
         <p>{t('rules.noFleets')}</p>
       </Layout>
     )
@@ -71,21 +76,20 @@ export function Rules({ fleetId, rule, from }: { fleetId: string; rule: string; 
   const table = (group: RuleGroup) => {
     const own = rows.filter((r) => GROUPS[group].includes(r.code))
     return own.length > 0 && (
-    <section key={group}>
-      <h2>{t(`rules.group.${group}`)}</h2>
-      <table className="mt-1 w-full border-collapse max-md:mt-3 max-md:block">
+    <Frame key={group} id={`group-${group}`} title={<Named name={t(`rules.group.${group}`)} tip={`group-${group}`} />} aside={<span className="text-[13px] text-subtle-foreground tabular-nums">{t('rules.count', { count: own.length, n: number(own.length) })}</span>}>
+      <table className={cn(TABLE, 'table-fixed')}>
         <thead className="max-md:hidden">
-          <tr className="border-b text-left text-xs text-muted-foreground">
-            <th className="w-[26%] p-3 font-semibold">{t('rules.rule')}</th>
-            <th className="p-3 font-semibold">{t('rules.what')}</th>
-            <th className="w-32 p-3 font-semibold">{t('rules.does')}</th>
-            <th className="w-36 p-3 font-semibold">{t('rules.exception')}</th>
-            <th className="w-32 p-3">
+          <tr className={HEAD}>
+            <th className={cn(TH, 'w-[24%]')}>{t('rules.rule')}</th>
+            <th className={TH}>{t('rules.what')}</th>
+            <th className={cn(TH, 'w-32')}><Named name={t('rules.does')} tip="ruleDoes" /></th>
+            <th className={cn(TH, 'w-44 whitespace-normal')}><Named name={t('rules.exception')} tip="ruleException" /></th>
+            <th className={cn(TH, 'w-32')}>
               <span className="sr-only">{t('rules.change')}</span>
             </th>
           </tr>
         </thead>
-        <tbody className="max-md:grid max-md:gap-2">
+        <tbody className="max-md:block">
           {own.map((r) => {
               const { what, note, link } = describe(t, r, model, fleet.id, work.limits)
               const edited = before(r.code)
@@ -95,19 +99,19 @@ export function Rules({ fleetId, rule, from }: { fleetId: string; rule: string; 
                   key={r.code}
                   id={`rule-${r.code}`}
                   className={cn(
-                    'max-md:grid max-md:gap-2 max-md:rounded-xl max-md:border max-md:px-4 max-md:py-3.5 md:border-b md:[&>td]:px-3 md:[&>td]:py-3',
+                    ROW, 'max-md:gap-2 md:[&>td]:px-4 md:[&>td]:py-3',
                     r.code === rule && 'bg-accent md:[&>td:first-child]:shadow-[inset_4px_0_#0853b6]',
                   )}
                 >
                   <td>
-                    <b className="font-semibold">{t(`rules.name.${r.code}`)}</b>
+                    <b className="font-semibold"><Named name={t(`rules.name.${r.code}`)} tip={`rule-${r.code}`} /></b>
                     {r.source === 'app' && <div className="text-[13px] text-subtle-foreground">{t('rules.byApp')}</div>}
                   </td>
                   <td>
                     {what}
                     {link && (
                       <div className="text-[13px]">
-                        <a href={href(link.path)} className={linkStyle}>{link.text}</a>
+                        <a href={href(withReturn(link.path))} className={linkStyle}>{link.text}</a>
                       </div>
                     )}
                     {edited != null ? (
@@ -151,21 +155,17 @@ export function Rules({ fleetId, rule, from }: { fleetId: string; rule: string; 
             })}
         </tbody>
       </table>
-    </section>
+    </Frame>
     )
   }
 
   return (
     <Layout section="rules">
       <div className="grid gap-2">
-        {from && (
-          <a href={href(`admin/cargas/${encodeURIComponent(from)}`)} className={cn(linkStyle, 'justify-self-start')}>
-            {t('rules.backTo', { id: requestName(from) })}
-          </a>
-        )}
+        {back && <BackLink path="admin/reglas" name="" />}
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
           <div className="flex-[1_1_300px]">
-            <h1 tabIndex={-1}>{t('nav.rules')}</h1>
+            <SectionTitle of="rules" />
             <p className="text-subtle-foreground">{t('rules.intro')}</p>
           </div>
           <Select
@@ -173,7 +173,7 @@ export function Rules({ fleetId, rule, from }: { fleetId: string; rule: string; 
             label={t('period.fleet')}
             className="max-md:w-full"
             value={fleet.id}
-            onChange={(e) => go(`admin/reglas?flota=${encodeURIComponent(e.target.value)}`)}
+            onChange={(e) => go(`admin/reglas?${new URLSearchParams({ flota: e.target.value, ...(back && { volver: back }) })}`)}
           >
             {fleets.map((f) => (
               <option key={f.id} value={f.id}>

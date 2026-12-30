@@ -15,6 +15,7 @@ const CAN: { row: keyof Texts['reference']['roles']['rows']; admin?: true; drive
   { row: 'fleet', admin: true },
   { row: 'change', admin: true },
   { row: 'block', admin: true },
+  { row: 'tank', admin: true },
   { row: 'export', admin: true },
 ]
 

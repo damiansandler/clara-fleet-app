@@ -37,7 +37,7 @@ export const Card = ({ className, ...props }: ComponentProps<'section'>) => (
 )
 
 export type Tone = 'success' | 'warning' | 'destructive' | 'info' | 'neutral'
-const TONES: Record<Tone, string> = {
+export const TONES: Record<Tone, string> = {
   success: 'text-success bg-success-bg',
   warning: 'text-warning bg-warning-bg',
   destructive: 'text-destructive bg-destructive-bg',

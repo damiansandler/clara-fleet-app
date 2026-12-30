@@ -7,14 +7,15 @@ import { drivers, lastOdometer, type NewRequest, type RequestForm, stationsFor, 
 import { numericRule } from './policies'
 import { priceOn } from './prices'
 
-/** In the order they are offered: approved, rejected with a way out, rejected without exception. */
+/** In the order they are offered: approved, rejected with a way out, rejected without exception, without signal. */
 export const CASES = [
   'approved', 'odometer', 'expired-price',
   'card-limit', 'blocked-site', 'fillups-per-day',
   'tank-liters', 'card-blocked', 'vehicle-retired',
+  'no-signal',
 ] as const
 export type CaseCode = (typeof CASES)[number]
-export type CaseGroup = 'approved' | 'exception' | 'never'
+export type CaseGroup = 'approved' | 'exception' | 'never' | 'offline'
 
 export interface Earlier {
   form: RequestForm
@@ -30,16 +31,21 @@ export interface DemoCase {
 }
 
 export const groupOf = (code: CaseCode): CaseGroup =>
-  code === 'approved' || code === 'odometer' || code === 'expired-price'
-    ? 'approved'
-    : EXCEPTIONS.includes(code)
-      ? 'exception'
-      : 'never'
+  code === 'no-signal'
+    ? 'offline'
+    : code === 'approved' || code === 'odometer' || code === 'expired-price'
+      ? 'approved'
+      : EXCEPTIONS.includes(code)
+        ? 'exception'
+        : 'never'
+
+/** Whether the rules reject it. Without signal, the phone checks an ordinary request. */
+export const isRejected = (code: CaseCode) => ['exception', 'never'].includes(groupOf(code))
 
 /** Those that few drivers can show choose first, so that each case gets a different one. */
 const RAREST_FIRST: CaseCode[] = [
   'card-blocked', 'vehicle-retired', 'fillups-per-day', 'odometer', 'expired-price',
-  'card-limit', 'blocked-site', 'tank-liters', 'approved',
+  'card-limit', 'blocked-site', 'tank-liters', 'approved', 'no-signal',
 ]
 
 /**
@@ -126,7 +132,7 @@ function shows(model: Model, code: CaseCode, form: RequestForm, earlier: Earlier
   const { made, request } = runCase(model, { form, earlier }, [], {})
   if (made.some((r) => r.decision.findings.length)) return false
   const { findings } = request.decision
-  if (code === 'approved' || code === 'expired-price') return findings.length === 0
+  if (code === 'approved' || code === 'expired-price' || code === 'no-signal') return findings.length === 0
   return findings.length === 1 && findings[0].code === (code as FindingCode)
 }
 

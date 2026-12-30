@@ -63,6 +63,8 @@ export interface Site {
   lon: number | null
   /** For the company's own tanks: what was in them when the data starts */
   openingLiters: number | null
+  /** What fits in it, when the files say so */
+  capacityLiters?: number | null
   prices: FuelPrice[]
 }
 

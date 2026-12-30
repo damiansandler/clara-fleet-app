@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import { buildModel } from '../src/data/model'
-import { CASES, findDemoCases, groupOf, runCase } from '../src/rules/demo-cases'
+import { CASES, findDemoCases, isRejected, runCase } from '../src/rules/demo-cases'
 import { stationsFor } from '../src/rules/new-request'
 import { fleetsWithRules, rulesOf } from '../src/rules/overview'
 import { filesIn, read, SAMPLE_DIR } from './helpers'
@@ -31,8 +31,8 @@ test('with any data, each case gets the answer it announces and shows only that 
     for (const c of findDemoCases(model)) {
       const { made, request } = runCase(model, c, [], {})
       const { outcome, findings } = request.decision
-      expect(outcome === 'rejected', c.code).toBe(groupOf(c.code) !== 'approved')
-      expect(findings.map((f) => f.code), c.code).toEqual(c.code === 'approved' || c.code === 'expired-price' ? [] : [c.code])
+      expect(outcome === 'rejected', c.code).toBe(isRejected(c.code))
+      expect(findings.map((f) => f.code), c.code).toEqual(['approved', 'expired-price', 'no-signal'].includes(c.code) ? [] : [c.code])
       expect(made.map((r) => r.decision.outcome)).toEqual(c.earlier.map(() => 'approved'))
     }
   }

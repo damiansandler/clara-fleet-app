@@ -55,3 +55,16 @@ export function mostUrgent(model: Model, requests: NewRequest[], howMany: number
     }))
   return [...asked, ...review].slice(0, howMany)
 }
+
+/**
+ * Once a purchase is solved, the next one of the list it was in: from the one to review to the next one to review, and
+ * from one whose receipt was asked for to the next one nobody asked for.
+ */
+export function nextOne(model: Model, purchase: Purchase, asked: string[]): { list: 'review' | 'documents'; purchase: Purchase; left: number } | null {
+  const after = (list: 'review' | 'documents', left: Purchase[]) =>
+    left.length ? { list, purchase: left.find((p) => p.op.at > purchase.op.at) ?? left[0], left: left.length } : null
+  if (purchase.state !== 'review' && purchase.settled.answers.length) return after('review', model.purchases.filter((p) => p.state === 'review'))
+  if (waitsFor(purchase) === 'documents' && asked.includes(purchase.op.id))
+    return after('documents', model.purchases.filter((p) => waitsFor(p) === 'documents' && !asked.includes(p.op.id)))
+  return null
+}

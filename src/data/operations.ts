@@ -56,6 +56,13 @@ export const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 10
 export const dayOf = (iso: string) => iso.slice(0, 10)
 export const time = (iso: string) => Date.parse(iso)
 
+/** The same moment, some minutes before or after, with the clock and the time zone of the files. */
+export function shift(iso: string, minutes: number): string {
+  const [, clock, rest] = /^(\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d)?)(.*)$/.exec(iso) ?? []
+  if (!clock) return iso
+  return new Date(Date.parse(`${clock.length === 16 ? `${clock}:00` : clock}Z`) + minutes * 6e4).toISOString().slice(0, 19) + rest
+}
+
 const TYPES = ['fillup_request', 'authorization', 'clearing', 'adjustment', 'reversal', 'receipt', 'fiscal_doc']
 
 export function buildOperations(data: Dataset): Operation[] {

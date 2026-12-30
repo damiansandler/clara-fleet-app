@@ -73,6 +73,8 @@
       "rows": [
         ["Decidir cada pedido com as regras", "Real"],
         ["Comparar cobrança, comprovante, nota fiscal e veículo", "Real"],
+        ["Entender um pedido por mensagem ou por voz", "Real. A mensagem é escrita no app e a voz de exemplo é simulada"],
+        ["O sinal do celular", "Simulado"],
         ["Os arquivos que você baixa", "Reais"],
         ["A rede de cartões e o pagamento de um pedido novo", "Simulado"],
         ["As mensagens ao motorista", "Simulado: fica anotado e não é enviado"],
@@ -113,6 +115,40 @@
         "**Os avisos não impedem o motorista.** Por exemplo, um hodômetro menor que o anterior: o abastecimento é aprovado e o aviso fica para o Admin.",
         "**Ao lado do celular há casos já preenchidos,** em [[driver.casesTitle]]. Cada um muda o motorista, o veículo e o cartão, e mostra um só problema. É só da demo.",
         "Os pedidos novos levam a data em que terminam os dados, não a de hoje. A faixa de cima diz qual é."
+      ]
+    },
+    "mensaje": {
+      "title": "Pedir por mensagem ou por voz",
+      "intro": "É o mesmo pedido, sem preencher o formulário. O app entende o texto, passa para os campos e o motorista confirma.",
+      "steps": [
+        "Toque em [[talk.write]] ou [[talk.say]].",
+        "Escreva ou diga os litros, o posto e o hodômetro.",
+        "Toque em [[talk.convert]] e revise o que o app entendeu.",
+        "Confirme. A resposta é a mesma que com o formulário."
+      ],
+      "more": [
+        "**Nada é enviado sem a sua confirmação.** Se faltar um dado ou houver dois postos com esse nome, o app avisa.",
+        "**O que é real e o que é simulado.** Entender o texto e decidir o pedido é real. O microfone também, se o seu navegador converte a voz em texto. [[talk.voiceExample]] é um texto já escrito.",
+        "**Na demo, a mensagem é escrita no app.** Em um produto real, chegaria por um aplicativo de mensagens.",
+        "O Admin vê se o pedido foi feito no app, por mensagem ou por voz."
+      ]
+    },
+    "sin-senal": {
+      "title": "Pedir sem sinal",
+      "intro": "Há postos sem cobertura. O pedido fica guardado no celular e é enviado quando o sinal volta.",
+      "steps": [
+        "Escolha o caso [[driver.case.no-signal]]. A demo desliga o sinal.",
+        "Toque em [[signal.keep]]. O celular confere o pedido com os últimos dados que guardou.",
+        "Se disser [[signal.can]] e você pagou, toque em [[signal.pay]].",
+        "Toque em [[signal.back]]. O pedido é enviado, a resposta chega e não há cobrança dupla."
+      ],
+      "more": [
+        "**[[signal.can]] não é uma aprovação.** O cartão pode ter sido bloqueado depois, e a rede decide quando você paga. Por isso o pedido continua [[signal.pending]].",
+        "**O celular confere cinco coisas:** o posto, o combustível, o cartão, o limite e o tanque. Se algo não atende, diz [[signal.cannot]] e por quê.",
+        "**[[signal.didNot]]** apaga o pedido: nada é enviado.",
+        "**Você pode desligar o sinal em qualquer caso** com [[signal.on]], no alto do celular.",
+        "**Sem o pedido, a rede ainda confere** o cartão, o valor e o posto. Se algo disso não estiver certo, não há pagamento.",
+        "O sinal e esse pagamento são simulados. O app não olha o sinal do seu celular."
       ]
     },
     "autorizar": {
@@ -201,10 +237,34 @@
           ["[[reason.repeated-invoice]]", "De qual dos abastecimentos é", "De um deles, ou de nenhum. Você responde uma única vez"],
           ["[[reason.shop]]", "[[resolve.shop.question]]", "A empresa ou o motorista"]
         ] } },
+        "**Em [[evidence.title]]** você vê em que o app se baseia: a que distância do posto o veículo estava, se o hodômetro avança e quanto foi pago por litro. Aparece em todos os abastecimentos, também nos que estão certos.",
         "**O veículo sugerido é uma dedução,** não uma prova. O app diz em que se baseia e quanta certeza tem, e nada muda até você aceitar.",
         "**Cada resposta guarda um motivo,** quem respondeu e quando. Com [[resolve.undo]] você pode mudar, a menos que o abastecimento já tenha sido exportado.",
         "**Se você reclamar uma diferença,** ela fica na lista [[claims.title]], em [[nav.closing]]. O app não avisa o posto.",
-        "**Se falta o comprovante,** não há nada para decidir: toque em [[receipt.ask]]. Na demo o envio é simulado."
+        "**Se falta o comprovante,** não há nada para decidir: toque em [[receipt.ask]]. Na demo o envio é simulado.",
+        "**Ao sair de um abastecimento, você volta para onde estava:** a mesma lista, na mesma altura. Também pode ir direto para o próximo."
+      ]
+    },
+    "evidencia": {
+      "title": "Conferir um abastecimento por localização, hodômetro e preço",
+      "intro": "Cada abastecimento mostra três dados que ajudam a saber se está certo, e com o que cada um é comparado.",
+      "steps": [
+        "Em [[nav.purchases]], abra um abastecimento.",
+        "Em [[evidence.distance]], veja se o veículo estava perto quando foi pago.",
+        "Em [[evidence.odometer]], veja se avança e quantos quilômetros rodou.",
+        "Em [[evidence.price]], compare o que foi pago com o preço negociado."
+      ],
+      "more": [
+        "**Aparece sempre,** também quando tudo está certo. Em um pedido novo, a comparação é no momento do pedido.",
+        { "table": { "head": ["Se você vê", "O que quer dizer"], "rows": [
+          ["[[evidence.far]]", "O veículo aparecia a uma distância maior que a permitida"],
+          ["[[evidence.oldBadge]]", "O último sinal é antigo demais e não é usado para avisar"],
+          ["[[evidence.back]]", "O hodômetro marca menos que na vez anterior"],
+          ["[[evidence.overBadge]]", "O posto cobrou acima do combinado"]
+        ] } },
+        "**Na página do veículo** estão o último hodômetro, a última localização, o quanto rodou e os abastecimentos com avisos.",
+        "**Um aviso não prova uma fraude.** Diz o que vale a pena revisar.",
+        "Os limites mudam em [[nav.rules]]. O que falta nos arquivos, o app diz e não inventa."
       ]
     },
     "exportar": {
@@ -287,6 +347,26 @@
         "Acrescentar veículos, motoristas ou cartões não se faz no app: eles vêm nos arquivos."
       ]
     },
+    "costos": {
+      "title": "Saber quanto custa cada veículo",
+      "intro": "O custo soma o que foi cobrado de combustível, oficina e pedágios. Está na lista, na página de cada veículo e em um relatório.",
+      "steps": [
+        "Em [[nav.vehicles]] estão o total e suas partes. Em [[cost.sort]], escolha [[cost.order.high]].",
+        "Abra um veículo: em [[cost.title]] está cada gasto, com a data.",
+        "Em [[nav.reports]], escolha [[cost.byVehicle]] para baixar todos."
+      ],
+      "more": [
+        { "table": { "head": ["O quê", "Como conta"], "rows": [
+          ["Um abastecimento sem veículo", "Está no total e em um aviso amarelo. [[cost.answer]] abre os que faltam"],
+          ["Um abastecimento com o veículo em dúvida", "Conta nesse veículo, com um aviso, até você responder"],
+          ["Um abastecimento sem cobrança", "Ainda não soma"],
+          ["Combustível do tanque próprio", "Você vê os litros. Não soma, porque os arquivos não dizem quanto custou"]
+        ] } },
+        "**No painel do motorista** estão o que foi cobrado pelos abastecimentos que ele pediu e, à parte, a oficina e os pedágios do veículo atribuído. Não são somados, porque os arquivos não dizem quem dirigia.",
+        "**Nos relatórios** você também escolhe a ordem, e o arquivo é baixado assim.",
+        "**Não inclui** seguros, impostos, salários nem a compra do veículo: não estão nos arquivos."
+      ]
+    },
     "precios": {
       "title": "Renovar um preço negociado",
       "intro": "O preço de tabela é do posto. O negociado é você quem define, e é o que o motorista vê ao pedir.",
@@ -296,10 +376,27 @@
         "Coloque o preço e até que data vale, e salve."
       ],
       "more": [
+        "**Com [[prices.all]] você vê cada posto com o preço de todos os seus combustíveis.** A seta verde marca o mais barato da cidade, e a laranja, o mais caro. Se escolher um combustível, a lista soma o preço de tabela e quanto você economiza.",
         "**O posto mostra se cobrou a mais.** Compara o preço do comprovante com o negociado que valia naquele dia.",
         "**Se o preço está vencido,** o motorista vê e paga o de tabela. O abastecimento não é recusado por isso.",
-        "**[[station.addFuel]] e [[station.remove]]** mudam quais combustíveis o posto oferece aos seus motoristas.",
+        "**[[station.addFuel]] e [[station.remove]]** mudam quais combustíveis o posto oferece aos seus motoristas. Remover é o ícone da lixeira, no fim de cada linha.",
         "O app não avisa o posto. O acordo é feito por você."
+      ]
+    },
+    "tanques": {
+      "title": "Controlar um tanque próprio",
+      "intro": "O combustível que a empresa guarda no seu pátio. O app compara o que deveria haver com o que foi medido.",
+      "steps": [
+        "Em [[nav.tanks]], veja se o que foi medido bate com o registrado.",
+        "Se faltou anotar algo, toque em [[tanks.addMove]].",
+        "Escolha o que aconteceu, quando e quantos litros, e salve. A conta muda na hora."
+      ],
+      "more": [
+        "**A conta:** o que havia, mais o que entrou, menos o que saiu. A diferença aceita está em [[nav.rules]].",
+        "**Se faltam litros, o app não diz por quê.** Pode ser uma saída sem anotar, uma medição errada ou uma perda.",
+        "**[[tanks.past]]** muda a conta da última medição. Um movimento de agora só muda o que deveria haver hoje.",
+        "**Com [[tanks.addReading]]** a conta recomeça do que você mediu. O que você anota pode ser removido.",
+        "Esta seção só aparece se os dados trazem tanques."
       ]
     },
     "datos": {
@@ -342,6 +439,7 @@
         "fleet": "Ver veículos, motoristas, cartões e postos",
         "change": "Mudar limites, regras e preços negociados",
         "block": "Bloquear um cartão ou desativar um veículo",
+        "tank": "Anotar movimentos e medições de um tanque próprio",
         "export": "Exportar lançamentos contábeis e transações"
       },
       "note": "**O Admin também faz o trabalho do Financeiro nesta versão.** Como próximo passo, propomos um perfil Contador, que possa ver e exportar, sem autorizar nem mudar regras.",
@@ -356,6 +454,7 @@
         ["[[nav.drivers]]", "Cada motorista, com os seus abastecimentos e quanto gastou com cada cartão"],
         ["[[nav.cards]]", "Cada cartão, com o seu limite, o seu gasto e quem o usa"],
         ["[[nav.stations]]", "Onde se pode abastecer, a que preço e quais postos cobraram a mais"],
+        ["[[nav.tanks]]", "Quanto combustível deveria haver em cada tanque da empresa e quanto foi medido"],
         ["[[nav.closing]]", "O que se pode contabilizar, o que falta e os arquivos exportados"],
         ["[[nav.reports]]", "Todas as transações, em um arquivo"],
         ["[[nav.rules]]", "O que se recusa e o que se avisa em cada frota"]
@@ -402,6 +501,7 @@
         ["[[dashboard.spend]]", "As cobranças com os seus ajustes. Uma cobrança que chegou duas vezes conta uma. Não entram os abastecimentos cancelados nem os que esperam a cobrança"],
         ["[[dashboard.price]]", "O que foi pago dividido pelos litros do comprovante, para cada combustível"],
         ["[[dashboard.vehicles]]", "Os que tiveram ao menos um abastecimento cobrado, entre os que estavam em uso"],
+        ["[[cost.total]]", "O que foi cobrado de combustível, oficina e pedágios nas datas escolhidas. O combustível é o mesmo número que o gasto em abastecimentos"],
         ["Dias de espera", "Do abastecimento até a data em que terminam os dados"],
         ["Tanque próprio", "O que havia, mais o que entrou, menos o que saiu, comparado com a medição"]
       ]

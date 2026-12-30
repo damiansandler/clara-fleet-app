@@ -91,7 +91,10 @@ export async function film({ browser, page, file, poster }) {
       const dialog = node.closest('[role=dialog]')
       const r = node.getBoundingClientRect()
       const [top, bottom] = dialog ? [dialog.getBoundingClientRect().top, dialog.getBoundingClientRect().bottom] : [0, innerHeight]
-      const inside = r.top >= top + 70 && r.bottom <= bottom - (dialog ? 12 : 90)
+      // The buttons of the phone stay at the bottom and cover what passes under them.
+      const over = [...document.querySelectorAll('footer')].find((f) => getComputedStyle(f).position === 'sticky' && !f.contains(node))
+      const limit = Math.min(bottom - (dialog ? 12 : 90), over && !dialog ? over.getBoundingClientRect().top - 12 : Infinity)
+      const inside = r.top >= top + 70 && r.bottom <= limit
       return { by: inside ? 0 : r.top + r.height / 2 - (top + bottom) / 2, inDialog: Boolean(dialog) }
     })
     if (Math.abs(by) < 4) return

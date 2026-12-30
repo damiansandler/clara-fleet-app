@@ -1,12 +1,14 @@
-import { Check, Download, Undo2 } from 'lucide-react'
+import { Check, CreditCard, Download, Eye, FileClock, HandCoins, type LucideIcon, Undo2 } from 'lucide-react'
 import { type ReactNode, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useApp, type View } from '@/app-state'
+import { useApp } from '@/app-state'
 import { type Account, ACCOUNTS, entries, entriesCsv, type EntryLine } from '@/closing/entries'
 import { claims } from '@/closing/claims'
 import { nextNumber, standing } from '@/closing/exports'
 import { closingLists, daysWaiting, notesOf, waitsFor } from '@/closing/pending'
-import { Actions, Alert, Badge, Button, Card, Dialog, InfoTip, linkStyle, LinkButton, Plate, Simulated } from '@/components/ui'
+import { CELL, Frame, HEAD, ROW, TABLE, TH } from '@/components/Frame'
+import { Named, PressCard, type Tip } from '@/components/Tip'
+import { Actions, Alert, Badge, Button, Card, Dialog, InfoTip, linkStyle, LinkButton, Plate, Simulated, type Tone, TONES } from '@/components/ui'
 import type { Purchase } from '@/data/model'
 import { round2 } from '@/data/operations'
 import { cn } from '@/lib/cn'
@@ -15,6 +17,7 @@ import { go, href, withReturn } from '@/lib/router'
 import { saveFile } from '@/lib/save-file'
 import { AskReceipt } from './AskReceipt'
 import { GiveBack } from './GiveBack'
+import { SectionTitle } from './Kind'
 import { Layout } from './Layout'
 import { NoData } from './NoData'
 import { PeriodPicker } from './PeriodPicker'
@@ -24,24 +27,68 @@ const total = (list: { amount: number }[]) => round2(list.reduce((s, x) => s + x
 
 export function Closing() {
   const { t } = useTranslation()
-  const { model, view } = useApp()
+  const { model, view, work } = useApp()
   const lists = useMemo(() => closingLists(model, view.period), [model, view.period])
+  const documents = lists.waiting.filter((p) => waitsFor(p) === 'documents')
+  const charge = lists.waiting.filter((p) => waitsFor(p) === 'charge')
+  const owed = useMemo(() => claims(model, work.refunds).filter((c) => !c.returned), [model, work.refunds])
+  const tiles: TileProps[] = [
+    { to: 'ready', tip: 'ready', icon: Check, tone: 'success', name: t('closing.ready'), list: lists.ready },
+    { to: 'review', tip: 'review', icon: Eye, tone: 'warning', name: t('dashboard.review'), list: lists.review },
+    { to: 'documents', tip: 'documents', icon: FileClock, tone: 'info', name: t('dashboard.documents'), list: documents },
+    { to: 'charge', tip: 'charge', icon: CreditCard, tone: 'info', name: t('closing.charge'), list: charge },
+    ...(owed.length ? [{ to: 'claim', tip: 'claim', icon: HandCoins, tone: 'neutral', name: t('claims.title'), list: owed } as const] : []),
+  ]
   return (
     <Layout section="closing">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="flex-[1_1_300px]">
-          <h1 tabIndex={-1}>{t('nav.closing')}</h1>
+          <SectionTitle of="closing" />
           <p className="text-subtle-foreground">{t('closing.intro')}</p>
         </div>
         <PeriodPicker />
       </div>
+      <div className={cn('grid grid-cols-2 gap-3', tiles.length > 4 ? 'lg:grid-cols-5' : 'lg:grid-cols-4')}>
+        {tiles.map((x) => <Tile key={x.to} {...x} />)}
+      </div>
       <Ready purchases={lists.ready} outside={lists.readyOutside} />
-      <History />
+      <Pending id="review" title={t('dashboard.review')} text={t('closing.reviewText')} purchases={lists.review} />
+      <Pending id="documents" title={t('dashboard.documents')} text={t('closing.documentsText')} purchases={documents} />
+      <Pending id="charge" title={t('closing.charge')} text={t('closing.chargeText')} purchases={charge} />
       <ToClaim />
-      <Pending title={t('dashboard.review')} text={t('closing.reviewText')} purchases={lists.review} filter="review" />
-      <Pending title={t('dashboard.documents')} text={t('closing.documentsText')} purchases={lists.waiting.filter((p) => waitsFor(p) === 'documents')} filter="documents" />
-      <Pending title={t('closing.charge')} text={t('closing.chargeText')} purchases={lists.waiting.filter((p) => waitsFor(p) === 'charge')} filter="charge" />
+      <History />
     </Layout>
+  )
+}
+
+interface TileProps {
+  to: string
+  tip: Tip
+  icon: LucideIcon
+  tone: Tone
+  name: string
+  list: { amount: number }[]
+}
+
+/** How many there are and for how much. It leads to its list, further down. */
+function Tile({ to, tip, icon: Icon, tone, name, list }: TileProps) {
+  return (
+    <PressCard
+      name={name}
+      tip={tip}
+      icon={<span className={cn('grid size-7 shrink-0 place-items-center rounded-md', TONES[tone])}><Icon className="size-4" strokeWidth={1.75} aria-hidden /></span>}
+      onClick={() => {
+        const section = document.getElementById(to)
+        section?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        section?.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true })
+      }}
+      className="grid grid-cols-1 content-between gap-2 px-4 py-3 text-[13px] max-md:px-3 font-medium shadow-card"
+    >
+      <span className="flex flex-wrap items-baseline gap-x-2.5 text-[15px] max-md:gap-x-2 max-md:text-sm">
+        <span className="text-2xl font-bold">{number(list.length)}</span>
+        <span className="font-semibold text-muted-foreground">{money(total(list))}</span>
+      </span>
+    </PressCard>
   )
 }
 
@@ -74,10 +121,10 @@ function Ready({ purchases, outside }: { purchases: Purchase[]; outside: number 
   })
   const row = 'flex justify-between gap-4 border-t py-2'
   return (
-    <Card className="grid gap-4 shadow-card">
+    <Card id="ready" className="grid scroll-mt-4 gap-4 shadow-card">
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
         <div className="flex-[1_1_280px]">
-          <h2>{t('closing.ready')}</h2>
+          <h2 tabIndex={-1}><Named name={t('closing.ready')} tip="ready" /></h2>
           <p className="text-subtle-foreground">{t('closing.readyText')}</p>
         </div>
         {purchases.length > 0 && (
@@ -90,32 +137,26 @@ function Ready({ purchases, outside }: { purchases: Purchase[]; outside: number 
           </div>
         )}
       </div>
-      {count > 0 && <p className="-mt-1">{t('closing.what', { count, n: number(count) })}</p>}
+      {count > 0 && <p className="-mt-1"><Named name={t('closing.what', { count, n: number(count) })} tip="entries" /></p>}
       {purchases.length === 0 ? (
         outside > 0 ? <NoData title={t('closing.readyNone')} /> : <p>{t('closing.readyNone')}</p>
       ) : (
-        <div className="grid gap-x-10 gap-y-4 md:grid-cols-[auto_minmax(0,1fr)]">
-          <div className="grid content-start gap-1 tabular-nums">
-            <span className="text-[28px]/[34px] font-bold">{number(purchases.length)}</span>
-            <b className="text-[15px] font-semibold">{money(total(purchases))}</b>
-          </div>
-          <div>
-            <dl className="tabular-nums md:-mt-2">
-              {sums.map((s) => (
-                <div key={s.account} className={cn(row, 'first:border-t-0')}>
-                  <dt>
-                    {account(s)} <span className="text-[13px] text-subtle-foreground">{ACCOUNTS[s.account]}</span>
-                  </dt>
-                  <dd className="whitespace-nowrap">{money(s.amount)}</dd>
-                </div>
-              ))}
-              <div className={cn(row, 'font-semibold')}>
-                <dt>{t('closing.sum')}</dt>
-                <dd>{money(total(lines) + 0)}</dd>
+        <div>
+          <dl className="tabular-nums md:-mt-2">
+            {sums.map((s) => (
+              <div key={s.account} className={cn(row, 'first:border-t-0')}>
+                <dt>
+                  <Named name={account(s)} tip={`account-${s.account}`} /> <span className="text-[13px] text-subtle-foreground">{ACCOUNTS[s.account]}</span>
+                </dt>
+                <dd className="whitespace-nowrap">{money(s.amount)}</dd>
               </div>
-            </dl>
-            <p className="text-[13px] text-subtle-foreground">{t('closing.accountsNote')}</p>
-          </div>
+            ))}
+            <div className={cn(row, 'font-semibold')}>
+              <dt><Named name={t('closing.sum')} tip="entriesSum" /></dt>
+              <dd>{money(total(lines) + 0)}</dd>
+            </div>
+          </dl>
+          <p className="text-[13px] text-subtle-foreground">{t('closing.accountsNote')}</p>
         </div>
       )}
       <div role="status" className="grid gap-3 empty:hidden">
@@ -172,31 +213,31 @@ function History() {
   const { work } = useApp()
   const [failed, setFailed] = useState(false)
   if (!work.exports.length) return null
-  const cell = 'md:px-3 md:py-2.5'
   return (
-    <section className="grid gap-3">
-      <div>
-        <h2>{t('exports.title')}</h2>
-        <p className="text-subtle-foreground">{t('exports.text')}</p>
-      </div>
-      <table className="w-full border-collapse max-md:block">
+    <Frame
+      id="history"
+      title={<Named name={t('exports.title')} tip="history" />}
+      text={t('exports.text')}
+      foot={failed && <div role="status"><Alert tone="warning" title={t('reports.notSaved')} /></div>}
+    >
+      <table className={TABLE}>
         <thead className="max-md:hidden">
-          <tr className="border-b text-left text-xs text-muted-foreground">
-            <th className="p-3 font-semibold">{t('exports.file')}</th>
-            <th className="p-3 text-right font-semibold">{t('exports.count')}</th>
-            <th className="p-3 text-right font-semibold">{t('purchases.amount')}</th>
-            <th className="p-3"><span className="sr-only">{t('exports.actions')}</span></th>
+          <tr className={HEAD}>
+            <th className={TH}>{t('exports.file')}</th>
+            <th className={cn(TH, 'text-right')}>{t('exports.count')}</th>
+            <th className={cn(TH, 'text-right')}>{t('purchases.amount')}</th>
+            <th className={TH}><span className="sr-only">{t('exports.actions')}</span></th>
           </tr>
         </thead>
-        <tbody className="max-md:grid max-md:gap-2">
+        <tbody className="max-md:block">
           {[...work.exports].reverse().map((e) => {
             const left = standing(e).length
             return (
               <tr
                 key={e.n}
-                className="max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-x-3 max-md:gap-y-1.5 max-md:rounded-xl max-md:border max-md:px-4 max-md:py-3.5 md:border-b"
+                className={cn(ROW, 'max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-x-3 max-md:gap-y-1.5')}
               >
-                <td className={cn(cell, 'max-md:col-span-2')}>
+                <td className={cn(CELL, 'max-md:col-span-2')}>
                   <b className="font-semibold break-all">{e.file}</b>
                   <div className="text-[13px] text-subtle-foreground tabular-nums">
                     {t('exports.by', { date: dayHour(e.at), who: t('bar.admin') })}
@@ -209,11 +250,11 @@ function History() {
                     </div>
                   )}
                 </td>
-                <td className={cn(cell, 'whitespace-nowrap tabular-nums md:text-right')}>
+                <td className={cn(CELL, 'whitespace-nowrap tabular-nums md:text-right')}>
                   {number(e.count)} <span className="md:sr-only">{t('exports.fillUps', { count: e.count })}</span>
                 </td>
-                <td className={cn(cell, 'text-right font-semibold whitespace-nowrap tabular-nums')}>{money(e.amount)}</td>
-                <td className={cn(cell, 'max-md:col-span-2')}>
+                <td className={cn(CELL, 'text-right font-semibold whitespace-nowrap tabular-nums')}>{money(e.amount)}</td>
+                <td className={cn(CELL, 'max-md:col-span-2')}>
                   <div className="flex flex-wrap items-center gap-2 md:justify-end">
                     <Button
                       variant="secondary"
@@ -231,8 +272,7 @@ function History() {
           })}
         </tbody>
       </table>
-      <div role="status" className="empty:hidden">{failed && <Alert tone="warning" title={t('reports.notSaved')} />}</div>
-    </section>
+    </Frame>
   )
 }
 
@@ -243,42 +283,34 @@ function ToClaim() {
   const all = useMemo(() => claims(model, work.refunds), [model, work.refunds])
   if (!all.length) return null
   const open = all.filter((c) => !c.returned)
-  const cell = 'md:px-3 md:py-2.5'
   return (
-    <section className="grid gap-3">
-      <div>
-        <h2>
-          {t('claims.title')} <span className="tabular-nums">{number(open.length)}</span>
-          {open.length > 0 && <span className="font-normal text-subtle-foreground"> · {money(total(open))}</span>}
-        </h2>
-        <p className="text-subtle-foreground">{t('claims.text')}</p>
-      </div>
-      <table className="w-full border-collapse max-md:block">
+    <Frame id="claim" title={<Named name={t('claims.title')} tip="claim" />} text={t('claims.text')} aside={<Sum list={open} />}>
+      <table className={TABLE}>
         <thead className="max-md:hidden">
-          <tr className="border-b text-left text-xs text-muted-foreground">
-            <th className="p-3 font-semibold">{t('purchases.purchase')}</th>
-            <th className="p-3 font-semibold">{t('fleet.station')}</th>
-            <th className="p-3 font-semibold">{t('claims.pending')}</th>
-            <th className="p-3 text-right font-semibold">{t('purchases.amount')}</th>
-            <th className="p-3"><span className="sr-only">{t('claims.returned')}</span></th>
+          <tr className={HEAD}>
+            <th className={TH}>{t('purchases.purchase')}</th>
+            <th className={TH}>{t('fleet.station')}</th>
+            <th className={TH}><Named name={t('claims.pending')} tip="claimPending" /></th>
+            <th className={cn(TH, 'text-right')}>{t('purchases.amount')}</th>
+            <th className={TH}><span className="sr-only">{t('claims.returned')}</span></th>
           </tr>
         </thead>
-        <tbody className="max-md:grid max-md:gap-2">
+        <tbody className="max-md:block">
           {all.map(({ purchase: { op }, amount, days, returned }) => (
             <tr
               key={op.id}
-              className="max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-x-3 max-md:gap-y-1.5 max-md:rounded-xl max-md:border max-md:px-4 max-md:py-3.5 md:border-b"
+              className={cn(ROW, 'max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-x-3 max-md:gap-y-1.5')}
             >
-              <td className={cell}>
+              <td className={CELL}>
                 <a href={href(withReturn(`admin/cargas/${encodeURIComponent(op.id)}`))} className={linkStyle}>{requestName(op.id)}</a>{' '}
                 <span className="text-[13px] text-subtle-foreground tabular-nums">{day(op.at)}</span>
               </td>
-              <td className={cn(cell, 'max-md:order-3')}>
+              <td className={cn(CELL, 'max-md:order-3')}>
                 <a href={href(withReturn(`admin/estaciones/${encodeURIComponent(op.siteId)}`))} className={linkStyle}>
                   {model.look.sites.get(op.siteId)?.name ?? op.siteId}
                 </a>
               </td>
-              <td className={cn(cell, 'whitespace-nowrap tabular-nums max-md:order-4 max-md:text-right')}>
+              <td className={cn(CELL, 'whitespace-nowrap tabular-nums max-md:order-4 max-md:text-right')}>
                 {returned ? (
                   <Badge tone="success" icon={Check}>{t('claims.done')}</Badge>
                 ) : days ? (
@@ -287,8 +319,8 @@ function ToClaim() {
                   t('closing.today')
                 )}
               </td>
-              <td className={cn(cell, 'text-right font-semibold whitespace-nowrap tabular-nums')}>{money(amount)}</td>
-              <td className={cn(cell, 'text-right max-md:order-5 max-md:col-span-2 max-md:text-left')}>
+              <td className={cn(CELL, 'text-right font-semibold whitespace-nowrap tabular-nums')}>{money(amount)}</td>
+              <td className={cn(CELL, 'text-right max-md:order-5 max-md:col-span-2 max-md:text-left')}>
                 <Button
                   variant="secondary"
                   size="small"
@@ -302,89 +334,93 @@ function ToClaim() {
           ))}
         </tbody>
       </table>
-    </section>
+    </Frame>
   )
 }
 
+/** How many a list has and for how much, at the end of its title. */
+const Sum = ({ list }: { list: { amount: number }[] }) => (
+  <span className="flex items-baseline gap-2 tabular-nums">
+    <b className="text-lg font-bold">{number(list.length)}</b>
+    <span className="font-semibold text-muted-foreground">{money(total(list))}</span>
+  </span>
+)
+
 /** What stops the closing, with the oldest first. The period doesn't hide any of it. */
-function Pending({ title, text, purchases, filter }: { title: string; text: ReactNode; purchases: Purchase[]; filter: View['state'] }) {
+function Pending({ id, title, text, purchases }: { id: 'review' | 'documents' | 'charge'; title: string; text: ReactNode; purchases: Purchase[] }) {
   const { t } = useTranslation()
   const { model, setView } = useApp()
   const shown = purchases.slice(0, FIRST)
-  const cell = 'md:px-3 md:py-2.5'
   return (
-    <section className="grid gap-3">
-      <div>
-        <h2>
-          {title} <span className="tabular-nums">{number(purchases.length)}</span>
-          {purchases.length > 0 && <span className="font-normal text-subtle-foreground"> · {money(total(purchases))}</span>}
-        </h2>
-        <p className="text-subtle-foreground">
-          {text} {t('closing.always')}
-        </p>
-      </div>
-      {purchases.length === 0 ? (
-        <p>{t('closing.none')}</p>
-      ) : (
-        <table className="w-full border-collapse max-md:block">
-          <thead className="max-md:hidden">
-            <tr className="border-b text-left text-xs text-muted-foreground">
-              <th className="p-3 font-semibold">{t('purchases.purchase')}</th>
-              <th className="p-3 font-semibold">{t('fleet.vehicle')}</th>
-              <th className="p-3 font-semibold">{t('why.label')}</th>
-              <th className="px-3 py-1 font-semibold">
-                <span className="flex items-center">
-                  {t('closing.waitingFor')}
-                  <InfoTip what={t('closing.waitingFor')}>{t('closing.waitingInfo', { date: longDate(model.closing) })}</InfoTip>
-                </span>
-              </th>
-              <th className="p-3 text-right font-semibold">{t('purchases.amount')}</th>
-            </tr>
-          </thead>
-          <tbody className="max-md:grid max-md:gap-2">
-            {shown.map((p) => {
-              const path = `admin/cargas/${encodeURIComponent(p.op.id)}`
-              const vehicle = p.settled.vehicleId ? model.look.vehicles.get(p.settled.vehicleId) : null
-              const days = daysWaiting(p.op.at, model.closing)
-              return (
-                <tr
-                  key={p.op.id}
-                  onClick={() => go(path)}
-                  className="cursor-pointer hover:bg-accent max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-x-3 max-md:gap-y-1.5 max-md:rounded-xl max-md:border max-md:px-4 max-md:py-3.5 md:border-b"
-                >
-                  <td className={cell}>
-                    <a href={href(path)} className={linkStyle} onClick={(e) => e.stopPropagation()}>
-                      {requestName(p.op.id)}
-                    </a>{' '}
-                    <span className="text-[13px] text-subtle-foreground tabular-nums">{day(p.op.at)}</span>
-                  </td>
-                  <td className={cn(cell, 'max-md:order-3')}>
-                    {vehicle ? <Plate>{vehicle.plate}</Plate> : <span className="text-subtle-foreground">{t('detail.noVehicle')}</span>}
-                  </td>
-                  <td className={cn(cell, 'max-md:order-5 max-md:col-span-2')}>
-                    {notesOf(p).map((r) => t(`reason.${r}`)).join('. ')}
-                    {filter === 'documents' && <div className="mt-1.5"><AskReceipt purchase={p} /></div>}
-                  </td>
-                  <td className={cn(cell, 'whitespace-nowrap tabular-nums max-md:order-4 max-md:text-right')}>
-                    {days ? t('closing.days', { count: days, n: number(days) }) : t('closing.today')}
-                  </td>
-                  <td className={cn(cell, 'text-right font-semibold whitespace-nowrap tabular-nums')}>{money(p.amount)}</td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
-      )}
-      {purchases.length > shown.length && (
-        <LinkButton className="justify-self-start" 
+    <Frame
+      id={id}
+      title={<Named name={title} tip={id} />}
+      text={<>{text} {t('closing.always')}</>}
+      aside={<Sum list={purchases} />}
+      foot={purchases.length > shown.length && (
+        <LinkButton
           onClick={() => {
-            setView({ state: filter, reason: '', fleetId: '' })
+            setView({ state: id, reason: '', fleetId: '' })
             go('admin/cargas')
           }}
         >
           {t('closing.seeAll', { n: number(purchases.length) })}
         </LinkButton>
       )}
-    </section>
+    >
+      {purchases.length === 0 ? (
+        <p className="px-4 py-3">{t('closing.none')}</p>
+      ) : (
+        <table className={TABLE}>
+          <thead className="max-md:hidden">
+            <tr className={HEAD}>
+              <th className={TH}>{t('purchases.purchase')}</th>
+              <th className={TH}>{t('fleet.vehicle')}</th>
+              <th className={TH}><Named name={t('why.label')} tip="why" /></th>
+              <th className={TH}>
+                <span className="flex items-center">
+                  {t('closing.waitingFor')}
+                  <InfoTip what={t('closing.waitingFor')}>{t('closing.waitingInfo', { date: longDate(model.closing) })}</InfoTip>
+                </span>
+              </th>
+              <th className={cn(TH, 'text-right')}>{t('purchases.amount')}</th>
+              {id === 'documents' && <th className={TH}><span className="sr-only">{t('exports.actions')}</span></th>}
+            </tr>
+          </thead>
+          <tbody className="max-md:block">
+            {shown.map((p) => {
+              const path = withReturn(`admin/cargas/${encodeURIComponent(p.op.id)}`)
+              const vehicle = p.settled.vehicleId ? model.look.vehicles.get(p.settled.vehicleId) : null
+              const days = daysWaiting(p.op.at, model.closing)
+              return (
+                <tr
+                  key={p.op.id}
+                  onClick={() => go(path)}
+                  className={cn(ROW, 'cursor-pointer hover:bg-accent max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-x-3 max-md:gap-y-1.5')}
+                >
+                  <td className={CELL}>
+                    <a href={href(path)} className={linkStyle} onClick={(e) => e.stopPropagation()}>
+                      {requestName(p.op.id)}
+                    </a>{' '}
+                    <span className="text-[13px] text-subtle-foreground tabular-nums">{day(p.op.at)}</span>
+                  </td>
+                  <td className={cn(CELL, 'max-md:order-3')}>
+                    {vehicle ? <Plate>{vehicle.plate}</Plate> : <span className="text-subtle-foreground">{t('detail.noVehicle')}</span>}
+                  </td>
+                  <td className={cn(CELL, 'max-md:order-5 max-md:col-span-2')}>
+                    {notesOf(p).map((r) => t(`reason.${r}`)).join('. ')}
+                  </td>
+                  <td className={cn(CELL, 'whitespace-nowrap tabular-nums max-md:order-4 max-md:text-right')}>
+                    {days ? t('closing.days', { count: days, n: number(days) }) : t('closing.today')}
+                  </td>
+                  <td className={cn(CELL, 'text-right font-semibold whitespace-nowrap tabular-nums')}>{money(p.amount)}</td>
+                  {id === 'documents' && <td className={cn(CELL, 'max-md:order-6 max-md:col-span-2 md:text-right')}><AskReceipt purchase={p} /></td>}
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      )}
+    </Frame>
   )
 }

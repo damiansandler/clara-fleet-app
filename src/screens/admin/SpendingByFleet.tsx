@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
+import { Named } from '@/components/Tip'
 import { Card, LinkButton } from '@/components/ui'
 import { vehiclesOf } from '@/data/model'
 import { cn } from '@/lib/cn'
@@ -68,7 +69,7 @@ export function SpendingByFleet({ all }: { all: Spending }) {
     <Card className="grid content-start gap-3">
       <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-4">
         <h3 className="text-base font-semibold">
-          {fleetId ? t('dashboard.byVehicle', { fleet: fleetName(fleetId) }) : t('dashboard.byFleet')}
+          {fleetId ? <Named name={t('dashboard.byVehicle', { fleet: fleetName(fleetId) })} tip="byVehicle" /> : <Named name={t('dashboard.byFleet')} tip="byFleet" />}
         </h3>
         {fleetId && !view.summaryFleet && (
           <LinkButton onClick={() => setOpened('')}>{t('dashboard.backFleets')}</LinkButton>

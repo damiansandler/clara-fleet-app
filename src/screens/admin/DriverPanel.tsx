@@ -3,6 +3,7 @@ import { Dialog } from 'radix-ui'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
+import { Named } from '@/components/Tip'
 import { Badge, linkStyle, Plate } from '@/components/ui'
 import { cn } from '@/lib/cn'
 import { dateRange, list, money, number } from '@/lib/format'
@@ -10,6 +11,8 @@ import { href, withReturn } from '@/lib/router'
 import { inForceOn } from '@/rules/assignments'
 import { isCardBlockedAt } from '@/rules/decide'
 import { cardSpending, litersOf } from '@/metrics/cards'
+import { costOf, driverCost } from '@/metrics/costs'
+import { Kind } from './Kind'
 import { Movements } from './Movements'
 import { NewRequests } from './NewRequests'
 
@@ -21,6 +24,8 @@ export function DriverPanel({ id, onClose }: { id: string; onClose: () => void }
   const today = closing.slice(0, 10)
   const byCard = useMemo(() => cardSpending(model.purchases), [model])
   const mine = useMemo(() => cardSpending(model.purchases.filter((p) => p.op.request?.driverId === id)), [model, id])
+  const cost = useMemo(() => driverCost(model, id), [model, id])
+  const rest = costOf(cost.vehicle)
   const others = (cardId: string) => [
     ...new Set(data.assignments.filter((a) => a.cardId === cardId && a.driverId !== id && inForceOn(a, today)).map((a) => a.driverName)),
   ]
@@ -41,6 +46,7 @@ export function DriverPanel({ id, onClose }: { id: string; onClose: () => void }
           className="fixed inset-y-0 right-0 z-40 grid w-[min(460px,100vw)] content-start gap-6 overflow-y-auto bg-popover p-6 shadow-overlay"
         >
           <div className="pr-10">
+            <Kind of="drivers" />
             <Dialog.Title>{own[0]?.driverName ?? id}</Dialog.Title>
             <p className="text-subtle-foreground">{data.fleets.find((f) => f.id === fleetId)?.name}</p>
           </div>
@@ -55,13 +61,26 @@ export function DriverPanel({ id, onClose }: { id: string; onClose: () => void }
             <h3 className={h3}>{t('person.period')} <span className="font-normal text-subtle-foreground">{dateRange(model.period.from, model.period.to)}</span></h3>
             <div className="grid grid-cols-2 gap-3">
               <div className={box}>
-                <span className={small}>{t('nav.purchases')}</span>
+                <span className={small}><Named name={t('nav.purchases')} tip="driverPurchases" /></span>
                 <b className="text-xl font-bold">{number(purchases.length)}</b>
               </div>
               <div className={box}>
-                <span className={small}>{t('fleet.fuel')}</span>
+                <span className={small}><Named name={t('fleet.fuel')} tip="liters" /></span>
                 <b className="text-xl font-bold">{t('units.liters', { n: number(litersOf(purchases), 0) })}</b>
               </div>
+              <div className={cn(box, 'col-span-2')}>
+                <span className={small}><Named name={t('cost.asked')} tip="driverAsked" /></span>
+                <b className="text-xl font-bold">{money(cost.fuel)}</b>
+                <span className={small}>{t('cost.askedNote')}</span>
+              </div>
+              {rest.total > 0 && (
+                <div className={cn(box, 'col-span-2')}>
+                  <span className={small}><Named name={t('cost.ofVehicle')} tip="ofVehicle" /></span>
+                  <b className="text-base font-semibold">{money(rest.total)}</b>
+                  <span>{[rest.shop && `${t('cost.shop')}: ${money(rest.shop)}`, rest.toll && `${t('cost.toll')}: ${money(rest.toll)}`].filter(Boolean).join(' · ')}</span>
+                  <span className={small}>{t('cost.ofVehicleNote')}</span>
+                </div>
+              )}
             </div>
           </section>
           <section className="grid gap-2">
@@ -83,8 +102,8 @@ export function DriverPanel({ id, onClose }: { id: string; onClose: () => void }
                       <Badge tone="destructive" icon={Ban}>{t('fleet.cardBlocked')}</Badge>
                     )}
                   </div>
-                  <span>{t('fleet.limit')}: {limit == null ? t('limit.none') : money(limit)}</span>
-                  <span>{t('person.withCard')}: {money(mine.get(c) ?? 0)}</span>
+                  <span><Named name={t('fleet.limit')} tip="limit" />: {limit == null ? t('limit.none') : money(limit)}</span>
+                  <span><Named name={t('person.withCard')} tip="withCard" />: {money(mine.get(c) ?? 0)}</span>
                   {others(c).length > 0 && (
                     <span className={small}>{t('person.shared', { names: list(others(c)), total: money(byCard.get(c) ?? 0) })}</span>
                   )}
@@ -104,7 +123,7 @@ export function DriverPanel({ id, onClose }: { id: string; onClose: () => void }
           </section>
           <section className="grid gap-1">
             <h3 className={h3}>{t('person.recent')}</h3>
-            <Movements purchases={purchases} from={`desde=conductor&de=${encodeURIComponent(id)}`} />
+            <Movements purchases={purchases} />
           </section>
         </Dialog.Content>
       </Dialog.Portal>
