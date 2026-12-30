@@ -45,7 +45,7 @@ The tests run on every push, in [ci.yml](../.github/workflows/ci.yml).
 ## Languages
 
 - The app opens in Spanish and remembers the language you choose. A link can choose it too: add `?lang=en`, `?lang=es` or `?lang=pt-BR`.
-- The translations haven't been read by a native speaker.
+- The English and Portuguese texts haven't been reviewed by a native speaker.
 - The date fields and the names in the files (stations, fleets, vehicles) don't follow the language chosen. The browser writes the first ones and the files bring the others.
 
 ## Publishing it
