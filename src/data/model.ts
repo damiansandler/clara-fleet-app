@@ -2,6 +2,7 @@ import { type Labels, labelOperations, type State } from '../closing/labels'
 import { type Export, type Exported, markExported } from '../closing/exports'
 import { settle, type Resolution, type Settled } from '../closing/resolve'
 import type { Period } from '../metrics/spending'
+import { type TankNote, withTankNotes } from '../metrics/tanks'
 import { type RuleChanges, withChanges } from '../rules/changes'
 import { applyFleetChanges, type FleetChanges, newAssignment, noFleetChanges } from '../rules/fleet-changes'
 import { type Stage, stageOf } from '../rules/exception'
@@ -98,12 +99,12 @@ function settled(purchases: Unsettled[], resolutions: Resolution[]): Purchase[] 
 
 /**
  * The model with what was done on top: the requests of the demo already paid, the answers to the purchases to review,
- * what was already exported, and changed rules, vehicles, cards and prices.
+ * what was already exported, changed rules, vehicles, cards and prices, and movements of the tanks.
  * The decisions of the history were already made with the rules of their day, so they stay the same.
  */
 export function withWork(
   model: Model, resolutions: Resolution[], rules: RuleChanges, fleet: FleetChanges = noFleetChanges(),
-  requests: NewRequest[] = [], exported: Export[] = [],
+  requests: NewRequest[] = [], exported: Export[] = [], tankNotes: TankNote[] = [],
 ): Model {
   const paid = requests.flatMap((r) => (r.paid ? [{ ...r.paid, stage: stageOf(r) }] : []))
   const all = paid.length ? [...model.purchases, ...paid].sort((a, b) => time(a.op.at) - time(b.op.at)) : model.purchases
@@ -116,7 +117,7 @@ export function withWork(
     const driver = model.data.assignments.find((a) => a.driverId === request.driverId)
     return [newAssignment({ ...request, driverName: driver?.driverName ?? request.driverId, cardId: byId.get(r.purchaseId)!.op.cardId, purchaseId: r.purchaseId }, model.closing)]
   })
-  const changed = applyFleetChanges(model.data, fleet, assigned)
+  const changed = withTankNotes(applyFleetChanges(model.data, fleet, assigned), tankNotes)
   const data = policies === model.data.policies ? changed : { ...changed, policies }
   return {
     ...model,

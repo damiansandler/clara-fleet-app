@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
 import { BackLink } from '@/components/BackLink'
+import { Named } from '@/components/Tip'
 import { Badge, Button, Card, linkStyle, Plate } from '@/components/ui'
 import { litersOf } from '@/metrics/cards'
 import { cn } from '@/lib/cn'
@@ -12,7 +13,10 @@ import { yardVehicles } from '@/metrics/spending'
 import { inForceOn } from '@/rules/assignments'
 import { isCardBlockedAt, isRetiredOn } from '@/rules/decide'
 import { ChangedBy, RetireDialog } from './ChangeDialog'
+import { VehicleCost } from './Cost'
+import { VehicleTrack } from './VehicleTrack'
 import { Fact, Metric } from './Fact'
+import { Kind } from './Kind'
 import { Layout } from './Layout'
 import { listPath } from './list-path'
 import { Movements } from './Movements'
@@ -45,6 +49,7 @@ export function Vehicle({ id, tab }: { id: string; tab: string }) {
       {back}
       <div className="-mt-5 flex flex-wrap items-start justify-between gap-3">
         <div>
+          <Kind of="vehicles" />
           <h1 tabIndex={-1}>{v.plate}</h1>
           <p className="text-subtle-foreground">{v.model} · {fleet?.name ?? v.fleetId}</p>
           <ChangedBy change={change} />
@@ -74,21 +79,23 @@ export function Vehicle({ id, tab }: { id: string; tab: string }) {
       </nav>
       {chosen === 'general' ? (
         <>
+          <VehicleCost id={id} />
           <section className="grid gap-3">
             <h2>{t('vehicle.summary')} <span className="font-normal text-subtle-foreground">{range}</span></h2>
             <div className="grid rounded-xl border bg-card max-md:divide-y md:grid-cols-3 md:divide-x md:py-2">
-              <Metric name={t('nav.purchases')} main={number(purchases.length)} note={t('vehicle.inPeriod')} />
-              <Metric name={t('fleet.fuel')} main={t('units.liters', { n: number(litersOf(purchases), 0) })} note={capital(word('fuel', v.fuel))} />
-              <Metric name={t('vehicle.pending')} main={number(purchases.filter((p) => ['review', 'waiting'].includes(p.state)).length)} note={t('vehicle.pendingText')} />
+              <Metric name={<Named name={t('nav.purchases')} tip="vehiclePurchases" />} main={number(purchases.length)} note={t('vehicle.inPeriod')} />
+              <Metric name={<Named name={t('fleet.fuel')} tip="liters" />} main={t('units.liters', { n: number(litersOf(purchases), 0) })} note={capital(word('fuel', v.fuel))} />
+              <Metric name={<Named name={t('vehicle.pending')} tip="pending" />} main={number(purchases.filter((p) => ['review', 'waiting'].includes(p.state)).length)} note={t('vehicle.pendingText')} />
             </div>
           </section>
+          <VehicleTrack id={id} purchases={purchases} />
           <div className="grid items-start gap-4 xl:grid-cols-2">
             <Card className="grid gap-3 shadow-card">
               <h2>{t('nav.purchases')}</h2>
-              <Movements purchases={purchases} from={`desde=vehiculo&de=${encodeURIComponent(id)}`} />
+              <Movements purchases={purchases} />
             </Card>
               <Card className="grid gap-3 shadow-card">
-                <h2>{t('vehicle.people')}</h2>
+                <h2><Named name={t('vehicle.people')} tip="people" /></h2>
                 {assignments.length === 0 && <p className="text-subtle-foreground">{t(yard ? 'fleet.ownTank' : 'fleet.nobody')}</p>}
                 <ul>
                   {assignments.map((a) => {
@@ -142,8 +149,8 @@ function VehicleData(props: { id: string; retired: boolean }) {
         <h2 className="mb-2">{t('fleet.fuel')}</h2>
         <dl>
           <Fact name={t('vehicle.uses')}>{capital(word('fuel', v.fuel))}</Fact>
-          <Fact name={t('fleet.tank')}>{v.tankLiters == null ? none : t('units.liters', { n: number(v.tankLiters) })}</Fact>
-          <Fact name={t('vehicle.expected')}>{v.expectedKmPerL == null ? none : t('vehicle.kmPerLiter', { n: number(v.expectedKmPerL) })}</Fact>
+          <Fact name={<Named name={t('fleet.tank')} tip="tankSize" />}>{v.tankLiters == null ? none : t('units.liters', { n: number(v.tankLiters) })}</Fact>
+          <Fact name={<Named name={t('vehicle.expected')} tip="expected" />}>{v.expectedKmPerL == null ? none : t('vehicle.kmPerLiter', { n: number(v.expectedKmPerL) })}</Fact>
         </dl>
       </Card>
       <Card className="shadow-card">
@@ -152,9 +159,9 @@ function VehicleData(props: { id: string; retired: boolean }) {
           <Fact name={t('vehicle.plate')}><Plate>{v.plate}</Plate></Fact>
           <Fact name={t('vehicle.model')}>{v.model}</Fact>
           <Fact name={t('period.fleet')}>{fleet?.name ?? v.fleetId}</Fact>
-          <Fact name={t('vehicle.company')}>{fleet?.legalEntity || none}</Fact>
-          <Fact name={t('vehicle.costCenter')}>{fleet?.costCenter || none}</Fact>
-          <Fact name={t('fleet.state')}>
+          <Fact name={<Named name={t('vehicle.company')} tip="company" />}>{fleet?.legalEntity || none}</Fact>
+          <Fact name={<Named name={t('vehicle.costCenter')} tip="costCenter" />}>{fleet?.costCenter || none}</Fact>
+          <Fact name={<Named name={t('fleet.state')} tip="vehicleState" />}>
             {props.retired ? (v.retiredOn ? t('fleet.retiredSince', { date: longDate(v.retiredOn) }) : t('fleet.retired')) : t('fleet.active')}
           </Fact>
         </dl>

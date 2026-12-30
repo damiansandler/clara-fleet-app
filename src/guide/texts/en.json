@@ -73,6 +73,8 @@
       "rows": [
         ["Deciding each request with the rules", "Real"],
         ["Comparing charge, receipt, invoice and vehicle", "Real"],
+        ["Understanding a request by message or by voice", "Real. The message is written in the app and the sample voice is simulated"],
+        ["The signal of the phone", "Simulated"],
         ["The files you download", "Real"],
         ["The card network and the payment of a new request", "Simulated"],
         ["Messages to the driver", "Simulated: recorded, but not sent"],
@@ -113,6 +115,40 @@
         "**Alerts don't stop the driver.** For example, an odometer lower than the last one: the fill-up is approved and the Admin gets the alert.",
         "**Next to the phone there are cases already filled in,** under [[driver.casesTitle]]. Each one changes the driver, the vehicle and the card, and shows a single problem. This is only in the demo.",
         "New requests carry the date when the data ends, not today's. The strip at the top says which one it is."
+      ]
+    },
+    "mensaje": {
+      "title": "Ask by message or by voice",
+      "intro": "It's the same request, without filling in the form. The app understands the text, puts it in the fields and the driver confirms it.",
+      "steps": [
+        "Tap [[talk.write]] or [[talk.say]].",
+        "Write or say the liters, the station and the odometer.",
+        "Tap [[talk.convert]] and check what the app understood.",
+        "Confirm it. The answer is the same as with the form."
+      ],
+      "more": [
+        "**Nothing is sent until you confirm it.** If something is missing, or two stations have that name, the app says so.",
+        "**What is real and what is simulated.** Understanding the text and deciding the request is real. So is the microphone, if your browser turns voice into text. [[talk.voiceExample]] is a text already written.",
+        "**In the demo, the message is written in the app.** In a real product it would arrive through a messaging app.",
+        "The Admin sees whether the request was made in the app, by message or by voice."
+      ]
+    },
+    "sin-senal": {
+      "title": "Ask without signal",
+      "intro": "Some stations have no coverage. The request is saved on the phone and sent when the signal is back.",
+      "steps": [
+        "Choose the case [[driver.case.no-signal]]. The demo turns the signal off.",
+        "Tap [[signal.keep]]. The phone checks the request with the last data it saved.",
+        "If it says [[signal.can]] and you paid, tap [[signal.pay]].",
+        "Tap [[signal.back]]. The request is sent, the answer arrives and nothing is charged twice."
+      ],
+      "more": [
+        "**[[signal.can]] isn't an approval.** The card may have been blocked later, and the network decides when you pay. That's why the request is still [[signal.pending]].",
+        "**The phone checks five things:** the station, the fuel, the card, the limit and the tank. If something is wrong, it says [[signal.cannot]] and why.",
+        "**[[signal.didNot]]** deletes the request: nothing is sent.",
+        "**You can turn the signal off in any case** with [[signal.on]], at the top of the phone.",
+        "**Without the request, the network still checks** the card, the amount and the station. If any of them is wrong, there is no payment.",
+        "The signal and that payment are simulated. The app doesn't look at the signal of your phone."
       ]
     },
     "autorizar": {
@@ -201,10 +237,34 @@
           ["[[reason.repeated-invoice]]", "Which fill-up it belongs to", "One of them, or none. You answer only once"],
           ["[[reason.shop]]", "[[resolve.shop.question]]", "The company or the driver"]
         ] } },
+        "**In [[evidence.title]]** you see what the app goes by: how far the vehicle was from the station, whether the odometer moves forward and what was paid per liter. Every fill-up shows it, also the ones that are fine.",
         "**The suggested vehicle is an inference,** not proof. The app says what it's based on and how sure it is, and nothing changes until you accept it.",
         "**Every answer keeps a reason,** who answered and when. With [[resolve.undo]] you can change it, unless the fill-up was already exported.",
         "**If you claim a difference,** it stays in the [[claims.title]] list, in [[nav.closing]]. The app doesn't tell the station.",
-        "**If the receipt is missing,** there is nothing to decide: tap [[receipt.ask]]. In the demo the message is simulated."
+        "**If the receipt is missing,** there is nothing to decide: tap [[receipt.ask]]. In the demo the message is simulated.",
+        "**When you leave a fill-up, you go back to where you were:** the same list, at the same height. You can also go straight to the next one."
+      ]
+    },
+    "evidencia": {
+      "title": "Check a fill-up by location, odometer and price",
+      "intro": "Each fill-up shows three facts that help to know if it's right, and what each one is compared with.",
+      "steps": [
+        "In [[nav.purchases]], open a fill-up.",
+        "In [[evidence.distance]], see if the vehicle was close when it was paid.",
+        "In [[evidence.odometer]], see if it moves forward and how many kilometers it ran.",
+        "In [[evidence.price]], compare what was paid with the negotiated price."
+      ],
+      "more": [
+        "**It's always shown,** also when everything is right. In a new request, it's compared at the time of the request.",
+        { "table": { "head": ["If you see", "What it means"], "rows": [
+          ["[[evidence.far]]", "The vehicle was farther away than the limit"],
+          ["[[evidence.oldBadge]]", "The last signal is too old and isn't used for alerts"],
+          ["[[evidence.back]]", "The odometer reads less than the time before"],
+          ["[[evidence.overBadge]]", "The station charged above what was agreed"]
+        ] } },
+        "**The page of the vehicle** has its last odometer, its last location, how far it drove and its fill-ups with alerts.",
+        "**An alert doesn't prove fraud.** It says what is worth checking.",
+        "The limits are changed in [[nav.rules]]. If something is missing in the files, the app says so and doesn't make it up."
       ]
     },
     "exportar": {
@@ -287,6 +347,26 @@
         "Vehicles, drivers and cards aren't added in the app: they come in the files."
       ]
     },
+    "costos": {
+      "title": "Know what each vehicle costs",
+      "intro": "The cost adds what was charged for fuel, workshop and tolls. It's in the list, on the page of each vehicle and in a report.",
+      "steps": [
+        "[[nav.vehicles]] has the total and its parts. In [[cost.sort]], choose [[cost.order.high]].",
+        "Open a vehicle: [[cost.title]] has each expense, with its date.",
+        "In [[nav.reports]], choose [[cost.byVehicle]] to download them all."
+      ],
+      "more": [
+        { "table": { "head": ["What", "How it counts"], "rows": [
+          ["A fill-up without a vehicle", "It's in the total and in a yellow notice. [[cost.answer]] opens the ones left"],
+          ["A fill-up whose vehicle is in doubt", "It counts for that vehicle, with a notice, until you answer it"],
+          ["A fill-up without a charge", "It isn't added yet"],
+          ["Fuel from the company's own tank", "You see the liters. It isn't added, because the files don't say what it cost"]
+        ] } },
+        "**The driver's panel** has what was charged for the fill-ups they asked for and, apart, the workshop and tolls of their assigned vehicle. They aren't added together, because the files don't say who was driving.",
+        "**In the reports** you choose the order too, and the file is downloaded that way.",
+        "**It doesn't include** insurance, taxes, salaries or buying the vehicle: they aren't in the files."
+      ]
+    },
     "precios": {
       "title": "Renew a negotiated price",
       "intro": "The station sets the list price. You set the negotiated one, and it's what the driver sees when requesting.",
@@ -296,10 +376,27 @@
         "Set the price and until when it's valid, and save."
       ],
       "more": [
+        "**With [[prices.all]] you see each station with the price of all its fuels.** The green arrow marks the cheapest in its city, and the orange one, the most expensive. If you choose a fuel, the list adds the list price and what you save.",
         "**The station shows if it overcharged.** It compares the price on the receipt with the negotiated one valid that day.",
         "**If the price has expired,** the driver sees it and pays the list price. The fill-up isn't rejected for that.",
-        "**[[station.addFuel]] and [[station.remove]]** change which fuels the station offers your drivers.",
+        "**[[station.addFuel]] and [[station.remove]]** change which fuels the station offers your drivers. Removing is the trash icon, at the end of each row.",
         "The app doesn't tell the station. You make the agreement yourself."
+      ]
+    },
+    "tanques": {
+      "title": "Check a tank of your own",
+      "intro": "The fuel the company keeps in its yard. The app compares what there should be with what was measured.",
+      "steps": [
+        "In [[nav.tanks]], see if what was measured matches the records.",
+        "If something wasn't written down, tap [[tanks.addMove]].",
+        "Choose what happened, when and how many liters, and save. The result changes right away."
+      ],
+      "more": [
+        "**The calculation:** what there was, plus what came in, minus what went out. The difference that is accepted is in [[nav.rules]].",
+        "**If liters are missing, the app doesn't say why.** It can be fuel given out and not written down, a bad measurement or a loss.",
+        "**[[tanks.past]]** changes the result of the last measurement. A movement from now only changes what there should be today.",
+        "**With [[tanks.addReading]]** the calculation starts again from what you measured. What you add can be removed.",
+        "This section only appears if the data has tanks."
       ]
     },
     "datos": {
@@ -342,6 +439,7 @@
         "fleet": "See vehicles, drivers, cards and stations",
         "change": "Change limits, rules and negotiated prices",
         "block": "Block a card or retire a vehicle",
+        "tank": "Add movements and measurements of a tank of the company",
         "export": "Export journal entries and transactions"
       },
       "note": "**The Admin also does the Finance work in this version.** As a next step we propose a Bookkeeper role that can view and export, without authorizing or changing rules.",
@@ -356,6 +454,7 @@
         ["[[nav.drivers]]", "Each driver, with their fill-ups and how much they spent with each card"],
         ["[[nav.cards]]", "Each card, with its limit, its spending and who uses it"],
         ["[[nav.stations]]", "Where you can fill up, at what price, and which stations overcharged"],
+        ["[[nav.tanks]]", "How much fuel there should be in each tank of the company, and how much was measured"],
         ["[[nav.closing]]", "What can be posted, what is missing and the exported files"],
         ["[[nav.reports]]", "Every transaction, in one file"],
         ["[[nav.rules]]", "What is rejected and what raises an alert in each fleet"]
@@ -402,6 +501,7 @@
         ["[[dashboard.spend]]", "The charges with their adjustments. A charge that arrived twice counts once. Cancelled fill-ups and those waiting for the charge aren't included"],
         ["[[dashboard.price]]", "What was paid divided by the liters on the receipt, for each fuel"],
         ["[[dashboard.vehicles]]", "Those with at least one charged fill-up, out of those in use"],
+        ["[[cost.total]]", "What was charged for fuel, workshop and tolls on the chosen dates. The fuel is the same number as the spending on fill-ups"],
         ["Days waiting", "From the fill-up to the date when the data ends"],
         ["Own tank", "What there was, plus what came in, minus what went out, against the reading"]
       ]

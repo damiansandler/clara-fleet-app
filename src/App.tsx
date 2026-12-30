@@ -4,6 +4,7 @@ import { AppProvider } from './app-state'
 import { DemoControls, DemoDate, DemoStrip, type Role } from './components/DemoStrip'
 import { Button } from './components/ui'
 import { lastPlace } from './lib/last-place'
+import { restorePlace } from './lib/places'
 import { go, useRoute } from './lib/router'
 import { CardPage } from './screens/admin/CardPage'
 import { Closing } from './screens/admin/Closing'
@@ -13,6 +14,7 @@ import { Fleet } from './screens/admin/Fleet'
 import { Purchases } from './screens/admin/Purchases'
 import { Vehicle } from './screens/admin/Vehicle'
 import { Reports } from './screens/admin/Reports'
+import { Tanks } from './screens/admin/Tanks'
 import { Rules } from './screens/admin/Rules'
 import { Station } from './screens/admin/Station'
 import { Driver } from './screens/Driver'
@@ -70,7 +72,7 @@ function Screens() {
     }
     // The help has places of its own to go to.
     if (area === 'ayuda') return
-    if (!query.get('regla')) window.scrollTo(0, 0)
+    if (!restorePlace() && !query.get('regla')) window.scrollTo(0, 0)
     document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true })
   }, [path])
 
@@ -95,13 +97,14 @@ function Screens() {
       // 'cierre' and 'flota' are the addresses of the version before: links to them still work.
       if (section === 'contabilidad' || section === 'cierre') return <Closing />
       if (section === 'reportes') return <Reports />
+      if (section === 'tanques') return <Tanks />
       if (section === 'vehiculos' && id) return <Vehicle key={id} id={id} tab={query.get('ver') ?? ''} />
       if (section === 'tarjetas' && id) return <CardPage key={id} id={id} />
       if (section === 'estaciones' && id) return <Station key={id} id={id} />
       const table = section && TABLES[section]
       if (table) return <Fleet key={table} tab={table} fleetId={query.get('flota') ?? ''} driverId={query.get('conductor') ?? ''} />
       if (section === 'reglas') {
-        return <Rules fleetId={query.get('flota') ?? ''} rule={query.get('regla') ?? ''} from={query.get('carga') ?? ''} />
+        return <Rules fleetId={query.get('flota') ?? ''} rule={query.get('regla') ?? ''} />
       }
       return <Dashboard />
     }

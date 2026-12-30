@@ -1,19 +1,23 @@
+import { CELL, Frame, HEAD, ROW, TABLE, TH } from '@/components/Frame'
 import { Check, Sparkles } from 'lucide-react'
-import { type ReactNode, useEffect, useMemo, useState } from 'react'
+import { type ReactNode, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp, type View } from '@/app-state'
 import { findingTitle } from '@/components/finding-text'
 import { RequestBadges, StateBadge } from '@/components/state-badge'
-import { Badge, Button, Card, linkStyle, LinkButton, Plate, Select } from '@/components/ui'
+import { Named } from '@/components/Tip'
+import { Badge, Button, Card, InfoTip, linkStyle, LinkButton, Plate, Select } from '@/components/ui'
 import type { Purchase } from '@/data/model'
 import { cn } from '@/lib/cn'
 import { day, dayHour, money, number, requestName } from '@/lib/format'
-import { go, href } from '@/lib/router'
+import { useKept } from '@/lib/places'
+import { go, href, withReturn } from '@/lib/router'
 import { stageOf } from '@/rules/exception'
 import { unpaid } from '@/rules/payment'
 import { inPeriod } from '@/metrics/spending'
 import { notesOf, reasonsOf, waitsFor } from '@/closing/pending'
 import { AskReceipt } from './AskReceipt'
+import { SectionTitle } from './Kind'
 import { Layout } from './Layout'
 import { NoData } from './NoData'
 import { PeriodPicker } from './PeriodPicker'
@@ -53,8 +57,10 @@ export function Purchases() {
   const fleets = model.data.fleets.filter((f) => active.has(f.id))
   const outside = shown.some((p) => !inPeriod(p.op.at, period))
 
-  const [limit, setLimit] = useState(PAGE)
-  useEffect(() => setLimit(PAGE), [state, reason, fleetId, period])
+  // How far each list was opened, so that coming back from a fill-up finds its row again
+  const filters = JSON.stringify([state, reason, fleetId, period])
+  const [opened, setOpened] = useKept('list', { filters, limit: PAGE })
+  const limit = opened.filters === filters ? opened.limit : PAGE
   const news = state === 'all' ? requests : []
   // What is pending shows anyway, so the list may not be empty
   const noneInside = (state === 'all' || state === 'ready' || state === 'exported') && ![...shown.map((p) => p.op), ...news].some((x) => inPeriod(x.at, period))
@@ -64,7 +70,7 @@ export function Purchases() {
   return (
     <Layout section="purchases">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <h1 tabIndex={-1}>{t('purchases.title')}</h1>
+        <SectionTitle of="purchases" />
         <PeriodPicker />
       </div>
       <div className="flex flex-wrap items-center gap-2">
@@ -80,6 +86,7 @@ export function Purchases() {
               {t(`purchases.${f}`)} <b>{number(count(f))}</b>
             </button>
           ))}
+          <span className="grid place-items-center"><InfoTip what={t('purchases.state')}>{t('tips.states')}</InfoTip></span>
         </div>
         <Select
           id="list-fleet"
@@ -117,16 +124,17 @@ export function Purchases() {
       {news.length + shown.length === 0 ? (
         !noneInside && <p className="py-6">{t('purchases.none')}</p>
       ) : (
-        <table className="w-full border-collapse max-md:block">
+        <Frame>
+        <table className={TABLE}>
           <thead className="max-md:hidden">
-            <tr className="border-b text-left text-xs text-muted-foreground">
-              <th className="p-3 font-semibold">{t('purchases.purchase')}</th>
-              <th className="p-3 font-semibold">{t('purchases.vehicle')}</th>
-              <th className="p-3 text-right font-semibold">{t('purchases.amount')}</th>
-              <th className="w-[34%] p-3 font-semibold">{t('purchases.state')}</th>
+            <tr className={HEAD}>
+              <th className={TH}>{t('purchases.purchase')}</th>
+              <th className={TH}>{t('purchases.vehicle')}</th>
+              <th className={cn(TH, 'text-right')}>{t('purchases.amount')}</th>
+              <th className={cn(TH, 'w-[34%]')}><Named name={t('purchases.state')} tip="state" /></th>
             </tr>
           </thead>
-          <tbody className="max-md:grid max-md:gap-2">
+          <tbody className="max-md:block">
             {news.map((r) => (
               <Row
                 key={r.id}
@@ -168,9 +176,10 @@ export function Purchases() {
             })}
           </tbody>
         </table>
+        </Frame>
       )}
       {shown.length > limit && (
-        <Button variant="secondary" className="justify-self-center" onClick={() => setLimit(limit + PAGE)}>
+        <Button variant="secondary" className="justify-self-center" onClick={() => setOpened({ filters, limit: limit + PAGE })}>
           {t('app.more')}
         </Button>
       )}
@@ -193,14 +202,14 @@ function Row(props: {
   note: string
   action?: ReactNode
 }) {
-  const path = `admin/cargas/${encodeURIComponent(props.id)}`
+  const path = withReturn(`admin/cargas/${encodeURIComponent(props.id)}`)
   const sub = 'text-[13px] text-subtle-foreground'
-  const cell = 'md:h-16 md:px-3 md:py-2.5'
+  const cell = cn(CELL, 'md:h-16')
   return (
     // The whole row opens it with the mouse. The link is what the keyboard and screen readers use.
     <tr
       onClick={() => go(path)}
-      className="cursor-pointer hover:bg-accent max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-x-3 max-md:gap-y-2 max-md:rounded-xl max-md:border max-md:px-4 max-md:py-3.5 md:border-b"
+      className={cn(ROW, 'cursor-pointer hover:bg-accent max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-x-3 max-md:gap-y-2')}
     >
       <td className={cell}>
         <a href={href(path)} className={cn(linkStyle, 'mr-2')} onClick={(e) => e.stopPropagation()}>
@@ -229,7 +238,7 @@ function Reasons(props: { reasons: Map<string, number>; chosen: string; onChoose
   return (
     <Card className="grid gap-2 px-5 py-4">
       <div className="flex flex-wrap items-center justify-between gap-x-4">
-        <h2>{t('purchases.why')}</h2>
+        <h2><Named name={t('purchases.why')} tip="whyReview" /></h2>
         {props.chosen ? (
           <LinkButton onClick={() => props.onChoose('')}>{t('purchases.whyAll')}</LinkButton>
         ) : (

@@ -36,7 +36,8 @@ const EVENT_FIELDS = [
   'event_id', 'type', 'operation_id', 'fleet_id', 'vehicle_id', 'driver_id',
   'credential_id', 'site_id', 'occurred_at', 'available_at', 'data',
 ]
-type FieldKind = 'number' | 'number-or-empty' | 'text' | 'any'
+/** `if-any`: a number that isn't in every file, or a text that isn't. Without it, the data is still good. */
+type FieldKind = 'number' | 'number-or-empty' | 'if-any' | 'text-if-any' | 'text' | 'any'
 /** Fields of `data` the app uses, by event type: name and whether it must be a number. */
 const DATA_FIELDS: Record<string, Record<string, FieldKind>> = {
   fillup_request: { liters: 'number', amount_brl: 'number', fuel_type: 'text', odometer_km: 'number-or-empty', category: 'text' },
@@ -50,6 +51,8 @@ const DATA_FIELDS: Record<string, Record<string, FieldKind>> = {
   tank_dispense: { liters: 'number' },
   tank_receipt: { liters: 'number' },
   tank_reading: { liters: 'number' },
+  toll: { amount_brl: 'if-any', plaza: 'text-if-any' },
+  maintenance: { parts_brl: 'if-any', labor_brl: 'if-any', kind: 'text-if-any' },
 }
 
 /** What each number can be. Outside of it, the row can't be used: a charge below zero isn't a charge. */
@@ -61,9 +64,7 @@ const inRange = (n: number, column: string, type = '') => {
 }
 /** Their amounts belong to a purchase: without its number, they would be lost. */
 const OF_A_PURCHASE = ['fillup_request', 'authorization', 'clearing', 'adjustment', 'reversal', 'receipt', 'fiscal_doc']
-/** They come in the files, and no screen uses them. */
-const UNUSED_TYPES = ['toll', 'maintenance']
-const KNOWN_TYPES = new Set([...Object.keys(DATA_FIELDS), ...OF_A_PURCHASE, ...UNUSED_TYPES])
+const KNOWN_TYPES = new Set([...Object.keys(DATA_FIELDS), ...OF_A_PURCHASE])
 
 export type ReadProblem =
   | { kind: 'missing-file'; file: string }
@@ -251,6 +252,7 @@ export function readFiles(files: NamedText[]): ReadResult {
       lat: r.number('lat'),
       lon: r.number('lon'),
       openingLiters: r.number('opening_liters'),
+      capacityLiters: r.number('tank_capacity_l'),
     },
     price: {
       fuel: r.code('fuel_type'),
@@ -466,7 +468,8 @@ function missingEventFields(rows: Record<string, unknown>[]): ReadProblem[] {
   for (const [type, fields] of Object.entries(DATA_FIELDS)) {
     const ofType = rows.filter((r) => String(r.type ?? '').toLowerCase() === type)
     if (!ofType.length) continue
-    for (const field of Object.keys(fields)) {
+    for (const [field, kind] of Object.entries(fields)) {
+      if (kind.endsWith('if-any')) continue
       if (!ofType.some((r) => field in ((r.data as object) ?? {}))) {
         problems.push({ kind: 'missing-column', file: EVENTS, column: `${type} · data.${field}` })
       }
@@ -498,7 +501,7 @@ function toEvent(raw: Record<string, unknown>): FleetEvent | { column: string; v
   const data = plain(raw.data as Record<string, unknown>, fields)
   if (Array.isArray(data.items)) data.items = data.items.flatMap((i) => (i && typeof i === 'object' ? [plain(i, ITEM_FIELDS)] : []))
   for (const [field, kind] of Object.entries(DATA_FIELDS[type] ?? {})) {
-    if (kind !== 'number' && kind !== 'number-or-empty') continue
+    if (kind.startsWith('text') || kind === 'any') continue
     const value = data[field]
     // Some programs write the numbers between quotes.
     const n = typeof value === 'number' ? value : typeof value === 'string' ? toNumber(value, false) : null

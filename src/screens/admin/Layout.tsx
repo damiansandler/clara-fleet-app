@@ -1,7 +1,4 @@
-import {
-  ArrowLeftToLine, ArrowRightToLine, FileSpreadsheet, CreditCard, IdCard, LayoutGrid, List, type LucideIcon, MapPin, Menu, ReceiptText,
-  SlidersHorizontal, Truck,
-} from 'lucide-react'
+import { ArrowLeftToLine, ArrowRightToLine, Menu } from 'lucide-react'
 import { Tooltip } from 'radix-ui'
 import { type ReactElement, type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -12,40 +9,39 @@ import { number } from '@/lib/format'
 import { href } from '@/lib/router'
 import { stageOf } from '@/rules/exception'
 import { menuFolded, rememberMenu } from './menu-state'
+import { type Section, SECTION_ICON } from './sections'
 
-export type Section =
-  | 'dashboard' | 'purchases' | 'reports' | 'closing' | 'rules' | 'vehicles' | 'drivers' | 'cards' | 'stations'
-
-const GROUPS: { title?: string; items: { id: Section; path: string; icon: LucideIcon }[] }[] = [
+const GROUPS: { title?: string; items: { id: Section; path: string }[] }[] = [
   // What is used every day goes first. What Finance uses to close the month, and what is set up once, go last.
   {
     items: [
-      { id: 'dashboard', path: 'admin', icon: LayoutGrid },
-      { id: 'purchases', path: 'admin/cargas', icon: List },
+      { id: 'dashboard', path: 'admin' },
+      { id: 'purchases', path: 'admin/cargas' },
     ],
   },
   {
     title: 'nav.groupFleet',
     items: [
-      { id: 'vehicles', path: 'admin/vehiculos', icon: Truck },
-      { id: 'drivers', path: 'admin/conductores', icon: IdCard },
-      { id: 'cards', path: 'admin/tarjetas', icon: CreditCard },
+      { id: 'vehicles', path: 'admin/vehiculos' },
+      { id: 'drivers', path: 'admin/conductores' },
+      { id: 'cards', path: 'admin/tarjetas' },
     ],
   },
   {
     title: 'nav.groupFuel',
     items: [
-      { id: 'stations', path: 'admin/estaciones', icon: MapPin },
+      { id: 'stations', path: 'admin/estaciones' },
+      { id: 'tanks', path: 'admin/tanques' },
     ],
   },
   {
     title: 'nav.groupFinance',
     items: [
-      { id: 'closing', path: 'admin/contabilidad', icon: ReceiptText },
-      { id: 'reports', path: 'admin/reportes', icon: FileSpreadsheet },
+      { id: 'closing', path: 'admin/contabilidad' },
+      { id: 'reports', path: 'admin/reportes' },
     ],
   },
-  { title: 'nav.groupSetup', items: [{ id: 'rules', path: 'admin/reglas', icon: SlidersHorizontal }] },
+  { title: 'nav.groupSetup', items: [{ id: 'rules', path: 'admin/reglas' }] },
 ]
 
 const item = 'flex min-h-8.5 items-center gap-3 rounded-md px-3 font-medium hover:bg-white/7 max-lg:min-h-11'
@@ -58,6 +54,8 @@ export function Layout({ section, children }: { section: Section; children: Reac
   const [open, setOpen] = useState(false)
   const fold = t(folded ? 'nav.unfold' : 'nav.fold')
   const FoldIcon = folded ? ArrowRightToLine : ArrowLeftToLine
+  // Not every company has its own tanks
+  const hasTanks = model.data.sites.some((s) => s.type === 'tank')
   const pending =
     model.purchases.filter((p) => p.state === 'review').length + work.requests.filter((r) => stageOf(r) === 'asked').length
   return (
@@ -108,31 +106,34 @@ export function Layout({ section, children }: { section: Section; children: Reac
                 {g.title && (
                   <h2 className={cn('px-3 pb-1 text-xs font-semibold text-white/65', folded && 'lg:sr-only')}>{t(g.title)}</h2>
                 )}
-                {g.items.map(({ id, path, icon: Icon }) => (
-                  <Name key={id} show={folded} name={t(`nav.${id}`)}>
-                    <a
-                      href={href(path)}
-                      aria-current={id === section ? 'page' : undefined}
-                      onClick={() => setOpen(false)}
-                      className={cn(
-                        item,
-                        folded && 'lg:justify-center lg:px-0',
-                        id === section && 'bg-white/12 shadow-[inset_3px_0_#a4eb71]',
-                      )}
-                    >
-                      <Icon className="size-[18px] shrink-0" strokeWidth={1.5} aria-hidden />
-                      <span className={cn('min-w-0 flex-1', folded && 'lg:sr-only')}>{t(`nav.${id}`)}</span>
-                      {id === 'purchases' && pending > 0 && (
-                        <span
-                          className={cn('rounded-full bg-[#a4eb71] px-2 text-xs/5 font-bold text-[#00081c] tabular-nums', folded && 'lg:hidden')}
-                        >
-                          <span aria-hidden>{number(pending)}</span>
-                          <span className="sr-only">{t('nav.pending', { n: number(pending) })}</span>
-                        </span>
-                      )}
-                    </a>
-                  </Name>
-                ))}
+                {g.items.filter((x) => x.id !== 'tanks' || hasTanks || section === 'tanks').map(({ id, path }) => {
+                  const Icon = SECTION_ICON[id]
+                  return (
+                    <Name key={id} show={folded} name={t(`nav.${id}`)}>
+                      <a
+                        href={href(path)}
+                        aria-current={id === section ? 'page' : undefined}
+                        onClick={() => setOpen(false)}
+                        className={cn(
+                          item,
+                          folded && 'lg:justify-center lg:px-0',
+                          id === section && 'bg-white/12 shadow-[inset_3px_0_#a4eb71]',
+                        )}
+                      >
+                        <Icon className="size-[18px] shrink-0" strokeWidth={1.5} aria-hidden />
+                        <span className={cn('min-w-0 flex-1', folded && 'lg:sr-only')}>{t(`nav.${id}`)}</span>
+                        {id === 'purchases' && pending > 0 && (
+                          <span
+                            className={cn('rounded-full bg-[#a4eb71] px-2 text-xs/5 font-bold text-[#00081c] tabular-nums', folded && 'lg:hidden')}
+                          >
+                            <span aria-hidden>{number(pending)}</span>
+                            <span className="sr-only">{t('nav.pending', { n: number(pending) })}</span>
+                          </span>
+                        )}
+                      </a>
+                    </Name>
+                  )
+                })}
               </div>
             ))}
           </div>

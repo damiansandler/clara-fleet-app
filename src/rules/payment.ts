@@ -1,6 +1,6 @@
 import { labelOperations } from '../closing/labels'
 import type { Model, Unsettled } from '../data/model'
-import { dayOf, type Operation, round2 } from '../data/operations'
+import { dayOf, type Operation, round2, shift } from '../data/operations'
 import { isRetiredOn } from './decide'
 import { canPay } from './exception'
 import { NEW, type NewRequest } from './new-request'
@@ -34,6 +34,10 @@ export const outcomesFor = (model: Model, r: NewRequest) => OUTCOMES.filter((o) 
  */
 function operationOf(model: Model, r: NewRequest, outcome: Outcome): Operation {
   const { at, amount, liters } = r
+  // Paid without signal: the network decided two minutes later, and everything else arrived when the signal came back.
+  const late = r.offline?.paid
+  const decided = late ? shift(at, 2) : at
+  const known = late ? model.closing : at
   const fiscalKey = `DEMO-${r.id.slice(NEW.length)}`
   const name = LINE[r.fuel] ?? r.fuel.replaceAll('_', ' ').toUpperCase()
   const extra = round2(amount * EXTRA)
@@ -45,17 +49,17 @@ function operationOf(model: Model, r: NewRequest, outcome: Outcome): Operation {
   const charged = outcome !== 'no-charge' && outcome !== 'cancelled'
   return {
     id: r.id,
-    at,
+    at: decided,
     cardId: r.cardId,
     fleetId: model.look.cards.get(r.cardId)?.fleetId ?? '',
     siteId: r.siteId,
-    request: { at, availableAt: at, channel: 'app', vehicleId: r.vehicleId, driverId: r.driverId, liters, amount, fuel: r.fuel, odometer: r.odometer, category: 'fuel' },
-    authorization: { at, amount, approved: true },
-    clearing: charged ? { at, amount, deliveries: outcome === 'twice' ? 2 : 1 } : null,
+    request: { at, availableAt: known, channel: r.channel ?? 'app', vehicleId: r.vehicleId, driverId: r.driverId, liters, amount, fuel: r.fuel, odometer: r.odometer, category: 'fuel' },
+    authorization: { at: decided, amount, approved: true },
+    clearing: charged ? { at: known, amount, deliveries: outcome === 'twice' ? 2 : 1 } : null,
     adjustments: [],
-    reversal: outcome === 'cancelled' ? { at } : null,
-    receipt: papers ? { at, availableAt: at, fiscalKey, plate, liters, amount: documented, items } : null,
-    invoice: papers ? { at, fiscalKey, amount: documented } : null,
+    reversal: outcome === 'cancelled' ? { at: known } : null,
+    receipt: papers ? { at: decided, availableAt: known, fiscalKey, plate, liters, amount: documented, items } : null,
+    invoice: papers ? { at: known, fiscalKey, amount: documented } : null,
   }
 }
 
