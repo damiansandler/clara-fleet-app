@@ -1,4 +1,4 @@
-import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { type Answer, type Question, withInvoiceOwner, withoutResolution, withResolution } from './closing/resolve'
 import { buildModel, type Model, withWork } from './data/model'
 import { readFiles } from './data/read-files'
@@ -37,8 +37,6 @@ interface AppState {
   send: (form: RequestForm) => NewRequest
   /** Makes the request of a test case, in place of the one it had */
   sendCase: (test: DemoCase, form: RequestForm) => NewRequest
-  /** Leaves a test case as if nobody had tried it */
-  forgetCase: (code: string) => void
   /** Erases every request made in the demo, and nothing else */
   forgetRequests: () => void
   setLimit: (cardId: string, limit: number) => void
@@ -119,6 +117,17 @@ export function AppProvider(props: { children: ReactNode; loading: ReactNode; fa
     }
   }, [attempt])
 
+  // With the app open in two tabs, both show the same: otherwise the last one to save would erase what the other did.
+  const tabs = useRef<BroadcastChannel | null>(null)
+  useEffect(() => {
+    if (typeof BroadcastChannel === 'undefined') return
+    const channel = new BroadcastChannel('clara-fleet-v2')
+    channel.onmessage = ({ data }: MessageEvent<{ work: Work } | 'data'>) =>
+      data === 'data' ? setAttempt((n) => n + 1) : setWork(data.work)
+    tabs.current = channel
+    return () => channel.close()
+  }, [])
+
   const model = useMemo(
     () => loaded && withWork(loaded.model, work.resolutions, work.rules, work.fleet),
     [loaded, work.resolutions, work.rules, work.fleet],
@@ -130,8 +139,13 @@ export function AppProvider(props: { children: ReactNode; loading: ReactNode; fa
     const today = original.closing.slice(0, 10)
     const update = (next: Work) => {
       setWork(next)
-      if (persistent) saveWork(next).catch(() => setPersistent(false))
+      if (persistent) {
+        saveWork(next).catch(() => setPersistent(false))
+        tabs.current?.postMessage({ work: next })
+      }
     }
+    /** Back to the whole list, so that a filter left on doesn't hide the new request. */
+    const showAll = () => setViewState((v) => ({ ...v!, state: 'all', reason: '', fleetId: '' }))
     const change = (requestId: string, how: (r: NewRequest) => NewRequest) =>
       update({ ...work, requests: work.requests.map((r) => (r.id === requestId ? how(r) : r)) })
     const fleet = (next: Partial<FleetChanges>) => update({ ...work, fleet: { ...work.fleet, ...next } })
@@ -147,6 +161,7 @@ export function AppProvider(props: { children: ReactNode; loading: ReactNode; fa
       send: (form) => {
         const request = submitRequest(model, form, work.requests, work.limits)
         update({ ...work, requests: [...work.requests, request] })
+        showAll()
         return request
       },
       sendCase: (test, form) => {
@@ -154,9 +169,9 @@ export function AppProvider(props: { children: ReactNode; loading: ReactNode; fa
         const { made, request } = runCase(model, { form, earlier: test.earlier }, others, work.limits)
         const sent = { ...request, test: test.code }
         update({ ...work, requests: [...others, ...made.map((r) => ({ ...r, test: test.code, setup: true })), sent] })
+        showAll()
         return sent
       },
-      forgetCase: (code) => update({ ...work, requests: work.requests.filter((r) => r.test !== code) }),
       forgetRequests: () => update({ ...work, requests: [] }),
       setLimit: (cardId, limit) => {
         const limits = { ...work.limits, [cardId]: limit }
@@ -237,7 +252,9 @@ export function AppProvider(props: { children: ReactNode; loading: ReactNode; fa
         change(requestId, (r) => answerException(r, granted, reason, original.closing)),
       replaceData: async (dataset) => {
         const next = buildModel(dataset ?? (await sample()))
-        if (persistent) await replaceAll(dataset).catch(() => setPersistent(false))
+        if (persistent) {
+          await replaceAll(dataset).then(() => tabs.current?.postMessage('data')).catch(() => setPersistent(false))
+        }
         setLoaded({ model: next, isSample: !dataset })
         setWork(emptyWork())
         setViewState(firstView(next))
