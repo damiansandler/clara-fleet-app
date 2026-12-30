@@ -1,4 +1,4 @@
-import { Ban, Check, Clock, Wifi, WifiOff } from 'lucide-react'
+import { Ban, Check, CircleCheck, CircleX, Clock, Info, type LucideIcon, Wifi, WifiOff } from 'lucide-react'
 import { type FormEvent, type ReactNode, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
@@ -9,15 +9,16 @@ import { StationPicker } from '@/components/StationPicker'
 import { type Channel, Talk } from '@/components/Talk'
 import { TestCases } from '@/components/TestCases'
 import { TopBar } from '@/components/TopBar'
-import { Alert, Badge, Button, Field, LinkButton, linkStyle, Plate, Select, Simulated } from '@/components/ui'
+import { Alert, Badge, Button, Field, LinkButton, linkStyle, Plate, Select, Simulated, type Tone, TONES } from '@/components/ui'
 import { cn } from '@/lib/cn'
 import { capital, day, dayHour, hour, list, money, number, parseNumber, requestName, word } from '@/lib/format'
 import { go, href } from '@/lib/router'
 import { findDemoCases } from '@/rules/demo-cases'
-import { admitsException, canPay, stageOf } from '@/rules/exception'
+import { admitsException, canPay, type Stage, stageOf } from '@/rules/exception'
 import { fuelsFor } from '@/rules/fuels'
 import { drivers, lastOdometer, type NewRequest, type RequestForm, stationsFor, usualStation } from '@/rules/new-request'
 import type { Waiting } from '@/rules/outbox'
+import { type Check as PhoneCheck, phoneChecks, stops } from '@/rules/phone-check'
 import { priceOn } from '@/rules/prices'
 import { type Heard, heardFuel, understand } from '@/rules/understand'
 
@@ -67,7 +68,7 @@ export function Driver({ parts }: { parts: string[] }) {
   const cases = useMemo(() => findDemoCases(original), [original])
   const people = useMemo(() => drivers(model), [model])
   /** A request being corrected or tried again. The one before stays until the new one is sent. */
-  const [fixing, setFixing] = useState<{ where: string; form: Start; told?: Told; n: number } | null>(null)
+  const [fixing, setFixing] = useState<{ where: string; form: Start; told?: Told; dropped?: boolean; n: number } | null>(null)
 
   const exists = ([first, second, third]: string[]) => {
     const id = first === 'caso' ? third : second
@@ -95,11 +96,20 @@ export function Driver({ parts }: { parts: string[] }) {
     setFixing(null)
     go(`conductor/${to}`)
   }
-  const refill = (where: string[], form: Start, told?: Told) => {
-    setFixing((f) => ({ where: where.join('/'), form, told, n: (f?.n ?? 0) + 1 }))
+  const refill = (where: string[], form: Start, more: { told?: Told; dropped?: boolean } = {}) => {
+    setFixing((f) => ({ where: where.join('/'), form, ...more, n: (f?.n ?? 0) + 1 }))
     go(`conductor/${where.map(encodeURIComponent).join('/')}`)
   }
-  const retry = (code: string) => refill(['caso', code], { ...cases.find((c) => c.code === code)!.form, amount: undefined })
+  /** Its case turns the signal off, and leaving it turns it on again: the others are shown with signal. */
+  const offline = test?.code === 'no-signal'
+  useEffect(() => {
+    if (offline && !inCase && !work.noSignal) setSignal(false)
+  }, [offline])
+  const leave = () => offline && work.noSignal && setSignal(true)
+  const retry = (code: string) => {
+    if (code === 'no-signal') setSignal(false)
+    refill(['caso', code], { ...cases.find((c) => c.code === code)!.form, amount: undefined })
+  }
   const again = () =>
     test && !shown ? retry(test.code) : open(test ? casePath(test.code) : driver ? encodeURIComponent(driver.id) : start.join('/'))
   /** The next case nobody tried, after this one and then from the top */
@@ -115,9 +125,15 @@ export function Driver({ parts }: { parts: string[] }) {
       current={test?.code}
       retrying={Boolean(fix && inCase)}
       driverId={test ? undefined : here[0]}
-      onCase={(code) => open(casePath(code))}
+      onCase={(code) => {
+        if (code !== test?.code) leave()
+        open(casePath(code))
+      }}
       onAgain={retry}
-      onDriver={(id) => open(encodeURIComponent(id))}
+      onDriver={(id) => {
+        leave()
+        open(encodeURIComponent(id))
+      }}
       onRestart={() => {
         forgetRequests()
         open(start.join('/'))
@@ -148,7 +164,7 @@ export function Driver({ parts }: { parts: string[] }) {
   return (
     <Phone name={driver.name} aside={aside}>
       {waiting ? (
-        <Pending key={waiting.id} waiting={waiting} onAgain={() => refill(test ? ['caso', test.code] : [driver.id], waiting.form)} onSignal={() => setSignal(true)} />
+        <Pending key={waiting.id} waiting={waiting} onAgain={(dropped) => refill(test ? ['caso', test.code] : [driver.id], waiting.form, { dropped })} onSignal={() => setSignal(true)} />
       ) : request ? (
         <Result
           key={request.id}
@@ -165,9 +181,14 @@ export function Driver({ parts }: { parts: string[] }) {
           driver={driver}
           start={fix?.form ?? (test && { ...test.form, amount: undefined })}
           told={fix?.told}
-          onTold={(form, told) => refill(test ? ['caso', test.code] : [driver.id], form, told)}
+          onTold={(form, told) => refill(test ? ['caso', test.code] : [driver.id], form, { told })}
           note={
             <>
+              {fix?.dropped && (
+                <Alert tone="info" title={t('signal.dropped')}>
+                  <p>{t('signal.droppedText')}</p>
+                </Alert>
+              )}
               {fix && inCase && <p className="text-subtle-foreground">{t('driver.replaces', { id: requestName(inCase.id) })}</p>}
               {note}
             </>
@@ -231,59 +252,128 @@ function SignalSwitch() {
   )
 }
 
-/** A request that hasn't left the phone. It never says it's approved: nobody has decided it. */
-function Pending({ waiting, onAgain, onSignal }: { waiting: Waiting; onAgain: () => void; onSignal: () => void }) {
+/** The answer of any request: its icon in a circle, what happened and what follows, in the middle. */
+const Answer = ({ icon: Icon, tone, title, children }: { icon: LucideIcon; tone: Tone; title: string; children: ReactNode }) => (
+  <div className="grid justify-items-center gap-3 pt-3 text-center" role="status">
+    <span className={cn('grid size-20 place-items-center rounded-full', TONES[tone])}>
+      <Icon className="size-9" strokeWidth={2.25} aria-hidden />
+    </span>
+    <h1 tabIndex={-1} className="mt-1 text-[28px]/[34px] font-bold">{title}</h1>
+    {children}
+  </div>
+)
+
+/** What was asked for, in a card. */
+function RequestCard({ title, rows }: { title: string; rows: (readonly [string, ReactNode] | false)[] }) {
+  return (
+    <section className="rounded-xl border px-4 py-3">
+      <h2 className="text-[15px] font-semibold">{title}</h2>
+      <dl className="mt-1 divide-y tabular-nums">
+        {rows.filter((r) => !!r).map(([name, value]) => (
+          <div key={name} className="flex items-center justify-between gap-4 py-2.5 last:pb-0">
+            <dt className="text-muted-foreground">{name}</dt>
+            <dd className="text-right font-medium">{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )
+}
+
+const BAD = { station: 1, card: 1, vehicle: 1, day: 1, other: 1 }
+
+/** A request that hasn't left the phone. It never says it's approved: the phone only checks it with the data it had. */
+function Pending({ waiting, onAgain, onSignal }: { waiting: Waiting; onAgain: (dropped?: boolean) => void; onSignal: () => void }) {
   const { t } = useTranslation()
   const { model, setPaidWaiting, discardWaiting } = useApp()
-  const { form, paid } = waiting
+  const { form, paid, phone } = waiting
+  const found = stops(phone?.found ?? [])
+  const checks = phoneChecks(model, form, phone?.found ?? [], phone?.limits ?? {})
   useEffect(() => {
     window.scrollTo(0, 0)
     document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true })
-  }, [])
-  const row = (label: string, value: string) => (
-    <>
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="text-right font-medium">{value}</dd>
-    </>
-  )
+  }, [paid])
+  const drop = (dropped?: boolean) => {
+    onAgain(dropped)
+    discardWaiting(waiting.id)
+  }
+  const good = ({ id, max }: PhoneCheck) =>
+    id === 'fuel' ? capital(word('fuel', form.fuel)) : t(`signal.good.${id}`, { amount: money(max ?? 0), n: number(max ?? 0) })
+  const bad = ({ id }: PhoneCheck) => (id in BAD ? t(`signal.bad.${id}`) : t('signal.failed'))
+  const waits = <Badge tone="warning" icon={Clock}>{t('signal.pending')}</Badge>
   return (
     <>
       <div className="grid flex-1 content-start gap-5 px-4 py-5">
-        <div className="grid gap-3" role="status">
-          <span className="grid size-14 place-items-center rounded-xl bg-neutral-bg text-neutral">
-            <Clock className="size-7" aria-hidden />
-          </span>
-          <h1 tabIndex={-1} className="text-[28px]/[34px] font-bold">{t('signal.pending')}</h1>
-          <p className="text-base">{t('signal.pendingText')}</p>
-        </div>
-        <Alert tone={paid ? 'info' : 'warning'} title={t(paid ? 'signal.paidTitle' : 'signal.notApproved')}>
-          <p>{t(paid ? 'signal.paidText' : 'signal.notApprovedText')}</p>
-        </Alert>
-        <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 tabular-nums">
-          {row(t('signal.made'), dayHour(waiting.at))}
-          {row(t('driver.station'), model.look.sites.get(form.siteId)?.name ?? form.siteId)}
-          {row(t('driver.liters'), [number(form.liters), form.fuel && word('fuel', form.fuel)].filter(Boolean).join(' · '))}
-          {row(t('purchases.amount'), money(form.amount))}
-        </dl>
-        <Simulated>
-          {t('signal.demo')}{' '}
-          <LinkButton className="py-0 text-[13px]" onClick={() => setPaidWaiting(waiting.id, !paid)}>
-            {t(paid ? 'signal.notPaid' : 'signal.pay')}
-          </LinkButton>
-        </Simulated>
+        {paid ? (
+          <Answer icon={Check} tone="info" title={t('signal.paidTitle')}>
+            <p className="text-base">{t('signal.paidText')}</p>
+            {waits}
+          </Answer>
+        ) : found.length ? (
+          <Answer icon={Ban} tone="destructive" title={t('signal.cannot')}>
+            <p className="text-base">{t('signal.canText')}</p>
+            {waits}
+          </Answer>
+        ) : (
+          <Answer icon={Info} tone="info" title={t('signal.can')}>
+            <p className="text-base">{t('signal.canText')}</p>
+            {waits}
+          </Answer>
+        )}
+        {!paid && found.length > 0 && (
+          <Alert tone="destructive" title={t('driver.why', { count: found.length })}>
+            {found.map((f) => <p key={f.code}>{rejectWhy(t, f)}</p>)}
+            {admitsException({ outcome: 'rejected', findings: found }) && <p>{t('signal.askLater')}</p>}
+          </Alert>
+        )}
+        {!paid && !found.length && (
+          <Alert tone="warning" title={t('signal.notSure')}>
+            <p>{t('signal.notSureText')}</p>
+          </Alert>
+        )}
+        {!paid && (
+          <RequestCard
+            title={t('signal.checked')}
+            rows={checks.map((c) => [
+              t(`signal.check.${c.id}`),
+              <span className={cn('flex items-center justify-end gap-2', c.problem && 'font-semibold text-destructive')}>
+                {c.problem ? bad(c) : good(c)}
+                {c.problem
+                  ? <CircleX className="size-[18px] shrink-0" aria-hidden />
+                  : <CircleCheck className="size-[18px] shrink-0 text-success" aria-hidden />}
+              </span>,
+            ])}
+          />
+        )}
+        <RequestCard
+          title={t('driver.details')}
+          rows={[
+            [t('signal.made'), dayHour(waiting.at)],
+            [t('driver.station'), model.look.sites.get(form.siteId)?.name ?? form.siteId],
+            [t('driver.liters'), [number(form.liters), form.fuel && word('fuel', form.fuel)].filter(Boolean).join(' · ')],
+            [t('purchases.amount'), money(form.amount)],
+          ]}
+        />
+        {paid && <LinkButton className="justify-self-center" onClick={() => setPaidWaiting(waiting.id, false)}>{t('signal.notPaid')}</LinkButton>}
+        {!paid && found.length > 0 && <LinkButton className="justify-self-center" onClick={() => setPaidWaiting(waiting.id, true)}>{t('signal.payAnyway')}</LinkButton>}
+        {!paid && (
+          <Simulated>
+            {t('signal.demo')}{' '}
+            <LinkButton className="py-0 text-[13px]" onClick={onSignal}>{t('signal.back')}</LinkButton>
+          </Simulated>
+        )}
       </div>
       <PhoneFooter>
-        <Button size="phone" onClick={onSignal}>{t('signal.back')}</Button>
-        <Button
-          size="phone"
-          variant="secondary"
-          onClick={() => {
-            onAgain()
-            discardWaiting(waiting.id)
-          }}
-        >
-          {t('driver.fix')}
-        </Button>
+        {paid ? (
+          <Button size="phone" onClick={onSignal}>{t('signal.back')}</Button>
+        ) : found.length ? (
+          <Button size="phone" onClick={() => drop()}>{t('driver.fix')}</Button>
+        ) : (
+          <>
+            <Button size="phone" onClick={() => setPaidWaiting(waiting.id, true)}>{t('signal.pay')}</Button>
+            <Button size="phone" variant="secondary" onClick={() => drop(true)}>{t('signal.didNot')}</Button>
+          </>
+        )}
       </PhoneFooter>
     </>
   )
@@ -599,12 +689,12 @@ function MyRequests({ driverId }: { driverId: string }) {
   )
 }
 
-const HEAD = {
-  approved: { icon: Check, tone: 'bg-success-bg text-success' },
-  granted: { icon: Check, tone: 'bg-success-bg text-success' },
-  asked: { icon: Clock, tone: 'bg-warning-bg text-warning' },
-  rejected: { icon: Ban, tone: 'bg-destructive-bg text-destructive' },
-  denied: { icon: Ban, tone: 'bg-destructive-bg text-destructive' },
+const HEAD: Record<Stage, { icon: LucideIcon; tone: Tone }> = {
+  approved: { icon: Check, tone: 'success' },
+  granted: { icon: Check, tone: 'success' },
+  asked: { icon: Clock, tone: 'warning' },
+  rejected: { icon: Ban, tone: 'destructive' },
+  denied: { icon: Ban, tone: 'destructive' },
 }
 
 function Result({ request, note, again, onNext, onFix, onAgain }: {
@@ -631,13 +721,7 @@ function Result({ request, note, again, onNext, onFix, onAgain }: {
   const site = model.look.sites.get(request.siteId)?.name ?? request.siteId
   const { cardId, vehicleId, driverId, siteId, liters, amount, odometer, fuel } = request
   const fix = () => onFix({ cardId, vehicleId, driverId, siteId, liters, amount, odometer, fuel })
-  const row = (label: string, value: string) => (
-    <>
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="text-right font-medium">{value}</dd>
-    </>
-  )
-  const { icon: Icon, tone } = HEAD[stage]
+  const { icon, tone } = HEAD[stage]
   const another = onNext && <Button size="phone" onClick={onNext}>{t('driver.nextCase')}</Button>
   const second = onNext ? 'secondary' : 'primary'
   const send = () => {
@@ -647,16 +731,10 @@ function Result({ request, note, again, onNext, onFix, onAgain }: {
   return (
     <>
       <div className="grid flex-1 content-start gap-5 px-4 py-5">
-        <div className="grid gap-3" role="status">
-          <span className={cn('grid size-14 place-items-center rounded-xl', tone)}>
-            <Icon className="size-7" aria-hidden />
-          </span>
-          <h1 tabIndex={-1} className="text-[28px]/[34px] font-bold">
-            {t(`driver.${stage}`)}
-          </h1>
+        <Answer icon={icon} tone={tone} title={t(`driver.${stage}`)}>
           <p className="text-base">{t(request.outcome === 'cancelled' ? 'driver.cancelledText' : request.paid ? 'driver.paidText' : `driver.${stage}Text`, { amount: money(amount), site })}</p>
           {stage === 'granted' && !request.paid && <p>{t('driver.grantedOnce', { date: day(request.at) })}</p>}
-        </div>
+        </Answer>
         {request.offline && (
           <Alert tone="info" title={t('signal.sent')}>
             <p>{t(request.offline.paid && request.paid ? 'signal.joined' : 'signal.sentText', { date: dayHour(request.offline.at) })}</p>
@@ -696,13 +774,16 @@ function Result({ request, note, again, onNext, onFix, onAgain }: {
             </>
           )
         )}
-        <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 tabular-nums">
-          {row(t('driver.request'), requestName(request.id))}
-          {row(t('driver.station'), site)}
-          {row(t('driver.liters'), number(liters))}
-          {row(t('purchases.amount'), money(amount))}
-        </dl>
-        <a className={linkStyle} href={href(`admin/cargas/${encodeURIComponent(request.id)}`)}>
+        <RequestCard
+          title={t('driver.details')}
+          rows={[
+            [t('driver.request'), requestName(request.id)],
+            [t('driver.station'), site],
+            [t('driver.liters'), [number(liters), fuel && word('fuel', fuel)].filter(Boolean).join(' · ')],
+            [t('purchases.amount'), money(amount)],
+          ]}
+        />
+        <a className={cn(linkStyle, 'justify-self-center')} href={href(`admin/cargas/${encodeURIComponent(request.id)}`)}>
           {t('driver.seeAsAdmin')}
         </a>
         {note}
