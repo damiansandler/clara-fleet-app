@@ -18,6 +18,7 @@ import { href, useRoute, withReturn } from '@/lib/router'
 import type { Finding } from '@/rules/decide'
 import { fuelItems } from '@/rules/prices'
 import { type PathStep, pathOf } from '@/closing/path'
+import { evidenceOf, evidenceOfRequest } from '@/rules/evidence'
 import { admitsException, canPay, stageOf } from '@/rules/exception'
 import type { NewRequest } from '@/rules/new-request'
 import { Layout } from './Layout'
@@ -25,6 +26,7 @@ import { LimitDialog } from './LimitDialog'
 import { RequestBadges, StateBadge } from '@/components/state-badge'
 import { driverName } from './Purchases'
 import { AskReceipt } from './AskReceipt'
+import { EvidenceCard } from './EvidenceCard'
 import { GiveBack } from './GiveBack'
 import { Simulate, SimulatedNow } from './Simulate'
 import { Resolve } from './Resolve'
@@ -147,7 +149,7 @@ function Findings(props: { findings: Finding[]; tone: Tone; fleetId: string; fro
 /** `request`: if it was made in the demo, with what the app and the Admin answered. Its charge and papers are simulated. */
 function HistoryDetail({ purchase, request: made }: { purchase: Purchase; request?: NewRequest }) {
   const { t } = useTranslation()
-  const { model } = useApp()
+  const { model, work } = useApp()
   const [ticket, setTicket] = useState(false)
   const { op, labels, overcharge } = purchase
   const { settled } = purchase
@@ -283,18 +285,21 @@ function HistoryDetail({ purchase, request: made }: { purchase: Purchase; reques
       <NextToReview purchase={purchase} />
       <InFile purchase={purchase} />
       <div className={columns}>
-        <Card className="shadow-card">
-          <h2 className="mb-4">{t('detail.path')}</h2>
-          <ol>
-            {pathOf(op).map(step)}
-          </ol>
-          {made && (
-            <div className="mt-4 grid justify-items-start gap-2 border-t pt-4">
-              {made.noLocation && <p className="text-[13px] text-subtle-foreground">{t('detail.noLocation')}</p>}
-              <SimulatedNow purchase={purchase} request={made} />
-            </div>
-          )}
-        </Card>
+        <div className="grid gap-4 max-xl:contents">
+          <Card className="shadow-card">
+            <h2 className="mb-4">{t('detail.path')}</h2>
+            <ol>
+              {pathOf(op).map(step)}
+            </ol>
+            {made && (
+              <div className="mt-4 grid justify-items-start gap-2 border-t pt-4">
+                {made.noLocation && <p className="text-[13px] text-subtle-foreground">{t('detail.noLocation')}</p>}
+                <SimulatedNow purchase={purchase} request={made} />
+              </div>
+            )}
+          </Card>
+          <EvidenceCard evidence={evidenceOf(model, purchase, work.requests)} paid />
+        </div>
 
         <div className="grid gap-4">
           <Card className="divide-y shadow-card">
@@ -626,32 +631,35 @@ function NewDetail({ request }: { request: NewRequest }) {
         badge={<RequestBadges request={request} />}
       />
       <div className={columns}>
-        <Card className="shadow-card">
-          <h2 className="mb-4">{t('detail.path')}</h2>
-          <ol>
-            <Step
-              tone="info"
-              icon={Smartphone}
-              title={t('detail.request')}
-              amount={request.amount}
-              text={[
-                dayHour(request.at),
-                site?.name ?? request.siteId,
-                t('detail.requestText', { liters: number(request.liters), fuel: word('fuel', request.fuel) }),
-                request.odometer != null && t('detail.odometer', { n: number(request.odometer, 0) }),
-              ]
-                .filter(Boolean)
-                .join(' · ')}
-            />
-            <DecisionSteps request={request} />
-            {payable && (
-              <Step tone="neutral" icon={Clock} title={t('detail.docs')} text={t('detail.pending')}>
-                <Simulate request={request} />
-              </Step>
-            )}
-          </ol>
-          {request.noLocation && <p className="mt-4 border-t pt-3 text-[13px] text-subtle-foreground">{t('detail.noLocation')}</p>}
-        </Card>
+        <div className="grid gap-4 max-xl:contents">
+          <Card className="shadow-card">
+            <h2 className="mb-4">{t('detail.path')}</h2>
+            <ol>
+              <Step
+                tone="info"
+                icon={Smartphone}
+                title={t('detail.request')}
+                amount={request.amount}
+                text={[
+                  dayHour(request.at),
+                  site?.name ?? request.siteId,
+                  t('detail.requestText', { liters: number(request.liters), fuel: word('fuel', request.fuel) }),
+                  request.odometer != null && t('detail.odometer', { n: number(request.odometer, 0) }),
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              />
+              <DecisionSteps request={request} />
+              {payable && (
+                <Step tone="neutral" icon={Clock} title={t('detail.docs')} text={t('detail.pending')}>
+                  <Simulate request={request} />
+                </Step>
+              )}
+            </ol>
+            {request.noLocation && <p className="mt-4 border-t pt-3 text-[13px] text-subtle-foreground">{t('detail.noLocation')}</p>}
+          </Card>
+          <EvidenceCard evidence={evidenceOfRequest(model, request, work.requests)} paid={false} />
+        </div>
         <div className="grid gap-4">
           {(stage === 'asked' || stage === 'rejected') && admitsException(request.decision) && <Exception request={request} />}
           {rejected && (
