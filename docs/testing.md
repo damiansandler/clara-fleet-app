@@ -4,9 +4,9 @@ I tested the first part of V3 as a fleet manager and as a driver, on the publish
 
 | Points reviewed | Changes done | Planned for later | Worked as expected |
 |---|---|---|---|
-| 26 | 24 | 1 | 1 |
+| 30 | 28 | 1 | 1 |
 
-The 24 changes are already in the [app](https://clara-fleet.up.railway.app/). I still have to test them again: see [what is left to test](#what-is-left-to-test).
+The 28 changes are already in the [app](https://clara-fleet.up.railway.app/). I still have to test them again: see [what is left to test](#what-is-left-to-test).
 
 ## The three findings that changed the app most
 
@@ -65,6 +65,9 @@ The app had the information to resolve each case, but the screen did not show it
 | 17 | The driver’s page, after the request | The new request was not there | New requests show at the top of the driver’s page and the vehicle’s page | Done |
 | 18 | A request at a blocked station, as the manager | The button said “Authorize” before I could read the reason | The button says “Review”, and the driver’s reason is in view | Done |
 | 26 | The different cases, as a driver | The app suggested cases of other drivers, I had to choose who to enter as first, and the phone showed too many stations | One button to enter as a driver. Nine cases next to the phone set the driver, the vehicle and the card, and fill in the request. One station is already chosen | Done |
+| 27 | The name at the top, as a driver | It did not match the driver on the phone | It is the name of the driver on the phone. The role menu only says Admin or Driver | Done |
+| 28 | A new request, seen from the Dashboard | It was not there | New requests show on the Dashboard, rejected ones too, and each answer has a link to see it as the Admin. They do not add to the spending, because there is no charge yet | Done |
+| 29 | Trying the same case again | “Try again” deleted the request as soon as I tapped it | The old request is replaced only when the new one is sent. Two open tabs stay up to date with each other | Done |
 
 ### Vehicles, drivers, cards and stations
 
@@ -82,10 +85,11 @@ The app had the information to resolve each case, but the screen did not show it
 | # | What I tested | What I found | What changed | Status |
 |---|---|---|---|---|
 | 25 | Changing the dates | I could not choose dates outside the file | Any date can be chosen. If there is no data, it says so and offers to see everything. Long periods are shown by week or by month | Done |
+| 30 | Going back to all the dates | The button was there even when nothing had changed | It shows only after changing the dates, and says “Back to all dates” | Done |
 
 ## What is left to test
 
-- The 24 changes, on the new version
+- The 28 changes, on the new version
 - Answering a driver’s request, yes and no, and what the driver sees
 - Changing a limit and checking that it rejects a request above it
 - Asking a driver for a missing receipt
