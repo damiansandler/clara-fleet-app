@@ -1,0 +1,424 @@
+{
+  "title": "Ayuda",
+  "back": "Volver a la app",
+  "tabs": { "producto": "Qué es Clara Fleet", "como-funciona": "Cómo funciona", "consultar": "Para consultar" },
+  "onThisPage": "En esta página",
+  "more": "Más detalles",
+  "video": "Video: {{title}}",
+  "play": "Ver el video",
+  "pause": "Pausar el video",
+  "enlarge": "Ver en pantalla completa",
+  "steps": "Pasos",
+  "simulated": "Con pasos simulados",
+  "who": { "admin": "Admin", "driver": "Conductor", "both": "Conductor y Admin", "app": "La app", "demo": "Simulado en la demo" },
+  "yes": "Sí",
+  "no": "No",
+  "product": {
+    "title": "Qué es Clara Fleet",
+    "lead": "**Una app que controla cada carga de combustible: decide antes de pagar y comprueba después.**",
+    "text": "La empresa pone las reglas. El conductor pide la carga antes de pagar y sabe en el momento si puede. Después, la app une el pago con el recibo, la factura y el vehículo, y deja el gasto listo para la contabilidad.",
+    "pathTitle": "Una carga, de punta a punta",
+    "path": [
+      { "name": "Preparar", "text": "Pone límites, reglas y precios negociados. Dice en qué estaciones se puede cargar." },
+      { "name": "Pedir", "text": "Desde el celular, antes de pagar: estación, litros, importe y odómetro." },
+      { "name": "Decidir", "text": "Aprueba o rechaza según las reglas de la empresa, y dice por qué." },
+      { "name": "Pagar", "text": "Paga con su tarjeta. El cobro, el recibo y la factura llegan después." },
+      { "name": "Comprobar", "text": "Compara los tres papeles y el vehículo. Si algo no cierra, le pregunta al Admin." },
+      { "name": "Cerrar", "text": "Exporta los asientos contables de las cargas que están bien." }
+    ],
+    "changesTitle": "Qué cambia para la empresa",
+    "changes": {
+      "head": ["Momento", "Sin control antes del pago", "Con Clara Fleet"],
+      "rows": [
+        ["Al elegir la estación", "El conductor no sabe si hay un precio negociado", "Ve el precio y si la estación está permitida"],
+        ["Antes de pagar", "La regla existe, pero nadie la aplica a tiempo", "La app la aplica y explica el motivo"],
+        ["Si hay una buena razón", "Se resuelve por teléfono y no queda registro", "El conductor pide autorización y queda quién contestó y por qué"],
+        ["Al recibir los papeles", "Alguien busca las diferencias a mano", "La app marca solo las cargas que no cierran"],
+        ["Al contabilizar", "Lo dudoso se mezcla con lo correcto", "Solo pasa lo que está bien o lo que resolvió una persona"]
+      ]
+    },
+    "peopleTitle": "Qué es para cada persona",
+    "people": [
+      {
+        "name": "Admin",
+        "about": "Es el gerente de flota, el usuario principal. Trabaja en la computadora.",
+        "wants": "Que cada vehículo cargue lo que corresponde, donde corresponde y al precio negociado, sin perseguir a los conductores.",
+        "does": ["Ve primero lo que necesita una respuesta", "Autoriza o no una excepción", "Contesta las cargas dudosas", "Cambia reglas, límites y precios"]
+      },
+      {
+        "name": "Conductor",
+        "about": "Usa la app en el celular, en la estación y con poco tiempo.",
+        "wants": "Cargar y seguir viaje, sin quedarse varado ni tener que justificar el gasto después.",
+        "does": ["Pide la carga antes de pagar", "Recibe la respuesta en el momento", "Si se rechaza, sabe por qué y qué puede hacer", "En algunos casos, pide autorización"]
+      },
+      {
+        "name": "Finanzas",
+        "about": "Todavía no tiene un rol propio: hoy ese trabajo lo hace el Admin.",
+        "wants": "Cerrar el mes con cada gasto comprobado, asignado y contabilizado.",
+        "does": ["Ve qué está listo y qué falta en [[nav.closing]]", "Descarga los asientos contables", "Descarga todas las transacciones en [[nav.reports]]"]
+      }
+    ],
+    "wants": "Qué quiere lograr",
+    "does": "Qué hace en la app",
+    "othersTitle": "Quién más participa",
+    "others": [
+      "**La estación de servicio.** Cobra la carga y da el recibo. Con algunas hay un precio negociado.",
+      "**La red de tarjetas.** Autoriza el pago y manda el cobro.",
+      "**La autoridad fiscal.** Registra la factura electrónica que respalda el gasto."
+    ],
+    "realTitle": "Qué es real y qué es simulado en esta demo",
+    "realText": "Las reglas y los cálculos funcionan de verdad. Lo que depende de otros sistemas está simulado, y la app lo dice en cada lugar.",
+    "real": {
+      "head": ["Parte", "En la demo"],
+      "rows": [
+        ["Decidir cada pedido con las reglas", "Real"],
+        ["Comparar cobro, recibo, factura y vehículo", "Real"],
+        ["Los archivos que descargas", "Reales"],
+        ["La red de tarjetas y el pago de un pedido nuevo", "Simulado"],
+        ["Los mensajes al conductor", "Simulado: queda anotado y no se envía"],
+        ["La conexión con el sistema contable", "Simulado: el archivo se carga aparte"],
+        ["El ingreso", "Simulado: no pide contraseña"],
+        ["Los datos", "Inventados. Los cambios quedan solo en tu navegador"]
+      ]
+    },
+    "next": "Ver cómo funciona"
+  },
+  "how": {
+    "title": "Cómo funciona Clara Fleet",
+    "text": "Todo gira alrededor de una carga: se decide antes de pagar y se comprueba después. El resto es lo que ordenas de vez en cuando.",
+    "films": "Los videos muestran la app con los datos de ejemplo.",
+    "tryTitle": "Pruébala en cinco minutos"
+  },
+  "groups": {
+    "before": { "title": "Antes de pagar", "when": "En la estación", "text": "El conductor pide la carga y sabe en el momento si puede pagar. Si no puede, sabe por qué." },
+    "after": { "title": "Después de pagar", "when": "Cada día", "text": "La app compara los papeles y te muestra solo lo que necesita una respuesta. Lo demás queda listo para contabilizar." },
+    "setup": { "title": "Para ordenar la flota", "when": "Cuando haga falta", "text": "Lo que cambias aquí vale para los pedidos nuevos. Lo que ya se decidió o se pagó no se toca." }
+  },
+  "topics": {
+    "pedir": {
+      "title": "Pedir una carga",
+      "intro": "El conductor la pide antes de pagar. La app la compara con la tarjeta, el vehículo, la estación y las reglas de su flota.",
+      "steps": [
+        "Mira el vehículo, el límite de la tarjeta y la estación, con su precio.",
+        "Completa los litros y el odómetro. El importe se calcula solo.",
+        "Toca [[driver.send]].",
+        "La respuesta llega en el momento. Si se aprueba, ya puedes pagar."
+      ],
+      "more": [
+        "**La estación ya viene elegida.** Es una permitida para esa flota, y muestra si tiene un precio negociado. Con [[driver.changeStation]] ves las otras de la zona y puedes buscar cualquiera.",
+        { "table": { "head": ["Respuesta", "Qué significa"], "rows": [
+          ["[[state.approved]]", "Cumple las reglas, o tiene un aviso que no la frena. El conductor puede pagar."],
+          ["[[state.rejected]]", "No cumple una regla. La app dice cuál y qué se puede hacer."]
+        ] } },
+        "**Los avisos no frenan al conductor.** Por ejemplo, un odómetro menor al anterior: la carga se aprueba y el aviso le queda al Admin.",
+        "**Al lado del celular hay casos ya completos,** en [[driver.casesTitle]]. Cada uno cambia el conductor, el vehículo y la tarjeta, y muestra un solo problema. Es solo de la demo.",
+        "Los pedidos nuevos llevan la fecha en que terminan los datos, no la de hoy. La franja de arriba dice cuál es."
+      ]
+    },
+    "autorizar": {
+      "title": "Pedir y dar una autorización",
+      "intro": "A veces hay una buena razón para saltar una regla, como un viaje más largo. El conductor la explica y el Admin decide.",
+      "steps": [
+        "El pedido se rechaza y la app dice por qué.",
+        "El conductor toca [[driver.ask]], elige un motivo y lo envía.",
+        "Al Admin le aparece primero en el [[nav.dashboard]] y en [[notices.title]].",
+        "El Admin toca [[exception.yes]] o [[exception.no]], con su motivo."
+      ],
+      "more": [
+        "**Qué se puede autorizar.** Tres rechazos admiten una excepción. En los otros hay que corregir antes el pedido o el dato.",
+        { "table": { "head": ["Motivo del rechazo", "¿Se puede autorizar?"], "rows": [
+          ["[[rules.name.card-limit]]", "Sí"],
+          ["[[rules.name.blocked-site]]", "Sí"],
+          ["[[rules.name.fillups-per-day]]", "Sí"],
+          ["[[rules.name.tank-liters]]: más que el tanque", "No. Esos litros no entran"],
+          ["[[rules.name.category]] no permitido", "No. La tarjeta no lo permite"],
+          ["[[rules.name.card-blocked]]", "No. Puede estar perdida o robada"],
+          ["[[rules.name.vehicle-retired]]", "No. Primero hay que corregir su estado"]
+        ] } },
+        "**Vale una sola vez.** Sirve para ese pedido, hasta el importe y los litros pedidos, y vence al terminar el día. El límite y las reglas siguen igual.",
+        "**Si el conductor llama por teléfono,** el Admin puede abrir el pedido rechazado en [[nav.purchases]] y autorizarlo aunque no lo haya pedido.",
+        "**Si pasa seguido,** conviene cambiar el límite de esa tarjeta o la regla.",
+        "En la demo, cambias de persona en [[demo.role]], en la franja de arriba. El conductor ve la respuesta en su celular en los dos casos."
+      ]
+    },
+    "simular": {
+      "title": "Ver qué pasa después del pago",
+      "intro": "En un producto real, el cobro, el recibo y la factura llegan solos. En la demo eliges tú qué pasó, para ver dónde termina la carga.",
+      "steps": [
+        "Abre un pedido aprobado en [[nav.purchases]] y toca [[payment.simulate]].",
+        "Elige un caso. La etiqueta dice dónde va a quedar la carga.",
+        "Si falta algo, toca [[payment.arrive]] y la carga pasa a estar lista."
+      ],
+      "more": [
+        { "table": { "head": ["Caso", "Dónde queda"], "rows": [
+          ["[[payment.outcome.complete]]", "[[purchases.ready]]"],
+          ["[[payment.outcome.no-charge]]", "[[purchases.charge]]"],
+          ["[[payment.outcome.no-documents]]", "[[purchases.documents]]"],
+          ["[[payment.outcome.amount]]", "[[purchases.review]]"],
+          ["[[payment.outcome.shop]]", "[[purchases.review]]"],
+          ["[[payment.outcome.plate]]", "[[purchases.review]]"],
+          ["[[payment.outcome.twice]]", "[[purchases.ready]], contada una sola vez"],
+          ["[[payment.outcome.cancelled]]", "[[state.void]]"]
+        ] } },
+        "**Es la misma carga,** con el mismo código. Lo que agrega la demo dice “Simulado”.",
+        "Para probar otro caso, toca [[payment.undo]] y elige de nuevo."
+      ]
+    },
+    "prioridades": {
+      "title": "Saber qué resolver primero",
+      "intro": "El Dashboard empieza por lo que te necesita. Más abajo está cómo viene el gasto.",
+      "steps": [
+        "Mira [[dashboard.todo]]: primero, si alguien espera en la estación.",
+        "En [[dashboard.urgent]] están las cargas que más conviene abrir ya.",
+        "En [[dashboard.summary]], elige la flota y las fechas para ver el gasto."
+      ],
+      "more": [
+        { "table": { "head": ["Tarjeta", "Qué cuenta", "Qué haces"], "rows": [
+          ["[[dashboard.asked]]", "Pedidos rechazados en los que el conductor pidió una excepción", "Autorizas o no"],
+          ["[[dashboard.review]]", "Cargas pagadas en las que algo no cierra", "Contestas una pregunta"],
+          ["[[dashboard.documents]]", "Cargas sin recibo o sin factura", "Puedes pedirle el recibo al conductor"],
+          ["[[dashboard.tanks]]", "Tanques propios donde lo medido no coincide con lo registrado", "Miras la cuenta. La app no dice por qué falta"]
+        ] } },
+        "**Lo pendiente se ve siempre,** aunque sea de otras fechas. Solo el [[dashboard.summary]] cambia con las fechas que elijas.",
+        "**[[notices.title]].** La campanita avisa de cada pedido nuevo: si espera tu respuesta, o si la app lo aprobó o lo rechazó sola. Leerla no contesta nada.",
+        "Toca una flota en [[dashboard.byFleet]] para ver sus vehículos con más gasto."
+      ]
+    },
+    "resolver": {
+      "title": "Resolver una carga dudosa",
+      "intro": "Cuando algo no cierra, la app te hace una sola pregunta. Al contestarla, la carga queda lista.",
+      "steps": [
+        "En [[nav.purchases]], elige [[purchases.review]] y después un motivo.",
+        "Abre una carga y lee qué encontró la app.",
+        "Contesta la pregunta, o toca [[suggest.accept]] si la app ya encontró la respuesta.",
+        "La carga queda lista, y tu respuesta, anotada."
+      ],
+      "more": [
+        { "table": { "head": ["Qué pasó", "Qué te pregunta", "Qué puedes contestar"], "rows": [
+          ["No se sabe qué vehículo cargó", "[[resolve.vehicle.question]]", "Fue este, fue otro, o aceptar el sugerido"],
+          ["[[reason.assignment]]", "[[resolve.card.question]]", "Fue por esta vez, asignársela, o no debía usarla"],
+          ["[[reason.amount]]", "Qué hacer con la diferencia", "Reclamarla a la estación o aceptarla como gasto"],
+          ["[[reason.repeated-invoice]]", "De cuál de las cargas es", "Una de ellas, o ninguna. Contestas una sola vez"],
+          ["[[reason.shop]]", "[[resolve.shop.question]]", "La empresa o el conductor"]
+        ] } },
+        "**El vehículo sugerido es una deducción,** no una prueba. La app dice en qué se basa y qué tan segura está, y no cambia nada hasta que lo aceptas.",
+        "**Cada respuesta guarda un motivo,** quién contestó y cuándo. Con [[resolve.undo]] la puedes cambiar, salvo que la carga ya esté exportada.",
+        "**Si reclamas una diferencia,** queda en la lista [[claims.title]], en [[nav.closing]]. La app no le avisa a la estación.",
+        "**Si falta el recibo,** no hay nada que decidir: toca [[receipt.ask]]. En la demo el envío es simulado."
+      ]
+    },
+    "exportar": {
+      "title": "Exportar los asientos contables",
+      "intro": "Un archivo con las cargas que están bien, para cargarlo en tu sistema contable. En México los asientos se llaman pólizas.",
+      "steps": [
+        "En [[nav.closing]], toca [[closing.see]] para revisarlo antes.",
+        "Toca [[closing.download]]. Las cargas pasan a [[purchases.exported]].",
+        "Queda en el [[exports.title]]. Si no se usó, toca [[exports.giveBack]]."
+      ],
+      "more": [
+        "**Qué entra.** Solo las cargas listas de las fechas elegidas: las que la app comprobó y las que tú resolviste. Si quedan cargas listas de otras fechas, la app te dice cuántas.",
+        "**Las líneas de cada carga suman cero:** el gasto de un lado y la deuda con la línea de crédito del otro. Las cuentas son de ejemplo.",
+        "**[[purchases.exported]] no quiere decir contabilizada.** La app sabe que descargaste el archivo, pero no si se cargó en tu sistema.",
+        "**[[exports.giveBack]]** es para un archivo que no se cargó. Puedes devolver todo o una sola carga. Si ya se cargó, quedaría contabilizada dos veces.",
+        "Una carga exportada no se puede cambiar. Para corregir una respuesta, primero devuélvela a la lista."
+      ]
+    },
+    "reportes": {
+      "title": "Descargar todas las transacciones",
+      "intro": "Una tabla con todas las cargas, también las que tienen problemas. Sirve para analizarlas o llevarlas a otro sistema.",
+      "steps": [
+        "En [[nav.reports]], elige las fechas y la flota.",
+        "Revisa la vista previa. Con [[reports.moreColumns]] sigues hacia la derecha.",
+        "Toca [[reports.export]]. El archivo se abre en Excel."
+      ],
+      "more": [
+        { "table": { "head": ["", "Asientos contables", "Transacciones"], "rows": [
+          ["Dónde", "[[nav.closing]]", "[[nav.reports]]"],
+          ["Qué entra", "Solo las cargas listas", "Todas, también las rechazadas"],
+          ["Cada fila es", "Una línea de la contabilidad", "Una carga completa"],
+          ["Al descargar", "Las cargas pasan a [[purchases.exported]]", "Nada cambia"]
+        ] } },
+        "Un pedido aprobado aparece sin cobro. Cuando se paga, es la misma fila, con el importe cobrado."
+      ]
+    },
+    "reglas": {
+      "title": "Cambiar una regla",
+      "intro": "Cada flota tiene sus reglas. Algunas rechazan el pedido y otras solo avisan.",
+      "steps": [
+        "En [[nav.rules]], elige la flota y toca [[rules.change]].",
+        "Escribe el valor nuevo.",
+        "Si quieres, marca otras flotas. Ves qué valor tiene hoy cada una.",
+        "Guarda. La regla muestra el valor nuevo y el que había."
+      ],
+      "more": [
+        "**Vale para los pedidos nuevos.** Cada pedido guarda la regla y el valor con que se decidió.",
+        "**Para bloquear o permitir una estación,** cambia [[rules.name.blocked-site]]. Se agrega o se quita solo esa.",
+        "**Lo que no se cambia aquí:** si una regla rechaza o avisa, y cuáles admiten una excepción. Una tarjeta se bloquea en su página, y un vehículo se retira en la suya.",
+        "Con [[ruleEdit.original]] recuperas el valor que venía en los datos.",
+        "La lista completa está en la pestaña Para consultar."
+      ]
+    },
+    "tarjetas": {
+      "title": "Cambiar el límite de una tarjeta",
+      "intro": "El límite es lo máximo que se puede pagar en cada carga con esa tarjeta.",
+      "steps": [
+        "En [[nav.cards]], busca por conductor, placa o tarjeta y ábrela.",
+        "Toca [[detail.changeLimit]] y escribe el nuevo.",
+        "Guarda. Vale desde el próximo pedido."
+      ],
+      "more": [
+        "**En la página de cada tarjeta** están quién la usa, cuánto se gastó con ella y sus cargas.",
+        "**[[change.block]]** hace que se rechacen los pedidos nuevos con ella, sean de quien sean. Se puede desbloquear.",
+        "**Una tarjeta puede ser compartida** por dos conductores, por ejemplo uno de día y otro de noche. El filtro [[filters.compartida]] las muestra."
+      ]
+    },
+    "vehiculos": {
+      "title": "Ver la ficha de un vehículo",
+      "intro": "Cada vehículo tiene una página con sus cargas, sus tarjetas y sus conductores.",
+      "steps": [
+        "En [[nav.vehicles]], busca por placa, modelo o conductor.",
+        "Ábrelo: ves cuánto cargó, qué falta resolver y cada carga.",
+        "En [[vehicle.data]] está el resto. Desde aquí también lo puedes retirar."
+      ],
+      "more": [
+        "**[[change.retire]]** hace que se rechacen sus pedidos nuevos. Te pide desde qué día y un motivo, y se puede deshacer.",
+        "**[[filters.sin-tarjeta]]** muestra los vehículos que no tienen una tarjeta activa. Algunos no la necesitan, porque cargan del tanque propio.",
+        "**En [[nav.drivers]]** es parecido: tocas uno y se abre un panel con sus cargas, sus pedidos nuevos y sus tarjetas.",
+        "Agregar vehículos, conductores o tarjetas no se hace desde la app: llegan en los archivos."
+      ]
+    },
+    "precios": {
+      "title": "Renovar un precio negociado",
+      "intro": "El precio de lista lo pone la estación. El negociado lo pones tú, y es el que ve el conductor al pedir.",
+      "steps": [
+        "En [[nav.stations]], filtra por precio [[filters.vencido]] y abre una estación.",
+        "Toca [[station.renew]] en el combustible que venció.",
+        "Pon el precio y hasta qué fecha vale, y guarda."
+      ],
+      "more": [
+        "**La estación muestra si cobró de más.** Compara el precio del recibo con el negociado que valía ese día.",
+        "**Si el precio está vencido,** el conductor lo ve y paga el de lista. La carga no se rechaza por eso.",
+        "**[[station.addFuel]] y [[station.remove]]** cambian qué combustibles ofrece la estación a tus conductores.",
+        "La app no le avisa a la estación. El acuerdo lo haces por tu cuenta."
+      ]
+    },
+    "datos": {
+      "title": "Usar otros datos",
+      "intro": "La app funciona con otra flota, si trae los mismos archivos que el ejemplo.",
+      "steps": [
+        "Vuelve al ingreso y toca [[entry.upload]].",
+        "Elige la carpeta, o los ocho archivos juntos.",
+        "Revisa lo que encontró la app y confirma."
+      ],
+      "more": [
+        "**Los archivos no salen de tu computadora.** Se leen y se guardan en este navegador.",
+        "**Reemplazan todo lo anterior,** también los pedidos y las respuestas. La app te avisa antes, y no mezcla unos datos con otros.",
+        "**Si falta un archivo o una columna,** no carga nada, te dice cuál es y siguen los datos que tenías.",
+        "Para volver al ejemplo, toca [[entry.back]] en el ingreso."
+      ]
+    }
+  },
+  "reference": {
+    "title": "Para consultar",
+    "text": "Qué puede hacer cada persona y qué quiere decir cada cosa que ves en la app.",
+    "sections": {
+      "roles": "Roles y permisos",
+      "secciones": "Qué hay en cada sección",
+      "estados": "Qué significa cada estado",
+      "reglas": "Las reglas, una por una",
+      "numeros": "De dónde sale cada número",
+      "palabras": "Qué quiere decir cada palabra"
+    },
+    "roles": {
+      "text": "Hoy hay dos roles.",
+      "can": "Qué se puede hacer",
+      "rows": {
+        "request": "Pedir una carga",
+        "ask": "Pedir una autorización, con el motivo",
+        "own": "Ver sus propios pedidos y la respuesta",
+        "all": "Ver todas las cargas y los pedidos",
+        "authorize": "Autorizar o no una excepción",
+        "resolve": "Resolver diferencias y decidir qué vehículo cargó",
+        "fleet": "Ver vehículos, conductores, tarjetas y estaciones",
+        "change": "Cambiar límites, reglas y precios negociados",
+        "block": "Bloquear una tarjeta o retirar un vehículo",
+        "export": "Exportar asientos contables y transacciones"
+      },
+      "note": "**El Admin también hace el trabajo de Finanzas en esta versión.** Como próximo paso proponemos un rol Contador, que pueda ver y exportar, sin autorizar ni cambiar reglas.",
+      "demo": "En la demo no hay contraseñas: cualquiera cambia de rol en la franja de arriba."
+    },
+    "menu": {
+      "head": ["Sección", "Para qué sirve"],
+      "rows": [
+        ["[[nav.dashboard]]", "Qué tienes que resolver hoy y cómo viene el gasto"],
+        ["[[nav.purchases]]", "Todas las cargas y los pedidos, con su estado. El número del menú es lo que falta resolver"],
+        ["[[nav.vehicles]]", "Cada vehículo, con sus cargas, sus tarjetas y sus datos"],
+        ["[[nav.drivers]]", "Cada conductor, con sus cargas y cuánto gastó con cada tarjeta"],
+        ["[[nav.cards]]", "Cada tarjeta, con su límite, su gasto y quién la usa"],
+        ["[[nav.stations]]", "Dónde se puede cargar, a qué precio y qué estaciones cobraron de más"],
+        ["[[nav.closing]]", "Qué se puede contabilizar, qué falta y los archivos exportados"],
+        ["[[nav.reports]]", "Todas las transacciones, en un archivo"],
+        ["[[nav.rules]]", "Qué se rechaza y qué se avisa en cada flota"]
+      ]
+    },
+    "states": {
+      "labels": "**Una carga queda lista cuando dos etiquetas están bien.** Las pone la app sola.",
+      "table": {
+        "head": ["Etiqueta", "Qué pregunta"],
+        "rows": [
+          ["[[detail.papers]]", "¿El cobro, el recibo y la factura dicen lo mismo?"],
+          ["[[detail.vehicle]]", "¿Hay evidencia de que el gasto es de ese vehículo?"]
+        ]
+      },
+      "why": "Son dos porque pueden fallar por separado: los importes coinciden, pero el vehículo que figura estaba retirado."
+    },
+    "rules": {
+      "text": "Los valores cambian según la flota y están en [[nav.rules]]. Si una regla rechaza o avisa viene en los datos: esta lista es la del ejemplo.",
+      "rejects": { "head": ["Rechaza", "Cuándo"], "rows": [
+        ["[[rules.name.card-limit]]", "El importe pasa el límite de esa tarjeta"],
+        ["[[rules.name.fillups-per-day]]", "El vehículo ya hizo todas las cargas permitidas ese día"],
+        ["[[rules.name.tank-liters]]", "Pide más litros de los que permite su tanque"],
+        ["[[rules.name.blocked-site]]", "La flota no permite cargar en esa estación"],
+        ["[[rules.name.category]]", "La tarjeta no permite ese tipo de compra"],
+        ["[[rules.name.card-blocked]]", "La tarjeta está bloqueada"],
+        ["[[rules.name.vehicle-retired]]", "El vehículo figura como retirado"]
+      ] },
+      "warns": { "head": ["Solo avisa", "Cuándo"], "rows": [
+        ["[[rules.name.high-amount]]", "El importe es más alto de lo habitual para esa flota"],
+        ["[[rules.name.hours-between]]", "Pasó poco tiempo desde la carga anterior"],
+        ["[[rules.name.distance]]", "El vehículo figura lejos de la estación. Sin una ubicación reciente no se controla"],
+        ["[[rules.name.efficiency]]", "Los kilómetros y los litros no coinciden con lo esperado para ese vehículo"],
+        ["[[rules.name.odometer]]", "Marca menos que en el pedido anterior"],
+        ["[[rules.name.fuel]]", "Es distinto al que usa el vehículo"],
+        ["[[rules.name.assignment]]", "La tarjeta no es de ese conductor, vehículo y turno"],
+        ["[[rules.name.price]]", "Se cobró más que el precio negociado. Se sabe al llegar el recibo"],
+        ["[[rules.name.tank-tolerance]]", "Lo medido en el tanque no coincide con lo registrado"]
+      ] },
+      "many": "Si hay varios motivos, se muestran todos. Con uno solo que rechace, el pedido se rechaza."
+    },
+    "numbers": {
+      "head": ["Número", "Cómo se calcula"],
+      "rows": [
+        ["[[dashboard.spend]]", "Los cobros con sus ajustes. Un cobro que llegó dos veces se cuenta una. No entran las cargas anuladas ni las que esperan el cobro"],
+        ["[[dashboard.price]]", "Lo pagado dividido por los litros del recibo, para cada combustible"],
+        ["[[dashboard.vehicles]]", "Los que tuvieron al menos una carga cobrada, sobre los que estaban en uso"],
+        ["Días de espera", "Desde la carga hasta la fecha en que terminan los datos"],
+        ["Tanque propio", "Lo que había, más lo que entró, menos lo que salió, contra lo que se midió"]
+      ]
+    },
+    "words": {
+      "head": ["Palabra", "Qué es"],
+      "rows": [
+        ["Pedido", "Lo que manda el conductor antes de pagar"],
+        ["Carga", "La compra de combustible completa, del pedido a la factura"],
+        ["[[detail.charge]]", "Lo que se cobró en la tarjeta"],
+        ["[[detail.receipt]]", "El comprobante que da la estación al cargar. En Brasil: comprovante o cupom"],
+        ["[[detail.invoice]]", "El documento fiscal electrónico. En Brasil: nota fiscal eletrônica (NF-e)"],
+        ["[[detail.adjustment]]", "Una corrección del cobro, que llega después"],
+        ["Precio negociado", "El que la empresa acordó con una estación, con una fecha de vencimiento"],
+        ["Asiento contable", "Las líneas con que se anota un gasto en la contabilidad. En México: póliza"],
+        ["Tanque propio", "El combustible que la empresa guarda en su patio"]
+      ]
+    }
+  }
+}

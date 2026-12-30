@@ -56,8 +56,6 @@
     "see": "Ver las notificaciones"
   },
   "help": {
-    "title": "Ayuda",
-    "try": "Cómo probar la app",
     "steps": [
       "Entra como Conductor. El primer caso ya está completo: toca “Pedir carga”.",
       "Elige otro caso. Cambian el conductor, el vehículo y el pedido, y la app te dice si puede pagar y por qué.",
@@ -66,7 +64,6 @@
       "Vuelve a Conductor. Sigues en el mismo caso, con la respuesta.",
       "En Cargas, abre una para revisar y contesta la pregunta. Queda lista y entra en los asientos contables, en Contabilidad."
     ],
-    "states": "Qué significa cada estado",
     "before": "Pedidos nuevos, antes de pagar",
     "after": "Cargas, después de pagar",
     "approved": "El conductor puede pagar.",

@@ -1,0 +1,424 @@
+{
+  "title": "Help",
+  "back": "Back to the app",
+  "tabs": { "producto": "What Clara Fleet is", "como-funciona": "How it works", "consultar": "Reference" },
+  "onThisPage": "On this page",
+  "more": "More details",
+  "video": "Video: {{title}}",
+  "play": "Play the video",
+  "pause": "Pause the video",
+  "enlarge": "View full screen",
+  "steps": "Steps",
+  "simulated": "Includes simulated steps",
+  "who": { "admin": "Admin", "driver": "Driver", "both": "Driver and Admin", "app": "The app", "demo": "Simulated in the demo" },
+  "yes": "Yes",
+  "no": "No",
+  "product": {
+    "title": "What Clara Fleet is",
+    "lead": "**An app that controls every fill-up: it decides before payment and checks afterwards.**",
+    "text": "The company sets the rules. The driver requests the fill-up before paying and knows right away if it can go ahead. Then the app matches the payment with the receipt, the invoice and the vehicle, and leaves the expense ready for accounting.",
+    "pathTitle": "A fill-up, from start to finish",
+    "path": [
+      { "name": "Set up", "text": "Sets limits, rules and negotiated prices. Says which stations can be used." },
+      { "name": "Request", "text": "From the phone, before paying: station, liters, amount and odometer." },
+      { "name": "Decide", "text": "Approves or rejects it with the company's rules, and says why." },
+      { "name": "Pay", "text": "Pays with their card. The charge, the receipt and the invoice arrive later." },
+      { "name": "Check", "text": "Compares the three papers and the vehicle. If something doesn't add up, it asks the Admin." },
+      { "name": "Close", "text": "Exports the journal entries of the fill-ups that are right." }
+    ],
+    "changesTitle": "What changes for the company",
+    "changes": {
+      "head": ["Moment", "With no control before payment", "With Clara Fleet"],
+      "rows": [
+        ["Choosing the station", "The driver doesn't know if there is a negotiated price", "They see the price and whether the station is allowed"],
+        ["Before paying", "The rule exists, but nobody applies it in time", "The app applies it and explains why"],
+        ["When there is a good reason", "It's settled over the phone, with no record", "The driver asks for authorization, and who answered and why is kept"],
+        ["When the papers arrive", "Someone looks for the differences by hand", "The app flags only the fill-ups that don't add up"],
+        ["In accounting", "Doubtful expenses mix with correct ones", "Only what is right, or what a person resolved, goes through"]
+      ]
+    },
+    "peopleTitle": "What it is for each person",
+    "people": [
+      {
+        "name": "Admin",
+        "about": "The fleet manager, and the main user. Works on a computer.",
+        "wants": "Every vehicle filling up what it should, where it should and at the negotiated price, without chasing drivers.",
+        "does": ["Sees first what needs an answer", "Authorizes an exception, or doesn't", "Answers the doubtful fill-ups", "Changes rules, limits and prices"]
+      },
+      {
+        "name": "Driver",
+        "about": "Uses the app on a phone, at the station and short of time.",
+        "wants": "To fill up and get back on the road, without being stranded or having to justify the expense later.",
+        "does": ["Requests the fill-up before paying", "Gets the answer right away", "If it's rejected, knows why and what to do", "In some cases, asks for authorization"]
+      },
+      {
+        "name": "Finance",
+        "about": "It doesn't have a role of its own yet: today the Admin does this work.",
+        "wants": "To close the month with every expense backed, assigned and posted.",
+        "does": ["Sees what is ready and what is missing in [[nav.closing]]", "Downloads the journal entries", "Downloads every transaction in [[nav.reports]]"]
+      }
+    ],
+    "wants": "What they want",
+    "does": "What they do in the app",
+    "othersTitle": "Who else takes part",
+    "others": [
+      "**The gas station.** Charges for the fill-up and gives the receipt. Some of them have a negotiated price.",
+      "**The card network.** Authorizes the payment and sends the charge.",
+      "**The tax authority.** Records the electronic invoice that backs the expense."
+    ],
+    "realTitle": "What is real and what is simulated in this demo",
+    "realText": "The rules and the calculations really work. Whatever depends on other systems is simulated, and the app says so each time.",
+    "real": {
+      "head": ["Part", "In the demo"],
+      "rows": [
+        ["Deciding each request with the rules", "Real"],
+        ["Comparing charge, receipt, invoice and vehicle", "Real"],
+        ["The files you download", "Real"],
+        ["The card network and the payment of a new request", "Simulated"],
+        ["Messages to the driver", "Simulated: recorded, but not sent"],
+        ["The connection to the accounting system", "Simulated: the file is loaded separately"],
+        ["Signing in", "Simulated: it asks for no password"],
+        ["The data", "Made up. Your changes stay in your browser"]
+      ]
+    },
+    "next": "See how it works"
+  },
+  "how": {
+    "title": "How Clara Fleet works",
+    "text": "Everything revolves around a fill-up: it's decided before payment and checked afterwards. The rest is what you set up from time to time.",
+    "films": "The videos show the app with the sample data.",
+    "tryTitle": "Try it in five minutes"
+  },
+  "groups": {
+    "before": { "title": "Before paying", "when": "At the station", "text": "The driver requests the fill-up and knows right away if they can pay. If they can't, they know why." },
+    "after": { "title": "After paying", "when": "Every day", "text": "The app compares the papers and shows you only what needs an answer. The rest is ready for accounting." },
+    "setup": { "title": "To set up the fleet", "when": "When needed", "text": "What you change here applies to new requests. What was already decided or paid stays as it is." }
+  },
+  "topics": {
+    "pedir": {
+      "title": "Request a fill-up",
+      "intro": "The driver requests it before paying. The app checks it against the card, the vehicle, the station and the rules of their fleet.",
+      "steps": [
+        "Look at the vehicle, the card limit and the station, with its price.",
+        "Fill in the liters and the odometer. The amount is worked out for you.",
+        "Tap [[driver.send]].",
+        "The answer comes right away. If it's approved, you can pay."
+      ],
+      "more": [
+        "**The station is already chosen.** It's one the fleet allows, and it shows whether it has a negotiated price. With [[driver.changeStation]] you see the others nearby and can search for any of them.",
+        { "table": { "head": ["Answer", "What it means"], "rows": [
+          ["[[state.approved]]", "It meets the rules, or has an alert that doesn't stop it. The driver can pay."],
+          ["[[state.rejected]]", "It breaks a rule. The app says which one and what can be done."]
+        ] } },
+        "**Alerts don't stop the driver.** For example, an odometer lower than the last one: the fill-up is approved and the Admin gets the alert.",
+        "**Next to the phone there are cases already filled in,** under [[driver.casesTitle]]. Each one changes the driver, the vehicle and the card, and shows a single problem. This is only in the demo.",
+        "New requests carry the date when the data ends, not today's. The strip at the top says which one it is."
+      ]
+    },
+    "autorizar": {
+      "title": "Ask for and give an authorization",
+      "intro": "Sometimes there is a good reason to go past a rule, such as a longer trip. The driver explains it and the Admin decides.",
+      "steps": [
+        "The request is rejected and the app says why.",
+        "The driver taps [[driver.ask]], picks a reason and sends it.",
+        "The Admin sees it first, on the [[nav.dashboard]] and in [[notices.title]].",
+        "The Admin taps [[exception.yes]] or [[exception.no]], with a reason."
+      ],
+      "more": [
+        "**What can be authorized.** Three rejections allow an exception. For the others, the request or the data has to be corrected first.",
+        { "table": { "head": ["Reason for the rejection", "Can it be authorized?"], "rows": [
+          ["[[rules.name.card-limit]]", "Yes"],
+          ["[[rules.name.blocked-site]]", "Yes"],
+          ["[[rules.name.fillups-per-day]]", "Yes"],
+          ["[[rules.name.tank-liters]]: more than the tank", "No. Those liters don't fit"],
+          ["[[rules.name.category]] not allowed", "No. The card doesn't allow it"],
+          ["[[rules.name.card-blocked]]", "No. It may be lost or stolen"],
+          ["[[rules.name.vehicle-retired]]", "No. Its status has to be corrected first"]
+        ] } },
+        "**It's good for one time only.** It covers that request, up to the amount and liters requested, and expires at the end of the day. The limit and the rules stay the same.",
+        "**If the driver calls,** the Admin can open the rejected request in [[nav.purchases]] and authorize it even if nobody asked in the app.",
+        "**If it happens often,** it's better to change that card's limit or the rule.",
+        "In the demo you change person under [[demo.role]], in the strip at the top. The driver sees the answer on their phone either way."
+      ]
+    },
+    "simular": {
+      "title": "See what happens after payment",
+      "intro": "In a real product, the charge, the receipt and the invoice arrive on their own. In the demo you choose what happened, to see where the fill-up ends.",
+      "steps": [
+        "Open an approved request in [[nav.purchases]] and tap [[payment.simulate]].",
+        "Choose a case. The label says where the fill-up will end up.",
+        "If something is missing, tap [[payment.arrive]] and the fill-up becomes ready."
+      ],
+      "more": [
+        { "table": { "head": ["Case", "Where it ends up"], "rows": [
+          ["[[payment.outcome.complete]]", "[[purchases.ready]]"],
+          ["[[payment.outcome.no-charge]]", "[[purchases.charge]]"],
+          ["[[payment.outcome.no-documents]]", "[[purchases.documents]]"],
+          ["[[payment.outcome.amount]]", "[[purchases.review]]"],
+          ["[[payment.outcome.shop]]", "[[purchases.review]]"],
+          ["[[payment.outcome.plate]]", "[[purchases.review]]"],
+          ["[[payment.outcome.twice]]", "[[purchases.ready]], counted only once"],
+          ["[[payment.outcome.cancelled]]", "[[state.void]]"]
+        ] } },
+        "**It's the same fill-up,** with the same code. Whatever the demo adds says “Simulated”.",
+        "To try another case, tap [[payment.undo]] and choose again."
+      ]
+    },
+    "prioridades": {
+      "title": "Know what to resolve first",
+      "intro": "The Dashboard starts with what needs you. Spending comes further down.",
+      "steps": [
+        "Look at [[dashboard.todo]]: first, whether someone is waiting at the station.",
+        "Under [[dashboard.urgent]] are the fill-ups worth opening now.",
+        "In [[dashboard.summary]], choose the fleet and the dates to see the spending."
+      ],
+      "more": [
+        { "table": { "head": ["Card", "What it counts", "What you do"], "rows": [
+          ["[[dashboard.asked]]", "Rejected requests where the driver asked for an exception", "Authorize it or not"],
+          ["[[dashboard.review]]", "Paid fill-ups where something doesn't add up", "Answer a question"],
+          ["[[dashboard.documents]]", "Fill-ups with no receipt or no invoice", "You can ask the driver for the receipt"],
+          ["[[dashboard.tanks]]", "The company's own tanks where the reading doesn't match the records", "Look at the count. The app doesn't say why it's missing"]
+        ] } },
+        "**What is pending always shows,** even from other dates. Only the [[dashboard.summary]] changes with the dates you choose.",
+        "**[[notices.title]].** The bell tells you about each new request: whether it's waiting for you, or the app approved or rejected it on its own. Reading it answers nothing.",
+        "Tap a fleet in [[dashboard.byFleet]] to see its vehicles with the highest spending."
+      ]
+    },
+    "resolver": {
+      "title": "Resolve a doubtful fill-up",
+      "intro": "When something doesn't add up, the app asks you a single question. Once you answer it, the fill-up is ready.",
+      "steps": [
+        "In [[nav.purchases]], choose [[purchases.review]] and then a reason.",
+        "Open a fill-up and read what the app found.",
+        "Answer the question, or tap [[suggest.accept]] if the app already found the answer.",
+        "The fill-up is ready, and your answer is on record."
+      ],
+      "more": [
+        { "table": { "head": ["What happened", "What it asks you", "What you can answer"], "rows": [
+          ["Nobody knows which vehicle filled up", "[[resolve.vehicle.question]]", "This one, another one, or accept the suggested one"],
+          ["[[reason.assignment]]", "[[resolve.card.question]]", "Just this once, assign it to them, or they shouldn't have used it"],
+          ["[[reason.amount]]", "What to do with the difference", "Claim it from the station or accept it as an expense"],
+          ["[[reason.repeated-invoice]]", "Which fill-up it belongs to", "One of them, or none. You answer only once"],
+          ["[[reason.shop]]", "[[resolve.shop.question]]", "The company or the driver"]
+        ] } },
+        "**The suggested vehicle is an inference,** not proof. The app says what it's based on and how sure it is, and nothing changes until you accept it.",
+        "**Every answer keeps a reason,** who answered and when. With [[resolve.undo]] you can change it, unless the fill-up was already exported.",
+        "**If you claim a difference,** it stays in the [[claims.title]] list, in [[nav.closing]]. The app doesn't tell the station.",
+        "**If the receipt is missing,** there is nothing to decide: tap [[receipt.ask]]. In the demo the message is simulated."
+      ]
+    },
+    "exportar": {
+      "title": "Export the journal entries",
+      "intro": "A file with the fill-ups that are right, to load into your accounting system. In Mexico, journal entries are called pólizas.",
+      "steps": [
+        "In [[nav.closing]], tap [[closing.see]] to check it first.",
+        "Tap [[closing.download]]. The fill-ups move to [[purchases.exported]].",
+        "It stays in the [[exports.title]]. If it wasn't used, tap [[exports.giveBack]]."
+      ],
+      "more": [
+        "**What goes in.** Only the ready fill-ups in the dates you chose: those the app checked and those you resolved. If there are ready ones from other dates, the app tells you how many.",
+        "**The lines of each fill-up add up to zero:** the expense on one side and the debt with the credit line on the other. The accounts are examples.",
+        "**[[purchases.exported]] doesn't mean posted.** The app knows you downloaded the file, but not whether it was loaded into your system.",
+        "**[[exports.giveBack]]** is for a file that wasn't loaded. You can return all of it or a single fill-up. If it was already loaded, it would be posted twice.",
+        "An exported fill-up can't be changed. To correct an answer, return it to the list first."
+      ]
+    },
+    "reportes": {
+      "title": "Download every transaction",
+      "intro": "A table with every fill-up, including those with problems. Use it to analyze them or take them to another system.",
+      "steps": [
+        "In [[nav.reports]], choose the dates and the fleet.",
+        "Check the preview. With [[reports.moreColumns]] you keep going to the right.",
+        "Tap [[reports.export]]. The file opens in Excel."
+      ],
+      "more": [
+        { "table": { "head": ["", "Journal entries", "Transactions"], "rows": [
+          ["Where", "[[nav.closing]]", "[[nav.reports]]"],
+          ["What goes in", "Only the ready fill-ups", "All of them, rejected ones too"],
+          ["Each row is", "An accounting line", "A whole fill-up"],
+          ["When you download", "The fill-ups move to [[purchases.exported]]", "Nothing changes"]
+        ] } },
+        "An approved request appears with no charge. Once it's paid, it's the same row, with the amount charged."
+      ]
+    },
+    "reglas": {
+      "title": "Change a rule",
+      "intro": "Each fleet has its own rules. Some reject the request and others only alert.",
+      "steps": [
+        "In [[nav.rules]], choose the fleet and tap [[rules.change]].",
+        "Type the new value.",
+        "If you want, tick other fleets. You see the value each one has today.",
+        "Save. The rule shows the new value and the one it had."
+      ],
+      "more": [
+        "**It applies to new requests.** Each request keeps the rule and the value it was decided with.",
+        "**To block or allow a station,** change [[rules.name.blocked-site]]. Only that one is added or removed.",
+        "**What isn't changed here:** whether a rule rejects or alerts, and which ones allow an exception. A card is blocked on its own page, and a vehicle is retired on its own.",
+        "With [[ruleEdit.original]] you get back the value that came in the data.",
+        "The full list is in the Reference tab."
+      ]
+    },
+    "tarjetas": {
+      "title": "Change a card's limit",
+      "intro": "The limit is the most that can be paid in each fill-up with that card.",
+      "steps": [
+        "In [[nav.cards]], search by driver, plate or card and open it.",
+        "Tap [[detail.changeLimit]] and type the new one.",
+        "Save. It applies from the next request."
+      ],
+      "more": [
+        "**Each card's page** shows who uses it, how much was spent with it and its fill-ups.",
+        "**[[change.block]]** means new requests with it are rejected, whoever makes them. It can be unblocked.",
+        "**A card can be shared** by two drivers, for example one by day and one by night. The [[filters.compartida]] filter shows them."
+      ]
+    },
+    "vehiculos": {
+      "title": "See a vehicle's page",
+      "intro": "Each vehicle has a page with its fill-ups, its cards and its drivers.",
+      "steps": [
+        "In [[nav.vehicles]], search by plate, model or driver.",
+        "Open it: you see how much it filled up, what is pending and each fill-up.",
+        "[[vehicle.data]] has the rest. You can also retire it from here."
+      ],
+      "more": [
+        "**[[change.retire]]** means its new requests are rejected. It asks for a start date and a reason, and it can be undone.",
+        "**[[filters.sin-tarjeta]]** shows the vehicles with no active card. Some don't need one, because they fill up from the company's own tank.",
+        "**[[nav.drivers]]** is similar: tap one and a panel opens with their fill-ups, new requests and cards.",
+        "Vehicles, drivers and cards aren't added in the app: they come in the files."
+      ]
+    },
+    "precios": {
+      "title": "Renew a negotiated price",
+      "intro": "The station sets the list price. You set the negotiated one, and it's what the driver sees when requesting.",
+      "steps": [
+        "In [[nav.stations]], filter by price [[filters.vencido]] and open a station.",
+        "Tap [[station.renew]] on the fuel that expired.",
+        "Set the price and until when it's valid, and save."
+      ],
+      "more": [
+        "**The station shows if it overcharged.** It compares the price on the receipt with the negotiated one valid that day.",
+        "**If the price has expired,** the driver sees it and pays the list price. The fill-up isn't rejected for that.",
+        "**[[station.addFuel]] and [[station.remove]]** change which fuels the station offers your drivers.",
+        "The app doesn't tell the station. You make the agreement yourself."
+      ]
+    },
+    "datos": {
+      "title": "Use other data",
+      "intro": "The app works with another fleet, as long as it brings the same files as the sample.",
+      "steps": [
+        "Go back to the sign-in screen and tap [[entry.upload]].",
+        "Choose the folder, or the eight files together.",
+        "Check what the app found and confirm."
+      ],
+      "more": [
+        "**The files never leave your computer.** They are read and kept in this browser.",
+        "**They replace everything before them,** requests and answers included. The app warns you first, and never mixes one set of data with another.",
+        "**If a file or a column is missing,** nothing is loaded, it tells you which one, and the data you had stays.",
+        "To go back to the sample, tap [[entry.back]] on the sign-in screen."
+      ]
+    }
+  },
+  "reference": {
+    "title": "Reference",
+    "text": "What each person can do, and what everything you see in the app means.",
+    "sections": {
+      "roles": "Roles and permissions",
+      "secciones": "What each section has",
+      "estados": "What each status means",
+      "reglas": "The rules, one by one",
+      "numeros": "Where each number comes from",
+      "palabras": "What each word means"
+    },
+    "roles": {
+      "text": "There are two roles today.",
+      "can": "What can be done",
+      "rows": {
+        "request": "Request a fill-up",
+        "ask": "Ask for an authorization, with a reason",
+        "own": "See their own requests and the answer",
+        "all": "See every fill-up and request",
+        "authorize": "Authorize an exception, or not",
+        "resolve": "Resolve differences and decide which vehicle filled up",
+        "fleet": "See vehicles, drivers, cards and stations",
+        "change": "Change limits, rules and negotiated prices",
+        "block": "Block a card or retire a vehicle",
+        "export": "Export journal entries and transactions"
+      },
+      "note": "**The Admin also does the Finance work in this version.** As a next step we propose a Bookkeeper role that can view and export, without authorizing or changing rules.",
+      "demo": "There are no passwords in the demo: anyone can change role in the strip at the top."
+    },
+    "menu": {
+      "head": ["Section", "What it's for"],
+      "rows": [
+        ["[[nav.dashboard]]", "What you have to resolve today and how spending is going"],
+        ["[[nav.purchases]]", "Every fill-up and request, with its status. The number in the menu is what is left to resolve"],
+        ["[[nav.vehicles]]", "Each vehicle, with its fill-ups, cards and details"],
+        ["[[nav.drivers]]", "Each driver, with their fill-ups and how much they spent with each card"],
+        ["[[nav.cards]]", "Each card, with its limit, its spending and who uses it"],
+        ["[[nav.stations]]", "Where you can fill up, at what price, and which stations overcharged"],
+        ["[[nav.closing]]", "What can be posted, what is missing and the exported files"],
+        ["[[nav.reports]]", "Every transaction, in one file"],
+        ["[[nav.rules]]", "What is rejected and what raises an alert in each fleet"]
+      ]
+    },
+    "states": {
+      "labels": "**A fill-up is ready when two labels are right.** The app sets them on its own.",
+      "table": {
+        "head": ["Label", "What it asks"],
+        "rows": [
+          ["[[detail.papers]]", "Do the charge, the receipt and the invoice say the same?"],
+          ["[[detail.vehicle]]", "Is there evidence that the expense belongs to that vehicle?"]
+        ]
+      },
+      "why": "There are two because they can fail separately: the amounts match, but the vehicle on record was retired."
+    },
+    "rules": {
+      "text": "The values change with the fleet and are in [[nav.rules]]. Whether a rule rejects or alerts comes in the data: this list is the sample's.",
+      "rejects": { "head": ["Rejects", "When"], "rows": [
+        ["[[rules.name.card-limit]]", "The amount goes over that card's limit"],
+        ["[[rules.name.fillups-per-day]]", "The vehicle already had every fill-up allowed that day"],
+        ["[[rules.name.tank-liters]]", "It asks for more liters than its tank allows"],
+        ["[[rules.name.blocked-site]]", "The fleet doesn't allow filling up at that station"],
+        ["[[rules.name.category]]", "The card doesn't allow that kind of purchase"],
+        ["[[rules.name.card-blocked]]", "The card is blocked"],
+        ["[[rules.name.vehicle-retired]]", "The vehicle is listed as retired"]
+      ] },
+      "warns": { "head": ["Only alerts", "When"], "rows": [
+        ["[[rules.name.high-amount]]", "The amount is higher than usual for that fleet"],
+        ["[[rules.name.hours-between]]", "Little time went by since the last fill-up"],
+        ["[[rules.name.distance]]", "The vehicle appears far from the station. Without a recent location it isn't checked"],
+        ["[[rules.name.efficiency]]", "The kilometers and liters don't match what is expected for that vehicle"],
+        ["[[rules.name.odometer]]", "It reads less than in the last request"],
+        ["[[rules.name.fuel]]", "It's different from what the vehicle uses"],
+        ["[[rules.name.assignment]]", "The card doesn't belong to that driver, vehicle and shift"],
+        ["[[rules.name.price]]", "More than the negotiated price was charged. It's known when the receipt arrives"],
+        ["[[rules.name.tank-tolerance]]", "The tank reading doesn't match the records"]
+      ] },
+      "many": "If there are several reasons, they all show. A single one that rejects is enough to reject the request."
+    },
+    "numbers": {
+      "head": ["Number", "How it's worked out"],
+      "rows": [
+        ["[[dashboard.spend]]", "The charges with their adjustments. A charge that arrived twice counts once. Cancelled fill-ups and those waiting for the charge aren't included"],
+        ["[[dashboard.price]]", "What was paid divided by the liters on the receipt, for each fuel"],
+        ["[[dashboard.vehicles]]", "Those with at least one charged fill-up, out of those in use"],
+        ["Days waiting", "From the fill-up to the date when the data ends"],
+        ["Own tank", "What there was, plus what came in, minus what went out, against the reading"]
+      ]
+    },
+    "words": {
+      "head": ["Word", "What it is"],
+      "rows": [
+        ["Request", "What the driver sends before paying"],
+        ["Fill-up", "The whole fuel purchase, from the request to the invoice"],
+        ["[[detail.charge]]", "What was charged to the card"],
+        ["[[detail.receipt]]", "The slip the station gives when filling up. In Brazil: comprovante or cupom"],
+        ["[[detail.invoice]]", "The electronic tax document. In Brazil: nota fiscal eletrônica (NF-e)"],
+        ["[[detail.adjustment]]", "A correction to the charge, which arrives later"],
+        ["Negotiated price", "The one the company agreed with a station, with an expiry date"],
+        ["Journal entry", "The lines that record an expense in accounting. In Mexico: póliza"],
+        ["Own tank", "The fuel the company keeps in its yard"]
+      ]
+    }
+  }
+}
