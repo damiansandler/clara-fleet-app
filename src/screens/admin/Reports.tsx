@@ -105,7 +105,7 @@ export function Reports() {
           <div>
             <h2>{t('reports.preview')}</h2>
             <p className="text-subtle-foreground">
-              {t('reports.previewText', { n: Math.min(SHOWN, list.length), total: number(list.length), columns: COLUMNS.length })}
+              {t(list.length > SHOWN ? 'reports.previewText' : 'reports.previewAll', { n: Math.min(SHOWN, list.length), total: number(list.length), columns: COLUMNS.length })}
             </p>
           </div>
           <div tabIndex={0} role="region" aria-label={t('reports.preview')} className="overflow-x-auto rounded-xl border bg-card">

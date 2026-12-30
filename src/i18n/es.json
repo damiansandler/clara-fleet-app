@@ -898,6 +898,7 @@
     "notSaved": "No se pudo descargar. Prueba de nuevo y acepta la descarga.",
     "preview": "Vista previa",
     "previewText": "Las {{n}} más nuevas de {{total}}, con las {{columns}} columnas del archivo.",
+    "previewAll": "Están todas, con las {{columns}} columnas del archivo.",
     "file": "transacciones",
     "match": "Coinciden",
     "solved": "Resuelta por el Admin",
