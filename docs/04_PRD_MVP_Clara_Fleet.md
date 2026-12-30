@@ -4,6 +4,8 @@
 
 **Autor: Damian Sandler**
 
+Última actualización: 30 de diciembre de 2026
+
 Una app para controlar cada carga de combustible de una flota, desde el pedido del conductor hasta el asiento contable.
 
 > Es el prototipo de un caso de entrevista. No es un producto oficial de Clara. Usa datos inventados.
