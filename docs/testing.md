@@ -166,6 +166,7 @@ To try one, download it, unzip it and choose the folder in “Upload data”, on
 | D3 | The same charge with two amounts | It used the first one and said nothing | It still uses the first one, and asks to check that fill-up | The same file |
 | D4 | The same vehicle twice, with different data | It called it a repeated row | It says the data is different and which one it used | The same file |
 | D5 | A refund larger than its charge | The spending went down, with no warning | It still counts, with a warning | The same file |
+| D6 | Later: a fill-up with no request, and a badly read receipt that shows another vehicle’s plate | It gave the fill-up to that vehicle, with no warning | It goes to review as “Receipt badly read”, and a person confirms the vehicle | No public file |
 
 What no file can show is a false charge with a believable amount. It counts in the spending, and it only goes to review if its papers don’t match.
 
