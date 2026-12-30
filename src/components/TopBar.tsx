@@ -1,16 +1,14 @@
 import { Building2, CircleHelp, CircleUserRound } from 'lucide-react'
-import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
 import logo from '@/assets/clara-symbol.png'
 import { companyOf } from '@/data/company'
 import { cn } from '@/lib/cn'
 import { number } from '@/lib/format'
+import { href, useRoute } from '@/lib/router'
 import { LanguageMenu } from './LanguageMenu'
 import type { Role } from './DemoStrip'
 import { Notifications } from './Notifications'
-import { StateBadge } from './state-badge'
-import { Dialog } from './ui'
 
 export const Logo = () => {
   const { t } = useTranslation()
@@ -74,46 +72,12 @@ function CompanyName({ className }: { className?: string }) {
 
 function Help() {
   const { t } = useTranslation()
-  const [open, setOpen] = useState(false)
-  const steps = t('help.steps', { returnObjects: true }) as string[]
-  const state = (badge: ReactNode, text: string) => (
-    <div className="grid gap-x-3 gap-y-1 sm:grid-cols-[176px_minmax(0,1fr)]">
-      <dt>{badge}</dt>
-      <dd className="text-muted-foreground">{text}</dd>
-    </div>
-  )
+  const here = useRoute().parts[0] === 'ayuda'
   return (
-    <>
-      <button type="button" className={action} aria-label={t('bar.help')} aria-haspopup="dialog" onClick={() => setOpen(true)}>
-        <CircleHelp {...icon} />
-        <span className="max-lg:hidden">{t('bar.help')}</span>
-      </button>
-      <Dialog open={open} onClose={() => setOpen(false)} title={t('help.title')} closable>
-        <section className="grid gap-2">
-          <h3 className="font-semibold">{t('help.try')}</h3>
-          <ol className="grid list-decimal gap-1.5 pl-5">
-            {steps.map((s) => (
-              <li key={s}>{s}</li>
-            ))}
-          </ol>
-        </section>
-        <section className="grid gap-3 border-t pt-4">
-          <h3 className="font-semibold">{t('help.states')}</h3>
-          <p className="text-[13px] text-subtle-foreground">{t('help.before')}</p>
-          <dl className="grid gap-3">
-            {(['approved', 'rejected', 'asked', 'granted', 'denied'] as const).map((s) => (
-              <div key={s}>{state(<StateBadge state={s} />, t(`help.${s}`))}</div>
-            ))}
-          </dl>
-          <p className="text-[13px] text-subtle-foreground">{t('help.after')}</p>
-          <dl className="grid gap-3">
-            {(['review', 'waiting', 'ready', 'exported', 'void'] as const).map((s) => (
-              <div key={s}>{state(<StateBadge state={s} />, t(`help.${s}`))}</div>
-            ))}
-          </dl>
-        </section>
-      </Dialog>
-    </>
+    <a href={href('ayuda')} className={cn(action, here && 'bg-accent max-lg:bg-white/12')} aria-label={t('bar.help')} aria-current={here ? 'page' : undefined}>
+      <CircleHelp {...icon} />
+      <span className="max-lg:hidden">{t('bar.help')}</span>
+    </a>
   )
 }
 

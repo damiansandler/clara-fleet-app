@@ -56,8 +56,6 @@
     "see": "Ver as notificações"
   },
   "help": {
-    "title": "Ajuda",
-    "try": "Como testar o app",
     "steps": [
       "Entre como Motorista. O primeiro caso já está preenchido: toque em “Pedir abastecimento”.",
       "Escolha outro caso. Mudam o motorista, o veículo e o pedido, e o app diz se pode pagar e por quê.",
@@ -66,7 +64,6 @@
       "Volte para Motorista. Você continua no mesmo caso, com a resposta.",
       "Em Abastecimentos, abra um para revisar e responda à pergunta. Ele fica pronto e entra nos lançamentos contábeis, em Contabilidade."
     ],
-    "states": "O que significa cada status",
     "before": "Pedidos novos, antes de pagar",
     "after": "Abastecimentos, depois de pagar",
     "approved": "O motorista pode pagar.",

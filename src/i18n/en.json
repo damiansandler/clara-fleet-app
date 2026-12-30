@@ -56,8 +56,6 @@
     "see": "See the notifications"
   },
   "help": {
-    "title": "Help",
-    "try": "How to try the app",
     "steps": [
       "Enter as Driver. The first case is already filled in: tap “Request fill-up”.",
       "Choose another case. The driver, the vehicle and the request change, and the app tells you if they can pay and why.",
@@ -66,7 +64,6 @@
       "Go back to Driver. You are in the same case, with the answer.",
       "In Fill-ups, open one to review and answer the question. It becomes ready and goes into the journal entries, in Accounting."
     ],
-    "states": "What each status means",
     "before": "New requests, before paying",
     "after": "Fill-ups, after paying",
     "approved": "The driver can pay.",

@@ -15,7 +15,11 @@ const NAMES = [
 await build({
   root: fileURLToPath(root),
   logLevel: 'warn',
-  plugins: [viteSingleFile()],
+  plugins: [
+    viteSingleFile(),
+    // The films of the help weigh more than all the rest: here it shows only their steps.
+    { name: 'no-films', enforce: 'pre', load: (id) => (id.endsWith('/guide/film-files.ts') ? 'export const FILES = {}' : undefined) },
+  ],
   build: { outDir: out, emptyOutDir: true, copyPublicDir: false, assetsInlineLimit: () => true },
 })
 
