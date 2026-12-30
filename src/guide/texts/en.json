@@ -379,7 +379,7 @@
         "**With [[prices.all]] you see each station with the price of all its fuels.** The green arrow marks the cheapest in its city, and the orange one, the most expensive. If you choose a fuel, the list adds the list price and what you save.",
         "**The station shows if it overcharged.** It compares the price on the receipt with the negotiated one valid that day.",
         "**If the price has expired,** the driver sees it and pays the list price. The fill-up isn't rejected for that.",
-        "**[[station.addFuel]] and [[station.remove]]** change which fuels the station offers your drivers.",
+        "**[[station.addFuel]] and [[station.remove]]** change which fuels the station offers your drivers. Removing is the trash icon, at the end of each row.",
         "The app doesn't tell the station. You make the agreement yourself."
       ]
     },

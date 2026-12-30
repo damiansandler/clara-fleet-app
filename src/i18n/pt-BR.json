@@ -1173,7 +1173,7 @@
     "next": "Desde {{date}}: {{price}}",
     "edit": "Editar",
     "renew": "Renovar",
-    "add": "Adicionar preço negociado",
+    "add": "Adicionar preço",
     "remove": "Tirar combustível",
     "addFuel": "Adicionar combustível",
     "noFuels": "Não tem nenhum combustível, então os motoristas não o veem.",
