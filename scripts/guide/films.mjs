@@ -264,7 +264,7 @@ export const FILMS = {
 
   async rule({ page, film, say, visit }) {
     await visit('admin/reglas')
-    const change = page.getByRole('row', { name: new RegExp(say('rules.name.high-amount')) }).getByRole('button')
+    const change = page.getByRole('row', { name: new RegExp(say('rules.name.high-amount')) }).getByRole('button').last()
     await film.start({ content: true })
     film.step()
     await film.choose(page.locator('main select').first(), { index: 1 })
