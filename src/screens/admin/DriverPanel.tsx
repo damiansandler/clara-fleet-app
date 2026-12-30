@@ -10,6 +10,7 @@ import { href, withReturn } from '@/lib/router'
 import { inForceOn } from '@/rules/assignments'
 import { isCardBlockedAt } from '@/rules/decide'
 import { cardSpending, litersOf } from '@/metrics/cards'
+import { costOf, driverCost } from '@/metrics/costs'
 import { Movements } from './Movements'
 import { NewRequests } from './NewRequests'
 
@@ -21,6 +22,8 @@ export function DriverPanel({ id, onClose }: { id: string; onClose: () => void }
   const today = closing.slice(0, 10)
   const byCard = useMemo(() => cardSpending(model.purchases), [model])
   const mine = useMemo(() => cardSpending(model.purchases.filter((p) => p.op.request?.driverId === id)), [model, id])
+  const cost = useMemo(() => driverCost(model, id), [model, id])
+  const rest = costOf(cost.vehicle)
   const others = (cardId: string) => [
     ...new Set(data.assignments.filter((a) => a.cardId === cardId && a.driverId !== id && inForceOn(a, today)).map((a) => a.driverName)),
   ]
@@ -62,6 +65,19 @@ export function DriverPanel({ id, onClose }: { id: string; onClose: () => void }
                 <span className={small}>{t('fleet.fuel')}</span>
                 <b className="text-xl font-bold">{t('units.liters', { n: number(litersOf(purchases), 0) })}</b>
               </div>
+              <div className={cn(box, 'col-span-2')}>
+                <span className={small}>{t('cost.asked')}</span>
+                <b className="text-xl font-bold">{money(cost.fuel)}</b>
+                <span className={small}>{t('cost.askedNote')}</span>
+              </div>
+              {rest.total > 0 && (
+                <div className={cn(box, 'col-span-2')}>
+                  <span className={small}>{t('cost.ofVehicle')}</span>
+                  <b className="text-base font-semibold">{money(rest.total)}</b>
+                  <span>{[rest.shop && `${t('cost.shop')}: ${money(rest.shop)}`, rest.toll && `${t('cost.toll')}: ${money(rest.toll)}`].filter(Boolean).join(' · ')}</span>
+                  <span className={small}>{t('cost.ofVehicleNote')}</span>
+                </div>
+              )}
             </div>
           </section>
           <section className="grid gap-2">
