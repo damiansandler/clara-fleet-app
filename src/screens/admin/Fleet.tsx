@@ -2,22 +2,24 @@ import { Ban, Check, Minus } from 'lucide-react'
 import { type ReactNode, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
-import { Badge, Field, LinkButton, linkStyle, Plate, Select } from '@/components/ui'
+import { CELL, Frame, HEAD, ROW, TABLE, TH } from '@/components/Frame'
+import { Badge, Field, InfoTip, LinkButton, linkStyle, Plate, Select } from '@/components/ui'
 import type { Assignment } from '@/data/types'
+import { cn } from '@/lib/cn'
 import { capital, day, dayHour, longDate, money, number, word } from '@/lib/format'
 import { applyFilters, type Filterable, optionsOf } from '@/lib/filters'
 import { go, href, replace, returnPath, useRoute } from '@/lib/router'
 import { yardVehicles } from '@/metrics/spending'
 import { inForceOn } from '@/rules/assignments'
 import { isCardBlockedAt, isRetiredOn } from '@/rules/decide'
-import { blockedBy, fuelsOf, stationPrice } from '@/rules/stations'
-import { priceOn } from '@/rules/prices'
+import { blockedBy, comparePrices, fuelsOf } from '@/rules/stations'
 import { cardSpending } from '@/metrics/cards'
 import { byVehicle, chosen as within, costOf, expenses, ownTankLiters } from '@/metrics/costs'
 import { CostSummary } from './Cost'
 import { byAmount, CostOrder, orderOf } from './CostOrder'
 import { DriverPanel } from './DriverPanel'
 import { openVehicle } from './Vehicle'
+import { Pays, Place, Saving } from './StationPrice'
 import { SectionTitle } from './Kind'
 import { Layout } from './Layout'
 import { rememberList } from './list-path'
@@ -32,8 +34,8 @@ const PRICE = { agreed: 'negociado', expired: 'vencido', none: 'sin-negociar' }
 interface Row extends Filterable {
   id: string
   cells: ReactNode[]
-  /** What it cost in the dates chosen, to put the most expensive first */
-  cost?: number
+  /** What it cost in the dates chosen, or the price of a liter, to order the list by it */
+  cost?: number | null
   open: () => void
 }
 interface Table {
@@ -43,6 +45,10 @@ interface Table {
   filters: { id: string; label: string; name: (value: string) => string }[]
   /** A yes or no, for what is only looked for sometimes */
   flags: { id: string; label: string }[]
+  /** What the list is about, when it can only be about one thing at a time: the fuel of the prices */
+  choice?: { id: string; label: string; value: string; options: { value: string; name: string; count: number }[] }
+  /** The explanation of a column */
+  tips?: Record<string, string>
 }
 
 const FLAG = 'solo'
@@ -62,16 +68,16 @@ export function Fleet({ tab, fleetId, driverId }: { tab: Tab; fleetId: string; d
   const { data } = model
   const fleets = data.fleets.filter((f) => [...data.vehicles, ...data.cards].some((x) => x.fleetId === f.id))
   const fleet = fleets.some((f) => f.id === fleetId) ? fleetId : ''
-  const { columns, rows, filters, flags } = useTables(fleet)[tab]()
+  const { columns, rows, filters, flags, choice, tips = {} } = useTables(fleet)[tab]()
   const base = `admin/${PATHS[tab]}`
   const chosen = Object.fromEntries([...filters.map((f) => f.id), FLAG].map((id) => [id, query.get(id) ?? '']))
-  const order = tab === 'vehicles' ? orderOf(query) : ''
+  const order = tab === 'vehicles' || tab === 'stations' ? orderOf(query) : ''
   const shown = applyFilters(rows, text, chosen)
-  if (order) shown.sort(byAmount(order, (r) => r.cost ?? 0))
+  if (order) shown.sort(byAmount(order, (r) => r.cost ?? null))
   const active = !!text || Object.values(chosen).some(Boolean)
 
   const address = (change: Record<string, string>) => {
-    const next = new URLSearchParams(Object.entries({ flota: fleet, buscar: text, ...chosen, orden: order, ...change }).filter(([, v]) => v))
+    const next = new URLSearchParams(Object.entries({ flota: fleet, buscar: text, ...chosen, ...(choice && { [choice.id]: query.get(choice.id) ?? '' }), orden: order, ...change }).filter(([, v]) => v))
     return `${base}${next.size ? `?${next}` : ''}`
   }
   const set = (change: Record<string, string>) => replace(address(change))
@@ -98,6 +104,16 @@ export function Fleet({ tab, fleetId, driverId }: { tab: Tab; fleetId: string; d
         </p>
       )}
       <div role="search" className="grid gap-3">
+        {choice && choice.options.length > 1 && (
+          <div role="group" aria-label={t(choice.label)} className="flex flex-wrap items-center gap-2">
+            <span className="mr-1 text-[13px] font-medium text-muted-foreground" aria-hidden>{t(choice.label)}</span>
+            {choice.options.map((o) => (
+              <button key={o.value} type="button" aria-pressed={o.value === choice.value} onClick={() => set({ [choice.id]: o.value })} className={PILL}>
+                {o.name} <b>{number(o.count)}</b>
+              </button>
+            ))}
+          </div>
+        )}
         <div className="flex flex-wrap items-end gap-3">
           <Field
             id="list-search"
@@ -166,38 +182,45 @@ export function Fleet({ tab, fleetId, driverId }: { tab: Tab; fleetId: string; d
               {t('filters.clear')}
             </LinkButton>
           )}
+          {tab === 'stations' && (
+            <Select id="price-order" label={t('prices.sort')} className="max-md:w-full md:ml-auto md:w-[250px]" value={order} onChange={(e) => set({ orden: e.target.value })}>
+              <option value="">{t('prices.byCity')}</option>
+              <option value="menor">{t('prices.low')}</option>
+              <option value="mayor">{t('prices.high')}</option>
+            </Select>
+          )}
           {tab === 'vehicles' && <CostOrder first="plate" value={order} onChange={(orden) => set({ orden })} className="max-md:w-full md:ml-auto md:w-[190px]" />}
         </div>
       </div>
       {shown.length === 0 ? (
         <p>{t(active ? 'filters.none' : 'fleet.none')}</p>
       ) : (
-        <table className="w-full border-collapse max-md:block">
-          <thead className="max-md:hidden">
-            <tr className="border-b text-left text-xs text-muted-foreground">
-              {columns.map((c) => (
-                <th key={c} className="p-3 font-semibold">{t(c)}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="max-md:grid max-md:gap-2">
-            {shown.map((r) => (
-              // The whole row opens it with the mouse. The link is what the keyboard and screen readers use.
-              <tr
-                key={r.id}
-                onClick={r.open}
-                className="cursor-pointer hover:bg-accent max-md:grid max-md:gap-1.5 max-md:rounded-xl max-md:border max-md:px-4 max-md:py-3.5 md:border-b"
-              >
-                {r.cells.map((cell, i) => (
-                  <td key={columns[i]} className="tabular-nums max-md:flex max-md:flex-wrap max-md:justify-between max-md:gap-x-4 md:px-3 md:py-2.5">
-                    <span className="text-[13px] text-subtle-foreground md:hidden">{t(columns[i])}</span>
-                    <div className="max-md:text-right">{cell}</div>
-                  </td>
+        <Frame>
+          <table className={TABLE}>
+            <thead className="max-md:hidden">
+              <tr className={HEAD}>
+                {columns.map((c) => (
+                  <th key={c} className={TH}>
+                    {tips[c] ? <span className="flex items-center">{t(c)}<InfoTip what={t(c)}>{t(tips[c])}</InfoTip></span> : t(c)}
+                  </th>
                 ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="max-md:block">
+              {shown.map((r) => (
+                // The whole row opens it with the mouse. The link is what the keyboard and screen readers use.
+                <tr key={r.id} onClick={r.open} className={cn(ROW, 'cursor-pointer hover:bg-accent max-md:gap-1.5')}>
+                  {r.cells.map((cell, i) => (
+                    <td key={columns[i]} className={cn(CELL, 'tabular-nums max-md:flex max-md:flex-wrap max-md:justify-between max-md:gap-x-4')}>
+                      <span className="flex items-center text-[13px] text-subtle-foreground md:hidden">{t(columns[i])}</span>
+                      <div className="max-md:ml-auto max-md:text-right">{cell}</div>
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Frame>
       )}
       {tab === 'drivers' && data.assignments.some((a) => a.driverId === driverId) && (
         <DriverPanel id={driverId} onClose={() => go(from ?? address({}))} />
@@ -390,49 +413,46 @@ function useTables(fleet: string): Record<Tab, () => Table> {
       const blocking = (siteId: string) => blockedBy(model, siteId, today).filter((f) => inFleet({ fleetId: f.id }))
       // With a fleet chosen, the stations of the cities where it buys.
       const cities = new Set(model.purchases.filter((p) => p.op.fleetId === fleet).map((p) => look.sites.get(p.op.siteId)?.city))
+      const stations = data.sites.filter((s) => s.type !== 'tank' && (!fleet || cities.has(s.city) || blocking(s.id).length > 0))
+      // One fuel at a time: a price is only comparable with others of the same fuel.
+      const fuels = [...new Set(stations.flatMap(fuelsOf))]
+        .map((value) => ({ value, name: capital(word('fuel', value)), count: stations.filter((s) => fuelsOf(s).includes(value)).length }))
+        .sort((a, b) => b.count - a.count)
+      const fuel = fuels.find((f) => f.value === query.get('combustible'))?.value ?? fuels[0]?.value ?? ''
+      const all = comparePrices(data.sites.filter((s) => s.type !== 'tank'), fuel, today)
+      // With a fleet chosen, only the stations where it can buy are compared.
+      const open = comparePrices(data.sites.filter((s) => s.type !== 'tank' && (!fleet || !blocking(s.id).length)), fuel, today)
+      const pays = (s: (typeof stations)[number]) => all.get(s.id)?.pays ?? Infinity
       return {
-        columns: ['fleet.station', 'fleet.price', 'fleet.state'],
-        filters: [fuelFilter, named('precio', 'filters.price'), named('estado', 'fleet.state')],
+        columns: ['fleet.station', 'prices.pays', 'prices.list', 'prices.savingName', 'prices.place', 'fleet.state'],
+        tips: { 'prices.list': 'prices.listInfo', 'prices.savingName': 'prices.savingInfo', 'prices.place': 'prices.placeInfo' },
+        choice: { id: 'combustible', label: 'fleet.fuel', value: fuel, options: fuels },
+        filters: [{ id: 'ciudad', label: 'prices.city', name: (v) => v }, named('precio', 'filters.price'), named('estado', 'fleet.state')],
         flags: [],
-        rows: data.sites
-          .filter((s) => s.type !== 'tank' && (!fleet || cities.has(s.city) || blocking(s.id).length > 0))
+        rows: stations
+          // The ones without any fuel stay, so that it can be added to them.
+          .filter((s) => all.has(s.id) || !s.prices.length)
+          .sort((a, b) => a.city.localeCompare(b.city) || pays(a) - pays(b) || a.name.localeCompare(b.name))
           .map((s) => {
             const blocked = blocking(s.id)
+            const price = all.get(s.id)
+            const compared = open.get(s.id)
+            const missing = <span className="text-subtle-foreground">{t('prices.noFuel')}</span>
             return {
               id: s.id,
+              cost: price?.pays,
               open: () => go(`admin/estaciones/${encodeURIComponent(s.id)}`),
               search: [s.name, s.city],
-              tags: { combustible: fuelsOf(s), precio: PRICE[stationPrice(s, today)], estado: blocked.length ? 'bloqueada' : 'permitida' },
+              tags: { ciudad: s.city, precio: PRICE[price?.state ?? 'none'], estado: blocked.length ? 'bloqueada' : 'permitida' },
               cells: [
                 <>
                   {link(`admin/estaciones/${encodeURIComponent(s.id)}`, s.name)}
                   <Sub>{s.city}</Sub>
                 </>,
-                <div className="grid gap-1.5">
-                  {fuelsOf(s).map((fuel) => {
-                    const p = priceOn(s, fuel, today)
-                    return (
-                      <div key={fuel}>
-                        {capital(word('fuel', fuel))}:{' '}
-                        {p?.agreed != null ? (
-                          <>
-                            <b className="font-semibold">{t('fleet.agreed', { price: money(p.agreed) })}</b>
-                            {p.agreedUntil && ` ${t('fleet.until', { date: longDate(p.agreedUntil) })}`}
-                          </>
-                        ) : (
-                          p?.list != null && t('fleet.listPrice', { price: money(p.list) })
-                        )}
-                        <Sub>
-                          {p?.agreed != null
-                            ? p.list != null && t('fleet.listPrice', { price: money(p.list) })
-                            : p?.expiredOn
-                              ? t('fleet.expired', { date: longDate(p.expiredOn) })
-                              : t('fleet.notAgreed')}
-                        </Sub>
-                      </div>
-                    )
-                  })}
-                </div>,
+                price ? <Pays price={price} /> : missing,
+                price?.list != null && <span className="whitespace-nowrap">{money(price.list)}</span>,
+                price && <Saving price={price} />,
+                compared ? <Place price={compared} city={s.city} /> : price && <span className="text-subtle-foreground">{t('prices.blocked')}</span>,
                 blocked.length ? (
                   <Badge tone="destructive" icon={Ban}>
                     <span className="min-w-0 whitespace-normal max-md:wrap-anywhere">{t('fleet.blockedIn', { fleets: blocked.map((f) => f.name).join(', ') })}</span>

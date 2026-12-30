@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { buildModel } from '../src/data/model'
 import { applyFilters, type Filterable, optionsOf } from '../src/lib/filters'
 import { matches } from '../src/lib/search'
-import { blockedBy, overcharged, priceState, stationPrice, upcoming } from '../src/rules/stations'
+import { blockedBy, comparePrices, overcharged, priceState, upcoming } from '../src/rules/stations'
 import { filesIn, read, SAMPLE_DIR } from './helpers'
 
 const rows: (Filterable & { id: number })[] = [
@@ -38,7 +38,7 @@ const day = model.closing.slice(0, 10)
 const stations = model.data.sites.filter((s) => s.type !== 'tank')
 
 test('the 20 stations of the sample: 5 with a negotiated price, 5 expired, 10 without one, 5 blocked', () => {
-  const count = (state: string) => stations.filter((s) => stationPrice(s, day) === state).length
+  const count = (state: string) => [...comparePrices(stations, 'diesel_s10', day).values()].filter((p) => p.state === state).length
   expect([count('agreed'), count('expired'), count('none')]).toEqual([5, 5, 10])
   expect(stations.filter((s) => blockedBy(model, s.id, day).length > 0)).toHaveLength(5)
   expect(priceState(null)).toBe('none')

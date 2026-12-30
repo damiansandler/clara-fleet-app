@@ -1,27 +1,23 @@
-import { Ban, Check, Clock, Minus } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { Ban, Check } from 'lucide-react'
+import { type ReactNode, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
 import { BackLink } from '@/components/BackLink'
-import { Alert, Badge, Button, Card, LinkButton, linkStyle } from '@/components/ui'
+import { CELL, Frame, HEAD, ROW, TABLE, TH } from '@/components/Frame'
+import { Alert, Badge, Button, Card, InfoTip, LinkButton, linkStyle } from '@/components/ui'
 import { netCharge, round2 } from '@/data/operations'
+import { cn } from '@/lib/cn'
 import { capital, dateRange, longDate, money, number, word } from '@/lib/format'
 import { href } from '@/lib/router'
 import { litersOf } from '@/metrics/cards'
-import { priceOn } from '@/rules/prices'
-import { blockedBy, fuelsOf, overcharged, priceState, upcoming } from '@/rules/stations'
+import { blockedBy, comparePrices, fuelsOf, overcharged, upcoming } from '@/rules/stations'
 import { Metric } from './Fact'
 import { Kind } from './Kind'
 import { Layout } from './Layout'
 import { listPath } from './list-path'
 import { Movements } from './Movements'
 import { PriceDialog } from './PriceDialog'
-
-const STATE = {
-  agreed: { tone: 'success', icon: Check },
-  expired: { tone: 'warning', icon: Clock },
-  none: { tone: 'neutral', icon: Minus },
-} as const
+import { Pays, Place, Saving } from './StationPrice'
 
 /** One station: what was bought there, what it charges and who can't use it. */
 export function Station({ id }: { id: string }) {
@@ -39,6 +35,7 @@ export function Station({ id }: { id: string }) {
   const over = overcharged(purchases)
   const spent = round2(purchases.reduce((s, p) => s + (netCharge(p.op) ?? 0), 0))
   const fuels = fuelsOf(site)
+  const stations = model.data.sites.filter((s) => s.type !== 'tank')
   return (
     <Layout section="stations">
       {back}
@@ -70,61 +67,71 @@ export function Station({ id }: { id: string }) {
         )}
       </section>
 
-      <Card className="grid gap-3 shadow-card">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex-[1_1_280px]">
-            <h2>{t('station.prices')}</h2>
-            <p className="text-subtle-foreground">{t('station.pricesText')}</p>
-          </div>
-          <Button variant="secondary" size="small" onClick={() => setEditing('')}>{t('station.addFuel')}</Button>
-        </div>
-        {fuels.length === 0 && <p>{t('station.noFuels')}</p>}
-        <ul>
-          {fuels.map((fuel) => {
-            const p = priceOn(site, fuel, today)
-            const state = priceState(p)
-            const next = upcoming(site, fuel, today)
-            const name = word('fuel', fuel)
-            return (
-              <li key={fuel} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t py-3 first:border-t-0">
-                <div className="grid flex-[1_1_260px] gap-0.5 tabular-nums">
-                  <span className="flex flex-wrap items-center gap-2">
-                    <b className="font-semibold">{capital(name)}</b>
-                    <Badge {...STATE[state]}>{t(`station.${state}`)}</Badge>
-                  </span>
-                  {p?.agreed != null && (
-                    <span>
-                      {t('fleet.agreed', { price: money(p.agreed) })}
-                      {p.agreedUntil && ` ${t('fleet.until', { date: longDate(p.agreedUntil) })}`}
-                    </span>
-                  )}
-                  {state === 'expired' && <span>{t('fleet.expired', { date: longDate(p!.expiredOn!) })}</span>}
-                  {next && <span className="font-medium text-info">{t('station.next', { date: longDate(next.agreedFrom!), price: money(next.agreed!) })}</span>}
-                  <span className="text-[13px] text-subtle-foreground">
-                    {p?.list != null ? t('fleet.listPrice', { price: money(p.list) }) : t('station.noList')}
-                  </span>
-                </div>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                  <Button
-                    variant="secondary"
-                    size="small"
-                    aria-label={`${t(state === 'expired' ? 'station.renew' : state === 'agreed' ? 'station.edit' : 'station.add')}: ${name}`}
-                    onClick={() => setEditing(fuel)}
-                  >
-                    {t(state === 'expired' ? 'station.renew' : state === 'agreed' ? 'station.edit' : 'station.add')}
-                  </Button>
-                  <LinkButton aria-label={`${t('station.remove')}: ${name}`} onClick={() => setPrice(id, { fuel, removed: true })}>{t('station.remove')}</LinkButton>
-                </div>
-              </li>
-            )
-          })}
-        </ul>
-        {id in work.fleet.stations && (
+      <Frame
+        title={t('station.prices')}
+        text={t('station.pricesText')}
+        aside={<Button variant="secondary" size="small" onClick={() => setEditing('')}>{t('station.addFuel')}</Button>}
+        foot={id in work.fleet.stations && (
           <Alert tone="info" title={t('station.changed')}>
             <LinkButton className="justify-self-start" onClick={() => resetPrices(id)}>{t('station.reset')}</LinkButton>
           </Alert>
         )}
-      </Card>
+      >
+        {fuels.length === 0 && <p className="px-4 py-3">{t('station.noFuels')}</p>}
+        {fuels.length > 0 && (
+          <table className={TABLE}>
+            <thead className="max-md:hidden">
+              <tr className={HEAD}>
+                <th className={TH}>{t('fleet.fuel')}</th>
+                {(['pays', 'list', 'savingName', 'place'] as const).map((c) => (
+                  <th key={c} className={TH}>
+                    <span className="flex items-center">
+                      {t(`prices.${c}`)}
+                      {c !== 'pays' && <InfoTip what={t(`prices.${c}`)}>{t(`prices.${c === 'savingName' ? 'savingInfo' : `${c}Info`}`)}</InfoTip>}
+                    </span>
+                  </th>
+                ))}
+                <th className={TH}><span className="sr-only">{t('exports.actions')}</span></th>
+              </tr>
+            </thead>
+            <tbody className="tabular-nums max-md:block">
+              {fuels.map((fuel) => {
+                const price = comparePrices(stations, fuel, today).get(id)!
+                const { state } = price
+                const next = upcoming(site, fuel, today)
+                const name = word('fuel', fuel)
+                const action = t(state === 'expired' ? 'station.renew' : state === 'agreed' ? 'station.edit' : 'station.add')
+                const line = (label: string, value: ReactNode) => (
+                  <td className={cn(CELL, 'max-md:flex max-md:flex-wrap max-md:justify-between max-md:gap-x-4')}>
+                    <span className="text-[13px] text-subtle-foreground md:hidden">{t(label)}</span>
+                    <div className="max-md:ml-auto max-md:text-right">{value}</div>
+                  </td>
+                )
+                return (
+                  <tr key={fuel} className={cn(ROW, 'max-md:gap-1.5')}>
+                    <td className={cn(CELL, 'font-semibold')}>{capital(name)}</td>
+                    {line('prices.pays', (
+                      <>
+                        <Pays price={price} />
+                        {next && <div className="text-[13px] font-medium text-info">{t('station.next', { date: longDate(next.agreedFrom!), price: money(next.agreed!) })}</div>}
+                      </>
+                    ))}
+                    {line('prices.list', price.list != null ? <span className="whitespace-nowrap">{money(price.list)}</span> : <span className="text-subtle-foreground">{t('prices.unknown')}</span>)}
+                    {line('prices.savingName', <Saving price={price} />)}
+                    {line('prices.place', <Place price={price} city={site.city} />)}
+                    <td className={CELL}>
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 md:justify-end">
+                        <Button variant="secondary" size="small" aria-label={`${action}: ${name}`} onClick={() => setEditing(fuel)}>{action}</Button>
+                        <LinkButton aria-label={`${t('station.remove')}: ${name}`} onClick={() => setPrice(id, { fuel, removed: true })}>{t('station.remove')}</LinkButton>
+                      </div>
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        )}
+      </Frame>
 
       <div className="grid items-start gap-4 xl:grid-cols-2">
         <Card className="grid gap-3 shadow-card">
