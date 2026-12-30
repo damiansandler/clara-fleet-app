@@ -23,6 +23,8 @@ export const dayHour = (iso: string) => (iso.length > 10 ? `${day(iso)}${english
 const written = (iso: string, parts: Intl.DateTimeFormatOptions) =>
   new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleDateString(locale(), { ...parts, timeZone: 'UTC' })
 export const longDate = (iso: string) => written(iso, { day: 'numeric', month: 'long', year: 'numeric' })
+export const longMonth = (iso: string) => written(iso, { month: 'long', year: 'numeric' })
+export const shortMonth = (iso: string) => written(iso, { month: 'short', year: '2-digit' })
 
 export function dateRange(from: string, to: string) {
   if (from === to) return i18n.t('units.singleDay', { from: longDate(from) })

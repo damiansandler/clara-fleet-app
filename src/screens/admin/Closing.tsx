@@ -14,6 +14,7 @@ import { go, href, withReturn } from '@/lib/router'
 import { saveFile } from '@/lib/save-file'
 import { AskReceipt } from './AskReceipt'
 import { Layout } from './Layout'
+import { NoData } from './NoData'
 import { PeriodPicker } from './PeriodPicker'
 
 const FIRST = 5
@@ -77,7 +78,7 @@ function Ready({ purchases, outside }: { purchases: Purchase[]; outside: number 
         )}
       </div>
       {purchases.length === 0 ? (
-        <p>{t('closing.readyNone')}</p>
+        outside > 0 ? <NoData title={t('closing.readyNone')} /> : <p>{t('closing.readyNone')}</p>
       ) : (
         <div className="grid gap-x-10 gap-y-4 md:grid-cols-[auto_minmax(0,1fr)]">
           <div className="grid content-start gap-1 tabular-nums">
