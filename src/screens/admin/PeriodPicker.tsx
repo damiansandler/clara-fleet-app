@@ -57,16 +57,17 @@ export function PeriodPicker() {
       <div className="flex flex-wrap items-end gap-2">
         {field('from')}
         {field('to')}
-        <Button
-          variant="secondary"
-          disabled={from === all.from && to === all.to}
-          onClick={() => {
-            setDraft(null)
-            setView({ period: all })
-          }}
-        >
-          {t('period.all')}
-        </Button>
+        {(from !== all.from || to !== all.to) && (
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setDraft(null)
+              setView({ period: all })
+            }}
+          >
+            {t('period.all')}
+          </Button>
+        )}
       </div>
       <small id="period-note" className="text-[13px] text-subtle-foreground">
         {t(draft ? 'period.invalid' : 'period.available', { range })}

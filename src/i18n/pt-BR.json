@@ -287,7 +287,7 @@
   "period": {
     "from": "De",
     "to": "Até",
-    "all": "Ver tudo",
+    "all": "Voltar a todas as datas",
     "available": "Há dados {{range}}.",
     "invalid": "Digite a data completa, com o ano em quatro números.",
     "noData": "Não há dados nestas datas",

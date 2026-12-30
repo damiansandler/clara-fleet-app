@@ -287,7 +287,7 @@
   "period": {
     "from": "From",
     "to": "To",
-    "all": "See all",
+    "all": "Back to all dates",
     "available": "There is data {{range}}.",
     "invalid": "Type the full date, with a four-digit year.",
     "noData": "There is no data in these dates",
