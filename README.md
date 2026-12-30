@@ -14,9 +14,9 @@ Drivers know whether they can fuel before they pay. The fleet manager sets the r
 
 1. **Request a fill-up as a driver.** [Open the app](https://clara-fleet-app.up.railway.app/?lang=en) and tap "Enter as Driver". In "Choose a case", pick "A blocked station" and tap "Request fill-up". The app rejects it and says why.
 2. **Ask for an exception.** Tap "Ask for authorization", choose a reason and send it.
-3. **Answer as the manager.** Switch to Admin with "Role", at the top. The request is the first one under "Most urgent", on the Dashboard. Tap "Authorize" and give a reason.
+3. **Answer as the manager.** Switch to Admin with "Role", at the top. The request is the first one under "Most urgent", on the Dashboard. Tap "Review", then "Authorize", and choose a reason.
 4. **See the answer.** Go back to Driver with "Role". You are in the same case, with the answer. If you tap "Try again" and send it, it is rejected again: the authorization was for one request.
-5. **Resolve a fill-up in doubt.** As Admin, open "Fill-ups", then OP010250, and answer which vehicle it was.
+5. **Resolve a fill-up in doubt.** As Admin, open "Fill-ups", then OP010250, and answer which vehicle it was, with a reason.
 6. **Close the month.** In "Accounting", tap "Export journal entries". OP010250 is in the file, and its fill-ups move to "Exported". If the file never gets loaded, "Put back on the list" returns them. For every transaction, ready or not, go to "Reports".
 7. **Follow a fill-up to the books.** As Driver, send "An ordinary request". Tap "See it as Admin", then "Simulate", and choose "Everything in order". It is now ready in Accounting and in Reports. The other seven choices show what happens when something is missing or doesn't match.
 
