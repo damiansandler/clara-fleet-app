@@ -1,11 +1,12 @@
-// Serves the built app. It asks for a password only if DEMO_PASSWORD has one. It doesn't read or keep any data:
-// the files a person uploads never leave their browser.
+// Serves the built app and forwards to Amplitude which screens and actions are used. It asks for a password only if
+// DEMO_PASSWORD has one. It doesn't keep any data: the files a person uploads never leave their browser.
 import { createHash, timingSafeEqual } from 'node:crypto'
 import { createReadStream } from 'node:fs'
 import { stat } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { extname, join, normalize, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { relay } from './relay.js'
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -41,7 +42,7 @@ function pieceOf(header, size) {
   return start < size ? { start, end } : 'outside'
 }
 
-export function createApp({ dir, password }) {
+export function createApp({ dir, password, measure }) {
   return createServer(async (request, response) => {
     const send = (status, text, headers = {}) =>
       response.writeHead(status, { 'content-type': 'text/plain; charset=utf-8', ...headers }).end(text)
@@ -53,9 +54,11 @@ export function createApp({ dir, password }) {
       return send(400, 'Bad request')
     }
     if (path === '/health') return send(200, 'ok')
-    if (request.method !== 'GET' && request.method !== 'HEAD') return send(405, 'Method not allowed')
+    const counts = path === '/relay/e' && request.method === 'POST'
+    if (!counts && request.method !== 'GET' && request.method !== 'HEAD') return send(405, 'Method not allowed')
     if (password && !knowsPassword(request, password))
       return send(401, 'Password required', { 'www-authenticate': 'Basic realm="Clara Fleet demo", charset="UTF-8"' })
+    if (counts) return relay(request, response, measure)
 
     const file = normalize(join(dir, path.endsWith('/') ? `${path}index.html` : path))
     const info = file.startsWith(normalize(dir) + sep) && !path.includes('\0') && (await stat(file).catch(() => null))

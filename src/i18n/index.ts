@@ -1,5 +1,6 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
+import { track } from '../lib/track'
 import en from './en.json'
 import es from './es.json'
 import ptBR from './pt-BR.json'
@@ -50,6 +51,7 @@ function remember(code: string) {
 
 export function chooseLanguage(code: string) {
   remember(code)
+  track('Language Changed', { to: code })
   return i18n.changeLanguage(code)
 }
 

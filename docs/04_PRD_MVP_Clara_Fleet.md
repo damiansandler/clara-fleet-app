@@ -856,7 +856,7 @@ La app no dice que fue un robo, porque hay una sola medición por tanque. Al reg
 | Probar las reglas | Vitest |
 
 - **Dos repositorios:** uno para la app y otro para el sitio que la presenta. Cada uno se publica por separado, en Railway.
-- **Sin base de datos:** el servidor solo entrega la app. Los cálculos, los datos subidos y los cambios quedan en el navegador. Si alguien borra los datos del navegador, pierde lo que hizo.
+- **Sin base de datos:** el servidor solo entrega la app y reenvía a Amplitude qué pantallas y acciones se usan. Los cálculos, los datos subidos y los cambios quedan en el navegador. Si alguien borra los datos del navegador, pierde lo que hizo.
 - **Sin clave:** entra cualquiera que tenga el link, y se les pide a los buscadores que no lo muestren. Se le puede poner una clave sin tocar el código.
 - **Las reglas y los cálculos** van separados de las pantallas y siempre con pruebas.
 - **Ningún código de flota, fecha o carga** va fijo en el código.
@@ -867,7 +867,7 @@ La app no dice que fue un robo, porque hay una sola medición por tanque. Al reg
 - **Volumen:** tiene que funcionar bien con 500 vehículos. Se probó con 546 vehículos y 36.954 eventos.
 - **Celular:** la vista del Conductor se usa completa en 375 px de ancho, sin desplazarse hacia los costados.
 - **Idiomas:** portugués, español e inglés. Abre en español y recuerda el elegido. El español usa "tú", porque uno de los mercados es México. Los nombres que vienen en los archivos no se traducen.
-- **Privacidad:** los archivos que se suben no salen del navegador.
+- **Privacidad:** los archivos que se suben no salen del navegador. Se cuentan visitas y acciones con Amplitude, sin nombres, textos ni datos de los archivos.
 - **Claridad:** un estado nunca se indica solo con color. Lo simulado lleva una etiqueta visible.
 
 Los límites conocidos y cómo se comprobaron los números están en [Checks and limits](checks-and-limits.md), en inglés.

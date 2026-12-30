@@ -28,7 +28,7 @@ Drivers know whether they can fuel before they pay. The fleet manager sets the r
 
 The other cases show what else gets approved or rejected, and what the driver sees without signal at the station. In an ordinary request, you can also type a message or use the sample voice instead of filling in the form. To go further, change a rule in "Rules", or tap "Upload data" on the start screen to use other fleets. There is a second, invented set of files in [tests/fixtures/second-data/](tests/fixtures/second-data/).
 
-What you do stays in your browser. Nobody else sees it.
+Your requests, changes and files stay in your browser. The published app counts visits and which actions are used, without names or data: see the [tracking plan](docs/tracking-plan.md).
 
 ![A driver's request, rejected before paying, with the reason and what to do](docs/images/driver-rejected.png)
 

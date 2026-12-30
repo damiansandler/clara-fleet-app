@@ -12,6 +12,7 @@ import { extraFiles, type Unknown } from '@/data/unknown'
 import { ZipError, type ZipProblem } from '@/data/unzip'
 import { cn } from '@/lib/cn'
 import { dateRange, list, number } from '@/lib/format'
+import { track } from '@/lib/track'
 
 type Good = Extract<ReadResult, { ok: true }>
 type Step =
@@ -44,8 +45,12 @@ export function UploadDialog({ open, onClose }: { open: boolean; onClose: () => 
       if (result.ok) {
         result.unknown.push(...extraFiles(names, FILE_NAMES))
         setStep({ name: 'confirm', result, model: buildModel(result.dataset) })
-      } else setStep({ name: 'bad', problems: result.problems })
+      } else {
+        track('Data Uploaded', { result: 'rejected', problem: result.problems[0]?.kind })
+        setStep({ name: 'bad', problems: result.problems })
+      }
     } catch (error) {
+      track('Data Uploaded', { result: 'rejected', problem: error instanceof ZipError ? error.problem : 'unreadable' })
       setStep({ name: 'bad', problems: null, zip: error instanceof ZipError ? error.problem : undefined })
     }
   }

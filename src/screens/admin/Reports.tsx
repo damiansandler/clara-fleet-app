@@ -12,6 +12,7 @@ import { cn } from '@/lib/cn'
 import { capital, day, money, number, requestName, word } from '@/lib/format'
 import { go, href, replace, useRoute, withReturn } from '@/lib/router'
 import { saveFile } from '@/lib/save-file'
+import { track } from '@/lib/track'
 import { COST_COLUMNS, COST_NUMBERS, type CostColumn, type CostRow, costRows, costsCsv } from '@/metrics/costs'
 import { byAmount, CostOrder, type Order, orderOf } from './CostOrder'
 import { SectionTitle } from './Kind'
@@ -125,7 +126,11 @@ function Costs() {
   const rows = none ? [...vehicles, none] : vehicles
   const file = `${t('cost.file')}_${period.from}_${period.to}.csv`
   const words = { column: (c: CostColumn) => t(`cost.columns.${c}`), none: t('cost.noVehicleRow') }
-  const download = async () => setSaved({ ok: await saveFile(file, costsCsv(rows, words)), file })
+  const download = async () => {
+    const ok = await saveFile(file, costsCsv(rows, words))
+    if (ok) track('File Downloaded', { file: 'costs' })
+    setSaved({ ok, file })
+  }
   const pathOf = (id: string) => withReturn(`admin/vehiculos/${encodeURIComponent(id)}`)
   const cell = (r: CostRow, c: CostColumn) => {
     if (c === 'plate') {
@@ -226,7 +231,11 @@ function Transactions() {
   const charged = round2(list.reduce((s, x) => s + (x.charged ?? 0), 0))
   const rejected = list.filter((x) => !x.paid).length
   const file = `${t('reports.file')}_${period.from}_${period.to}.csv`
-  const download = async () => setSaved({ ok: await saveFile(file, transactionsCsv(list, words)), file })
+  const download = async () => {
+    const ok = await saveFile(file, transactionsCsv(list, words))
+    if (ok) track('File Downloaded', { file: 'transactions' })
+    setSaved({ ok, file })
+  }
   const pathOf = (id: string) => withReturn(`admin/cargas/${encodeURIComponent(id)}`)
   const shown = (x: Transaction, c: Column, value: string | number | null) => {
     if (value == null || value === '') return <span className="text-subtle-foreground">—</span>

@@ -11,6 +11,7 @@ import type { Period } from './metrics/spending'
 import { nextNote, type TankNote } from './metrics/tanks'
 import { changeSites, changeValues } from './rules/changes'
 import { isCardBlockedAt, isRetiredOn } from './rules/decide'
+import { describeData, measured, requestSent } from './lib/track'
 import { type DemoCase, runCase } from './rules/demo-cases'
 import { answerException, askException, type Reason } from './rules/exception'
 import { type FleetChanges, type PriceChange, withPrice } from './rules/fleet-changes'
@@ -29,7 +30,7 @@ export interface View {
   reason: string
 }
 
-interface AppState {
+export interface AppState {
   /** The data with what the Admin did on top */
   model: Model
   /** The data as it came in the files */
@@ -151,6 +152,10 @@ export function AppProvider(props: { children: ReactNode; loading: ReactNode; fa
     return () => channel.close()
   }, [])
 
+  useEffect(() => {
+    if (loaded) describeData(loaded.isSample)
+  }, [loaded])
+
   const model = useMemo(
     () => loaded && withWork(loaded.model, work.resolutions, work.rules, work.fleet, work.requests, work.exports, work.tankNotes),
     [loaded, work.resolutions, work.rules, work.fleet, work.requests, work.exports, work.tankNotes],
@@ -179,7 +184,7 @@ export function AppProvider(props: { children: ReactNode; loading: ReactNode; fa
       update({ ...work, requests: work.requests.map((r) => (r.id === requestId ? how(r) : r)) })
     const fleet = (next: Partial<FleetChanges>) => update({ ...work, fleet: { ...work.fleet, ...next } })
     const files = original.data.policies
-    return {
+    return measured({
       model,
       original,
       isSample: loaded.isSample,
@@ -188,17 +193,25 @@ export function AppProvider(props: { children: ReactNode; loading: ReactNode; fa
       view,
       setView: (change) => setViewState((v) => ({ ...v!, ...change })),
       send: (form) => {
-        if (work.noSignal) return keep({ form })
+        if (work.noSignal) {
+          requestSent(null, form)
+          return keep({ form })
+        }
         const request = submitRequest(model, form, work.requests, work.limits)
+        requestSent(request, form)
         update({ ...work, requests: [...work.requests, request] })
         showAll()
         return request.id
       },
       sendCase: (test, form) => {
-        if (work.noSignal) return keep({ form, test: test.code, earlier: test.earlier })
+        if (work.noSignal) {
+          requestSent(null, form, test.code)
+          return keep({ form, test: test.code, earlier: test.earlier })
+        }
         const others = work.requests.filter((r) => r.test !== test.code)
         const { made, request } = runCase(model, { form, earlier: test.earlier }, others, work.limits)
         const sent = { ...request, test: test.code }
+        requestSent(sent, form, test.code)
         const gone = work.requests.filter((r) => r.test === test.code).map((r) => r.id)
         update({ ...withoutMarks(work, gone), requests: [...others, ...made.map((r) => ({ ...r, test: test.code, setup: true })), sent] })
         showAll()
@@ -318,7 +331,7 @@ export function AppProvider(props: { children: ReactNode; loading: ReactNode; fa
         setWork(emptyWork())
         setViewState(firstView(next))
       },
-    }
+    })
   }, [loaded, model, view, work, persistent])
 
   if (failed) {
