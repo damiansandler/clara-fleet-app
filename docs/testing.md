@@ -4,9 +4,9 @@ I tested the first part of V3 as a fleet manager and as a driver, on the publish
 
 | Points reviewed | Changes done | Planned for later | Worked as expected |
 |---|---|---|---|
-| 24 | 22 | 1 | 1 |
+| 25 | 23 | 1 | 1 |
 
-The 22 changes are already in the [app](https://clara-fleet.up.railway.app/). I still have to test them again: see [what is left to test](#what-is-left-to-test).
+The 23 changes are already in the [app](https://clara-fleet.up.railway.app/). I still have to test them again: see [what is left to test](#what-is-left-to-test).
 
 ## The three findings that changed the app most
 
@@ -76,9 +76,15 @@ The app had the information to resolve each case, but the screen did not show it
 | 23 | List of stations | No search or filters | Search, and filters by fuel, price and status | Done |
 | 24 | One station | It could not be opened or edited | A page to see its activity and edit its fuels and negotiated prices, with their dates | Done |
 
+### Dashboard
+
+| # | What I tested | What I found | What changed | Status |
+|---|---|---|---|---|
+| 25 | Changing the dates | I could not choose dates outside the file | Any date can be chosen. If there is no data, it says so and offers to see everything. Long periods are shown by week or by month | Done |
+
 ## What is left to test
 
-- The 22 changes, on the new version
+- The 23 changes, on the new version
 - Answering a driver’s request, yes and no, and what the driver sees
 - Changing a limit and checking that it rejects a request above it
 - Asking a driver for a missing receipt
