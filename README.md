@@ -18,14 +18,14 @@ Drivers know whether they can fuel before they pay. The fleet manager sets the r
 
 ## Try it in five minutes
 
-1. **Request a fill-up as a driver.** [Open the app](https://clara-fleet-app.up.railway.app/?lang=en) and tap Ana Esteves, under "Enter as Driver". In "What to try here", choose "A blocked station" and tap "Request fill-up". The app rejects it and says why.
+1. **Request a fill-up as a driver.** [Open the app](https://clara-fleet-app.up.railway.app/?lang=en) and tap "Enter as Driver". In "Choose a case", pick "A blocked station" and tap "Request fill-up". The app rejects it and says why.
 2. **Ask for an exception.** Tap "Ask for authorization", choose a reason and send it.
 3. **Answer as the manager.** Switch to Admin with "Role", at the top. The request is the first one under "Most urgent", on the Dashboard. Tap "Authorize" and give a reason.
-4. **See the answer.** Go back to Ana Esteves with "Role". It is under "Your requests". If you send the same case again, it is rejected again: the authorization was for one request.
+4. **See the answer.** Go back to Driver with "Role". You are in the same case, with the answer. If you tap "Try again" and send it, it is rejected again: the authorization was for one request.
 5. **Resolve a fill-up in doubt.** As Admin, open "Fill-ups", then OP010250, and answer which vehicle it was.
 6. **Close the month.** In "Accounting", tap "Download the journal entries". OP010250 is now in the file. For every transaction, ready or not, go to "Reports".
 
-To go further, change a rule in "Rules", or tap "Upload data" on the start screen to use other fleets. There is a second, invented set of files in [tests/fixtures/second-data/](tests/fixtures/second-data/).
+The other eight cases show what else gets approved or rejected, each with a different driver. To go further, change a rule in "Rules", or tap "Upload data" on the start screen to use other fleets. There is a second, invented set of files in [tests/fixtures/second-data/](tests/fixtures/second-data/).
 
 What you do stays in your browser. Nobody else sees it.
 
