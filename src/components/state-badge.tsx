@@ -19,9 +19,9 @@ const LOOK = {
 } as const
 
 /** The state of a purchase, or the one of a new request. */
-export function StateBadge({ state, forDriver }: { state: Purchase['state'] | Stage; forDriver?: boolean }) {
+export function StateBadge({ state, forDriver, label }: { state: Purchase['state'] | Stage; forDriver?: boolean; label?: string }) {
   const { t } = useTranslation()
-  return <Badge {...LOOK[state]}>{t(forDriver && state === 'asked' ? 'driver.asked' : `state.${state}`)}</Badge>
+  return <Badge {...LOOK[state]}>{label ?? t(forDriver && state === 'asked' ? 'driver.asked' : `state.${state}`)}</Badge>
 }
 
 /** What the rules answered to a new request and, if there was one, what the Admin did after. */

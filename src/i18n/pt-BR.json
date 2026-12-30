@@ -179,8 +179,9 @@
   "driver": {
     "nextCase": "Testar outro caso",
     "seeAsAdmin": "Ver como Admin",
-    "paidText": "Você pagou {{amount}}. A cobrança, o comprovante e a nota fiscal já chegaram.",
-    "paidSimulated": "Simulado: o Admin simulou o pagamento deste abastecimento.",
+    "paidText": "Você pagou {{amount}}. Seu gestor já vê o abastecimento.",
+    "cancelledText": "O posto cancelou o pagamento de {{amount}}. Nada é cobrado.",
+    "paidSimulated": "Simulado: o Admin escolheu o que aconteceu depois de aprovar.",
     "replaces": "Ao enviar, substitui o pedido {{id}} deste caso.",
     "title": "Pedir um abastecimento",
     "intro": "Peça antes de pagar e dizemos se você pode.",
@@ -312,7 +313,7 @@
   "price": { "title": "Foi cobrado mais que o preço negociado", "text": "Foram pagos {{paid}} por litro e o preço negociado era {{agreed}}. São {{amount}} a mais." },
   "period": {
     "onlyRequests": "Ainda não há abastecimentos pagos",
-    "onlyRequestsText": "Os pedidos aprovados somam aqui quando são pagos. Para testar, abra um em Abastecimentos e toque em “Simular o pagamento”.",
+    "onlyRequestsText": "Os pedidos aprovados somam aqui quando são pagos. Para testar, abra um em Abastecimentos e toque em “Simular”.",
     "noPurchases": "Ainda não há abastecimentos",
     "noPurchasesText": "Estes dados não trazem nenhum. Entre como Motorista e peça um.",
     "from": "De",
@@ -1019,15 +1020,37 @@
     "see": "Ver"
   },
   "payment": {
-    "simulate": "Simular o pagamento",
-    "about": "Só na demo: a cobrança, o comprovante e a nota fiscal chegam juntos e pelo mesmo que foi pedido. Em um produto real chegam sozinhos.",
-    "done": "Simulado: a cobrança, o comprovante e a nota fiscal foram criados pela demo. O abastecimento soma no Dashboard, em Contabilidade e em Relatórios.",
-    "undo": "Remover o pagamento simulado",
-    "tag": "Pagamento simulado",
-    "mark": "Simulado"
+    "simulate": "Simular",
+    "about": "Só na demo: escolha o que aconteceu depois. Em um produto real, a cobrança, o comprovante e a nota fiscal chegam sozinhos.",
+    "choose": "O que aconteceu depois de aprovar?",
+    "chooseText": "Escolha um caso. A etiqueta diz onde o abastecimento fica.",
+    "done": "Simulado: {{what}}. Foi criado pela demo.",
+    "arrive": "Simular que chegou o que faltava",
+    "undo": "Remover a simulação",
+    "mark": "Simulado",
+    "outcome": {
+      "complete": "Tudo em ordem",
+      "no-charge": "Falta a cobrança",
+      "no-documents": "Faltam os documentos",
+      "amount": "O valor não bate",
+      "shop": "Há uma compra de loja",
+      "plate": "A placa é de outro veículo",
+      "twice": "A cobrança chegou duas vezes",
+      "cancelled": "O pagamento foi cancelado"
+    },
+    "what": {
+      "complete": "Chegaram a cobrança, o comprovante e a nota fiscal, e batem.",
+      "no-charge": "Foi pago e os documentos estão aí, mas a cobrança não chegou.",
+      "no-documents": "Chegou a cobrança, mas não o comprovante nem a nota fiscal.",
+      "amount": "Foi cobrado mais do que dizem o comprovante e a nota fiscal.",
+      "shop": "O comprovante traz algo que não é combustível.",
+      "plate": "O comprovante mostra outra placa.",
+      "twice": "O app conta só uma vez.",
+      "cancelled": "Foi autorizado, mas o posto cancelou. Nada é devido."
+    }
   },
   "ticket": {
-    "noteDemo": "Comprovante simulado para a demo, com os dados do pedido.",
+    "noteDemo": "Comprovante simulado para a demo.",
     "see": "Ver o comprovante",
     "title": "Dados lidos do comprovante",
     "plate": "Placa {{plate}}",

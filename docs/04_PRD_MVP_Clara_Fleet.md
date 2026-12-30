@@ -59,13 +59,13 @@ El objetivo es que una empresa con 500 vehículos la elija en lugar de lo que us
 
 | Fuera de alcance | Por qué |
 |---|---|
-| Un panel para el equipo interno de Clara | Es otro usuario y otro producto. Es un posible próximo paso. |
+| Un panel para el equipo interno de Clara | Es otro usuario y otro producto. Está en [Próximas mejoras](#próximas-mejoras). |
 | Base de datos y varios dispositivos con los mismos datos | El prototipo no la necesita. En un producto real haría falta, junto con usuarios y permisos. |
 | Crear reglas nuevas o cambiar un aviso por un rechazo | Se editan los valores de las reglas que la empresa ya tiene |
 | Dar de alta vehículos, conductores y tarjetas | Llegan en los archivos. Sí se puede retirar un vehículo y bloquear una tarjeta. |
-| Mandarle el reclamo a la estación | La app lleva la lista de lo que hay que reclamar. El reclamo lo hace el Admin. |
+| Mandarle el reclamo a la estación | La app lleva la lista de lo que hay que reclamar. El reclamo lo hace el Admin. Está en [Próximas mejoras](#próximas-mejoras). |
 | Mapa en vivo | Alcanza con la distancia a la estación y la hora de la señal |
-| Leer fotos de recibos | Los archivos ya traen los datos leídos |
+| Leer fotos de recibos | Los archivos ya traen los datos leídos. Está en [Próximas mejoras](#próximas-mejoras). |
 | Automatizar el trabajo manual | Los datos no dicen qué tarea es |
 | Reglas fiscales de Brasil y documentos de México | No están confirmadas, y los datos son solo de Brasil |
 
@@ -157,6 +157,21 @@ La métrica de control cuida que la principal no mejore a costa de dejar conduct
 
 **Por qué este orden.** La V1 prueba lo central: decidir antes del pago. La V2 termina la historia de una carga, hasta la contabilidad. La V3 va en dos partes: la primera ordena lo que ya había, para encontrarlo más rápido, y la segunda suma lo que pasa alrededor de la carga, que son los costos, los tanques y la ubicación. La V4 agrega otras formas de hacer un pedido que ya funciona con el formulario.
 
+### Próximas mejoras
+
+No están en ninguna versión todavía. Las primeras tres son las que más trabajo manual quitan.
+
+| Mejora | Para qué sirve | Por qué queda para después |
+|---|---|---|
+| El conductor manda la foto del recibo desde el celular | Que "Esperando documentos" se resuelva sin que nadie persiga un papel | Hace falta leer la foto y controlar que se leyó bien. En los archivos del caso, el recibo ya llega leído. |
+| La factura llega directo del organismo fiscal | No depender de que la estación o el conductor la manden | Cada país tiene su sistema y sus permisos, y hay que confirmarlos |
+| Conexión con el sistema contable, que confirma o rechaza cada asiento | Saber qué se contabilizó de verdad. Hoy la app solo sabe qué se exportó. | Cada empresa usa un sistema distinto. Un archivo sirve para casi todos. |
+| [Permisos por rol](#permisos-por-rol-próximo-paso) | Que quien pone una regla no sea quien decide cuándo se la puede saltar | Hace falta que cada persona ingrese con su usuario |
+| Elegir la estación con el GPS del celular | Mostrarle al conductor la más cercana que tenga permitida | El prototipo se prueba desde una computadora, lejos de las estaciones |
+| Avisarle a la estación de un reclamo | Que el Admin no tenga que hacerlo por fuera | Hay que acordar el canal con cada estación |
+| Atajos de fechas y un aviso cuando el período está incompleto | Elegir "Mes pasado" con un toque, y no comparar un mes entero con medio | Los datos del caso cubren dos semanas |
+| Un panel para el equipo interno de Clara | Ver qué clientes necesitan ayuda | Es otro usuario y otro producto |
+
 ### Los nueve puntos, versión por versión
 
 La V1, la V2 y la parte 1 de la V3 están publicadas. La parte 2 y la V4 son propuestas. La V5 no aparece porque no suma nada nuevo a estos puntos.
@@ -227,8 +242,9 @@ El motivo de cada una está en la [sección 3](#3-las-decisiones-clave).
 | El rol se cambia desde la franja de demo | Cambiarlo desde el usuario, en la barra de arriba | Cambiar de rol es parte de la demo, no de la app |
 | Se entra como Conductor, y se elige un caso para probar | Elegir primero entre tres conductores | Un caso solo le pasa a algunos conductores. Al elegirlo, cambian solos el conductor, el vehículo y la tarjeta. |
 | "Probar otra vez" reemplaza el pedido recién al enviar el nuevo | Borrarlo al tocar el botón | Quien se arrepiente no pierde lo que hizo |
-| Un pedido aprobado se puede pagar con "Simular el pago" | Que quede para siempre esperando el cobro, o que el pago llegue solo | Permite ver una carga completa hasta la contabilidad, y queda claro que es simulado |
-| El pago simulado sigue en la misma carga, con el mismo código | Crear otra carga | Es una sola compra. Con dos filas, el gasto se contaría dos veces. |
+| En un pedido aprobado, "Simular" deja elegir qué pasó después, entre ocho casos | Un solo botón que paga y deja todo en orden, o que el pago llegue solo | Con un pedido propio se llega a todos los finales de una carga, sin subir otros archivos. Queda claro que es simulado. |
+| Quedan afuera un pago sin pedido, un vehículo retirado y una factura repetida | Ofrecer también esos | No pueden salir de un pedido aprobado. Se ven con las cargas de los archivos. |
+| Lo simulado sigue en la misma carga, con el mismo código | Crear otra carga | Es una sola compra. Con dos filas, el gasto se contaría dos veces. |
 | Los pedidos nuevos llevan la fecha en que terminan los datos, y la franja lo dice | Usar la fecha de hoy | Las reglas, los límites y las ubicaciones son de esas fechas. Con la de hoy quedarían fuera de todos los períodos. |
 | Los casos se buscan en los datos cargados | Dejar fijos los del ejemplo | Esos conductores pueden no estar en otros datos |
 | Cada caso muestra un solo problema y usa otro conductor | Usar el mismo conductor en varios | Se entiende qué regla actuó, y un pedido no cambia el resultado de otro |
@@ -247,7 +263,7 @@ El motivo de cada una está en la [sección 3](#3-las-decisiones-clave).
 | Sin pedido, la carga se aprueba si la tarjeta, el importe y la estación están bien | Rechazar todo lo que no tenga pedido | Pasa en 14 cargas: 10 nunca tuvieron pedido y 4 llegaron tarde por falta de señal |
 | Un pedido que llega tarde se une a la carga que ya existe (V4) | Tratarlo como un pedido nuevo | Evita un segundo pago |
 | Cada flota tiene sus reglas, y un cambio se puede aplicar a otras | Una sola regla para todas | Los archivos ya traen reglas por flota. El importe alto es R$ 2.900 en camiones y R$ 560 en livianos. |
-| Qué rechazos admiten una excepción es fijo | Que cada empresa lo elija | Mantiene simple el prototipo. Es un tema de permisos, y queda como próximo paso. |
+| Qué rechazos admiten una excepción es fijo | Que cada empresa lo elija | Mantiene simple el prototipo. Es un tema de permisos, y está en [Próximas mejoras](#próximas-mejoras). |
 
 ### Permisos por rol (próximo paso)
 
@@ -376,7 +392,7 @@ Lo que lleva una versión entre paréntesis todavía no está en la app.
 | 8. Revisar | Si algo no cierra, la app avisa al Admin | Real |
 | 9. Contabilizar | Con las dos etiquetas bien, el gasto pasa al sistema contable | Archivo real, conexión simulada |
 
-Un pedido nuevo llega hasta el paso 3. Para verlo seguir hasta los asientos está **Simular el pago**. Los problemas de los pasos 4 a 9 se muestran con las cargas de los archivos.
+Un pedido nuevo llega hasta el paso 3. Para verlo seguir está **Simular**, con ocho casos. Los pasos 4 a 9 también se ven con las cargas de los archivos.
 
 ### Portada e ingreso
 
@@ -394,7 +410,23 @@ Un pedido nuevo llega hasta el paso 3. Para verlo seguir hasta los asientos est�
   - Al pasar a Admin, o si el pedido llega mientras la app está abierta, aparece un aviso chico que se cierra solo o con una cruz.
   - Leer una notificación no contesta nada: el pedido sigue en "Esperan autorización".
   - Un pedido aprobado no le pide nada al Admin, así que no ocupa lugar en el Dashboard. Se ve en Cargas y no suma al gasto, porque todavía no tiene cobro.
-- **Simular el pago:** un botón adentro de un pedido aprobado o autorizado. Le agrega el cobro, el recibo y la factura por lo mismo que se pidió, marcados como "Simulado". Es la misma carga, con el mismo código: queda lista para contabilizar y suma en Dashboard, Contabilidad y Reportes. Se puede quitar. Es solo de la demo: en un producto real, eso llega solo.
+- **Simular:** un botón adentro de un pedido aprobado o autorizado. Abre ocho casos, y cada uno dice dónde queda la carga:
+
+  | Caso | Dónde queda |
+  |---|---|
+  | Todo en orden | Listas |
+  | Falta el cobro | Esperando cobro |
+  | Faltan los papeles | Esperando documentos |
+  | El importe no coincide | Para revisar |
+  | Hay una compra de tienda | Para revisar |
+  | La placa es de otro vehículo | Para revisar |
+  | El cobro llegó dos veces | Listas, contado una sola vez |
+  | Se anuló el pago | Anulada |
+
+  - Es la misma carga, con el mismo código, y lo que se agregó dice "Simulado".
+  - Si falta algo, **Simular que llegó lo que faltaba** la completa, y pasa sola a "Listas".
+  - **Quitar la simulación** la devuelve a pedido aprobado, para elegir otro caso.
+  - Es solo de la demo: en un producto real, todo eso llega solo.
 - **Menú lateral:** se puede plegar, y la app recuerda cómo quedó. En el celular se abre con un botón. Cargas lleva el número de pedidos y cargas que hay que resolver.
 
 | Grupo | Qué tiene |
@@ -422,7 +454,7 @@ Está solo en la portada, porque es parte de la demo. En la vida real los datos 
 Se presenta como una pantalla más de la app de Clara que ya usa, no como una app nueva. La conexión con esa app no se construye.
 
 1. Ve su vehículo, su tarjeta y su límite.
-2. Ve una estación ya elegida, con su precio, si está permitida y si tiene un precio negociado vigente. **Cambiar estación** muestra las otras de la zona y un buscador para el resto. Elegir la más cercana con el GPS del celular es un próximo paso.
+2. Ve una estación ya elegida, con su precio, si está permitida y si tiene un precio negociado vigente. **Cambiar estación** muestra las otras de la zona y un buscador para el resto. Elegir la más cercana con el GPS del celular está en [Próximas mejoras](#próximas-mejoras).
 3. Ingresa litros, importe y odómetro. También por un mensaje o una voz de ejemplo, que la app convierte en un pedido para confirmar (V4).
 4. Recibe la respuesta. Si se rechaza, dice por qué y qué puede hacer.
 5. Si el rechazo admite una excepción, puede tocar **Pedir autorización** y elegir un motivo. Queda en "Esperando respuesta" hasta que contesta el Admin.
@@ -809,7 +841,7 @@ Los límites conocidos y cómo se comprobaron los números están en [Checks and
 15. Ver en el Dashboard las cinco cargas más urgentes, con los pedidos que esperan en la estación primero, y abrir cada una con un toque.
 16. Pedir el recibo de una carga que lo espera y ver que quedó pedido.
 17. Abrir un vehículo y un conductor desde su lista, y llegar desde ahí a sus cargas y tarjetas.
-18. Descargar las transacciones y comprobar que hay una fila por carga y que suman lo mismo que el gasto del Dashboard.
+18. Descargar las transacciones y comprobar que hay una fila por carga y que suman lo mismo que el gasto del Dashboard. Un pedido simulado sigue siendo una sola fila, y termina donde dice cada caso de "Simular".
 19. Aceptar un vehículo sugerido, y ver por qué se sugirió y con qué seguridad.
 20. Retirar un vehículo o bloquear una tarjeta, y ver que un pedido nuevo se rechaza y los anteriores no cambian.
 21. Renovar un precio negociado y verlo en la pantalla del Conductor.

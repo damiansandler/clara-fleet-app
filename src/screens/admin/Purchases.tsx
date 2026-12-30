@@ -156,7 +156,7 @@ export function Purchases() {
                   amount={p.amount}
                   badge={<StateBadge state={p.state} />}
                   note={[
-                    ...(p.stage ? [t('payment.tag')] : []),
+                    ...(p.stage ? [t('payment.mark')] : []),
                     ...notesOf(p).map((r) => t(`reason.${r}`)),
                     ...(p.state !== 'exported' && p.exported ? [t('exports.before')] : []),
                     ...((p.state === 'ready' || p.state === 'exported') && p.settled.answers.length ? [t('detail.resolved')] : []),

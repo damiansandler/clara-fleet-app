@@ -19,7 +19,7 @@ The tests run on every push, in [ci.yml](../.github/workflows/ci.yml).
 - An alert is a sign to look closer, not proof of fraud. Fuel efficiency is an estimate: the files don't say whether the tank was filled each time.
 - New requests carry the date and time the data ends, not today's, so they are decided with the rules in force at that point.
 - The clock of the demo doesn't move, so an authorization says it ends with the day but you can't see it expire.
-- The payment of a new request is simulated on request: its charge, receipt and invoice always match what was asked for, and carry the date of the demo.
+- What happens after a new request is chosen by hand, among eight cases, and carries the date of the demo. A payment without a request, a retired vehicle and a repeated invoice can't come from an approved request: they show with the fill-ups in the files.
 - "Exported" means the file was downloaded. The app can't tell if it was loaded into an accounting system, so it never says "booked".
 - Asking the driver for a receipt or for the vehicle is simulated: the app remembers it was asked, but no answer arrives.
 - The suggested vehicle is an inference from location, shift, fuel or earlier requests. It says how sure it is, and nothing changes until someone accepts it.

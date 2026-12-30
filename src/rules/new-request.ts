@@ -5,6 +5,7 @@ import { type Decision, decide, distanceKm, type Previous } from './decide'
 import { canPay, type Reason, type Stage } from './exception'
 import { actionOf, numericRule, policiesOn } from './policies'
 import { priceOn } from './prices'
+import type { Outcome } from './payment'
 
 /** A request made in the app. The decision is stored with the values it was made with. */
 export interface NewRequest {
@@ -27,6 +28,8 @@ export interface NewRequest {
   answer?: { granted: boolean; reason: Reason; at: string }
   /** The simulated charge, receipt and invoice, with which it becomes one more purchase */
   paid?: Unsettled
+  /** What was simulated: everything in order, or a problem */
+  outcome?: Outcome
   /** How it stood when the Admin read its notice, and when the notice popped up */
   seen?: Stage
   told?: Stage
