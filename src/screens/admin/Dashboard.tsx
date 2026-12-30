@@ -13,6 +13,7 @@ import { go, href } from '@/lib/router'
 import { spending } from '@/metrics/spending'
 import { tanks } from '@/metrics/tanks'
 import { stageOf } from '@/rules/exception'
+import { SectionTitle } from './Kind'
 import { Layout } from './Layout'
 import { driverName } from './Purchases'
 import { NoData } from './NoData'
@@ -28,7 +29,7 @@ export function Dashboard() {
   return (
     <Layout section="dashboard">
       <div>
-        <h1 tabIndex={-1}>{t('nav.dashboard')}</h1>
+        <SectionTitle of="dashboard" />
         <p className="text-subtle-foreground">{t('dashboard.intro')}</p>
       </div>
       <ToDo />

@@ -13,6 +13,7 @@ import type { FindingCode } from '@/rules/decide'
 import { EXCEPTIONS } from '@/rules/exception'
 import { EDITABLE, fleetsWithRules, GROUPS, type RuleCode, type RuleGroup, type RuleRow, rulesOf } from '@/rules/overview'
 import { policiesOn } from '@/rules/policies'
+import { SectionTitle } from './Kind'
 import { Layout } from './Layout'
 import { LimitDialog } from './LimitDialog'
 import { RuleDialog, showRuleValue } from './RuleDialog'
@@ -31,7 +32,7 @@ export function Rules({ fleetId, rule, from }: { fleetId: string; rule: string; 
   if (!fleet) {
     return (
       <Layout section="rules">
-        <h1 tabIndex={-1}>{t('nav.rules')}</h1>
+        <SectionTitle of="rules" />
         <p>{t('rules.noFleets')}</p>
       </Layout>
     )
@@ -164,7 +165,7 @@ export function Rules({ fleetId, rule, from }: { fleetId: string; rule: string; 
         )}
         <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
           <div className="flex-[1_1_300px]">
-            <h1 tabIndex={-1}>{t('nav.rules')}</h1>
+            <SectionTitle of="rules" />
             <p className="text-subtle-foreground">{t('rules.intro')}</p>
           </div>
           <Select

@@ -15,6 +15,7 @@ import { go, href, withReturn } from '@/lib/router'
 import { saveFile } from '@/lib/save-file'
 import { AskReceipt } from './AskReceipt'
 import { GiveBack } from './GiveBack'
+import { SectionTitle } from './Kind'
 import { Layout } from './Layout'
 import { NoData } from './NoData'
 import { PeriodPicker } from './PeriodPicker'
@@ -30,7 +31,7 @@ export function Closing() {
     <Layout section="closing">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="flex-[1_1_300px]">
-          <h1 tabIndex={-1}>{t('nav.closing')}</h1>
+          <SectionTitle of="closing" />
           <p className="text-subtle-foreground">{t('closing.intro')}</p>
         </div>
         <PeriodPicker />
