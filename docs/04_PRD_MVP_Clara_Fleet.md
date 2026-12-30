@@ -159,20 +159,22 @@ La métrica de control cuida que la principal no mejore a costa de dejar conduct
 
 ### Próximas mejoras
 
-No están en ninguna versión todavía. Las primeras tres son las que más trabajo manual quitan.
+No están en ninguna versión todavía. Son la columna "Later" del roadmap de la página del caso, que muestra también lo publicado y lo que sigue. Las primeras tres son las que más trabajo manual quitan.
 
 | Mejora | Para qué sirve | Por qué queda para después |
 |---|---|---|
 | El conductor manda la foto del recibo desde el celular | Que "Esperando documentos" se resuelva sin que nadie persiga un papel | Hace falta guardar la foto y unirla a su carga. Leerla sola es el paso siguiente, más abajo. |
 | La factura llega directo del organismo fiscal | No depender de que la estación o el conductor la manden | Cada país tiene su sistema y sus permisos, y hay que confirmarlos |
 | Conexión con el sistema contable, que confirma o rechaza cada asiento | Saber qué se contabilizó de verdad. Hoy la app solo sabe qué se exportó. | Cada empresa usa un sistema distinto. Un archivo sirve para casi todos. |
-| [Permisos por rol](#permisos-por-rol-próximo-paso) | Que quien pone una regla no sea quien decide cuándo se la puede saltar | Hace falta que cada persona ingrese con su usuario |
+| Rol de dueño de la cuenta | Que quien pone una regla no sea quien decide cuándo se la puede saltar. También decide quién tiene acceso. | Importa cuando la usan más personas, y cada una tiene que ingresar con su usuario |
+| Admin por flota | Hace lo mismo que el Admin, pero solo en las flotas que tiene a cargo | Sirve en una empresa grande, con vehículos en varias ciudades |
+| [Permisos por rol](#permisos-por-rol-próximo-paso) que se editan | Que el dueño cambie qué puede ver y hacer cada rol | Primero tienen que funcionar los roles |
 | Elegir la estación con el GPS del celular | Mostrarle al conductor la más cercana que tenga permitida | El prototipo se prueba desde una computadora, lejos de las estaciones |
 | Avisarle a la estación de un reclamo | Que el Admin no tenga que hacerlo por fuera | Hay que acordar el canal con cada estación |
-| Atajos de fechas y un aviso cuando el período está incompleto | Elegir "Mes pasado" con un toque, y no comparar un mes entero con medio | Los datos del caso cubren dos semanas |
-| Un panel para el equipo interno de Clara | Ver qué clientes necesitan ayuda | Es otro usuario y otro producto |
 
-**Con inteligencia artificial.** Hoy la app decide con reglas, que se pueden explicar y corregir. Estas mejoras se suman a las reglas y no las reemplazan.
+Dos más quedaron anotadas fuera del roadmap: atajos de fechas, con un aviso cuando el período está incompleto, porque los datos del caso cubren dos semanas; y un panel para el equipo interno de Clara, porque es otro usuario y otro producto.
+
+**Con inteligencia artificial.** Hoy la app decide con reglas, que se pueden explicar y corregir. Estas mejoras se suman a las reglas y no las reemplazan. Convertir la voz y los mensajes en un pedido llega antes, en la V4.
 
 | Mejora | Para qué sirve | Por qué queda para después |
 |---|---|---|
