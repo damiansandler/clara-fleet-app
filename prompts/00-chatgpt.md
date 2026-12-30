@@ -28,7 +28,7 @@ Cerrá con tu juicio provisional sobre qué oportunidad o pregunta investigaría
 **Result:** it found that the current system had approved every fill-up, three of them at stations the fleet had blocked.
 
 ### Who does each opportunity help, Clara or the fleet?
-Asks to split each opportunity between Clara and the company that owns the fleet, and to keep the findings as they were.
+Asks to split each opportunity between Clara and the company that owns the fleet, and to keep the findings as they were. Prepared with ChatGPT.
 
 **Prompt:**
 > Reenfocá el análisis para distinguir **las oportunidades para Clara**, como dueña de la plataforma, de **las oportunidades para la empresa cliente**, como dueña de la flota. Para cada hallazgo, explicá a quién afecta y qué podría mejorar para cada parte.
