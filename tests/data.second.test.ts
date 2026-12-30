@@ -17,8 +17,8 @@ const model = buildModel(result.dataset)
 
 test('reads another folder and says what it left out', () => {
   expect(result.skipped).toEqual([
-    { file: 'vehicles.csv', count: 1 },
-    { file: 'events.jsonl', count: 1 },
+    { file: 'vehicles.csv', count: 1, first: { line: 6, column: 'tank_liters', value: 'seiscientos' } },
+    { file: 'events.jsonl', count: 1, first: { line: 62 } },
   ])
   expect(result.missingOptional).toEqual(['fleet_weeks.csv'])
   expect(result.unknownRules).toEqual(['weekend_fueling'])

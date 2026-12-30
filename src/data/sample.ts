@@ -1,4 +1,4 @@
-import { FILE_NAMES, type NamedText } from './read-files'
+import { baseName, FILE_NAMES, type NamedText } from './read-files'
 
 /** The example data. The one-file version of the app carries it inside the page. */
 export function loadSample(): Promise<NamedText[]> {
@@ -15,13 +15,19 @@ export function loadSample(): Promise<NamedText[]> {
 
 /** Reads the files a person chose. Spreadsheets often save in Windows encoding instead of UTF-8. */
 export function readChosen(files: File[]): Promise<NamedText[]> {
-  const wanted = files.filter((f) => FILE_NAMES.includes(f.name.toLowerCase()))
+  const wanted = files.filter((f) => FILE_NAMES.includes(baseName(f.name)))
   // The closest to the chosen folder wins, in case a subfolder has a copy.
   const depth = (f: File) => f.webkitRelativePath.split('/').length
-  wanted.sort((a, b) => depth(a) - depth(b))
+  // And the one with the plain name wins over "fleets (1).csv".
+  const copy = (f: File) => Number(!FILE_NAMES.includes(f.name.toLowerCase()))
+  wanted.sort((a, b) => depth(a) - depth(b) || copy(a) - copy(b))
   return Promise.all(
     wanted.map(async (f) => {
       const bytes = await f.arrayBuffer()
+      // Two bytes at the start tell when a spreadsheet saved it as "Unicode text".
+      const [a, b] = new Uint8Array(bytes)
+      if (a === 0xff && b === 0xfe) return { name: f.name, text: new TextDecoder('utf-16le').decode(bytes) }
+      if (a === 0xfe && b === 0xff) return { name: f.name, text: new TextDecoder('utf-16be').decode(bytes) }
       try {
         return { name: f.name, text: new TextDecoder('utf-8', { fatal: true }).decode(bytes) }
       } catch {

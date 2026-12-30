@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
 import { Actions, Alert, Button, Dialog } from '@/components/ui'
 import { buildModel, type Model } from '@/data/model'
-import { FILE_NAMES, readFiles, type ReadProblem, type ReadResult } from '@/data/read-files'
+import { FILE_NAMES, readFiles, type SkippedRows, type ReadProblem, type ReadResult } from '@/data/read-files'
 import { readChosen } from '@/data/sample'
 import { dateRange, list, number } from '@/lib/format'
 
@@ -11,7 +11,7 @@ type Good = Extract<ReadResult, { ok: true }>
 type Step =
   | { name: 'choose' }
   | { name: 'reading' }
-  | { name: 'bad'; problems: ReadProblem[] | null }
+  | { name: 'bad'; problems: ReadProblem[] | null; zip?: boolean }
   | { name: 'confirm'; result: Good; model: Model }
   | { name: 'done'; result: Good; model: Model }
 
@@ -35,7 +35,7 @@ export function UploadDialog({ open, onClose }: { open: boolean; onClose: () => 
       const result = readFiles(await readChosen(files))
       // The new data is worked out before touching the current one. If something fails, nothing changed.
       if (result.ok) setStep({ name: 'confirm', result, model: buildModel(result.dataset) })
-      else setStep({ name: 'bad', problems: result.problems })
+      else setStep({ name: 'bad', problems: result.problems, zip: files.some((f) => /\.(zip|rar|7z)$/i.test(f.name)) })
     } catch {
       setStep({ name: 'bad', problems: null })
     }
@@ -92,6 +92,7 @@ export function UploadDialog({ open, onClose }: { open: boolean; onClose: () => 
         <>
           <Alert tone="destructive">
             <ul className="grid gap-1">
+              {step.zip && <li className="font-semibold">{t('upload.zip')}</li>}
               {(step.problems ?? []).map((p) => (
                 <li key={JSON.stringify(p)}>{t(`upload.${p.kind}`, { ...p })}</li>
               ))}
@@ -110,7 +111,7 @@ export function UploadDialog({ open, onClose }: { open: boolean; onClose: () => 
 
       {step.name === 'confirm' && (
         <>
-          <p>{t('upload.found')}</p>
+          <p>{t(step.result.skipped.length || step.result.emptyFiles.length ? 'upload.foundPartly' : 'upload.found')}</p>
           <Found {...step} />
           <Alert tone="warning">
             <p>{t('upload.deletes')}</p>
@@ -154,8 +155,15 @@ function Found({ result, model }: { result: Good; model: Model }) {
       <dd className="text-right font-medium">{value}</dd>
     </div>
   )
+  const left = ({ file, count, first }: SkippedRows) =>
+    [
+      t('upload.skipped', { count, n: number(count), file }),
+      first && t(first.column ? 'upload.skippedValue' : 'upload.skippedLine', { line: number(first.line), column: first.column, value: first.value || t('upload.blank') }),
+    ].filter(Boolean).join(' ')
   const notes = [
-    ...result.skipped.map((s) => t('upload.skipped', { count: s.count, n: number(s.count), file: s.file })),
+    ...result.repeated.map((x) => t('upload.repeated', { count: x.count, n: number(x.count), file: x.file })),
+    ...(result.dateOrder ? [t(`upload.${result.dateOrder}`)] : []),
+    ...result.unknownCodes.map((x) => t('upload.unknownCodes', { count: x.count, n: number(x.count), file: x.file })),
     ...result.missingOptional.map((file) => t('upload.optional', { file })),
     ...(result.unknownRules.length ? [t('upload.unknownRules', { rules: result.unknownRules.join(', ') })] : []),
     ...(empty.length
@@ -170,6 +178,18 @@ function Found({ result, model }: { result: Good; model: Model }) {
         {row(t('upload.purchases'), number(model.purchases.length))}
         {row(t('upload.dates'), dateRange(model.period.from, model.period.to))}
       </dl>
+      {result.skipped.length + result.emptyFiles.length > 0 && (
+        <Alert tone="warning">
+          <ul className="grid gap-1 wrap-anywhere">
+            {result.skipped.map((s) => (
+              <li key={s.file}>{left(s)}</li>
+            ))}
+            {result.emptyFiles.map((file) => (
+              <li key={file}>{t('upload.emptyFile', { file })}</li>
+            ))}
+          </ul>
+        </Alert>
+      )}
       {notes.length > 0 && (
         <ul className="grid gap-1 text-[13px] text-subtle-foreground">
           {notes.map((n) => (

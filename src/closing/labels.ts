@@ -123,7 +123,8 @@ function vehicle(op: Operation, look: Lookup, byPlate: Map<string, string>, sugg
   const { vehicleId, driverId, fuel } = op.request
   const v = look.vehicles.get(vehicleId)
   const reasons: VehicleReason[] = []
-  if (v && plate && plate !== cleanPlate(v.plate)) reasons.push('plate')
+  // Without a plate in vehicles.csv its code takes the place, and there is nothing to compare the receipt with.
+  if (v?.plate && v.plate !== v.id && plate && plate !== cleanPlate(v.plate)) reasons.push('plate')
   if (v && isRetiredOn(v, dayOf(op.at))) reasons.push('retired')
   const assigned = look.data.assignments.some(
     (a) =>

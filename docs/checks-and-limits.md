@@ -9,6 +9,8 @@
 - A second folder, with other fleets, dates, rules and time offset, gives results worked out by hand. No fleet, date or fill-up of the case is written into the code.
 - Files with one day, a whole year (8,372 fill-ups) and another year were uploaded in the browser: the dates follow the files and the totals match.
 - With six times the data (546 vehicles and 36,954 events), it reads and calculates everything in about half a second on the machine where it was built.
+- Sixteen invented companies were uploaded in the browser, from 5 to 504 vehicles: other fuels, other time zones, one day and six months, without rules, without GPS, without negotiated prices. Each one was made with known problems, and the app found them. The spending matches the total worked out apart in all of them.
+- The same folder saved again by a spreadsheet gives the same results: semicolons, decimal commas, dates such as 15/03/2026, capitals, repeated rows or numbers between quotes. What can't be read is left out, and the app says which file, line and value.
 
 The tests run on every push, in [ci.yml](../.github/workflows/ci.yml).
 
@@ -27,6 +29,9 @@ The tests run on every push, in [ci.yml](../.github/workflows/ci.yml).
 - The app keeps the list of differences to claim, but it doesn't contact the station.
 - Changing a price, a card or a vehicle applies to new requests only, and the station isn't told.
 - The invoice key has 44 digits. A spreadsheet that opens a file by double click can round it. Import that column as text.
+- When every date in the CSV files could be read both ways, such as 03/04/2026, the app takes the day first and says so.
+- The amounts are always shown in reais: the files don't say the currency.
+- A wrong date far in the future moves the date of the demo, because it's the last one in the files. The app shows the dates it found before replacing the data.
 - The app only knows the rules in the case files. If a folder brings another one, it says so and doesn't apply it.
 
 ## Languages
