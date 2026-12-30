@@ -249,6 +249,7 @@ export function readFiles(files: NamedText[]): ReadResult {
       lat: r.number('lat'),
       lon: r.number('lon'),
       openingLiters: r.number('opening_liters'),
+      capacityLiters: r.number('tank_capacity_l'),
     },
     price: {
       fuel: r.code('fuel_type'),

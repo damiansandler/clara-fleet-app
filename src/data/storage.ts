@@ -3,6 +3,7 @@ import { type Export, withoutIds } from '../closing/exports'
 import type { Resolution } from '../closing/resolve'
 import type { RuleChanges } from '../rules/changes'
 import { type FleetChanges, hasFleetChanges, noFleetChanges } from '../rules/fleet-changes'
+import type { TankNote } from '../metrics/tanks'
 import type { NewRequest } from '../rules/new-request'
 import type { Dataset } from './types'
 
@@ -26,6 +27,8 @@ export interface Work {
   exports: Export[]
   /** Vehicles, cards and prices the Admin changed. They apply to new requests only. */
   fleet: FleetChanges
+  /** What the Admin wrote down about the company's own tanks */
+  tankNotes: TankNote[]
 }
 
 export interface Saved {
@@ -45,6 +48,7 @@ export const emptyWork = (): Work => ({
   refunds: [],
   exports: [],
   fleet: noFleetChanges(),
+  tankNotes: [],
 })
 
 /** Without what was answered or marked about some purchases. A new request can take the number of one that was erased. */
@@ -63,7 +67,7 @@ export function withoutMarks(w: Work, ids: string[]): Work {
 
 /** Whether there is anything to erase */
 export const hasWork = (w: Work) =>
-  [w.requests, w.resolutions, w.reviewed, w.receiptAsks, w.driverAsks, w.refunds, w.exports].some((list) => list.length > 0) ||
+  [w.requests, w.resolutions, w.reviewed, w.receiptAsks, w.driverAsks, w.refunds, w.exports, w.tankNotes].some((list) => list.length > 0) ||
   hasFleetChanges(w.fleet) ||
   [w.limits, w.rules.values, w.rules.sites].some((changes) => Object.keys(changes).length > 0)
 

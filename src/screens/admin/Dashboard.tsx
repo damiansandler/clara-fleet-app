@@ -4,19 +4,20 @@ import { useApp, type View } from '@/app-state'
 import { findingTitle } from '@/components/finding-text'
 import { reasonText } from '@/components/ReasonPicker'
 import { daysWaiting, mostUrgent, notesOf, type Urgent, waitsFor } from '@/closing/pending'
-import { Button, Dialog, InfoTip, LinkButton, Plate, Select } from '@/components/ui'
+import { Button, Dialog, InfoTip, LinkButton, linkStyle, Plate, Select } from '@/components/ui'
 import { vehiclesOf } from '@/data/model'
 import { round2 } from '@/data/operations'
 import { cn } from '@/lib/cn'
-import { capital, dayHour, money, number, requestName, word } from '@/lib/format'
+import { capital, money, number, requestName, word } from '@/lib/format'
 import { go, href } from '@/lib/router'
 import { spending } from '@/metrics/spending'
-import { type Tank, tanks } from '@/metrics/tanks'
+import { tanks } from '@/metrics/tanks'
 import { stageOf } from '@/rules/exception'
 import { Layout } from './Layout'
 import { driverName } from './Purchases'
 import { NoData } from './NoData'
 import { PeriodPicker } from './PeriodPicker'
+import { TankCount } from './TankCount'
 import { SpendingByFleet } from './SpendingByFleet'
 import { SpendingOverTime } from './SpendingOverTime'
 
@@ -116,6 +117,7 @@ function ToDo() {
         {(wrong.length ? wrong : all).map((x) => (
           <TankCount key={x.siteId} tank={x} />
         ))}
+        <a href={href('admin/tanques')} className={cn(linkStyle, 'justify-self-start')}>{t('tanks.go')}</a>
       </Dialog>
     </section>
   )
@@ -205,32 +207,6 @@ function MostUrgent({ onAll }: { onAll: () => void }) {
         ))}
       </ul>
     </div>
-  )
-}
-
-function TankCount({ tank }: { tank: Tank }) {
-  const { t } = useTranslation()
-  const row = (name: string, value: number, strong = false) => (
-    <div className={cn('flex justify-between gap-4 border-t py-2', strong && 'font-semibold')}>
-      <dt>{name}</dt>
-      <dd>{t('units.liters', { n: number(value) })}</dd>
-    </div>
-  )
-  return (
-    <section className="grid gap-2">
-      <h3 className="font-semibold">{tank.name}</h3>
-      <dl className="tabular-nums">
-        {row(t('dashboard.tankHad'), tank.had)}
-        {row(t('dashboard.tankIn'), tank.in)}
-        {row(t('dashboard.tankOut'), tank.out)}
-        {row(t('dashboard.tankExpected'), tank.expected, true)}
-        {row(t('dashboard.tankMeasured', { date: dayHour(tank.readingAt) }), tank.measured, true)}
-        {row(t(tank.missing >= 0 ? 'dashboard.tankMissing' : 'dashboard.tankExtra'), Math.abs(tank.missing), true)}
-      </dl>
-      {tank.tolerance != null && (
-        <p className="text-subtle-foreground">{t('dashboard.tankTolerance', { n: number(tank.tolerance) })}</p>
-      )}
-    </section>
   )
 }
 
