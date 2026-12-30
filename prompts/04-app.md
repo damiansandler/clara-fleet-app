@@ -3,7 +3,7 @@
 **Input:** the [PRD](https://clara-fleet.up.railway.app/case/prd/) and the approved [mockup](03-boceto.md).
 **Output:** the published [app](https://clara-fleet-app.up.railway.app), with results that match the PRD. The 18 fill-ups it declines also appear in the card flow.
 
-The app follows the [plan by versions](https://clara-fleet.up.railway.app/case/prd/#6-plan-por-versiones). First comes the brief for the first version, and then the prompts that set how it had to work. The second version followed the same plan, and added exceptions, closing and three languages.
+The app follows the [plan by versions](https://clara-fleet.up.railway.app/case/prd/#3-plan-por-versiones). First comes the brief for the first version, and then the prompts that set how it had to work. The second version followed the same plan, and added exceptions, closing and three languages.
 
 ### Build the first version
 Asks to build V1 from the PRD and the mockup: the driver's request, the decision and its reason, the list of fill-ups, the Dashboard, and loading other data. Prepared with Claude from the PRD, the mockup and the product decisions.
