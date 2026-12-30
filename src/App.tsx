@@ -1,8 +1,9 @@
-import { Component, type ReactNode, useEffect, useRef } from 'react'
+import { Component, lazy, type ReactNode, Suspense, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AppProvider } from './app-state'
 import { DemoControls, DemoDate, DemoStrip, type Role } from './components/DemoStrip'
 import { Button } from './components/ui'
+import { lastPlace } from './lib/last-place'
 import { go, useRoute } from './lib/router'
 import { CardPage } from './screens/admin/CardPage'
 import { Closing } from './screens/admin/Closing'
@@ -16,6 +17,9 @@ import { Rules } from './screens/admin/Rules'
 import { Station } from './screens/admin/Station'
 import { Driver } from './screens/Driver'
 import { Entry } from './screens/Entry'
+
+/** Its texts and films are only downloaded when someone opens it. */
+const Guide = lazy(() => import('./guide/Guide'))
 
 export function App() {
   const { t } = useTranslation()
@@ -64,12 +68,25 @@ function Screens() {
       first.current = false
       return
     }
+    // The help has places of its own to go to.
+    if (area === 'ayuda') return
     if (!query.get('regla')) window.scrollTo(0, 0)
     document.querySelector<HTMLElement>('main h1')?.focus({ preventScroll: true })
   }, [path])
 
   const role: Role | undefined = area === 'admin' ? 'admin' : area === 'conductor' ? 'driver' : undefined
 
+  useEffect(() => {
+    if (role) lastPlace.save(window.location.hash.replace(/^#\/?/, ''))
+  })
+
+  if (area === 'ayuda') {
+    return (
+      <Suspense fallback={<DemoStrip />}>
+        <Guide parts={parts.slice(1)} />
+      </Suspense>
+    )
+  }
   if (!role) return <Entry />
 
   const screen = () => {

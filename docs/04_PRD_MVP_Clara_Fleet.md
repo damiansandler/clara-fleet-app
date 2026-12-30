@@ -416,6 +416,11 @@ Un pedido nuevo llega hasta el paso 3. Para verlo seguir está **Simular**, con 
 
 - **Franja de demo:** tiene lo que solo existe porque es una demo. El botón **Rol** cambia entre Admin y Conductor, y **Volver al ingreso** lleva a la portada. Al volver a Conductor se sigue en el mismo caso, con la respuesta a la vista. **Fecha de la demo** dice qué día toma la app como hoy, que es el último de los datos cargados, y explica por qué.
 - **Barra de arriba:** empresa, idioma, notificaciones (solo el Admin), ayuda y quién usa la app: "Admin", o el nombre del conductor que está en el celular. La empresa son las palabras con las que empiezan todas las razones sociales, si son dos o más. Si no, dice cuántas empresas hay.
+- **Ayuda:** una guía dentro de la app, en los tres idiomas, con tres partes.
+  - "Qué es Clara Fleet": el recorrido de una carga y quién hace cada paso, qué cambia para la empresa, qué es para cada persona, y qué es real y qué es simulado en la demo.
+  - "Cómo funciona": doce temas con sus pasos y un video corto de la app en once de ellos. El video se reproduce solo cuando está a la vista, sin sonido, y se puede pausar, ampliar o llevar a un paso. Si el dispositivo pide menos movimiento, espera a que lo toquen.
+  - "Para consultar": roles y permisos, secciones, estados, reglas, números y palabras.
+  - "Volver a la app" lleva a la pantalla desde donde se abrió.
 - **Notificaciones:** la campanita del Admin, con el número de las que no leyó. Hay una por cada pedido nuevo: "Necesita tu respuesta", "Aprobada automáticamente" o "Rechazada automáticamente", con conductor, importe, estación y motivo.
   - Primero va quien espera una respuesta; después, lo más nuevo. Tocar una abre el pedido y la deja leída. También se pueden marcar todas.
   - Al pasar a Admin, o si el pedido llega mientras la app está abierta, aparece un aviso chico que se cierra solo o con una cruz.

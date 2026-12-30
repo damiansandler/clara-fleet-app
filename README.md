@@ -106,6 +106,7 @@ And the code:
 | [src/data/](src/data/) | Reading, checking and saving the files |
 | [src/metrics/](src/metrics/) | Spending, prices, cards and fuel tanks |
 | [src/screens/](src/screens/) and [src/i18n/](src/i18n/) | Screens, and their texts in three languages |
+| [src/guide/](src/guide/) and [scripts/guide/](scripts/guide/) | The help guide, and the script that records its videos by using the app |
 | [tests/](tests/) | Named after what they test: `rules.*`, `closing.*`, `data.*` |
 | [public/sample-data/](public/sample-data/) | The files of the case, unmodified |
 

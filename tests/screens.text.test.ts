@@ -3,6 +3,7 @@ import { afterEach, expect, test } from 'vitest'
 import { ACCOUNTS } from '../src/closing/entries'
 import type { PapersReason, State, VehicleReason } from '../src/closing/labels'
 import i18n from '../src/i18n'
+import guide from '../src/guide/texts/es.json'
 import en from '../src/i18n/en.json'
 import es from '../src/i18n/es.json'
 import ptBR from '../src/i18n/pt-BR.json'
@@ -112,8 +113,8 @@ test('in English the dot marks the decimals, and a number already typed keeps it
 
 test('the Spanish texts say "tú", which is also read in Mexico', () => {
   const words = /(?<![\p{L}])(vos|sos|acá|patentes?|\p{L}*(?:[^aeiou\W]ás|[^aeiou\W]és|ís|[^aeiou\W]á))(?![\p{L}])/giu
-  const fine = ['estás', 'más', 'después', 'está', 'atrás', 'país', 'además', 'pasará']
-  expect(texts(es).flatMap(([, v]) => v.match(words) ?? []).filter((w) => !fine.includes(w.toLowerCase()))).toEqual([])
+  const fine = ['estás', 'más', 'después', 'está', 'atrás', 'país', 'además', 'pasará', 'demás']
+  expect([...texts(es), ...texts(guide)].flatMap(([, v]) => v.match(words) ?? []).filter((w) => !fine.includes(w.toLowerCase()))).toEqual([])
 })
 
 test('every text a screen asks for by name exists, and the ones with a plural get their count', () => {
