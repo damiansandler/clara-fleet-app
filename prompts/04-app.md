@@ -29,7 +29,7 @@ Decí con claridad lo que no hayas podido probar.
 ````
 
 **What happened:** the tests caught two fill-ups with a repeated invoice shown as "Waiting", and a driver who saw stations from two cities.
-**Result:** both were fixed, and the first version gives the same results as the PRD: 322 fill-ups, 27 to review, 7 waiting, 286 ready and 2 cancelled.
+**Result:** both were fixed, and the first version gave the same results as the PRD at that point: 322 fill-ups, 27 to review, 7 waiting, 286 ready and 2 cancelled.
 
 ### Does it work with data nobody has seen?
 Asks for a way to load other fleets without touching the code. I asked for it while defining the PRD, and it became a line in the brief above.
