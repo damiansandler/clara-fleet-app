@@ -1,9 +1,21 @@
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 import { createApp } from '../server/index.js'
-import { arrivalOf, screenOf } from '../src/lib/track'
+import { arrivalOf, screenOf, startTracking } from '../src/lib/track'
+
+const sent = vi.hoisted(() => [] as unknown[][])
+vi.mock('@amplitude/analytics-browser/lite', () => ({
+  init: () => ({ promise: Promise.resolve() }),
+  identify: () => {},
+  Identify: class {
+    setOnce() {
+      return this
+    }
+  },
+  track: (name: string, props: { page?: string }) => sent.push([name, props.page]),
+}))
 
 test('a screen is named without the codes of its address', () => {
   expect(screenOf('')).toEqual({ page: 'start' })
@@ -14,6 +26,23 @@ test('a screen is named without the codes of its address', () => {
   expect(screenOf('#/admin/ACME')).toEqual({ page: 'dashboard', role: 'admin' })
   expect(screenOf('#/conductor/D123/N1')).toEqual({ page: 'driver', role: 'driver' })
   expect(screenOf('#/ayuda/temas/exportar')).toEqual({ page: 'help' })
+})
+
+test('the start screen counts when the app opens, though its address has nothing after the domain', async () => {
+  const href = 'https://clara-fleet-app.up.railway.app/'
+  const store = { getItem: () => null, setItem: () => {}, removeItem: () => {} }
+  vi.stubGlobal('window', {
+    location: { href, hash: '', search: '', hostname: new URL(href).hostname, origin: new URL(href).origin },
+    addEventListener: () => {}, localStorage: store, sessionStorage: store,
+  })
+  vi.stubGlobal('navigator', {})
+  vi.stubGlobal('document', { documentElement: { lang: 'en' } })
+  try {
+    startTracking()
+    await vi.waitFor(() => expect(sent).toEqual([['Page Viewed', 'start']]))
+  } finally {
+    vi.unstubAllGlobals()
+  }
 })
 
 test('the visit goes on from the website only with a recent link', () => {

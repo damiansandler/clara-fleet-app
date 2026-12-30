@@ -135,7 +135,8 @@ export function measured(state: AppState): AppState {
 }
 
 let role: string | undefined
-let shown = ''
+/** Nothing yet: the first screen can have an empty address, and it counts too. */
+let shown: string | undefined
 function screenShown() {
   const path = window.location.hash.split('?')[0]
   if (path === shown) return
