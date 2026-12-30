@@ -13,7 +13,8 @@ export async function relay(request, response, { key = KEY, to = AMPLITUDE } = {
     const chunks = []
     for await (const chunk of request) {
       size += chunk.length
-      if (size > LIMIT) return answer(413)
+      // The rest is not read, so this connection cannot carry another request.
+      if (size > LIMIT) return response.setHeader('connection', 'close'), answer(413)
       chunks.push(chunk)
     }
     let body
