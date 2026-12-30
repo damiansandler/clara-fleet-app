@@ -7,7 +7,7 @@ import { companyOf } from '@/data/company'
 import { cn } from '@/lib/cn'
 import { number } from '@/lib/format'
 import { LanguageMenu } from './LanguageMenu'
-import { useDriverName, type User } from './people'
+import type { Role } from './DemoStrip'
 import { StateBadge } from './state-badge'
 import { Dialog } from './ui'
 
@@ -21,7 +21,7 @@ const action =
 const icon = { className: 'size-[18px] shrink-0', strokeWidth: 1.5, 'aria-hidden': true }
 
 /** `beside`: on a computer the logo is already in the menu on the left. */
-export function TopBar({ user, beside }: { user: User; beside?: boolean }) {
+export function TopBar({ role, beside }: { role: Role; beside?: boolean }) {
   const { t } = useTranslation()
   return (
     <header
@@ -38,7 +38,7 @@ export function TopBar({ user, beside }: { user: User; beside?: boolean }) {
       <div className="ml-auto flex shrink-0 items-center lg:gap-1">
         <LanguageMenu className={cn(action, 'lg:font-medium lg:text-link')} />
         <Help />
-        <UserName user={user} />
+        <UserName role={role} />
       </div>
     </header>
   )
@@ -116,10 +116,9 @@ function Help() {
 }
 
 /** Who is using the app. It is changed from the strip of the demo, above. */
-function UserName({ user }: { user: User }) {
+function UserName({ role }: { role: Role }) {
   const { t } = useTranslation()
-  const driver = useDriverName(user)
-  const name = user.role === 'admin' ? t('bar.admin') : (driver ?? user.id)
+  const name = t(role === 'admin' ? 'bar.admin' : 'entry.driver')
   return (
     <p className="flex min-w-0 items-center gap-1.5 px-2.5 max-lg:px-1.5 max-lg:text-[13px]">
       <CircleUserRound {...icon} className={cn(icon.className, 'max-lg:hidden')} />

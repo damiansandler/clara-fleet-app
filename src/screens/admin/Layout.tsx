@@ -67,7 +67,7 @@ export function Layout({ section, children }: { section: Section; children: Reac
         folded ? 'lg:grid-cols-[64px_minmax(0,1fr)]' : 'lg:grid-cols-[240px_minmax(0,1fr)]',
       )}
     >
-      <TopBar user={{ role: 'admin' }} beside />
+      <TopBar role="admin" beside />
       <nav
         aria-label={t('app.sections')}
         className="on-dark bg-sidebar p-2 text-white lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:px-3 lg:pt-0 lg:pb-5"

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { buildModel } from '../src/data/model'
-import { drivers, lastOdometer, type NewRequest, type RequestForm, stationsFor, submitRequest } from '../src/rules/new-request'
+import { drivers, lastOdometer, type NewRequest, type RequestForm, stationsFor, submitRequest, usualStation } from '../src/rules/new-request'
 import { filesIn, read, SAMPLE_DIR } from './helpers'
 
 const model = buildModel(read(filesIn(SAMPLE_DIR)).dataset)
@@ -59,4 +59,14 @@ test('every driver with a card can sign in, and sees the stations of their city 
   const { near, rest } = stationsFor(model, 'C143', 'diesel_s10')
   expect(near.map((s) => s.id)).toEqual(['S031', 'S032', 'S033', 'S034'])
   expect(rest.length).toBeGreaterThan(0)
+})
+
+test('the station already chosen is allowed and has a negotiated price in force', () => {
+  expect(usualStation(model, 'C143', 'diesel_s10')?.id).toBe('S031')
+})
+
+test('taking a request out of the middle never repeats a number', () => {
+  const [a, b] = [submitRequest(model, form(), [], {}), { ...submitRequest(model, form(), [], {}), id: 'NUEVO-2' }]
+  expect(submitRequest(model, form(), [b], {}).id).toBe('NUEVO-3')
+  expect(a.id).toBe('NUEVO-1')
 })

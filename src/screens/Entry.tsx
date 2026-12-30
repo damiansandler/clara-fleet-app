@@ -4,18 +4,18 @@ import { Trans, useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
 import logo from '@/assets/clara-logo.png'
 import { LanguageMenu } from '@/components/LanguageMenu'
-import { driverPath, usePeople } from '@/components/people'
 import { Actions, Button, Dialog } from '@/components/ui'
 import { hasWork } from '@/data/storage'
 import { cn } from '@/lib/cn'
 import { dateRange, list, number } from '@/lib/format'
 import { go } from '@/lib/router'
+import { drivers } from '@/rules/new-request'
 import { UploadDialog } from './UploadDialog'
 
 export function Entry() {
   const { t } = useTranslation()
   const { model, isSample, work, persistent, replaceData } = useApp()
-  const people = usePeople()
+  const anyDriver = drivers(model).length > 0
   const [dialog, setDialog] = useState<'upload' | 'back' | null>(null)
   const { data } = model
   const touched = !isSample || hasWork(work)
@@ -76,34 +76,21 @@ export function Entry() {
               </span>
               <Arrow className="size-6 text-primary" />
             </button>
-            <div className="rounded-2xl border border-white/18 bg-[#020d29]/75 p-5">
-              <div className="flex items-start gap-4">
-                <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-white/12">
-                  <Smartphone className="size-5" strokeWidth={1.5} aria-hidden />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <b className="block text-lg/[1.4] font-semibold">{t('entry.enterDriver')}</b>
-                  <p className="text-white/80">{people.length ? t('entry.driverText') : t('entry.noDrivers')}</p>
-                </div>
-              </div>
-              {people.length > 0 && (
-                <ul className="mt-3.5 grid gap-2 sm:grid-cols-3">
-                  {people.map((p) => (
-                    <li key={p.id}>
-                      <button
-                        type="button"
-                        title={p.about}
-                        onClick={() => go(driverPath(p.id))}
-                        className="group flex min-h-11 w-full items-center justify-between gap-2 rounded-md border border-white/30 px-3 py-2 text-left font-semibold transition-colors hover:border-white/60 hover:bg-white/12"
-                      >
-                        {p.name}
-                        <Arrow />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
+            <button
+              type="button"
+              disabled={!anyDriver}
+              onClick={() => go('conductor')}
+              className="group flex w-full items-center gap-4 rounded-2xl border border-white/18 bg-[#020d29]/75 p-5 text-left transition-colors enabled:hover:border-white/60 enabled:hover:bg-[#0a1a40] md:px-6"
+            >
+              <span className="grid size-11 shrink-0 place-items-center self-start rounded-lg bg-white/12">
+                <Smartphone className="size-5" strokeWidth={1.5} aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1">
+                <b className="block text-lg/[1.4] font-semibold">{t('entry.enterDriver')}</b>
+                <span className="block text-white/80">{t(anyDriver ? 'entry.driverText' : 'entry.noDrivers')}</span>
+              </span>
+              {anyDriver && <Arrow />}
+            </button>
             <div className="flex flex-wrap items-center gap-x-3 px-1 text-sm text-white/80">
               <button
                 type="button"

@@ -7,7 +7,7 @@ import es from '../src/i18n/es.json'
 import ptBR from '../src/i18n/pt-BR.json'
 import { dateRange, day, dayHour, hour, money, number, parseNumber, percent, requestName } from '../src/lib/format'
 import type { FindingCode } from '../src/rules/decide'
-import { CASES } from '../src/rules/demo-cases'
+import { CASES, groupOf } from '../src/rules/demo-cases'
 import { EDITABLE } from '../src/rules/overview'
 import type { Stage } from '../src/rules/exception'
 import type { RuleCode } from '../src/rules/overview'
@@ -40,7 +40,7 @@ test('every code the rules can return has its words', () => {
     ...RULES.map((c) => `rules.name.${c}`),
     ...[...PAPERS, ...VEHICLE, 'assignment'].map((c) => `reason.${c}`),
     ...STATES.map((c) => `state.${c}`),
-    ...CASES.map((c) => `driver.case.${c}`),
+    ...CASES.flatMap((c) => [`driver.case.${c}`, `driver.group.${groupOf(c)}`]),
     ...STAGES.flatMap((c) => [`state.${c}`, `help.${c}`, `driver.${c}`, `driver.${c}Text`]),
     ...Object.keys(ACCOUNTS).map((c) => `closing.accounts.${c}`),
     ...Object.values(EDITABLE).flat().map((c) => `ruleEdit.label.${c}`),
