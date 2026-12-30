@@ -14,7 +14,7 @@ import { type Suggestion, suggestVehicle } from './suggest'
  */
 
 export type PapersReason = 'amount' | 'repeated-invoice' | 'shop' | 'no-charge' | 'no-documents'
-export type VehicleReason = 'no-request' | 'plate' | 'retired' | 'fuel' | 'receipt-fuel'
+export type VehicleReason = 'no-request' | 'unclear-receipt' | 'plate' | 'retired' | 'fuel' | 'receipt-fuel'
 
 export interface Labels {
   papers: 'match' | 'mismatch' | 'waiting' | 'void'
@@ -31,7 +31,7 @@ export interface Labels {
   vehicleId: string | null
   /** Vehicles the card could be used with at that time, when there was no request */
   candidates: { vehicleId: string; driverName: string }[]
-  /** Without a request or a plate: the most likely vehicle, and why */
+  /** Without a request or a plate that can be trusted: the most likely vehicle, and why */
   suggestion: Suggestion | null
   /** The request said one fuel, but the receipt confirms the one the vehicle uses. It's only a note. */
   fuelNote: { asked: string; receipt: string } | null
@@ -41,6 +41,9 @@ export interface Labels {
 
 /** One state per purchase, for the list. */
 export type State = 'review' | 'waiting' | 'ready' | 'void'
+
+/** Below this, a plate read from the receipt isn't enough on its own. In the case, the lowest are 0.31 and the next one is 0.86. */
+const CLEAR_ENOUGH = 0.6
 
 const cleanPlate = (plate: string) => plate.toUpperCase().replace(/[^A-Z0-9]/g, '')
 const same = (a: number, b: number) => Math.abs(a - b) < 0.005
@@ -117,6 +120,8 @@ function vehicle(op: Operation, look: Lookup, byPlate: Map<string, string>, sugg
   if (!op.request) {
     const found = plate ? byPlate.get(plate) : undefined
     if (!found) return { ...result(null, ['no-request']), suggestion: suggest() }
+    // One wrong letter can be the plate of another vehicle. With a request, both have to say the same; without it, a person confirms.
+    if ((op.receipt!.confidence ?? 1) < CLEAR_ENOUGH) return { ...result(null, ['unclear-receipt']), suggestion: suggest() }
     const v = look.vehicles.get(found)!
     return result(found, isRetiredOn(v, dayOf(op.at)) ? ['retired'] : [])
   }

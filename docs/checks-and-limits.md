@@ -30,6 +30,7 @@ The tests run on every push, in [ci.yml](../.github/workflows/ci.yml).
 - The cost adds fuel, workshop and tolls. The fuel from the company's own tanks goes in liters, because the files don't bring its price. Workshop and tolls go to the driver assigned on that date, who may not have been driving.
 - The last location is named after the nearest station: the files bring coordinates, not addresses.
 - The suggested vehicle is an inference from location, shift, fuel or earlier requests. It says how sure it is, and nothing changes until someone accepts it.
+- Without a request, a receipt that was badly read (below 0.6 of the confidence in the files) doesn't choose the vehicle: a person confirms it. In the case data the three below it have a request that matches.
 - The receipt is drawn from the data read from it. The files have no photos.
 - The app keeps the list of differences to claim, but it doesn't contact the station.
 - Changing a price, a card or a vehicle applies to new requests only, and the station isn't told.

@@ -58,7 +58,7 @@ function operationOf(model: Model, r: NewRequest, outcome: Outcome): Operation {
     clearing: charged ? { at: known, amount, deliveries: outcome === 'twice' ? 2 : 1 } : null,
     adjustments: [],
     reversal: outcome === 'cancelled' ? { at: known } : null,
-    receipt: papers ? { at: decided, availableAt: known, fiscalKey, plate, liters, amount: documented, items } : null,
+    receipt: papers ? { at: decided, availableAt: known, fiscalKey, plate, liters, amount: documented, items, confidence: null } : null,
     invoice: papers ? { at: known, fiscalKey, amount: documented } : null,
   }
 }

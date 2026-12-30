@@ -27,7 +27,7 @@ const UNUSED_COLUMNS: Record<string, string[]> = {
 const UNUSED_DATA: Record<string, string[]> = {
   fillup_request: ['offline'],
   telematics: ['odometer_km'],
-  receipt: ['confidence', 'text'],
+  receipt: ['text'],
   reversal: ['amount_brl', 'network_ref'],
   adjustment: ['reason'],
   fiscal_doc: ['liters', 'status'],

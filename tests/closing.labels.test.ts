@@ -92,6 +92,23 @@ test('without a request or a plate, it suggests a vehicle and says why and how s
   expect(list.every((p) => p.state === 'review' && p.settled.vehicleId === null)).toBe(true)
 })
 
+test('without a request, a receipt that was badly read never chooses the vehicle by itself', () => {
+  const look = lookup(read(filesIn(SAMPLE_DIR)).dataset)
+  const { op } = byId.get('OP010239')!
+  const label = (plate: string, confidence: number | null, request: typeof op.request = null) =>
+    labelOperations([{ ...op, request, receipt: { ...op.receipt!, plate, confidence } }], look, new Positions([])).get(op.id)!
+  // The plate of a real vehicle, of another card
+  const plate = look.vehicles.get('V101')!.plate
+  expect(label(plate, 0.31)).toMatchObject({ vehicle: 'doubt', vehicleReasons: ['unclear-receipt'], vehicleId: null })
+  for (const clear of [0.86, 1, null]) expect(label(plate, clear)).toMatchObject({ vehicle: 'confirmed', vehicleId: 'V101' })
+  expect(label('', 0.31).vehicleReasons).toEqual(['no-request'])
+})
+
+test('with a request that says the same, a receipt that was badly read is still ready', () => {
+  const badly = purchases.filter((p) => (p.op.receipt?.confidence ?? 1) < 0.6)
+  expect(badly.map((p) => [p.op.id, p.state])).toEqual([['OP010001', 'ready'], ['OP010131', 'ready'], ['OP010322', 'ready']])
+})
+
 test('without a request, the app says which vehicles the card could be used with', () => {
   const options = purchases.filter((p) => p.labels.vehicleReasons.includes('no-request')).map((p) => p.labels.candidates.length)
   expect(count(options.map(String))).toEqual({ 1: 6, 2: 4 })

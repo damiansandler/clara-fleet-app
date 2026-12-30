@@ -45,7 +45,7 @@ const DATA_FIELDS: Record<string, Record<string, FieldKind>> = {
   clearing: { amount_brl: 'number', network_ref: 'text' },
   adjustment: { amount_brl: 'number', network_ref: 'text' },
   // A blurry photo can leave the liters unread. The amount is enough to compare it with the charge.
-  receipt: { fiscal_key: 'any', plate: 'any', liters: 'number-or-empty', amount_brl: 'number', items: 'any' },
+  receipt: { fiscal_key: 'any', plate: 'any', liters: 'number-or-empty', amount_brl: 'number', items: 'any', confidence: 'text-if-any' },
   fiscal_doc: { fiscal_key: 'any', amount_brl: 'number' },
   telematics: { lat: 'number', lon: 'number' },
   tank_dispense: { liters: 'number' },

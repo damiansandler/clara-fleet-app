@@ -585,7 +585,8 @@
     "retired": "Retired vehicle",
     "assignment": "Card not assigned",
     "fuel": "Another fuel",
-    "receipt-fuel": "Receipt with another fuel"
+    "receipt-fuel": "Receipt with another fuel",
+    "unclear-receipt": "Receipt badly read"
   },
   "detail": {
     "back": "Back to Fill-ups",
@@ -649,7 +650,9 @@
       "fuel": "The request was for {{asked}} and the vehicle uses {{uses}}.",
       "fuelNote": "The request said {{asked}} and the receipt confirms {{receipt}}, which is what this vehicle uses. You don't have to do anything.",
       "receipt-fuelTitle": "The receipt has another fuel",
-      "receipt-fuel": "The receipt says {{receipt}} and this vehicle uses {{uses}}. It can damage the engine, or another vehicle filled up."
+      "receipt-fuel": "The receipt says {{receipt}} and this vehicle uses {{uses}}. It can damage the engine, or another vehicle filled up.",
+      "unclear-receiptTitle": "The receipt was badly read",
+      "unclear-receipt": "There was no request, and the plate that was read, {{receipt}}, may not be the right one. That's why the app doesn't choose the vehicle."
     },
     "otherFleet": "The vehicle belongs to another fleet: {{fleet}}. The expense goes to the card's fleet.",
     "approvedBefore": "Approved automatically",
@@ -1532,7 +1535,7 @@
     "costFuel": "What was charged for fill-ups, with adjustments. Fuel from your own tank doesn't add up, because the files don't say what it cost.",
     "costShop": "What the workshop jobs cost, such as tires, oil or brakes.",
     "costToll": "What was charged each time a vehicle went through a toll.",
-    "noVehicle": "Expenses whose vehicle isn't known yet. It usually happens when there was no request and the receipt has no known plate.",
+    "noVehicle": "Expenses whose vehicle isn't known yet. It usually happens when there was no request and the receipt has no known plate, or was badly read.",
     "costColumn": "What was charged for fill-ups, workshop and tolls in the dates chosen.",
     "vehicleFuel": "Which fuel it uses and how many liters its tank holds. The app compares each request with both.",
     "vehicleDriver": "Who it's assigned to today. It can be more than one person, if they work different shifts.",

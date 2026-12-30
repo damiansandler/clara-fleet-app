@@ -798,6 +798,7 @@ De las 322 salen 17 por los papeles o porque se anularon, 15 por el vehículo y 
 - Siempre se pide un motivo. Queda registrado qué decía la etiqueta, quién contestó, cuándo y por qué.
 - Si falta un documento, la etiqueta cambia sola cuando llega. El Admin le puede pedir el recibo al conductor. En la demo el envío es simulado: queda anotado que se pidió, y el recibo no llega.
 - **En las 10 cargas sin pedido la app sugiere un vehículo.** En 7, porque su GPS lo ubica a menos de 500 metros de la estación unos 11 minutos antes del pago. En OP010261 y OP010304, porque el otro que usa esa tarjeta tiene otro combustible u otro turno. Esas 9 llevan seguridad alta. OP010319 lleva seguridad media: hay indicios, no una prueba.
+- **Si no hubo pedido y el recibo se leyó mal,** la app tampoco elige el vehículo sola, aunque la placa sea de uno conocido: una letra mal leída puede ser la placa de otro. Pide confirmarlo. Los archivos dicen qué tan bien se leyó cada recibo, de 0 a 1, y la app desconfía por debajo de 0,6. En los datos de ejemplo hay tres por debajo, con 0,31. Los tres tienen un pedido que coincide, así que quedan listos.
 - **La sugerencia es una inferencia,** y la pantalla lo dice. No cambia nada hasta que el Admin la acepta.
 - **Confirmar un vehículo no toca el recibo ni la factura.** El gasto va al vehículo elegido y el recibo sigue diciendo lo mismo.
 - **Factura repetida:** OP010056, OP010169 y OP010270 muestran la misma. El importe y los litros coinciden solo con OP010056, y la app lo dice. Las otras dos quedan esperando la suya.

@@ -585,7 +585,8 @@
     "retired": "Vehículo retirado",
     "assignment": "Tarjeta sin asignación",
     "fuel": "Otro combustible",
-    "receipt-fuel": "Recibo con otro combustible"
+    "receipt-fuel": "Recibo con otro combustible",
+    "unclear-receipt": "Recibo mal leído"
   },
   "detail": {
     "back": "Volver a Cargas",
@@ -649,7 +650,9 @@
       "fuel": "Se pidió {{asked}} y el vehículo usa {{uses}}.",
       "fuelNote": "El pedido decía {{asked}} y el recibo confirma {{receipt}}, que es lo que usa este vehículo. No tienes que hacer nada.",
       "receipt-fuelTitle": "El recibo trae otro combustible",
-      "receipt-fuel": "El recibo dice {{receipt}} y este vehículo usa {{uses}}. Puede dañar el motor, o la carga fue de otro vehículo."
+      "receipt-fuel": "El recibo dice {{receipt}} y este vehículo usa {{uses}}. Puede dañar el motor, o la carga fue de otro vehículo.",
+      "unclear-receiptTitle": "El recibo se leyó mal",
+      "unclear-receipt": "No hubo pedido y la placa que se leyó, {{receipt}}, puede no ser la correcta. Por eso la app no elige el vehículo."
     },
     "otherFleet": "El vehículo es de otra flota: {{fleet}}. El gasto va a la flota de la tarjeta.",
     "approvedBefore": "Aprobada automáticamente",
@@ -1532,7 +1535,7 @@
     "costFuel": "Lo que se cobró en cargas, con sus ajustes. El combustible del tanque propio no suma, porque los archivos no dicen cuánto costó.",
     "costShop": "Lo que costaron los trabajos de taller, como neumáticos, aceite o frenos.",
     "costToll": "Lo que se cobró cada vez que un vehículo pasó por un peaje.",
-    "noVehicle": "Gastos que todavía no se sabe de qué vehículo son. Suele pasar cuando no hubo pedido y el recibo no trae una placa conocida.",
+    "noVehicle": "Gastos que todavía no se sabe de qué vehículo son. Suele pasar cuando no hubo pedido y el recibo no trae una placa conocida, o se leyó mal.",
     "costColumn": "Lo que se cobró en cargas, taller y peajes en las fechas elegidas.",
     "vehicleFuel": "Qué combustible usa y cuántos litros entran en su tanque. La app compara cada pedido con estos dos datos.",
     "vehicleDriver": "Quién lo tiene asignado hoy. Puede ser más de una persona, si trabajan en turnos distintos.",

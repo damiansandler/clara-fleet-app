@@ -585,7 +585,8 @@
     "retired": "Veículo desativado",
     "assignment": "Cartão sem atribuição",
     "fuel": "Outro combustível",
-    "receipt-fuel": "Comprovante com outro combustível"
+    "receipt-fuel": "Comprovante com outro combustível",
+    "unclear-receipt": "Comprovante mal lido"
   },
   "detail": {
     "back": "Voltar a Abastecimentos",
@@ -649,7 +650,9 @@
       "fuel": "Foi pedido {{asked}} e o veículo usa {{uses}}.",
       "fuelNote": "O pedido dizia {{asked}} e o comprovante confirma {{receipt}}, que é o que este veículo usa. Você não precisa fazer nada.",
       "receipt-fuelTitle": "O comprovante traz outro combustível",
-      "receipt-fuel": "O comprovante diz {{receipt}} e este veículo usa {{uses}}. Pode danificar o motor, ou foi outro veículo que abasteceu."
+      "receipt-fuel": "O comprovante diz {{receipt}} e este veículo usa {{uses}}. Pode danificar o motor, ou foi outro veículo que abasteceu.",
+      "unclear-receiptTitle": "O comprovante foi mal lido",
+      "unclear-receipt": "Não houve pedido, e a placa que foi lida, {{receipt}}, pode não ser a correta. Por isso o app não escolhe o veículo."
     },
     "otherFleet": "O veículo é de outra frota: {{fleet}}. O gasto vai para a frota do cartão.",
     "approvedBefore": "Aprovado automaticamente",
@@ -1532,7 +1535,7 @@
     "costFuel": "O que foi cobrado em abastecimentos, com seus ajustes. O combustível do tanque próprio não soma, porque os arquivos não dizem quanto custou.",
     "costShop": "O que custaram os serviços de oficina, como pneus, óleo ou freios.",
     "costToll": "O que foi cobrado cada vez que um veículo passou por um pedágio.",
-    "noVehicle": "Despesas que ainda não se sabe de qual veículo são. Costuma acontecer quando não houve pedido e o comprovante não traz uma placa conhecida.",
+    "noVehicle": "Despesas que ainda não se sabe de qual veículo são. Costuma acontecer quando não houve pedido e o comprovante não traz uma placa conhecida, ou foi mal lido.",
     "costColumn": "O que foi cobrado em abastecimentos, oficina e pedágios nas datas escolhidas.",
     "vehicleFuel": "Qual combustível ele usa e quantos litros cabem no tanque. O app compara cada pedido com esses dois dados.",
     "vehicleDriver": "Quem está com ele hoje. Pode ser mais de uma pessoa, se trabalham em turnos diferentes.",

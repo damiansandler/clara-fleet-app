@@ -30,6 +30,8 @@ export interface Receipt {
   liters: number | null
   amount: number
   items: ReceiptItem[]
+  /** How well the photo was read, from 0 to 1. Null if the file doesn't say it. */
+  confidence: number | null
 }
 
 /** One fuel purchase: everything that shares an operation number. */
@@ -136,6 +138,7 @@ function build(id: string, events: FleetEvent[], cardFleet: Map<string, string>)
           liters: num(receipt.data.liters),
           amount: num(receipt.data.amount_brl)!,
           items: items(receipt.data.items),
+          confidence: num(receipt.data.confidence),
         }
       : null,
     invoice: invoice

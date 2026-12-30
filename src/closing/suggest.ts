@@ -8,7 +8,7 @@ import type { Positions } from '../rules/history'
 import { fuelItems, fuelOf } from '../rules/prices'
 
 /**
- * Which vehicle was probably filled when nobody said it: there was no request and the receipt has no known plate.
+ * Which vehicle was probably filled when nobody said it: there was no request and the receipt has no known plate, or it was badly read.
  * It's an inference, with how sure it is. A person always confirms it: the app never does it by itself.
  */
 export interface Suggestion {

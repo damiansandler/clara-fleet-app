@@ -30,7 +30,7 @@ const RULES = all<RuleCode>({
   efficiency: true, fuel: true, assignment: true, odometer: true, price: true, 'tank-tolerance': true,
 })
 const PAPERS = all<PapersReason>({ amount: true, 'repeated-invoice': true, shop: true, 'no-charge': true, 'no-documents': true })
-const VEHICLE = all<VehicleReason>({ 'no-request': true, plate: true, retired: true, fuel: true, 'receipt-fuel': true })
+const VEHICLE = all<VehicleReason>({ 'no-request': true, 'unclear-receipt': true, plate: true, retired: true, fuel: true, 'receipt-fuel': true })
 const STAGES = all<Stage>({ approved: true, rejected: true, asked: true, granted: true, denied: true })
 const STATES = all<State>({ review: true, waiting: true, ready: true, void: true })
 

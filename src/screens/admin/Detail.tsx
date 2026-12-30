@@ -523,6 +523,14 @@ function VehicleText({ purchase: { op, labels } }: { purchase: Purchase }) {
         </p>
       )
     }
+    if (r === 'unclear-receipt') {
+      return (
+        <Alert key={r} tone="warning" title={text('unclear-receiptTitle')}>
+          <p>{text(r, { receipt: op.receipt?.plate })}</p>
+          {options.length > 0 && <p>{text('candidates', { list: options.join(` ${t('app.or')} `) })}</p>}
+        </Alert>
+      )
+    }
     if (r === 'receipt-fuel') {
       return (
         <Alert key={r} tone="destructive" title={text('receipt-fuelTitle')}>

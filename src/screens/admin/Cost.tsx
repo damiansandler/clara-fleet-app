@@ -24,7 +24,10 @@ export function CostSummary({ fleetId }: { fleetId: string }) {
   const list = useMemo(() => chosen(expenses(model), view.period, fleetId), [model, view.period, fleetId])
   const cost = costOf(list)
   const none = list.filter((x) => !x.vehicleId)
-  const open = none.some((x) => model.byId.get(x.id)?.state === 'review')
+  const toReview = none.flatMap((x) => model.byId.get(x.id) ?? []).filter((p) => p.state === 'review')
+  const open = toReview.length > 0
+  // The list opens on their reason, if it's the same for all of them.
+  const reasons = [...new Set(toReview.flatMap((p) => p.labels.vehicleReasons))]
   if (!list.length) return <p className="text-subtle-foreground">{t('cost.none')}</p>
   const amount = money(costOf(none).total)
   const what = none.every((x) => x.kind === 'fuel') ? 'cost.noVehicle' : 'cost.noVehicleAny'
@@ -56,7 +59,7 @@ export function CostSummary({ fleetId }: { fleetId: string }) {
               size="small"
               className="max-md:w-full"
               onClick={() => {
-                setView({ state: 'review', reason: 'no-request', fleetId })
+                setView({ state: 'review', reason: reasons.length === 1 ? reasons[0] : '', fleetId })
                 go('admin/cargas')
               }}
             >
