@@ -1374,5 +1374,26 @@
     "missingFuel": "No dijiste el combustible: dejamos {{fuel}}.",
     "wrongFuel": "Dijiste {{said}}, y este vehículo no lo usa. Dejamos {{fuel}}.",
     "odometer": "odómetro {{n}} km"
+  },
+  "signal": {
+    "switch": "Señal del celular (simulada)",
+    "on": "Con señal",
+    "off": "Sin señal",
+    "keep": "Guardar el pedido",
+    "pending": "Pendiente de enviar",
+    "pendingText": "No tienes señal. Guardamos el pedido en el celular y se envía solo cuando vuelva.",
+    "notApproved": "Todavía no está aprobado",
+    "notApprovedText": "Nadie lo revisó. Te avisamos la respuesta cuando se envíe.",
+    "paidTitle": "Ya pagaste",
+    "paidText": "Cuando vuelva la señal, el pedido se une a ese pago. No se cobra dos veces.",
+    "made": "Hecho",
+    "demo": "Simulado: elige qué pasa mientras no hay señal.",
+    "pay": "Pagó sin esperar la respuesta",
+    "notPaid": "No pagó, espera la respuesta",
+    "back": "Simular que volvió la señal",
+    "sent": "Se envió al volver la señal",
+    "sentText": "Lo hiciste el {{date}}, sin señal.",
+    "joined": "Lo hiciste el {{date}}, sin señal, y ya habías pagado. Lo unimos a ese pago.",
+    "joinedDemo": "Simulado: el pago sin señal y los documentos que llegaron después los creó la demo."
   }
 }

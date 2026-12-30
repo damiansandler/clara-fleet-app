@@ -1374,5 +1374,26 @@
     "missingFuel": "You didn't say the fuel: we left {{fuel}}.",
     "wrongFuel": "You said {{said}}, and this vehicle doesn't use it. We left {{fuel}}.",
     "odometer": "odometer {{n}} km"
+  },
+  "signal": {
+    "switch": "Phone signal (simulated)",
+    "on": "Signal",
+    "off": "No signal",
+    "keep": "Save the request",
+    "pending": "Waiting to be sent",
+    "pendingText": "You have no signal. We saved the request on the phone, and it's sent on its own when the signal is back.",
+    "notApproved": "It isn't approved yet",
+    "notApprovedText": "Nobody has checked it. We'll tell you the answer once it's sent.",
+    "paidTitle": "You already paid",
+    "paidText": "When the signal is back, the request joins that payment. You aren't charged twice.",
+    "made": "Made",
+    "demo": "Simulated: choose what happens while there is no signal.",
+    "pay": "They paid without waiting for the answer",
+    "notPaid": "They didn't pay, they wait for the answer",
+    "back": "Simulate that the signal is back",
+    "sent": "Sent when the signal came back",
+    "sentText": "You made it on {{date}}, without signal.",
+    "joined": "You made it on {{date}}, without signal, and you had already paid. We joined it to that payment.",
+    "joinedDemo": "Simulated: the demo made the payment without signal and the papers that arrived later."
   }
 }

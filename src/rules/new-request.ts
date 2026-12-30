@@ -35,13 +35,15 @@ export interface NewRequest {
   /** How it stood when the Admin read its notice, and when the notice popped up */
   seen?: Stage
   told?: Stage
+  /** It was made without signal: when, and whether the driver paid before it was sent */
+  offline?: { id: string; at: string; paid: boolean }
   /** The test case it was made for */
   test?: string
   /** The app made it on its own, because the test case needs it before */
   setup?: boolean
 }
 
-export type RequestForm = Omit<NewRequest, 'id' | 'at' | 'decision' | 'noLocation' | 'asked' | 'answer' | 'paid' | 'seen' | 'told' | 'test' | 'setup'>
+export type RequestForm = Omit<NewRequest, 'id' | 'at' | 'decision' | 'noLocation' | 'asked' | 'answer' | 'paid' | 'seen' | 'told' | 'offline' | 'test' | 'setup'>
 
 export function submitRequest(
   model: Model,
@@ -77,7 +79,7 @@ export function submitRequest(
 export const NEW = 'NUEVO-'
 
 /** One more than the highest: a test can be taken out of the middle. */
-const nextId = (requests: NewRequest[]) =>
+export const nextId = (requests: NewRequest[]) =>
   `${NEW}${Math.max(0, ...requests.map((r) => Number(r.id.slice(NEW.length)) || 0)) + 1}`
 
 /** History first, then the requests of the demo that could be paid. A rejected one never became a purchase. */

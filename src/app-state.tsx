@@ -16,6 +16,7 @@ import { answerException, askException, type Reason } from './rules/exception'
 import { type FleetChanges, type PriceChange, withPrice } from './rules/fleet-changes'
 import { type NewRequest, type RequestForm, submitRequest } from './rules/new-request'
 import { markNotices } from './rules/notices'
+import { deliver, wait } from './rules/outbox'
 import { type Outcome, withPayment } from './rules/payment'
 
 /** What the Admin has chosen to look at. It survives going into a purchase and back. */
@@ -39,9 +40,15 @@ interface AppState {
   work: Work
   view: View
   setView: (change: Partial<View>) => void
-  send: (form: RequestForm) => NewRequest
+  /** Its id. Without signal it stays on the phone until there is one. */
+  send: (form: RequestForm) => string
   /** Makes the request of a test case, in place of the one it had */
-  sendCase: (test: DemoCase, form: RequestForm) => NewRequest
+  sendCase: (test: DemoCase, form: RequestForm) => string
+  /** Takes the signal away, or brings it back and sends what was waiting */
+  setSignal: (on: boolean) => void
+  /** The driver paid without waiting for the signal, or didn't */
+  setPaidWaiting: (id: string, paid: boolean) => void
+  discardWaiting: (id: string) => void
   /** Erases every request made in the demo, and nothing else */
   forgetRequests: () => void
   setLimit: (cardId: string, limit: number) => void
@@ -162,6 +169,12 @@ export function AppProvider(props: { children: ReactNode; loading: ReactNode; fa
     }
     /** Back to the whole list, so that a filter left on doesn't hide the new request. */
     const showAll = () => setViewState((v) => ({ ...v!, state: 'all', reason: '', fleetId: '' }))
+    /** Without signal nothing is sent: it waits on the phone. */
+    const keep = (x: Parameters<typeof wait>[3]) => {
+      const outbox = wait(work.outbox, work.requests, original.closing, x)
+      update({ ...work, outbox })
+      return outbox.at(-1)!.id
+    }
     const change = (requestId: string, how: (r: NewRequest) => NewRequest) =>
       update({ ...work, requests: work.requests.map((r) => (r.id === requestId ? how(r) : r)) })
     const fleet = (next: Partial<FleetChanges>) => update({ ...work, fleet: { ...work.fleet, ...next } })
@@ -175,21 +188,34 @@ export function AppProvider(props: { children: ReactNode; loading: ReactNode; fa
       view,
       setView: (change) => setViewState((v) => ({ ...v!, ...change })),
       send: (form) => {
+        if (work.noSignal) return keep({ form })
         const request = submitRequest(model, form, work.requests, work.limits)
         update({ ...work, requests: [...work.requests, request] })
         showAll()
-        return request
+        return request.id
       },
       sendCase: (test, form) => {
+        if (work.noSignal) return keep({ form, test: test.code, earlier: test.earlier })
         const others = work.requests.filter((r) => r.test !== test.code)
         const { made, request } = runCase(model, { form, earlier: test.earlier }, others, work.limits)
         const sent = { ...request, test: test.code }
         const gone = work.requests.filter((r) => r.test === test.code).map((r) => r.id)
         update({ ...withoutMarks(work, gone), requests: [...others, ...made.map((r) => ({ ...r, test: test.code, setup: true })), sent] })
         showAll()
-        return sent
+        return sent.id
       },
-      forgetRequests: () => update({ ...withoutMarks(work, work.requests.map((r) => r.id)), requests: [] }),
+      setSignal: (on) => {
+        if (!on || !work.outbox.length) return update({ ...work, noSignal: !on })
+        const requests = deliver(model, work.outbox, work.requests, work.limits)
+        const stay = new Set(requests)
+        // A case sent again takes the place of the one before.
+        const gone = work.requests.filter((r) => !stay.has(r)).map((r) => r.id)
+        update({ ...withoutMarks(work, gone), requests, outbox: [], noSignal: false })
+        showAll()
+      },
+      setPaidWaiting: (id, paid) => update({ ...work, outbox: work.outbox.map((w) => (w.id === id ? { ...w, paid } : w)) }),
+      discardWaiting: (id) => update({ ...work, outbox: work.outbox.filter((w) => w.id !== id) }),
+      forgetRequests: () => update({ ...withoutMarks(work, work.requests.map((r) => r.id)), requests: [], outbox: [], noSignal: false }),
       setLimit: (cardId, limit) => {
         const limits = { ...work.limits, [cardId]: limit }
         // Back to the original value: it no longer counts as a change.

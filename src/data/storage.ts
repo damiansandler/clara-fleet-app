@@ -5,6 +5,7 @@ import type { RuleChanges } from '../rules/changes'
 import { type FleetChanges, hasFleetChanges, noFleetChanges } from '../rules/fleet-changes'
 import type { TankNote } from '../metrics/tanks'
 import type { NewRequest } from '../rules/new-request'
+import type { Waiting } from '../rules/outbox'
 import type { Dataset } from './types'
 
 /** What a person did over the data. It's deleted when the data is replaced. */
@@ -29,6 +30,10 @@ export interface Work {
   fleet: FleetChanges
   /** What the Admin wrote down about the company's own tanks */
   tankNotes: TankNote[]
+  /** The driver has no signal. Only in the demo: it's switched by hand. */
+  noSignal: boolean
+  /** Requests made without signal, still on the phone */
+  outbox: Waiting[]
 }
 
 export interface Saved {
@@ -49,6 +54,8 @@ export const emptyWork = (): Work => ({
   exports: [],
   fleet: noFleetChanges(),
   tankNotes: [],
+  noSignal: false,
+  outbox: [],
 })
 
 /** Without what was answered or marked about some purchases. A new request can take the number of one that was erased. */
@@ -67,7 +74,7 @@ export function withoutMarks(w: Work, ids: string[]): Work {
 
 /** Whether there is anything to erase */
 export const hasWork = (w: Work) =>
-  [w.requests, w.resolutions, w.reviewed, w.receiptAsks, w.driverAsks, w.refunds, w.exports, w.tankNotes].some((list) => list.length > 0) ||
+  [w.requests, w.resolutions, w.reviewed, w.receiptAsks, w.driverAsks, w.refunds, w.exports, w.tankNotes, w.outbox].some((list) => list.length > 0) ||
   hasFleetChanges(w.fleet) ||
   [w.limits, w.rules.values, w.rules.sites].some((changes) => Object.keys(changes).length > 0)
 

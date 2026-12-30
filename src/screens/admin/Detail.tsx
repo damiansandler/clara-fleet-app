@@ -587,7 +587,8 @@ function DecisionSteps({ request }: { request: NewRequest }) {
 function RequestAlerts({ request }: { request: NewRequest }) {
   const { t } = useTranslation()
   const { model } = useApp()
-  const alerts = request.decision.findings.filter((f) => f.action === 'warn')
+  // That it arrived late is already said in its own step.
+  const alerts = request.decision.findings.filter((f) => f.action === 'warn' && f.code !== 'late-request')
   if (!alerts.length) return null
   return (
     <Card className="grid gap-3 shadow-card">
@@ -641,7 +642,7 @@ function NewDetail({ request }: { request: NewRequest }) {
                 title={t('detail.request')}
                 amount={request.amount}
                 text={[
-                  dayHour(request.at),
+                  dayHour(request.offline?.at ?? request.at),
                   word('channel', request.channel ?? 'app'),
                   site?.name ?? request.siteId,
                   t('detail.requestText', { liters: number(request.liters), fuel: word('fuel', request.fuel) }),
@@ -649,7 +650,9 @@ function NewDetail({ request }: { request: NewRequest }) {
                 ]
                   .filter(Boolean)
                   .join(' · ')}
-              />
+              >
+                {request.offline && <p className="text-[13px] text-muted-foreground">{t('detail.lateTitle', { date: dayHour(request.at) })}</p>}
+              </Step>
               <DecisionSteps request={request} />
               {payable && (
                 <Step tone="neutral" icon={Clock} title={t('detail.docs')} text={t('detail.pending')}>
