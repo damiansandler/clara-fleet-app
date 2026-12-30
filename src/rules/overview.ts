@@ -5,6 +5,15 @@ import { type Action, actionOf, numericRule, policiesOn } from './policies'
 
 export type RuleCode = Exclude<FindingCode, 'no-request' | 'late-request'> | 'price' | 'tank-tolerance'
 
+/** The rules by what they are about, in the order they are read. */
+export type RuleGroup = 'limit' | 'where' | 'who' | 'odd'
+export const GROUPS: Record<RuleGroup, RuleCode[]> = {
+  limit: ['card-limit', 'tank-liters', 'fillups-per-day', 'hours-between', 'high-amount'],
+  where: ['blocked-site', 'category', 'distance', 'price'],
+  who: ['vehicle-retired', 'card-blocked', 'assignment', 'fuel'],
+  odd: ['efficiency', 'odometer', 'tank-tolerance'],
+}
+
 /** The names, in the files, of the rules that can be edited. Stations have their own form. */
 export const EDITABLE: Partial<Record<RuleCode, string[]>> = {
   'fillups-per-day': ['max_fillups_per_day'],

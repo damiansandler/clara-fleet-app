@@ -1,5 +1,5 @@
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react'
-import { type Answer, invoiceTakenBy, type Question, withoutResolution, withResolution } from './closing/resolve'
+import { type Answer, type Question, withInvoiceOwner, withoutResolution, withResolution } from './closing/resolve'
 import { buildModel, type Model, withWork } from './data/model'
 import { readFiles } from './data/read-files'
 import { loadSample } from './data/sample'
@@ -7,7 +7,9 @@ import { emptyWork, load, replaceAll, saveWork, type Work } from './data/storage
 import type { Dataset } from './data/types'
 import type { Period } from './metrics/spending'
 import { changeSites, changeValues } from './rules/changes'
+import { isCardBlockedAt, isRetiredOn } from './rules/decide'
 import { answerException, askException, type Reason } from './rules/exception'
+import { type FleetChanges, type PriceChange, withPrice } from './rules/fleet-changes'
 import { type NewRequest, type RequestForm, submitRequest } from './rules/new-request'
 
 /** What the Admin has chosen to look at. It survives going into a purchase and back. */
@@ -39,7 +41,20 @@ interface AppState {
   /** Blocks (true) or allows (false) stations, in the fleets given */
   setStations: (fleetIds: string[], blocked: Record<string, boolean>) => void
   resolve: (purchaseId: string, answer: Answer, reason: Reason) => void
+  /** One answer for all the purchases that show the same invoice. Null if it's from none of them. */
+  resolveInvoice: (purchaseId: string, ownerId: string | null, reason: Reason) => void
   reopen: (purchaseId: string, question: Question) => void
+  /** Takes a vehicle out of service from a day on, or (null) puts it back in use */
+  setRetired: (vehicleId: string, retiredOn: string | null, reason: Reason) => void
+  setCardBlocked: (cardId: string, blocked: boolean, reason: Reason) => void
+  /** Changes what a station sells to the company, and at what negotiated price */
+  setPrice: (siteId: string, change: PriceChange) => void
+  /** Back to the prices of the files */
+  resetPrices: (siteId: string) => void
+  /** The Admin asks the driver which vehicle it was */
+  askDriver: (purchaseId: string) => void
+  /** The station gave back a claimed difference, or it was marked by mistake */
+  setRefunded: (purchaseId: string, refunded: boolean) => void
   setReviewed: (purchaseId: string, reviewed: boolean) => void
   /** The Admin asks the driver for the receipt of a purchase */
   askReceipt: (purchaseId: string) => void
@@ -98,8 +113,8 @@ export function AppProvider(props: { children: ReactNode; loading: ReactNode; fa
   }, [attempt])
 
   const model = useMemo(
-    () => loaded && withWork(loaded.model, work.resolutions, work.rules),
-    [loaded, work.resolutions, work.rules],
+    () => loaded && withWork(loaded.model, work.resolutions, work.rules, work.fleet),
+    [loaded, work.resolutions, work.rules, work.fleet],
   )
 
   const state = useMemo<AppState | null>(() => {
@@ -112,6 +127,7 @@ export function AppProvider(props: { children: ReactNode; loading: ReactNode; fa
     }
     const change = (requestId: string, how: (r: NewRequest) => NewRequest) =>
       update({ ...work, requests: work.requests.map((r) => (r.id === requestId ? how(r) : r)) })
+    const fleet = (next: Partial<FleetChanges>) => update({ ...work, fleet: { ...work.fleet, ...next } })
     const files = original.data.policies
     return {
       model,
@@ -143,15 +159,56 @@ export function AppProvider(props: { children: ReactNode; loading: ReactNode; fa
         update({ ...work, rules: changeSites(work.rules, files, today, fleetIds, blocked) }),
       resolve: (purchaseId, answer, reason) => {
         const { labels } = original.byId.get(purchaseId)!
-        // An invoice is confirmed in one purchase only.
-        const mine = answer.question === 'repeated-invoice' && answer.choice === 'mine'
-        if (mine && invoiceTakenBy(labels, work.resolutions)) return
-        const before = answer.question === 'vehicle' ? labels.vehicleReasons : labels.papersReasons
+        const before = answer.question === 'vehicle' ? labels.vehicleReasons : answer.question === 'card' ? ['assignment'] : labels.papersReasons
         const next = { ...answer, purchaseId, reason, at: original.closing, before }
-        update({ ...work, resolutions: withResolution(work.resolutions, next) })
+        const back = answer.question === 'vehicle' && answer.stillInUse
+        update({
+          ...work,
+          resolutions: withResolution(work.resolutions, next),
+          fleet: back
+            ? { ...work.fleet, vehicles: { ...work.fleet.vehicles, [answer.vehicleId]: { retiredOn: null, reason, at: original.closing, from: purchaseId } } }
+            : work.fleet,
+        })
       },
-      reopen: (purchaseId, question) =>
-        update({ ...work, resolutions: withoutResolution(work.resolutions, purchaseId, question) }),
+      resolveInvoice: (purchaseId, ownerId, reason) => {
+        const { labels } = original.byId.get(purchaseId)!
+        const record = { reason, at: original.closing, before: labels.papersReasons }
+        update({ ...work, resolutions: withInvoiceOwner(work.resolutions, [purchaseId, ...labels.sharedWith], ownerId, record) })
+      },
+      reopen: (purchaseId, question) => {
+        // The answer about an invoice was for all the purchases that show it.
+        const group = question === 'repeated-invoice' ? [purchaseId, ...original.byId.get(purchaseId)!.labels.sharedWith] : [purchaseId]
+        const vehicles = Object.entries(work.fleet.vehicles).filter(([, c]) => question !== 'vehicle' || c.from !== purchaseId)
+        update({
+          ...work,
+          resolutions: group.reduce((list, id) => withoutResolution(list, id, question), work.resolutions),
+          refunds: question === 'amount' || question === 'repeated-invoice' ? work.refunds.filter((id) => !group.includes(id)) : work.refunds,
+          fleet: { ...work.fleet, vehicles: Object.fromEntries(vehicles) },
+        })
+      },
+      setRetired: (vehicleId, retiredOn, reason) => {
+        const { [vehicleId]: _, ...rest } = work.fleet.vehicles
+        const inFiles = original.look.vehicles.get(vehicleId)
+        // Back to what the files say: it no longer counts as a change.
+        const same = retiredOn ? inFiles?.retiredOn?.slice(0, 10) === retiredOn : !!inFiles && !isRetiredOn(inFiles, today)
+        fleet({ vehicles: same ? rest : { ...rest, [vehicleId]: { retiredOn, reason, at: original.closing } } })
+      },
+      setCardBlocked: (cardId, blocked, reason) => {
+        const { [cardId]: _, ...rest } = work.fleet.cards
+        const inFiles = original.look.cards.get(cardId)
+        const same = !!inFiles && isCardBlockedAt(inFiles, original.closing) === blocked
+        fleet({ cards: same ? rest : { ...rest, [cardId]: { blocked, reason, at: original.closing } } })
+      },
+      setPrice: (siteId, change) =>
+        fleet({ stations: { ...work.fleet.stations, [siteId]: withPrice(work.fleet.stations[siteId], change) } }),
+      resetPrices: (siteId) => {
+        const { [siteId]: _, ...stations } = work.fleet.stations
+        fleet({ stations })
+      },
+      askDriver: (purchaseId) =>
+        update({ ...work, driverAsks: [...work.driverAsks.filter((id) => id !== purchaseId), purchaseId] }),
+      setRefunded: (purchaseId, refunded) =>
+        update({ ...work, refunds: [...work.refunds.filter((id) => id !== purchaseId), ...(refunded ? [purchaseId] : [])] }),
       setReviewed: (purchaseId, reviewed) =>
         update({
           ...work,

@@ -28,7 +28,7 @@ const RULES = all<RuleCode>({
   efficiency: true, fuel: true, assignment: true, odometer: true, price: true, 'tank-tolerance': true,
 })
 const PAPERS = all<PapersReason>({ amount: true, 'repeated-invoice': true, shop: true, 'no-charge': true, 'no-documents': true })
-const VEHICLE = all<VehicleReason>({ 'no-request': true, plate: true, retired: true, assignment: true, fuel: true })
+const VEHICLE = all<VehicleReason>({ 'no-request': true, plate: true, retired: true, fuel: true, 'receipt-fuel': true })
 const STAGES = all<Stage>({ approved: true, rejected: true, asked: true, granted: true, denied: true })
 const STATES = all<State>({ review: true, waiting: true, ready: true, void: true })
 
@@ -38,7 +38,7 @@ test('every code the rules can return has its words', () => {
     ...['card-blocked', 'vehicle-retired'].map((c) => `finding.${c}.textSince`),
     ...Object.keys(es.reject).flatMap((c) => [`reject.${c}.why`, `reject.${c}.do`]),
     ...RULES.map((c) => `rules.name.${c}`),
-    ...[...PAPERS, ...VEHICLE].map((c) => `reason.${c}`),
+    ...[...PAPERS, ...VEHICLE, 'assignment'].map((c) => `reason.${c}`),
     ...STATES.map((c) => `state.${c}`),
     ...CASES.map((c) => `driver.case.${c}`),
     ...STAGES.flatMap((c) => [`state.${c}`, `help.${c}`, `driver.${c}`, `driver.${c}Text`]),
@@ -111,6 +111,6 @@ test('in English the dot marks the decimals, and a number already typed keeps it
 
 test('the Spanish texts say "tú", which is also read in Mexico', () => {
   const words = /(?<![\p{L}])(vos|sos|acá|patentes?|\p{L}*(?:[^aeiou\W]ás|[^aeiou\W]és|ís|[^aeiou\W]á))(?![\p{L}])/giu
-  const fine = ['más', 'después', 'está', 'atrás', 'país', 'además', 'pasará']
+  const fine = ['estás', 'más', 'después', 'está', 'atrás', 'país', 'además', 'pasará']
   expect(texts(es).flatMap(([, v]) => v.match(words) ?? []).filter((w) => !fine.includes(w.toLowerCase()))).toEqual([])
 })

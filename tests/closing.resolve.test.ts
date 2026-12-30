@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest'
 import { ACCOUNTS, entries, entriesCsv, entriesOf } from '../src/closing/entries'
+import { claims } from '../src/closing/claims'
 import { closingLists, daysWaiting } from '../src/closing/pending'
-import { type Answer, invoiceFits, invoiceTakenBy, type Resolution, withResolution } from '../src/closing/resolve'
+import { type Answer, invoiceFits, type Resolution, withInvoiceOwner, withResolution } from '../src/closing/resolve'
 import { buildModel, type Model, vehiclesOf, withWork } from '../src/data/model'
 import { round2 } from '../src/data/operations'
 import { spending } from '../src/metrics/spending'
@@ -25,10 +26,10 @@ function answerAll(m: Model): Model {
     for (const p of now.purchases) {
       const [question] = p.settled.open
       if (!question) continue
-      const taken = invoiceTakenBy(p.labels, list)
       const a: Answer =
         question === 'vehicle' ? { question, vehicleId: p.settled.vehicleId ?? p.labels.candidates[0].vehicleId }
-        : question === 'repeated-invoice' ? { question, choice: taken || !invoiceFits(p, m.byId) ? 'other' : 'mine' }
+        : question === 'repeated-invoice' ? { question, choice: invoiceFits(p, m.byId) ? 'mine' : 'other' }
+        : question === 'card' ? { question, choice: 'once' }
         : question === 'amount' ? { question, choice: 'claim' }
         : { question, choice: 'driver' }
       list = withResolution(list, answer(p.op.id, a))
@@ -92,10 +93,14 @@ test('an adjustment has its own lines', () => {
 test('a repeated invoice is confirmed in one purchase, and it fits only OP010056', () => {
   const group = ['OP010056', 'OP010169', 'OP010270']
   expect(group.map((id) => invoiceFits(model.byId.get(id)!, model.byId))).toEqual([true, false, false])
-  const own = answer('OP010056', { question: 'repeated-invoice', choice: 'mine' })
-  const m = withAnswers(own, answer('OP010169', { question: 'repeated-invoice', choice: 'other' }))
-  expect(group.map((id) => m.byId.get(id)!.state)).toEqual(['ready', 'waiting', 'review'])
-  expect(invoiceTakenBy(model.byId.get('OP010270')!.labels, [own])).toBe('OP010056')
+  const record = { reason: { code: 'same-amount' }, at: model.closing, before: [] }
+  // One answer settles the three: the other two wait for their own invoice.
+  const first = withInvoiceOwner([], group, 'OP010056', record)
+  const states = (list: Resolution[]) => group.map((id) => withWork(model, list, none).byId.get(id)!.state)
+  expect(states(first)).toEqual(['ready', 'waiting', 'waiting'])
+  // Another answer replaces it whole, and it can be from none of them.
+  expect(states(withInvoiceOwner(first, group, 'OP010270', record))).toEqual(['waiting', 'waiting', 'review'])
+  expect(states(withInvoiceOwner(first, group, null, record))).toEqual(['waiting', 'waiting', 'waiting'])
 })
 
 test('confirming an invoice with another amount asks about the difference', () => {
@@ -104,6 +109,28 @@ test('confirming an invoice with another amount asks about the difference', () =
   expect(m.byId.get('OP010169')).toMatchObject({ state: 'review', settled: { open: ['amount'], difference: 24.49 } })
   const done = withAnswers(mine, answer('OP010169', { question: 'amount', choice: 'claim' }))
   expect(lines(done, 'OP010169')).toEqual([['fuel', 1184.76], ['claim', 24.49], ['credit', -1209.25]])
+})
+
+test('a claimed difference stays on the list until the station gives it back', () => {
+  const m = withAnswers(
+    answer('OP010084', { question: 'amount', choice: 'claim' }), answer('OP010034', { question: 'amount', choice: 'claim' }),
+  )
+  expect(claims(model, [])).toEqual([])
+  expect(claims(m, []).map((c) => [c.purchase.op.id, c.amount, c.days, c.returned])).toEqual([
+    ['OP010034', 39.76, 13, false], ['OP010084', 74.18, 12, false],
+  ])
+  expect(claims(m, ['OP010034']).map((c) => c.returned)).toEqual([true, false])
+  expect(claims(withAnswers(answer('OP010034', { question: 'amount', choice: 'accept' })), [])).toEqual([])
+})
+
+test('the card of another driver: any of the three answers leaves it ready, and assigning it lets them use it', () => {
+  const { op } = model.byId.get('OP010273')!
+  const has = (m: Model) => m.data.assignments.some((a) => a.cardId === op.cardId && a.driverId === op.request!.driverId)
+  for (const choice of ['once', 'assign', 'wrong'] as const) {
+    const m = withAnswers(answer('OP010273', { question: 'card', choice }))
+    expect(m.byId.get('OP010273')!.state).toBe('ready')
+    expect(has(m)).toBe(choice === 'assign')
+  }
 })
 
 test('with another vehicle, the cost moves to it and the total stays the same', () => {
@@ -119,7 +146,7 @@ test('with another vehicle, the cost moves to it and the total stays the same', 
 test('the file follows the period and says how many ready purchases were left out', () => {
   const period = { from: '2026-03-09', to: '2026-03-15' }
   const lists = closingLists(model, period)
-  expect([lists.review.length, lists.waiting.length, lists.ready.length + lists.readyOutside]).toEqual([27, 7, 286])
+  expect([lists.review.length, lists.waiting.length, lists.ready.length + lists.readyOutside]).toEqual([25, 7, 288])
   expect(new Set(entries(model, period).map((l) => l.purchaseId)).size).toBe(lists.ready.length)
   expect(daysWaiting('2026-03-11T06:30:00-03:00', model.closing)).toBe(4)
 })

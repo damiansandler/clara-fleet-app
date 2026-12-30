@@ -2,6 +2,7 @@ import { type ReactNode, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp, type View } from '@/app-state'
 import { findingTitle } from '@/components/finding-text'
+import { reasonText } from '@/components/ReasonPicker'
 import { daysWaiting, mostUrgent, notesOf, type Urgent, waitsFor } from '@/closing/pending'
 import { Button, Card, Dialog, InfoTip, LinkButton, Plate, Select } from '@/components/ui'
 import { vehiclesOf } from '@/data/model'
@@ -125,6 +126,7 @@ const KIND: Record<Urgent['kind'], string> = {
   authorize: 'bg-warning text-white',
   papers: 'bg-info-bg text-info',
   vehicle: 'bg-neutral-bg text-neutral',
+  card: 'bg-neutral-bg text-neutral',
 }
 
 /** The first ones to solve: whoever is waiting at a station and then the oldest purchases to review. */
@@ -140,6 +142,7 @@ function MostUrgent({ onAll }: { onAll: () => void }) {
         id: r.id,
         kind: x.kind,
         why: r.decision.findings.filter((f) => f.action === 'reject').map((f) => findingTitle(t, f)).join('. '),
+        said: r.asked ? t('exception.driverReason', { reason: reasonText(t, r.asked.reason) }) : '',
         since: t('dashboard.atStation'),
         plate: vehicles.get(r.vehicleId)?.plate,
         driver: driverName(model.data.assignments, r.driverId),
@@ -152,6 +155,7 @@ function MostUrgent({ onAll }: { onAll: () => void }) {
       id: op.id,
       kind: x.kind,
       why: notesOf(x.purchase).map((r) => t(`reason.${r}`)).join('. '),
+      said: '',
       since: days ? t('dashboard.ago', { count: days, n: number(days) }) : t('closing.today'),
       plate: settled.vehicleId ? vehicles.get(settled.vehicleId)?.plate : undefined,
       driver: op.request ? driverName(model.data.assignments, op.request.driverId) : t('driver.card', { id: op.cardId }),
@@ -182,6 +186,7 @@ function MostUrgent({ onAll }: { onAll: () => void }) {
                 {t(`dashboard.kind.${x.kind}`)}
               </span>
               {x.why} <span className={cn(sub, 'font-normal whitespace-nowrap')}>{requestName(x.id)}</span>
+              {x.said && <span className="block font-normal lg:pl-26">{x.said}</span>}
             </span>
             <span className={cn(sub, 'flex items-center gap-2 max-lg:col-start-1 max-lg:row-start-2')}>
               {x.plate && <Plate>{x.plate}</Plate>} {x.driver}
@@ -190,10 +195,10 @@ function MostUrgent({ onAll }: { onAll: () => void }) {
             <span className="text-right font-semibold whitespace-nowrap max-lg:col-start-2 max-lg:row-start-1">{money(x.amount)}</span>
             <a
               href={href(`admin/cargas/${encodeURIComponent(x.id)}?desde=dashboard`)}
-              aria-label={t(x.kind === 'authorize' ? 'dashboard.authorizeOf' : 'dashboard.checkOf', { id: requestName(x.id) })}
+              aria-label={t('dashboard.checkOf', { id: requestName(x.id) })}
               className="inline-flex min-h-8 items-center justify-center rounded-md border border-link bg-secondary px-3 text-[13px] font-semibold text-secondary-foreground hover:bg-accent max-lg:col-start-2 max-lg:row-span-2 max-lg:row-start-2 max-lg:min-h-11 max-lg:justify-self-end"
             >
-              {t(x.kind === 'authorize' ? 'dashboard.authorize' : 'dashboard.check')}
+              {t('dashboard.check')}
             </a>
           </li>
         ))}

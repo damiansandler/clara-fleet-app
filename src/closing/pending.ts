@@ -27,7 +27,7 @@ export function reasonsOf(p: Purchase): string[] {
   const papers = p.labels.papers === 'mismatch' ? p.labels.papersReasons.filter((r) => open.includes(r as Question)) : []
   // The invoice was confirmed and its amount doesn't match: a new question, not one of the data.
   const later = open.includes('amount') && !papers.includes('amount') ? ['amount'] : []
-  return [...papers, ...later, ...(open.includes('vehicle') ? p.labels.vehicleReasons : [])]
+  return [...papers, ...later, ...(open.includes('vehicle') ? p.labels.vehicleReasons : []), ...(open.includes('card') ? ['assignment'] : [])]
 }
 
 /** What is said under the state: why it needs a review, or what it waits for. */
@@ -38,7 +38,10 @@ export const notesOf = (p: Purchase): string[] =>
       ? p.labels.papers === 'waiting' ? p.labels.papersReasons : ['no-documents']
       : []
 
-export type Urgent = { kind: 'authorize'; request: NewRequest } | { kind: 'papers' | 'vehicle'; purchase: Purchase }
+export type Urgent = { kind: 'authorize'; request: NewRequest } | { kind: 'papers' | 'vehicle' | 'card'; purchase: Purchase }
+
+const kindOf = (open: Question[]): 'papers' | 'vehicle' | 'card' =>
+  open.some((q) => q !== 'vehicle' && q !== 'card') ? 'papers' : open.includes('vehicle') ? 'vehicle' : 'card'
 
 /** What to solve first: whoever is waiting at a station and then the oldest purchases to review. */
 export function mostUrgent(model: Model, requests: NewRequest[], howMany: number): Urgent[] {
@@ -47,7 +50,7 @@ export function mostUrgent(model: Model, requests: NewRequest[], howMany: number
     .filter((p) => p.state === 'review')
     .sort((a, b) => Date.parse(a.op.at) - Date.parse(b.op.at))
     .map((purchase) => ({
-      kind: purchase.settled.open.some((q) => q !== 'vehicle') ? ('papers' as const) : ('vehicle' as const),
+      kind: kindOf(purchase.settled.open),
       purchase,
     }))
   return [...asked, ...review].slice(0, howMany)

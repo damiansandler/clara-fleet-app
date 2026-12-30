@@ -6,11 +6,12 @@ import { useApp } from '@/app-state'
 import { Badge, linkStyle, Plate } from '@/components/ui'
 import { cn } from '@/lib/cn'
 import { dateRange, list, money, number } from '@/lib/format'
-import { href } from '@/lib/router'
+import { href, withReturn } from '@/lib/router'
 import { inForceOn } from '@/rules/assignments'
 import { isCardBlockedAt } from '@/rules/decide'
 import { cardSpending, litersOf } from '@/metrics/cards'
 import { Movements } from './Movements'
+import { NewRequests } from './NewRequests'
 
 /** One driver, on the right, without leaving the list. */
 export function DriverPanel({ id, onClose }: { id: string; onClose: () => void }) {
@@ -49,6 +50,7 @@ export function DriverPanel({ id, onClose }: { id: string; onClose: () => void }
           >
             <X className="size-[18px]" strokeWidth={1.5} aria-hidden />
           </Dialog.Close>
+          <NewRequests test={(r) => r.driverId === id} />
           <section className="grid gap-2">
             <h3 className={h3}>{t('person.period')} <span className="font-normal text-subtle-foreground">{dateRange(model.period.from, model.period.to)}</span></h3>
             <div className="grid grid-cols-2 gap-3">
@@ -72,7 +74,7 @@ export function DriverPanel({ id, onClose }: { id: string; onClose: () => void }
                 <div key={c} className={box}>
                   <div className="flex items-center justify-between gap-3">
                     <b className="font-semibold">
-                      {c}
+                      <a href={href(withReturn(`admin/tarjetas/${encodeURIComponent(c)}`))} className={cn(linkStyle, 'py-0')}>{c}</a>
                       {card?.form && <span className="font-normal text-subtle-foreground"> · {t(`fleet.form.${card.form}`, { defaultValue: card.form })}</span>}
                     </b>
                     {card && !isCardBlockedAt(card, closing) ? (
@@ -88,7 +90,7 @@ export function DriverPanel({ id, onClose }: { id: string; onClose: () => void }
                   )}
                   {uses.map((a) => (
                     <span key={a.id} className="mt-1 flex flex-wrap items-center gap-2">
-                      <a href={href(`admin/vehiculos/${encodeURIComponent(a.vehicleId)}`)} className={cn(linkStyle, 'py-0')}>
+                      <a href={href(withReturn(`admin/vehiculos/${encodeURIComponent(a.vehicleId)}`))} className={cn(linkStyle, 'py-0')}>
                         <Plate>{look.vehicles.get(a.vehicleId)?.plate ?? a.vehicleId}</Plate>
                       </a>
                       <span className={small}>

@@ -3,13 +3,14 @@ import { type ReactNode, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp, type View } from '@/app-state'
 import { type Account, ACCOUNTS, entries, entriesCsv, type EntryLine } from '@/closing/entries'
+import { claims } from '@/closing/claims'
 import { closingLists, daysWaiting, notesOf, waitsFor } from '@/closing/pending'
-import { Actions, Alert, Button, Card, Dialog, InfoTip, linkStyle, LinkButton, Plate, Simulated } from '@/components/ui'
+import { Actions, Alert, Badge, Button, Card, Dialog, InfoTip, linkStyle, LinkButton, Plate, Simulated } from '@/components/ui'
 import type { Purchase } from '@/data/model'
 import { round2 } from '@/data/operations'
 import { cn } from '@/lib/cn'
 import { day, longDate, money, number } from '@/lib/format'
-import { go, href } from '@/lib/router'
+import { go, href, withReturn } from '@/lib/router'
 import { saveFile } from '@/lib/save-file'
 import { AskReceipt } from './AskReceipt'
 import { Layout } from './Layout'
@@ -32,6 +33,7 @@ export function Closing() {
         <PeriodPicker />
       </div>
       <Ready purchases={lists.ready} outside={lists.readyOutside} />
+      <ToClaim />
       <Pending title={t('dashboard.review')} text={t('closing.reviewText')} purchases={lists.review} filter="review" />
       <Pending title={t('dashboard.documents')} text={t('closing.documentsText')} purchases={lists.waiting.filter((p) => waitsFor(p) === 'documents')} filter="documents" />
       <Pending title={t('closing.charge')} text={t('closing.chargeText')} purchases={lists.waiting.filter((p) => waitsFor(p) === 'charge')} filter="charge" />
@@ -145,6 +147,76 @@ function Preview({ text, lines }: { text: string; lines: number }) {
         </Button>
       </Actions>
     </>
+  )
+}
+
+/** What the station still owes. The entries are already booked: this is so that no claim gets forgotten. */
+function ToClaim() {
+  const { t } = useTranslation()
+  const { model, work, setRefunded } = useApp()
+  const all = useMemo(() => claims(model, work.refunds), [model, work.refunds])
+  if (!all.length) return null
+  const open = all.filter((c) => !c.returned)
+  const cell = 'md:px-3 md:py-2.5'
+  return (
+    <section className="grid gap-3">
+      <div>
+        <h2>
+          {t('claims.title')} <span className="tabular-nums">{number(open.length)}</span>
+          {open.length > 0 && <span className="font-normal text-subtle-foreground"> · {money(total(open))}</span>}
+        </h2>
+        <p className="text-subtle-foreground">{t('claims.text')}</p>
+      </div>
+      <table className="w-full border-collapse max-md:block">
+        <thead className="max-md:hidden">
+          <tr className="border-b text-left text-xs text-muted-foreground">
+            <th className="p-3 font-semibold">{t('purchases.purchase')}</th>
+            <th className="p-3 font-semibold">{t('fleet.station')}</th>
+            <th className="p-3 font-semibold">{t('claims.pending')}</th>
+            <th className="p-3 text-right font-semibold">{t('purchases.amount')}</th>
+            <th className="p-3"><span className="sr-only">{t('claims.returned')}</span></th>
+          </tr>
+        </thead>
+        <tbody className="max-md:grid max-md:gap-2">
+          {all.map(({ purchase: { op }, amount, days, returned }) => (
+            <tr
+              key={op.id}
+              className="max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-x-3 max-md:gap-y-1.5 max-md:rounded-xl max-md:border max-md:px-4 max-md:py-3.5 md:border-b"
+            >
+              <td className={cell}>
+                <a href={href(withReturn(`admin/cargas/${encodeURIComponent(op.id)}`))} className={linkStyle}>{op.id}</a>{' '}
+                <span className="text-[13px] text-subtle-foreground tabular-nums">{day(op.at)}</span>
+              </td>
+              <td className={cn(cell, 'max-md:order-3')}>
+                <a href={href(withReturn(`admin/estaciones/${encodeURIComponent(op.siteId)}`))} className={linkStyle}>
+                  {model.look.sites.get(op.siteId)?.name ?? op.siteId}
+                </a>
+              </td>
+              <td className={cn(cell, 'whitespace-nowrap tabular-nums max-md:order-4 max-md:text-right')}>
+                {returned ? (
+                  <Badge tone="success" icon={Check}>{t('claims.done')}</Badge>
+                ) : days ? (
+                  t('closing.days', { count: days, n: number(days) })
+                ) : (
+                  t('closing.today')
+                )}
+              </td>
+              <td className={cn(cell, 'text-right font-semibold whitespace-nowrap tabular-nums')}>{money(amount)}</td>
+              <td className={cn(cell, 'text-right max-md:order-5 max-md:col-span-2 max-md:text-left')}>
+                <Button
+                  variant="secondary"
+                  size="small"
+                  aria-label={`${t(returned ? 'claims.undo' : 'claims.returned')}: ${op.id}`}
+                  onClick={() => setRefunded(op.id, !returned)}
+                >
+                  {t(returned ? 'claims.undo' : 'claims.returned')}
+                </Button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
   )
 }
 

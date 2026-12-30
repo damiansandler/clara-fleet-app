@@ -1,15 +1,19 @@
 import { type Operation, dayOf, netCharge, round2 } from '../data/operations'
 import { isValidAt } from '../rules/assignments'
 import { isRetiredOn, type Lookup } from '../rules/decide'
+import type { Positions } from '../rules/history'
+import { fuelItems, fuelOf } from '../rules/prices'
+import { type Suggestion, suggestVehicle } from './suggest'
 
 /**
  * The two labels of a fuel purchase.
  * Papers: do the charge, the receipt and the invoice say the same?
  * Vehicle: is there enough evidence that the expense belongs to that vehicle?
+ * And, apart from them, whether the driver could use the card it was paid with.
  */
 
 export type PapersReason = 'amount' | 'repeated-invoice' | 'shop' | 'no-charge' | 'no-documents'
-export type VehicleReason = 'no-request' | 'plate' | 'retired' | 'assignment' | 'fuel'
+export type VehicleReason = 'no-request' | 'plate' | 'retired' | 'fuel' | 'receipt-fuel'
 
 export interface Labels {
   papers: 'match' | 'mismatch' | 'waiting' | 'void'
@@ -26,6 +30,12 @@ export interface Labels {
   vehicleId: string | null
   /** Vehicles the card could be used with at that time, when there was no request */
   candidates: { vehicleId: string; driverName: string }[]
+  /** Without a request or a plate: the most likely vehicle, and why */
+  suggestion: Suggestion | null
+  /** The request said one fuel, but the receipt confirms the one the vehicle uses. It's only a note. */
+  fuelNote: { asked: string; receipt: string } | null
+  /** The card wasn't assigned to that driver, vehicle and shift. Null if it was. */
+  card: { owners: string[] } | null
 }
 
 /** One state per purchase, for the list. */
@@ -34,7 +44,7 @@ export type State = 'review' | 'waiting' | 'ready' | 'void'
 const cleanPlate = (plate: string) => plate.toUpperCase().replace(/[^A-Z0-9]/g, '')
 const same = (a: number, b: number) => Math.abs(a - b) < 0.005
 
-export function labelOperations(operations: Operation[], look: Lookup): Map<string, Labels> {
+export function labelOperations(operations: Operation[], look: Lookup, positions: Positions): Map<string, Labels> {
   const byInvoice = new Map<string, string[]>()
   for (const op of operations) {
     const key = op.receipt?.fiscalKey || op.invoice?.fiscalKey
@@ -47,7 +57,8 @@ export function labelOperations(operations: Operation[], look: Lookup): Map<stri
     operations.map((op) => {
       const key = op.receipt?.fiscalKey || op.invoice?.fiscalKey
       const sharedWith = ((key && byInvoice.get(key)) || []).filter((id) => id !== op.id)
-      return [op.id, { ...papers(op, sharedWith), ...vehicle(op, look, byPlate) }]
+      const suggest = () => suggestVehicle(op, operations, look, positions)
+      return [op.id, { ...papers(op, sharedWith), ...vehicle(op, look, byPlate, suggest) }]
     }),
   )
 }
@@ -85,7 +96,7 @@ function papers(op: Operation, shared: string[]) {
   }
 }
 
-function vehicle(op: Operation, look: Lookup, byPlate: Map<string, string>) {
+function vehicle(op: Operation, look: Lookup, byPlate: Map<string, string>, suggest: () => Suggestion | null) {
   const plate = cleanPlate(op.receipt?.plate ?? '')
   const candidates = op.request
     ? []
@@ -97,11 +108,14 @@ function vehicle(op: Operation, look: Lookup, byPlate: Map<string, string>) {
     vehicleReasons: reasons,
     vehicleId,
     candidates,
+    suggestion: null as Suggestion | null,
+    fuelNote: null as Labels['fuelNote'],
+    card: null as Labels['card'],
   })
 
   if (!op.request) {
     const found = plate ? byPlate.get(plate) : undefined
-    if (!found) return result(null, ['no-request'])
+    if (!found) return { ...result(null, ['no-request']), suggestion: suggest() }
     const v = look.vehicles.get(found)!
     return result(found, isRetiredOn(v, dayOf(op.at)) ? ['retired'] : [])
   }
@@ -115,7 +129,18 @@ function vehicle(op: Operation, look: Lookup, byPlate: Map<string, string>) {
     (a) =>
       a.cardId === op.cardId && a.vehicleId === vehicleId && a.driverId === driverId && isValidAt(a, op.at),
   )
-  if (!assigned) reasons.push('assignment')
-  if (v?.fuel && fuel && v.fuel !== fuel) reasons.push('fuel')
-  return result(vehicleId || null, reasons)
+  const owners = look.data.assignments.filter((a) => a.cardId === op.cardId && a.driverId !== driverId && isValidAt(a, op.at))
+
+  // The receipt weighs more than what was written in the request: it says what came out of the pump.
+  const [line] = fuelItems(op)
+  const poured = v?.fuel && line ? fuelOf(line.name, v.fuel) : ''
+  const askedOther = !!v?.fuel && !!fuel && v.fuel !== fuel
+  const confirmed = askedOther && poured === v.fuel && !!plate && plate === cleanPlate(v.plate)
+  if (poured && poured !== v?.fuel) reasons.push('receipt-fuel')
+  else if (askedOther && !confirmed) reasons.push('fuel')
+  return {
+    ...result(vehicleId || null, reasons),
+    fuelNote: confirmed ? { asked: fuel, receipt: poured } : null,
+    card: assigned ? null : { owners: [...new Set(owners.map((a) => a.driverName))] },
+  }
 }
