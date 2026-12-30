@@ -52,3 +52,14 @@ The files so far had errors made by accident. This asks for files made on purpos
 > 4. Corrige cada una con una prueba que falle antes del arreglo. Si la corrección cambia una regla o un número del caso, no la hagas: pregúntame.
 >
 > Al final, dime qué no se puede detectar con ningún archivo.
+
+### What should the app do with something it doesn't know?
+Asks what happens when the files bring a rule or a kind of data that the app doesn't support yet. The second prompt proposes the solution: ignore it knowing the consequences, or get the exact prompt to add it.
+
+**Prompts:**
+> Si alguien sube nuevos archivos que traen reglas que aún no tenemos, o datos que aún no soportamos, ¿el sistema funcionaría bien igual?
+
+> Imaginate que se sube algo que no conoce, ahí la app avisaría, ¿y cuál sería la solución? Tal vez "Ignorar" y conocer las consecuencias, o "Corregir app" y que genere el prompt exacto para que te lo pegue y vos la arreglás
+
+**What happened:** the app kept working, but it ignored some things without saying so. A charge in dollars was added as if it were in reais.
+**What changed:** before loading the data, the app names what it doesn't know and says what happens if it is ignored. I can go on, or copy a prompt that asks what each new thing means before changing any code. A charge in another currency stays out of the total, and the rules the app can't check yet are marked in Rules.
