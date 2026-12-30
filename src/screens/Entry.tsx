@@ -6,6 +6,7 @@ import logo from '@/assets/clara-logo.png'
 import { LanguageMenu } from '@/components/LanguageMenu'
 import { Actions, Button, Dialog } from '@/components/ui'
 import { hasWork } from '@/data/storage'
+import { cn } from '@/lib/cn'
 import { dateRange, list, number } from '@/lib/format'
 import { go } from '@/lib/router'
 import { drivers } from '@/rules/new-request'
@@ -64,6 +65,7 @@ export function Entry() {
             <div className="grid auto-rows-fr gap-3.5">
               <Role icon={LayoutGrid} title={t('entry.enterAdmin')} text={t('entry.adminText')} note={t('entry.adminBest')} onClick={() => go('admin')} />
               <Role
+                light
                 icon={Smartphone}
                 title={t('entry.enterDriver')}
                 text={t(anyDriver ? 'entry.driverText' : 'entry.noDrivers')}
@@ -100,12 +102,13 @@ export function Entry() {
   )
 }
 
-/** The two ways in look the same. The note says where it's best to use it. */
-const Role = ({ icon: Icon, title, text, note, disabled, onClick }: {
+/** The two ways in have the same size. The background tells them apart. The note says where it's best to use it. */
+const Role = ({ icon: Icon, title, text, note, light, disabled, onClick }: {
   icon: LucideIcon
   title: string
   text: string
   note?: string
+  light?: boolean
   disabled?: boolean
   onClick: () => void
 }) => (
@@ -113,15 +116,18 @@ const Role = ({ icon: Icon, title, text, note, disabled, onClick }: {
     type="button"
     disabled={disabled}
     onClick={onClick}
-    className="group flex w-full items-center gap-4 rounded-2xl bg-card p-5 text-left text-foreground shadow-overlay transition-colors enabled:hover:bg-accent md:px-6 md:py-7"
+    className={cn(
+      'group flex w-full items-center gap-4 rounded-2xl p-4 text-left text-foreground shadow-overlay transition-colors md:px-6',
+      light ? 'bg-[#dcefff] enabled:hover:bg-info-bg' : 'bg-card enabled:hover:bg-accent',
+    )}
   >
-    <span className="grid size-14 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground max-md:size-11">
+    <span className={cn('grid size-12 shrink-0 place-items-center rounded-xl text-white max-md:size-11', light ? 'bg-sidebar' : 'bg-primary')}>
       <Icon className="size-6" strokeWidth={1.5} aria-hidden />
     </span>
     <span className="min-w-0 flex-1">
-      <b className="block text-xl/[1.3] font-semibold md:text-2xl/[1.3]">{title}</b>
-      <span className="mt-1 block text-muted-foreground md:text-base">{text}</span>
-      {note && <span className="mt-1.5 block text-[13px] text-subtle-foreground">{note}</span>}
+      <b className="block text-lg/[1.35] font-semibold md:text-[22px]/[1.3]">{title}</b>
+      <span className="mt-0.5 block text-muted-foreground md:text-[15px]">{text}</span>
+      {note && <span className="block text-[13px] text-subtle-foreground">{note}</span>}
     </span>
     {!disabled && (
       <ArrowRight className="size-6 shrink-0 text-primary transition-transform group-hover:translate-x-0.5" strokeWidth={2} aria-hidden />
