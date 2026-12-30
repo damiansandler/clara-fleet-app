@@ -32,7 +32,7 @@ function Steps({ steps }: { steps: string[] }) {
 const Number = ({ n, on }: { n: number; on?: boolean }) => (
   <span
     aria-hidden
-    className={cn('grid size-5.5 shrink-0 place-items-center rounded-full text-xs font-semibold', on ? 'bg-primary text-white' : 'bg-neutral-bg text-neutral')}
+    className={cn('grid size-5.5 shrink-0 place-items-center rounded-full text-sm font-semibold', on ? 'bg-primary text-white' : 'bg-neutral-bg text-neutral')}
   >
     {n}
   </span>

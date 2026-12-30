@@ -54,7 +54,7 @@ export default function Guide({ parts }: { parts: string[] }) {
       </DemoStrip>
       <TopBar role={role} />
       <div className="border-b bg-card">
-        <div className="mx-auto max-w-[1200px] px-4 pt-3 md:px-6">
+        <div className="mx-auto max-w-[1280px] px-4 pt-3 md:px-6">
           <a href={href(back)} className={cn(linkStyle, 'inline-flex items-center max-md:min-h-11')}>{g.back}</a>
           <nav aria-label={g.title} className="-mb-px flex gap-x-5 overflow-x-auto pt-1 max-md:gap-x-4">
             {TABS.map((x) => (
@@ -63,7 +63,7 @@ export default function Guide({ parts }: { parts: string[] }) {
                 href={href(`ayuda/${x}`)}
                 aria-current={x === tab ? 'page' : undefined}
                 className={cn(
-                  'flex min-h-11 items-center border-b-2 font-semibold whitespace-nowrap -outline-offset-2 max-md:text-[13px]',
+                  'flex min-h-11 items-center border-b-2 text-base font-semibold whitespace-nowrap -outline-offset-2 max-md:text-sm',
                   x === tab ? 'border-primary text-link' : 'border-transparent text-muted-foreground hover:text-foreground',
                 )}
               >
@@ -73,11 +73,11 @@ export default function Guide({ parts }: { parts: string[] }) {
           </nav>
         </div>
       </div>
-      <div className="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-x-10 px-4 pt-6 pb-16 md:px-6 md:pt-8 lg:grid-cols-[216px_minmax(0,1fr)]">
+      <div className="mx-auto grid max-w-[1280px] grid-cols-[minmax(0,1fr)] gap-x-10 px-4 pt-6 pb-16 md:px-6 md:pt-8 lg:grid-cols-[248px_minmax(0,1fr)]">
         <nav aria-label={g.onThisPage} className="sticky top-6 grid max-h-[calc(100dvh-48px)] content-start gap-4 self-start overflow-y-auto max-lg:hidden">
           {index.map((group, i) => (
             <div key={i} className="grid gap-0.5">
-              <p className="px-3 pb-1 text-xs font-semibold text-subtle-foreground">{group.title ?? g.onThisPage}</p>
+              <p className="px-3 pb-1 text-sm font-semibold text-subtle-foreground">{group.title ?? g.onThisPage}</p>
               {group.items.map((x) => (
                 <a
                   key={x.id}
@@ -86,7 +86,7 @@ export default function Guide({ parts }: { parts: string[] }) {
                   // The address doesn't change if it's the same one, but the person may have scrolled away.
                   onClick={() => showPart(x.id)}
                   className={cn(
-                    'rounded-md px-3 py-1.5 text-[13px] -outline-offset-2 hover:bg-accent',
+                    'rounded-md px-3 py-1.5 text-[15px] -outline-offset-2 hover:bg-accent',
                     reading === x.id ? 'bg-accent font-semibold text-link' : 'text-muted-foreground',
                   )}
                 >
@@ -96,8 +96,8 @@ export default function Guide({ parts }: { parts: string[] }) {
             </div>
           ))}
         </nav>
-        <main className="grid min-w-0 content-start gap-9">
-          <h1 tabIndex={-1} className="-mb-6 text-[28px]/tight">{title}</h1>
+        <main className="grid min-w-0 text-base content-start gap-9">
+          <h1 tabIndex={-1} className="-mb-6 text-[32px]/tight">{title}</h1>
           {tab === 'producto' ? <Product /> : tab === 'como-funciona' ? <How /> : <Reference />}
         </main>
       </div>

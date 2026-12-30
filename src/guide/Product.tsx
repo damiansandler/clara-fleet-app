@@ -15,8 +15,8 @@ export function Product() {
   const p = g.product
   return (
     <>
-      <div className="grid max-w-[46em] gap-3 text-base text-muted-foreground">
-        <p className="text-lg/snug text-foreground"><Rich>{p.lead}</Rich></p>
+      <div className="grid max-w-[46em] gap-3 text-lg/relaxed text-muted-foreground">
+        <p className="text-xl/snug text-foreground"><Rich>{p.lead}</Rich></p>
         <p><Rich>{p.text}</Rich></p>
       </div>
       <Part id="recorrido" title={p.pathTitle}>
@@ -31,18 +31,18 @@ export function Product() {
                 <span
                   aria-hidden
                   className={cn(
-                    'relative grid size-8 place-items-center rounded-full text-sm font-semibold xl:mb-3',
+                    'relative grid size-8 place-items-center rounded-full text-base font-semibold xl:mb-3',
                     byApp ? 'bg-primary text-white' : 'border-2 border-primary bg-card text-link',
                   )}
                 >
                   {i + 1}
                 </span>
                 <div className="grid gap-1 max-xl:pt-1">
-                  <p className="text-xs font-semibold text-link">{g.who[WHO[i]]}</p>
+                  <p className="text-sm font-semibold text-link">{g.who[WHO[i]]}</p>
                   <h3 className="font-semibold">{step.name}</h3>
-                  <p className="text-[13px] text-muted-foreground"><Rich>{step.text}</Rich></p>
+                  <p className="text-[15px] text-muted-foreground"><Rich>{step.text}</Rich></p>
                   {i === SIMULATED && (
-                    <p className="mt-1 justify-self-start rounded-md border border-dashed border-input px-2 py-0.5 text-xs text-muted-foreground">{g.who.demo}</p>
+                    <p className="mt-1 justify-self-start rounded-md border border-dashed border-input px-2 py-0.5 text-sm text-muted-foreground">{g.who.demo}</p>
                   )}
                 </div>
               </li>
@@ -56,17 +56,17 @@ export function Product() {
       <Part id="personas" title={p.peopleTitle}>
         <div className="grid gap-4 lg:grid-cols-3">
           {p.people.map((who) => (
-            <Card key={who.name} className="grid content-start gap-3">
+            <Card key={who.name} className="text-base grid content-start gap-3">
               <div className="grid gap-1">
-                <h3 className="text-base font-semibold">{who.name}</h3>
+                <h3 className="text-lg/relaxed font-semibold">{who.name}</h3>
                 <p className="text-muted-foreground"><Rich>{who.about}</Rich></p>
               </div>
               <div className="grid gap-1">
-                <h4 className="text-[13px] font-semibold">{p.wants}</h4>
+                <h4 className="text-[15px] font-semibold">{p.wants}</h4>
                 <p className="text-muted-foreground"><Rich>{who.wants}</Rich></p>
               </div>
               <div className="grid gap-1">
-                <h4 className="text-[13px] font-semibold">{p.does}</h4>
+                <h4 className="text-[15px] font-semibold">{p.does}</h4>
                 <Bullets items={who.does} />
               </div>
             </Card>
