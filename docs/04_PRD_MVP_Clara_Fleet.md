@@ -159,7 +159,7 @@ La métrica de control cuida que la principal no mejore a costa de dejar conduct
 
 ### Próximas mejoras
 
-No están en ninguna versión todavía. Son la columna "Later" del roadmap de la página del caso, que muestra también lo publicado y lo que sigue. Las primeras tres son las que más trabajo manual quitan.
+No están en ninguna versión todavía. Son la columna "Later" del [roadmap](https://clara-fleet.up.railway.app/case/roadmap/), que muestra también lo publicado y lo que sigue. Las primeras tres son las que más trabajo manual quitan.
 
 | Mejora | Para qué sirve | Por qué queda para después |
 |---|---|---|
