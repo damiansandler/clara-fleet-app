@@ -7,6 +7,7 @@ import { claims } from '@/closing/claims'
 import { nextNumber, standing } from '@/closing/exports'
 import { closingLists, daysWaiting, notesOf, waitsFor } from '@/closing/pending'
 import { CELL, Frame, HEAD, ROW, TABLE, TH } from '@/components/Frame'
+import { Named, PressCard, type Tip } from '@/components/Tip'
 import { Actions, Alert, Badge, Button, Card, Dialog, InfoTip, linkStyle, LinkButton, Plate, Simulated, type Tone, TONES } from '@/components/ui'
 import type { Purchase } from '@/data/model'
 import { round2 } from '@/data/operations'
@@ -32,11 +33,11 @@ export function Closing() {
   const charge = lists.waiting.filter((p) => waitsFor(p) === 'charge')
   const owed = useMemo(() => claims(model, work.refunds).filter((c) => !c.returned), [model, work.refunds])
   const tiles: TileProps[] = [
-    { to: 'ready', icon: Check, tone: 'success', name: t('closing.ready'), list: lists.ready },
-    { to: 'review', icon: Eye, tone: 'warning', name: t('dashboard.review'), list: lists.review },
-    { to: 'documents', icon: FileClock, tone: 'info', name: t('dashboard.documents'), list: documents },
-    { to: 'charge', icon: CreditCard, tone: 'info', name: t('closing.charge'), list: charge },
-    ...(owed.length ? [{ to: 'claim', icon: HandCoins, tone: 'neutral', name: t('claims.title'), list: owed } as const] : []),
+    { to: 'ready', tip: 'ready', icon: Check, tone: 'success', name: t('closing.ready'), list: lists.ready },
+    { to: 'review', tip: 'review', icon: Eye, tone: 'warning', name: t('dashboard.review'), list: lists.review },
+    { to: 'documents', tip: 'documents', icon: FileClock, tone: 'info', name: t('dashboard.documents'), list: documents },
+    { to: 'charge', tip: 'charge', icon: CreditCard, tone: 'info', name: t('closing.charge'), list: charge },
+    ...(owed.length ? [{ to: 'claim', tip: 'claim', icon: HandCoins, tone: 'neutral', name: t('claims.title'), list: owed } as const] : []),
   ]
   return (
     <Layout section="closing">
@@ -62,6 +63,7 @@ export function Closing() {
 
 interface TileProps {
   to: string
+  tip: Tip
   icon: LucideIcon
   tone: Tone
   name: string
@@ -69,26 +71,24 @@ interface TileProps {
 }
 
 /** How many there are and for how much. It leads to its list, further down. */
-function Tile({ to, icon: Icon, tone, name, list }: TileProps) {
+function Tile({ to, tip, icon: Icon, tone, name, list }: TileProps) {
   return (
-    <button
-      type="button"
+    <PressCard
+      name={name}
+      tip={tip}
+      icon={<span className={cn('grid size-7 shrink-0 place-items-center rounded-md', TONES[tone])}><Icon className="size-4" strokeWidth={1.75} aria-hidden /></span>}
       onClick={() => {
         const section = document.getElementById(to)
         section?.scrollIntoView({ behavior: 'smooth', block: 'start' })
         section?.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true })
       }}
-      className="grid content-between gap-2 rounded-xl border bg-card px-4 py-3 text-left tabular-nums shadow-card transition-colors hover:border-input"
+      className="grid grid-cols-1 content-between gap-2 px-4 py-3 text-[13px] max-md:px-3 font-medium shadow-card"
     >
-      <span className="flex items-center gap-2 text-[13px] font-medium">
-        <span className={cn('grid size-7 shrink-0 place-items-center rounded-md', TONES[tone])}><Icon className="size-4" strokeWidth={1.75} aria-hidden /></span>
-        {name}
-      </span>
-      <span className="flex flex-wrap items-baseline gap-x-2.5">
+      <span className="flex flex-wrap items-baseline gap-x-2.5 text-[15px] max-md:gap-x-2 max-md:text-sm">
         <span className="text-2xl font-bold">{number(list.length)}</span>
         <span className="font-semibold text-muted-foreground">{money(total(list))}</span>
       </span>
-    </button>
+    </PressCard>
   )
 }
 
@@ -124,7 +124,7 @@ function Ready({ purchases, outside }: { purchases: Purchase[]; outside: number 
     <Card id="ready" className="grid scroll-mt-4 gap-4 shadow-card">
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
         <div className="flex-[1_1_280px]">
-          <h2 tabIndex={-1}>{t('closing.ready')}</h2>
+          <h2 tabIndex={-1}><Named name={t('closing.ready')} tip="ready" /></h2>
           <p className="text-subtle-foreground">{t('closing.readyText')}</p>
         </div>
         {purchases.length > 0 && (
@@ -137,7 +137,7 @@ function Ready({ purchases, outside }: { purchases: Purchase[]; outside: number 
           </div>
         )}
       </div>
-      {count > 0 && <p className="-mt-1">{t('closing.what', { count, n: number(count) })}</p>}
+      {count > 0 && <p className="-mt-1"><Named name={t('closing.what', { count, n: number(count) })} tip="entries" /></p>}
       {purchases.length === 0 ? (
         outside > 0 ? <NoData title={t('closing.readyNone')} /> : <p>{t('closing.readyNone')}</p>
       ) : (
@@ -146,13 +146,13 @@ function Ready({ purchases, outside }: { purchases: Purchase[]; outside: number 
             {sums.map((s) => (
               <div key={s.account} className={cn(row, 'first:border-t-0')}>
                 <dt>
-                  {account(s)} <span className="text-[13px] text-subtle-foreground">{ACCOUNTS[s.account]}</span>
+                  <Named name={account(s)} tip={`account-${s.account}`} /> <span className="text-[13px] text-subtle-foreground">{ACCOUNTS[s.account]}</span>
                 </dt>
                 <dd className="whitespace-nowrap">{money(s.amount)}</dd>
               </div>
             ))}
             <div className={cn(row, 'font-semibold')}>
-              <dt>{t('closing.sum')}</dt>
+              <dt><Named name={t('closing.sum')} tip="entriesSum" /></dt>
               <dd>{money(total(lines) + 0)}</dd>
             </div>
           </dl>
@@ -216,7 +216,7 @@ function History() {
   return (
     <Frame
       id="history"
-      title={t('exports.title')}
+      title={<Named name={t('exports.title')} tip="history" />}
       text={t('exports.text')}
       foot={failed && <div role="status"><Alert tone="warning" title={t('reports.notSaved')} /></div>}
     >
@@ -284,13 +284,13 @@ function ToClaim() {
   if (!all.length) return null
   const open = all.filter((c) => !c.returned)
   return (
-    <Frame id="claim" title={t('claims.title')} text={t('claims.text')} aside={<Sum list={open} />}>
+    <Frame id="claim" title={<Named name={t('claims.title')} tip="claim" />} text={t('claims.text')} aside={<Sum list={open} />}>
       <table className={TABLE}>
         <thead className="max-md:hidden">
           <tr className={HEAD}>
             <th className={TH}>{t('purchases.purchase')}</th>
             <th className={TH}>{t('fleet.station')}</th>
-            <th className={TH}>{t('claims.pending')}</th>
+            <th className={TH}><Named name={t('claims.pending')} tip="claimPending" /></th>
             <th className={cn(TH, 'text-right')}>{t('purchases.amount')}</th>
             <th className={TH}><span className="sr-only">{t('claims.returned')}</span></th>
           </tr>
@@ -354,7 +354,7 @@ function Pending({ id, title, text, purchases }: { id: 'review' | 'documents' | 
   return (
     <Frame
       id={id}
-      title={title}
+      title={<Named name={title} tip={id} />}
       text={<>{text} {t('closing.always')}</>}
       aside={<Sum list={purchases} />}
       foot={purchases.length > shown.length && (
@@ -376,7 +376,7 @@ function Pending({ id, title, text, purchases }: { id: 'review' | 'documents' | 
             <tr className={HEAD}>
               <th className={TH}>{t('purchases.purchase')}</th>
               <th className={TH}>{t('fleet.vehicle')}</th>
-              <th className={TH}>{t('why.label')}</th>
+              <th className={TH}><Named name={t('why.label')} tip="why" /></th>
               <th className={TH}>
                 <span className="flex items-center">
                   {t('closing.waitingFor')}

@@ -9,6 +9,7 @@ import { BackLink } from '@/components/BackLink'
 import { findingText, findingTitle } from '@/components/finding-text'
 import { ReasonPicker, reasonText, useReason } from '@/components/ReasonPicker'
 import { Ticket } from '@/components/Ticket'
+import { Named } from '@/components/Tip'
 import { Alert, Badge, Button, Card, Dialog, InfoTip, linkStyle, LinkButton, type Tone } from '@/components/ui'
 import type { Question } from '@/closing/resolve'
 import type { Purchase } from '@/data/model'
@@ -164,7 +165,7 @@ function HistoryDetail({ purchase, request: made }: { purchase: Purchase; reques
       key="request"
       tone="info"
       icon={Smartphone}
-      title={t('detail.request')}
+      title={<Named name={t('detail.request')} tip="request" />}
       amount={request.amount}
       text={[
         dayHour(request.at),
@@ -189,7 +190,7 @@ function HistoryDetail({ purchase, request: made }: { purchase: Purchase; reques
       key="authorization"
       tone={declined ? 'neutral' : facts.length ? 'warning' : 'success'}
       icon={declined ? Minus : facts.length ? TriangleAlert : Check}
-      title={t(declined ? 'detail.declined' : facts.length ? 'detail.authorizedWarn' : 'detail.authorized')}
+      title={declined ? t('detail.declined') : <Named name={t(facts.length ? 'detail.authorizedWarn' : 'detail.authorized')} tip="authorized" />}
       amount={op.authorization.amount}
       text={dayHour(op.authorization.at)}
     >
@@ -244,7 +245,7 @@ function HistoryDetail({ purchase, request: made }: { purchase: Purchase; reques
     if (s.kind === 'reversal') return <Step key="reversal" tone="neutral" icon={Minus} title={t('detail.cancelled')} text={when(s.at!)} />
     if (s.kind === 'receipt') return receiptStep()
     if (s.kind === 'adjustment') {
-      return <Step key={`adjustment-${i}`} tone="info" icon={CreditCard} title={t('detail.adjustment')} amount={s.amount} text={dayHour(s.at)} />
+      return <Step key={`adjustment-${i}`} tone="info" icon={CreditCard} title={<Named name={t('detail.adjustment')} tip="adjustment" />} amount={s.amount} text={dayHour(s.at)} />
     }
     if (s.kind === 'invoice') {
       if (!op.invoice) return pendingStep('invoice')
@@ -281,7 +282,7 @@ function HistoryDetail({ purchase, request: made }: { purchase: Purchase; reques
       <div className={columns}>
         <div className="grid gap-4 max-xl:contents">
           <Card className="shadow-card">
-            <h2 className="mb-4">{t('detail.path')}</h2>
+            <h2 className="mb-4"><Named name={t('detail.path')} tip="path" /></h2>
             <ol>
               {pathOf(op).map(step)}
             </ol>
@@ -299,7 +300,7 @@ function HistoryDetail({ purchase, request: made }: { purchase: Purchase; reques
           <Card className="divide-y shadow-card">
             <div className="grid gap-2 pb-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2>{t('detail.papers')}</h2>
+                <h2><Named name={t('detail.papers')} tip="papers" /></h2>
                 {solved(PAPERS) ? <Solved /> : <PapersBadge labels={labels} />}
               </div>
               <PapersText purchase={purchase} />
@@ -308,7 +309,7 @@ function HistoryDetail({ purchase, request: made }: { purchase: Purchase; reques
             </div>
             <div className="grid gap-2 py-4 last:pb-0">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2>{t('detail.vehicle')}</h2>
+                <h2><Named name={t('detail.vehicle')} tip="whichVehicle" /></h2>
                 {solved(VEHICLE) ? (
                   <Solved />
                 ) : labels.vehicle === 'confirmed' ? (
@@ -326,7 +327,7 @@ function HistoryDetail({ purchase, request: made }: { purchase: Purchase; reques
             {labels.card && labels.papers !== 'void' && (
               <div className="grid gap-2 pt-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2>{t('detail.card')}</h2>
+                  <h2><Named name={t('detail.card')} tip="whichCard" /></h2>
                   {solved(CARD) ? <Solved /> : <Badge tone="warning" icon={Eye}>{t('detail.cardOther')}</Badge>}
                 </div>
                 <p>
@@ -588,7 +589,7 @@ function RequestAlerts({ request }: { request: NewRequest }) {
   return (
     <Card className="grid gap-3 shadow-card">
       <div>
-        <h2>{t('detail.alerts')}</h2>
+        <h2><Named name={t('detail.alerts')} tip="alerts" /></h2>
         {request.decision.outcome !== 'rejected' && <p className="text-subtle-foreground">{t('detail.alertsText')}</p>}
       </div>
       <Findings findings={alerts} tone="warning" fleetId={model.look.cards.get(request.cardId)?.fleetId ?? ''} />
@@ -629,12 +630,12 @@ function NewDetail({ request }: { request: NewRequest }) {
       <div className={columns}>
         <div className="grid gap-4 max-xl:contents">
           <Card className="shadow-card">
-            <h2 className="mb-4">{t('detail.path')}</h2>
+            <h2 className="mb-4"><Named name={t('detail.path')} tip="path" /></h2>
             <ol>
               <Step
                 tone="info"
                 icon={Smartphone}
-                title={t('detail.request')}
+                title={<Named name={t('detail.request')} tip="request" />}
                 amount={request.amount}
                 text={[
                   dayHour(request.offline?.at ?? request.at),
@@ -663,7 +664,7 @@ function NewDetail({ request }: { request: NewRequest }) {
           {(stage === 'asked' || stage === 'rejected') && admitsException(request.decision) && <Exception request={request} />}
           {rejected && (
             <Card className="grid gap-3 shadow-card">
-              <h2>{t('detail.rejectReason')}</h2>
+              <h2><Named name={t('detail.rejectReason')} tip="rejectReason" /></h2>
               <Findings findings={reasons} tone="destructive" fleetId={fleetId} />
               {!admitsException(request.decision) && <p className="text-subtle-foreground">{t('exception.never')}</p>}
               {overLimit && card && (
@@ -708,7 +709,7 @@ function Exception({ request }: { request: NewRequest }) {
   }
   return (
     <Card className="grid gap-3 border-foreground shadow-card">
-      <h2>{t('exception.title')}</h2>
+      <h2><Named name={t('exception.title')} tip="exception" /></h2>
       <div>
         <p>{request.asked ? t('exception.askedBy', { driver, site }) : t('exception.notAsked')}</p>
         {request.asked && <p>{t('exception.driverReason', { reason: reasonText(t, request.asked.reason) })}</p>}

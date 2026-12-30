@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
 import { BackLink } from '@/components/BackLink'
+import { Named } from '@/components/Tip'
 import { Badge, Button, Card, linkStyle, Plate } from '@/components/ui'
 import { vehiclesOf } from '@/data/model'
 import { cn } from '@/lib/cn'
@@ -70,10 +71,10 @@ export function CardPage({ id }: { id: string }) {
       <section className="grid gap-3">
         <h2>{t('vehicle.summary')} <span className="font-normal text-subtle-foreground">{dateRange(period.from, period.to)}</span></h2>
         <div className="grid rounded-xl border bg-card max-md:divide-y md:grid-cols-3 md:divide-x md:py-2">
-          <Metric name={t('dashboard.spend')} main={money(spent.total)} note={t('dashboard.charged', { count: spent.charged, n: number(spent.charged) })} />
-          <Metric name={t('nav.purchases')} main={number(purchases.length)} note={t('units.liters', { n: number(litersOf(purchases), 0) })} />
+          <Metric name={<Named name={t('dashboard.spend')} tip="cardSpent" />} main={money(spent.total)} note={t('dashboard.charged', { count: spent.charged, n: number(spent.charged) })} />
+          <Metric name={<Named name={t('nav.purchases')} tip="cardPurchases" />} main={number(purchases.length)} note={t('units.liters', { n: number(litersOf(purchases), 0) })} />
           <Metric
-            name={t('fleet.limit')}
+            name={<Named name={t('fleet.limit')} tip="limit" />}
             main={asLimit(limit)}
             note={id in work.limits ? t('fleet.limitBefore', { amount: asLimit(card.limit) }) : t('card.perPurchase')}
           />
@@ -84,7 +85,7 @@ export function CardPage({ id }: { id: string }) {
         <Card className="shadow-card">
           <h2 className="mb-2">{t('card.data')}</h2>
           <dl>
-            <Fact name={t('fleet.type')}>{card.form ? t(`fleet.form.${card.form}`, { defaultValue: card.form }) : none}</Fact>
+            <Fact name={<Named name={t('fleet.type')} tip="cardType" />}>{card.form ? t(`fleet.form.${card.form}`, { defaultValue: card.form }) : none}</Fact>
             <Fact name={t('fleet.driver')}>
               {people.length === 0 ? (
                 <span className="font-normal text-subtle-foreground">{t('fleet.nobody')}</span>

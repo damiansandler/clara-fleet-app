@@ -5,6 +5,7 @@ import { useApp } from '@/app-state'
 import {
   cellsOf, type Column, COLUMNS, NUMBERS, type Transaction, transactions, transactionsCsv, type Words,
 } from '@/closing/transactions'
+import { Named, type Tip } from '@/components/Tip'
 import { Alert, Button, Card, linkStyle, Select } from '@/components/ui'
 import { round2 } from '@/data/operations'
 import { cn } from '@/lib/cn'
@@ -18,6 +19,9 @@ import { Layout } from './Layout'
 import { NoData } from './NoData'
 import { PeriodPicker } from './PeriodPicker'
 
+/** The columns whose name doesn't say it all */
+const COST_TIPS: Partial<Record<CostColumn, Tip>> = { driver: 'vehicleDriver', costCenter: 'costCenter', fuel: 'costFuel', shop: 'costShop', toll: 'costToll', total: 'costColumn', tank: 'ownTank' }
+const TIPS: Partial<Record<Column, Tip>> = { liters: 'liters', odometer: 'rowOdometer', amount: 'rowAmount', charged: 'rowCharged', decision: 'rowDecision', papers: 'rowPapers', costCenter: 'costCenter', invoice: 'rowInvoice' }
 const SHOWN = 10
 /** The whole row opens it with the mouse. The link is what the keyboard and screen readers use. */
 const ROW = 'cursor-pointer hover:bg-accent'
@@ -135,7 +139,7 @@ function Costs() {
     <>
       <Card className="grid gap-5 shadow-card">
         <div>
-          <h2>{t('cost.byVehicle')}</h2>
+          <h2><Named name={t('cost.byVehicle')} tip="exportCosts" /></h2>
           <p className="text-subtle-foreground">{t('cost.reportText')}</p>
         </div>
         <Filters />
@@ -170,7 +174,7 @@ function Costs() {
               <thead>
                 <tr className="border-b text-left text-xs text-muted-foreground">
                   {COST_COLUMNS.map((c) => (
-                    <th key={c} className={cn('p-3 font-semibold whitespace-nowrap', COST_NUMBERS.includes(c) && 'text-right')}>{words.column(c)}</th>
+                    <th key={c} className={cn('p-3 font-semibold whitespace-nowrap', COST_NUMBERS.includes(c) && 'text-right')}>{COST_TIPS[c] ? <Named name={words.column(c)} tip={COST_TIPS[c]} /> : words.column(c)}</th>
                   ))}
                 </tr>
               </thead>
@@ -237,7 +241,7 @@ function Transactions() {
     <>
       <Card className="grid gap-5 shadow-card">
         <div>
-          <h2>{t('reports.title')}</h2>
+          <h2><Named name={t('reports.title')} tip="exportRows" /></h2>
           <p className="text-subtle-foreground">{t('reports.text')}</p>
         </div>
         <Filters first="date" />
@@ -272,7 +276,7 @@ function Transactions() {
                 <tr className="border-b text-left text-xs text-muted-foreground">
                   {COLUMNS.map((c) => (
                     <th key={c} className={cn('p-3 font-semibold whitespace-nowrap', NUMBERS.includes(c) && 'text-right')}>
-                      {words.column(c)}
+                      {TIPS[c] ? <Named name={words.column(c)} tip={TIPS[c]} /> : words.column(c)}
                     </th>
                   ))}
                 </tr>

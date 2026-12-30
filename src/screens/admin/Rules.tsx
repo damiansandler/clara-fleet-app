@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
 import { BackLink } from '@/components/BackLink'
 import { Frame, HEAD, ROW, TABLE, TH } from '@/components/Frame'
+import { Named } from '@/components/Tip'
 import { Alert, Badge, Button, LinkButton, linkStyle, Select } from '@/components/ui'
 import type { Model } from '@/data/model'
 import { cn } from '@/lib/cn'
@@ -74,14 +75,14 @@ export function Rules({ fleetId, rule }: { fleetId: string; rule: string }) {
   const table = (group: RuleGroup) => {
     const own = rows.filter((r) => GROUPS[group].includes(r.code))
     return own.length > 0 && (
-    <Frame key={group} id={`group-${group}`} title={t(`rules.group.${group}`)} aside={<span className="text-[13px] text-subtle-foreground tabular-nums">{t('rules.count', { count: own.length, n: number(own.length) })}</span>}>
+    <Frame key={group} id={`group-${group}`} title={<Named name={t(`rules.group.${group}`)} tip={`group-${group}`} />} aside={<span className="text-[13px] text-subtle-foreground tabular-nums">{t('rules.count', { count: own.length, n: number(own.length) })}</span>}>
       <table className={cn(TABLE, 'table-fixed')}>
         <thead className="max-md:hidden">
           <tr className={HEAD}>
             <th className={cn(TH, 'w-[24%]')}>{t('rules.rule')}</th>
             <th className={TH}>{t('rules.what')}</th>
-            <th className={cn(TH, 'w-32')}>{t('rules.does')}</th>
-            <th className={cn(TH, 'w-44 whitespace-normal')}>{t('rules.exception')}</th>
+            <th className={cn(TH, 'w-32')}><Named name={t('rules.does')} tip="ruleDoes" /></th>
+            <th className={cn(TH, 'w-44 whitespace-normal')}><Named name={t('rules.exception')} tip="ruleException" /></th>
             <th className={cn(TH, 'w-32')}>
               <span className="sr-only">{t('rules.change')}</span>
             </th>
@@ -102,7 +103,7 @@ export function Rules({ fleetId, rule }: { fleetId: string; rule: string }) {
                   )}
                 >
                   <td>
-                    <b className="font-semibold">{t(`rules.name.${r.code}`)}</b>
+                    <b className="font-semibold"><Named name={t(`rules.name.${r.code}`)} tip={`rule-${r.code}`} /></b>
                     {r.source === 'app' && <div className="text-[13px] text-subtle-foreground">{t('rules.byApp')}</div>}
                   </td>
                   <td>

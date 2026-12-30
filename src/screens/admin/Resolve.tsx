@@ -5,6 +5,7 @@ import { useApp } from '@/app-state'
 import { type Answer, invoiceFits, type Question, type Resolution } from '@/closing/resolve'
 import type { Suggestion } from '@/closing/suggest'
 import { ReasonPicker, reasonText, useReason } from '@/components/ReasonPicker'
+import { Named } from '@/components/Tip'
 import { Badge, Button, LinkButton, Option, Simulated } from '@/components/ui'
 import { VehicleSearch } from '@/components/VehicleSearch'
 import type { Purchase } from '@/data/model'
@@ -153,7 +154,7 @@ function Suggested({ purchase, suggestion: s }: { purchase: Purchase; suggestion
   return (
     <div className="mt-1 grid gap-3 rounded-lg border border-border-strong p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="font-semibold">{t('suggest.title', { plate: plate(s.vehicleId), driver: s.driverName })}</h3>
+        <h3 className="font-semibold"><Named name={t('suggest.title', { plate: plate(s.vehicleId), driver: s.driverName })} tip="suggested" /></h3>
         <Badge tone={s.level === 'high' ? 'info' : 'warning'} icon={Sparkles}>{t(`suggest.${s.level}`)}</Badge>
       </div>
       <p>{why()}</p>

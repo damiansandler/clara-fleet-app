@@ -2,6 +2,7 @@ import { Check, Gauge, type LucideIcon, MapPin, Route, TriangleAlert } from 'luc
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useApp } from '@/app-state'
+import { Named, type Tip } from '@/components/Tip'
 import { Badge, Card, InfoTip, linkStyle } from '@/components/ui'
 import type { Purchase } from '@/data/model'
 import { cn } from '@/lib/cn'
@@ -19,8 +20,8 @@ export function VehicleTrack({ id, purchases }: { id: string; purchases: Purchas
   const { model, work } = useApp()
   const { odometer, driven, place, alerts } = useMemo(() => trackOf(model, id, purchases, work.requests), [model, id, purchases, work.requests])
   const km = (n: number, decimals = 0) => t('evidence.km', { n: number(n, decimals, decimals) })
-  const name = (Icon: LucideIcon, text: string) => (
-    <span className="flex items-center gap-1.5"><Icon className="size-4" strokeWidth={1.75} aria-hidden />{text}</span>
+  const name = (Icon: LucideIcon, text: string, tip: Tip) => (
+    <span className="flex items-center gap-1.5"><Icon className="size-4" strokeWidth={1.75} aria-hidden /><Named name={text} tip={tip} /></span>
   )
   return (
     <Card className="grid gap-4 shadow-card">
@@ -30,17 +31,17 @@ export function VehicleTrack({ id, purchases }: { id: string; purchases: Purchas
       </h2>
       <div className="grid rounded-xl border max-md:divide-y md:grid-cols-3 md:divide-x">
         <Metric
-          name={name(Gauge, t('track.odometer'))}
+          name={name(Gauge, t('track.odometer'), 'odometer')}
           main={odometer ? km(odometer.value) : t('track.unknown')}
           note={odometer ? t('track.odometerNote', { date: dayHour(odometer.at), id: requestName(odometer.id) }) : t('track.noOdometer')}
         />
         <Metric
-          name={name(Route, t('track.driven'))}
+          name={name(Route, t('track.driven'), 'driven')}
           main={driven?.km != null ? km(driven.km) : t('track.unknown')}
           note={!driven ? t('track.noDriven') : driven.km == null ? t('track.back') : t(driven.opening ? 'track.drivenNote' : 'track.drivenFirst', { n: number(driven.from, 0) })}
         />
         <Metric
-          name={name(MapPin, t('track.place'))}
+          name={name(MapPin, t('track.place'), 'place')}
           main={!place ? t('track.unknown') : place.near ? t(place.near.km <= NEAR ? 'track.near' : 'track.away', { city: place.near.city || place.near.name, km: number(place.near.km, 0) }) : dayHour(place.at)}
           note={
             !place ? t('track.noPlace')

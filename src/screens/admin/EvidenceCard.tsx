@@ -1,6 +1,7 @@
 import { Check, Eye, type LucideIcon, Minus, TriangleAlert } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Named, type Tip } from '@/components/Tip'
 import { Badge, Card, InfoTip, type Tone } from '@/components/ui'
 import { day, dayHour, longDate, money, number } from '@/lib/format'
 import type { Evidence } from '@/rules/evidence'
@@ -24,12 +25,12 @@ export function EvidenceCard({ evidence, paid }: { evidence: Evidence; paid: boo
   )
 }
 
-function Row(props: { name: string; main?: string; badge?: [Tone, LucideIcon, string]; children: ReactNode }) {
+function Row(props: { name: string; tip: Tip; main?: string; badge?: [Tone, LucideIcon, string]; children: ReactNode }) {
   const [tone, icon, text] = props.badge ?? []
   return (
     <div className="grid gap-1 py-3 tabular-nums last:pb-0">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-[13px] font-medium text-muted-foreground">{props.name}</h3>
+        <h3 className="text-[13px] font-medium text-muted-foreground"><Named name={props.name} tip={props.tip} /></h3>
         {tone && icon && <Badge tone={tone} icon={icon}>{text}</Badge>}
       </div>
       {props.main && <p className="text-lg font-semibold">{props.main}</p>}
@@ -42,7 +43,7 @@ function Distance({ x, paid }: { x: Evidence['distance']; paid: boolean }) {
   const { t } = useTranslation()
   const name = t('evidence.distance')
   if ('missing' in x) {
-    return <Row name={name}>{t({ vehicle: 'evidence.noVehicle', signal: 'evidence.noSignal', station: 'evidence.noStation' }[x.missing])}</Row>
+    return <Row name={name} tip="distance">{t({ vehicle: 'evidence.noVehicle', signal: 'evidence.noSignal', station: 'evidence.noStation' }[x.missing])}</Row>
   }
   const minutes = Math.round(x.minutes)
   const hours = Math.round(x.minutes / 60)
@@ -53,7 +54,7 @@ function Distance({ x, paid }: { x: Evidence['distance']; paid: boolean }) {
     old: ['neutral', Minus, t('evidence.oldBadge')],
   }
   return (
-    <Row name={name} main={t('evidence.km', { n: number(x.km, 1, 1) })} badge={badges[x.state]}>
+    <Row name={name} tip="distance" main={t('evidence.km', { n: number(x.km, 1, 1) })} badge={badges[x.state]}>
       {[
         t(paid ? 'evidence.signal' : 'evidence.signalRequest', { date: dayHour(x.signalAt), ago }),
         x.state === 'old' ? t('evidence.old', { n: number(x.maxAge!) }) : x.limit != null && t('evidence.limit', { n: number(x.limit) }),
@@ -65,14 +66,14 @@ function Distance({ x, paid }: { x: Evidence['distance']; paid: boolean }) {
 function Odometer({ x }: { x: Evidence['odometer'] }) {
   const { t } = useTranslation()
   const name = t('evidence.odometer')
-  if ('missing' in x) return <Row name={name}>{t(x.missing === 'request' ? 'evidence.noRequest' : 'evidence.noValue')}</Row>
+  if ('missing' in x) return <Row name={name} tip="fillOdometer">{t(x.missing === 'request' ? 'evidence.noRequest' : 'evidence.noValue')}</Row>
   const badges: Partial<Record<typeof x.state, [Tone, LucideIcon, string]>> = {
     forward: ['success', Check, t('evidence.forward')],
     back: ['warning', TriangleAlert, t('evidence.back')],
   }
   const before = x.before && number(x.before.value, 0)
   return (
-    <Row name={name} main={t('evidence.km', { n: number(x.value, 0) })} badge={badges[x.state]}>
+    <Row name={name} tip="fillOdometer" main={t('evidence.km', { n: number(x.value, 0) })} badge={badges[x.state]}>
       {[
         !x.before ? t('evidence.first') : x.before.at ? t('evidence.before', { date: day(x.before.at), n: before }) : t('evidence.opening', { n: before }),
         x.km != null && t('evidence.run', { n: number(x.km, 0) }),
@@ -84,7 +85,7 @@ function Odometer({ x }: { x: Evidence['odometer'] }) {
 function Price({ x }: { x: Evidence['price'] }) {
   const { t } = useTranslation()
   const name = t('evidence.price')
-  if ('missing' in x) return <Row name={name}>{t('evidence.noLiters')}</Row>
+  if ('missing' in x) return <Row name={name} tip="fillPrice">{t('evidence.noLiters')}</Row>
   const badges: Record<typeof x.state, [Tone, LucideIcon, string]> = {
     same: ['success', Check, t('evidence.same')],
     over: ['warning', TriangleAlert, t('evidence.overBadge')],
@@ -92,7 +93,7 @@ function Price({ x }: { x: Evidence['price'] }) {
     none: ['neutral', Minus, t('evidence.none')],
   }
   return (
-    <Row name={name} main={money(x.paid)} badge={badges[x.state]}>
+    <Row name={name} tip="fillPrice" main={money(x.paid)} badge={badges[x.state]}>
       {[
         x.agreed != null
           ? t('evidence.agreed', { price: money(x.agreed) })
