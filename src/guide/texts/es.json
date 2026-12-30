@@ -73,6 +73,8 @@
       "rows": [
         ["Decidir cada pedido con las reglas", "Real"],
         ["Comparar cobro, recibo, factura y vehículo", "Real"],
+        ["Entender un pedido por mensaje o por voz", "Real. El mensaje se escribe en la app y la voz de ejemplo es simulada"],
+        ["La señal del celular", "Simulada"],
         ["Los archivos que descargas", "Reales"],
         ["La red de tarjetas y el pago de un pedido nuevo", "Simulado"],
         ["Los mensajes al conductor", "Simulado: queda anotado y no se envía"],
@@ -113,6 +115,38 @@
         "**Los avisos no frenan al conductor.** Por ejemplo, un odómetro menor al anterior: la carga se aprueba y el aviso le queda al Admin.",
         "**Al lado del celular hay casos ya completos,** en [[driver.casesTitle]]. Cada uno cambia el conductor, el vehículo y la tarjeta, y muestra un solo problema. Es solo de la demo.",
         "Los pedidos nuevos llevan la fecha en que terminan los datos, no la de hoy. La franja de arriba dice cuál es."
+      ]
+    },
+    "mensaje": {
+      "title": "Pedir por mensaje o por voz",
+      "intro": "Es el mismo pedido, sin completar el formulario. La app entiende el texto, lo pasa a los campos y el conductor lo confirma.",
+      "steps": [
+        "Toca [[talk.write]] o [[talk.say]].",
+        "Escribe o di los litros, la estación y el odómetro.",
+        "Toca [[talk.convert]] y revisa lo que entendió la app.",
+        "Confírmalo. La respuesta es la misma que con el formulario."
+      ],
+      "more": [
+        "**Nada se envía sin que lo confirmes.** Si falta un dato o hay dos estaciones con ese nombre, la app lo dice.",
+        "**Qué es real y qué es simulado.** Entender el texto y decidir el pedido es real. El micrófono también, si tu navegador convierte la voz en texto. [[talk.voiceExample]] es un texto ya escrito.",
+        "**En la demo, el mensaje se escribe en la app.** En un producto real llegaría por mensajería.",
+        "El Admin ve si el pedido se hizo desde la app, por mensaje o por voz."
+      ]
+    },
+    "sin-senal": {
+      "title": "Pedir sin señal",
+      "intro": "Hay estaciones sin cobertura. El pedido se guarda en el celular y se envía cuando vuelve la señal.",
+      "steps": [
+        "Toca [[signal.on]], arriba en el celular, para simular que se corta.",
+        "Completa el pedido y toca [[signal.keep]]. Queda [[signal.pending]].",
+        "Si ya pagó sin esperar, toca [[signal.pay]].",
+        "Toca [[signal.back]]. El pedido se envía, llega la respuesta y no se cobra dos veces."
+      ],
+      "more": [
+        "**Un pedido pendiente no está aprobado.** Nadie lo revisó todavía, y la app lo dice.",
+        "**Si el conductor pagó sin esperar,** elige [[signal.pay]]. Al volver la señal, el pedido se une a ese pago y no se cobra dos veces.",
+        "**Sin el pedido, la red igual controla** la tarjeta, el importe y la estación. Si algo de eso no está bien, no hay pago.",
+        "La señal y ese pago son simulados. La app no mira la señal de tu celular."
       ]
     },
     "autorizar": {
@@ -201,10 +235,32 @@
           ["[[reason.repeated-invoice]]", "De cuál de las cargas es", "Una de ellas, o ninguna. Contestas una sola vez"],
           ["[[reason.shop]]", "[[resolve.shop.question]]", "La empresa o el conductor"]
         ] } },
+        "**En [[evidence.title]]** ves en qué se basa la app: a qué distancia de la estación estaba el vehículo, si el odómetro avanza y cuánto se pagó por litro. Se muestra en todas las cargas, también en las que están bien.",
         "**El vehículo sugerido es una deducción,** no una prueba. La app dice en qué se basa y qué tan segura está, y no cambia nada hasta que lo aceptas.",
         "**Cada respuesta guarda un motivo,** quién contestó y cuándo. Con [[resolve.undo]] la puedes cambiar, salvo que la carga ya esté exportada.",
         "**Si reclamas una diferencia,** queda en la lista [[claims.title]], en [[nav.closing]]. La app no le avisa a la estación.",
         "**Si falta el recibo,** no hay nada que decidir: toca [[receipt.ask]]. En la demo el envío es simulado."
+      ]
+    },
+    "evidencia": {
+      "title": "Comprobar una carga con ubicación, odómetro y precio",
+      "intro": "Cada carga muestra tres datos que ayudan a saber si es correcta, y con qué se compara cada uno.",
+      "steps": [
+        "En [[nav.purchases]], abre una carga.",
+        "En [[evidence.distance]], mira si el vehículo estaba cerca cuando se pagó.",
+        "En [[evidence.odometer]], mira si avanza y cuántos kilómetros recorrió.",
+        "En [[evidence.price]], compara lo que se pagó con el precio negociado."
+      ],
+      "more": [
+        "**Se muestra siempre,** también cuando todo está bien. En un pedido nuevo se compara al momento del pedido.",
+        { "table": { "head": ["Si ves", "Qué quiere decir"], "rows": [
+          ["[[evidence.far]]", "El vehículo figuraba a más distancia que la permitida"],
+          ["[[evidence.oldBadge]]", "La última señal es muy vieja y no se usa para avisar"],
+          ["[[evidence.back]]", "El odómetro marca menos que la vez anterior"],
+          ["[[evidence.overBadge]]", "La estación cobró por encima de lo acordado"]
+        ] } },
+        "**Un aviso no prueba un fraude.** Dice qué conviene revisar.",
+        "Los límites se cambian en [[nav.rules]]. Lo que falta en los archivos, la app lo dice y no lo inventa."
       ]
     },
     "exportar": {
@@ -287,6 +343,25 @@
         "Agregar vehículos, conductores o tarjetas no se hace desde la app: llegan en los archivos."
       ]
     },
+    "costos": {
+      "title": "Saber cuánto cuesta cada vehículo",
+      "intro": "El costo suma lo que se cobró de combustible, taller y peajes. Está en la lista, en la página de cada vehículo y en un reporte.",
+      "steps": [
+        "En [[nav.vehicles]], toca [[cost.sort]].",
+        "Abre un vehículo: en [[cost.title]] está cada gasto, con su fecha.",
+        "En [[nav.reports]], elige [[cost.byVehicle]] para descargarlos todos."
+      ],
+      "more": [
+        { "table": { "head": ["Qué", "Cómo se cuenta"], "rows": [
+          ["Una carga sin vehículo", "Aparte, en [[cost.noVehicle]]. Se suma cuando la contestas"],
+          ["Una carga con el vehículo en duda", "Cuenta en ese vehículo, con un aviso, hasta que la contestas"],
+          ["Una carga sin cobro", "Todavía no suma"],
+          ["Combustible del tanque propio", "Se ven los litros. No suma, porque los archivos no dicen cuánto costó"]
+        ] } },
+        "**En el panel del conductor** están lo que se cobró por las cargas que pidió y, aparte, el taller y los peajes de su vehículo asignado. No se suman, porque los archivos no dicen quién manejaba.",
+        "**No incluye** seguros, impuestos, sueldos ni la compra del vehículo: no están en los archivos."
+      ]
+    },
     "precios": {
       "title": "Renovar un precio negociado",
       "intro": "El precio de lista lo pone la estación. El negociado lo pones tú, y es el que ve el conductor al pedir.",
@@ -300,6 +375,22 @@
         "**Si el precio está vencido,** el conductor lo ve y paga el de lista. La carga no se rechaza por eso.",
         "**[[station.addFuel]] y [[station.remove]]** cambian qué combustibles ofrece la estación a tus conductores.",
         "La app no le avisa a la estación. El acuerdo lo haces por tu cuenta."
+      ]
+    },
+    "tanques": {
+      "title": "Controlar un tanque propio",
+      "intro": "El combustible que la empresa guarda en su predio. La app compara lo que debería haber con lo que se midió.",
+      "steps": [
+        "En [[nav.tanks]], mira si lo medido coincide con lo registrado.",
+        "Si falta algo sin anotar, toca [[tanks.addMove]].",
+        "Elige qué pasó, cuándo y cuántos litros, y guarda. La cuenta cambia en el momento."
+      ],
+      "more": [
+        "**La cuenta:** lo que había, más lo que entró, menos lo que salió. La diferencia que se acepta está en [[nav.rules]].",
+        "**Si faltan litros, la app no dice por qué.** Puede ser un despacho sin anotar, una medición mal hecha o una pérdida.",
+        "**[[tanks.past]]** cambia la cuenta de la última medición. Un movimiento de ahora solo cambia lo que debería haber hoy.",
+        "**Con [[tanks.addReading]]** la cuenta empieza de nuevo desde lo que mediste. Lo que anotas tú se puede quitar.",
+        "Esta sección aparece solo si los datos traen tanques."
       ]
     },
     "datos": {
@@ -342,6 +433,7 @@
         "fleet": "Ver vehículos, conductores, tarjetas y estaciones",
         "change": "Cambiar límites, reglas y precios negociados",
         "block": "Bloquear una tarjeta o retirar un vehículo",
+        "tank": "Anotar movimientos y mediciones de un tanque propio",
         "export": "Exportar asientos contables y transacciones"
       },
       "note": "**El Admin también hace el trabajo de Finanzas en esta versión.** Como próximo paso proponemos un rol Contador, que pueda ver y exportar, sin autorizar ni cambiar reglas.",
@@ -356,6 +448,7 @@
         ["[[nav.drivers]]", "Cada conductor, con sus cargas y cuánto gastó con cada tarjeta"],
         ["[[nav.cards]]", "Cada tarjeta, con su límite, su gasto y quién la usa"],
         ["[[nav.stations]]", "Dónde se puede cargar, a qué precio y qué estaciones cobraron de más"],
+        ["[[nav.tanks]]", "Cuánto combustible debería haber en cada tanque de la empresa y cuánto se midió"],
         ["[[nav.closing]]", "Qué se puede contabilizar, qué falta y los archivos exportados"],
         ["[[nav.reports]]", "Todas las transacciones, en un archivo"],
         ["[[nav.rules]]", "Qué se rechaza y qué se avisa en cada flota"]
@@ -402,6 +495,7 @@
         ["[[dashboard.spend]]", "Los cobros con sus ajustes. Un cobro que llegó dos veces se cuenta una. No entran las cargas anuladas ni las que esperan el cobro"],
         ["[[dashboard.price]]", "Lo pagado dividido por los litros del recibo, para cada combustible"],
         ["[[dashboard.vehicles]]", "Los que tuvieron al menos una carga cobrada, sobre los que estaban en uso"],
+        ["[[cost.total]]", "Lo cobrado de combustible, taller y peajes en las fechas elegidas. El combustible es el mismo número que el gasto en cargas"],
         ["Días de espera", "Desde la carga hasta la fecha en que terminan los datos"],
         ["Tanque propio", "Lo que había, más lo que entró, menos lo que salió, contra lo que se midió"]
       ]

@@ -35,6 +35,63 @@ export const FILMS = {
     await film.hold(1900)
   },
 
+  async talk({ page, film, say, visit }) {
+    await visit('conductor/caso/approved')
+    await film.start()
+    film.step()
+    await film.look(button(page, say('talk.write')), 1.35)
+    await film.click(button(page, say('talk.write')))
+    await film.hold(500)
+    film.step()
+    await film.click(button(page, say('talk.example')))
+    await film.look(page.locator('#talk-text'), 1.35)
+    await film.hold(1500)
+    // The voice does the same: it's shown with the sample, because there is no microphone here.
+    await film.click(button(page, say('talk.say')))
+    await film.hold(500)
+    await film.click(button(page, say('talk.voiceExample')))
+    await film.hold(1500)
+    film.step()
+    await film.click(button(page, say('talk.convert')))
+    await film.look(page.getByText(say('talk.understood')), 1.35)
+    await film.hold(2000)
+    film.step()
+    await film.look(send(page, say), 1.35)
+    await film.click(send(page, say))
+    await film.hold(300)
+    await film.look(page.locator('main h1'), 1.45)
+    await film.hold(1700)
+  },
+
+  async signal({ page, film, say, visit }) {
+    await visit('conductor/caso/approved')
+    const signal = page.getByRole('switch')
+    const keep = page.getByRole('button', { name: starts(say('signal.keep')) })
+    await film.start()
+    film.step()
+    await film.look(signal, 1.35)
+    await film.click(signal)
+    await film.hold(900)
+    film.step()
+    await film.look(keep, 1.35)
+    await film.click(keep)
+    await film.hold(300)
+    await film.look(page.locator('main h1'), 1.35)
+    await film.hold(2000)
+    film.step()
+    await film.look(button(page, say('signal.pay')), 1.35)
+    await film.click(button(page, say('signal.pay')))
+    await film.hold(300)
+    await film.look(page.getByText(say('signal.paidTitle'), { exact: true }), 1.35)
+    await film.hold(1500)
+    film.step()
+    await film.look(button(page, say('signal.back')), 1.35)
+    await film.click(button(page, say('signal.back')))
+    await film.hold(300)
+    await film.look(page.locator('main h1'), 1.35)
+    await film.hold(1900)
+  },
+
   async authorize({ page, film, say, visit }) {
     await visit('conductor/caso/card-limit')
     await film.start()
@@ -141,6 +198,28 @@ export const FILMS = {
     await film.content()
     await film.point(page.getByText(say('state.ready'), { exact: true }))
     await film.hold(1100)
+  },
+
+  async evidence({ page, film, say, visit }) {
+    await visit('admin/cargas')
+    const look = async (name) => {
+      film.step()
+      const title = page.getByRole('heading', { name: say(name), exact: true })
+      // Without getting closer: its label is at the other end of the line.
+      await film.content(title)
+      await film.point(title, 0.9)
+      await film.hold(2300)
+    }
+    await film.start({ content: true })
+    film.step()
+    await film.hold(500)
+    await film.click(row(page).nth(1).getByRole('link').first())
+    await film.hold(500)
+    await film.content(page.getByRole('heading', { name: starts(say('evidence.title')) }))
+    await film.hold(700)
+    await look('evidence.distance')
+    await look('evidence.odometer')
+    await look('evidence.price')
   },
 
   async export({ page, film, say, visit }) {
@@ -251,6 +330,53 @@ export const FILMS = {
     await film.hold(1300)
     await film.point(button(page, say('change.retire')))
     await film.hold(900)
+  },
+
+  async cost({ page, film, say, visit }) {
+    await visit('admin/vehiculos')
+    await film.start({ content: true })
+    film.step()
+    await film.point(page.getByText(say('cost.total')).first())
+    await film.hold(1000)
+    await film.click(button(page, say('cost.sort')))
+    await film.content(row(page).first())
+    await film.hold(1100)
+    film.step()
+    await film.click(row(page).first().getByRole('link').first())
+    await film.hold(500)
+    await film.content(page.getByRole('heading', { name: starts(say('cost.title')) }))
+    await film.hold(2000)
+    film.step()
+    await film.click(link(page, say('nav.reports')))
+    await film.content()
+    await film.click(main(page).getByRole('link', { name: say('cost.byVehicle'), exact: true }))
+    await film.hold(1100)
+    await film.point(button(page, say('reports.export')))
+    await film.hold(900)
+  },
+
+  async tank({ page, film, say, visit }) {
+    await visit('admin/tanques')
+    // The tank where something doesn't match is the one with an explanation, if there is one.
+    const card = main(page).locator('section, article, li, div').filter({ has: page.getByText(say('tanks.why')) }).filter({ has: button(page, say('tanks.addMove')) }).last()
+    const dialog = page.getByRole('dialog')
+    await film.start({ content: true })
+    film.step()
+    await film.look(card.getByText(say('dashboard.tanks')).or(card.locator('h2')).first(), 1.3)
+    await film.hold(2000)
+    film.step()
+    await film.content(card.getByRole('button', { name: say('tanks.addMove') }))
+    await film.click(card.getByRole('button', { name: say('tanks.addMove') }))
+    await film.hold(500)
+    film.step()
+    await film.click(dialog.getByText(say('tanks.past'), { exact: true }))
+    await film.choose(page.locator('#tank-vehicle'), { index: 1 })
+    await film.type(page.locator('#tank-liters'), '380')
+    await film.hold(500)
+    await film.click(inDialog(page, say('app.save')))
+    await film.content()
+    await film.look(main(page).locator('h2').nth(1), 1.3)
+    await film.hold(1900)
   },
 
   async price({ page, film, say, visit }) {
