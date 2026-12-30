@@ -180,6 +180,12 @@ Tres métricas, una por cada persona que usa el producto.
 
 El [roadmap](https://clara-fleet.up.railway.app/case/roadmap/) tiene tres columnas: lo publicado, lo que sigue y lo que puede venir después. Las versiones están en el [plan](#3-plan-por-versiones).
 
+De mis pruebas de la app salieron tres que pasan a "Next", todavía sin versión:
+
+- **Confirmar lo que se cargó en el sistema contable.** Cada archivo exportado queda pendiente hasta que una persona confirma que lo cargó. La app guarda quién y cuándo.
+- **Buscar una carga** por número, conductor o vehículo, y recorrer la lista por páginas.
+- **Otros costos:** el combustible de los tanques propios, los seguros y los sueldos, cuando los archivos traigan cuánto costaron.
+
 Esta sección es la tercera columna, "Later": ideas que todavía no tienen versión. Las primeras dos apuntan a quitar trabajo manual.
 
 | Mejora | Para qué sirve | Por qué queda para después |
@@ -194,7 +200,7 @@ Esta sección es la tercera columna, "Later": ideas que todavía no tienen versi
 
 Tres más quedaron anotadas fuera del roadmap: ver qué cargas habrían cambiado con otro valor de una regla, antes de guardarla; atajos de fechas, con un aviso cuando el período está incompleto, porque los datos del caso cubren dos semanas; y un panel para el equipo interno de Clara, porque es otro usuario y otro producto.
 
-**Con inteligencia artificial.** Hoy la app decide con reglas, que se pueden explicar y corregir. Estas mejoras se suman a las reglas y no las reemplazan. Leer la foto del recibo llega antes, en la V5. Convertir la voz y los mensajes en un pedido ya está en la app, pero con reglas y no con un modelo.
+**Con inteligencia artificial.** Hoy la app decide con reglas, que se pueden explicar y corregir. Estas mejoras se suman a las reglas y no las reemplazan. Leer la foto del recibo llega antes, en la V5. Pedir por voz o por mensaje ya está en la app: la voz la pasa a texto el navegador, con su reconocimiento de voz, y el texto se entiende con reglas, sin un modelo de IA. Entender mensajes libres con un modelo de IA es lo que sigue ("Next").
 
 | Mejora | Para qué sirve | Por qué queda para después |
 |---|---|---|
